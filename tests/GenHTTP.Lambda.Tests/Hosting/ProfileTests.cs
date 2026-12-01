@@ -64,7 +64,7 @@ public sealed class ProfileTests
         Assert.AreEqual("enterprise", saved.Profile);
         Assert.AreEqual("enterprise", await ProfileAsync(fixture), "every page asks it of the installation");
 
-        var logged = fixture.Book.Read(0, null, LogLevel.Information, 50_000).Lines.Select(l => l.Text).ToList();
+        var logged = (await fixture.LogAsync(LogLevel.Information)).Select(l => l.Text).ToList();
 
         Assert.IsTrue(logged.Any(l => l.Contains("Updated settings", StringComparison.Ordinal) && l.Contains("profile enterprise", StringComparison.Ordinal)),
                       "what was done is logged");

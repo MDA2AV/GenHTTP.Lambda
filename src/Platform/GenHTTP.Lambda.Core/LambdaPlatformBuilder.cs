@@ -6,10 +6,13 @@ using GenHTTP.Lambda.Integrations.ClaudeCode;
 using GenHTTP.Lambda.Integrations.Databases;
 using GenHTTP.Lambda.Integrations.Files;
 using GenHTTP.Lambda.Integrations.Local;
+using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Integrations.Secrets;
 using GenHTTP.Lambda.Integrations.Sqlite;
 using GenHTTP.Lambda.Services.Diagnostics;
 using GenHTTP.Lambda.Services.Integrations;
+using GenHTTP.Lambda.Services.Logging;
+
 using Microsoft.Extensions.Logging;
 
 namespace GenHTTP.Lambda;
@@ -21,13 +24,11 @@ public sealed class LambdaPlatformBuilder
 {
     private LambdaOptions _options = new();
 
-    private ILoggerFactory? _loggers;
-
-    private LogBook? _book;
-
     private RunLog? _runs;
 
     private LambdaRuntime? _runtime;
+
+    private IIntegrationBuilder<ILogProvider>? _log;
 
     private IIntegrationBuilder<IDatabaseProvider>? _database;
 
@@ -51,17 +52,15 @@ public sealed class LambdaPlatformBuilder
     }
 
     /// <summary>
-    /// Where the platform logs to, and the book the operator reads in the
-    /// panel - which the factory has to write into.
+    /// Where the log goes - what the platform says, how requests are answered
+    /// and what the lambdas print. Without, it is kept in memory for the panel,
+    /// the editor and the agents to read, and the platform's records are
+    /// written to the console (<see cref="LocalLog"/>), as large as the options
+    /// say.
     /// </summary>
-    /// <remarks>
-    /// Without, the platform makes both: a book of the configured size, and
-    /// a factory writing into it and to the console (see <see cref="PlatformLogging"/>).
-    /// </remarks>
-    public LambdaPlatformBuilder Logging(ILoggerFactory loggers, LogBook book)
+    public LambdaPlatformBuilder Log(IIntegrationBuilder<ILogProvider> log)
     {
-        _loggers = loggers;
-        _book = book;
+        _log = log;
         return this;
     }
 
@@ -138,22 +137,42 @@ public sealed class LambdaPlatformBuilder
     /// Builds the integrations, migrates the database and builds the platform.
     /// </summary>
     /// <remarks>
-    /// The note about this run is begun first, so that a start which never
-    /// finishes - a migration that fails, an option that cannot be read - is
-    /// written down as this run's fault, and the next one says so rather
-    /// than report the run before it. Awaited, since it reaches what the
-    /// integrations keep: a database server is asked before the platform
-    /// answers anything.
+    /// The log is built first, so everything after it is said somewhere -
+    /// a start that fails included - and let go of last. The note about this
+    /// run is begun next, so that a start which never finishes - a migration
+    /// that fails, an option that cannot be read - is written down as this
+    /// run's fault, and the next one says so rather than report the run before
+    /// it. Awaited, since it reaches what the integrations keep: a database
+    /// server is asked before the platform answers anything.
     /// </remarks>
     public async ValueTask<LambdaPlatform> BuildAsync(CancellationToken cancellation = default)
     {
-        var book = _book ?? PlatformLogging.CreateBook(_options);
+        Directory.CreateDirectory(_options.DataDirectory);
 
-        var loggers = _loggers ?? PlatformLogging.CreateLoggers(_options, book);
+        var log = new LogService();
+
+        var loggers = PlatformLogging.CreateLoggers(_options, log);
 
         var logger = loggers.CreateLogger("GenHTTP.Lambda");
 
-        Directory.CreateDirectory(_options.DataDirectory);
+        // the console under the platform's watch, so what an integration
+        // writes there is not handed to the log again as output of the process
+        var context = new IntegrationContext(_options.DataDirectory, loggers, new ProcessConsole());
+
+        ILogProvider logs;
+
+        try
+        {
+            logs = (_log ?? DefaultLog()).Build(context);
+        }
+        catch
+        {
+            // nothing to say it to: the exception says it
+            loggers.Dispose();
+            throw;
+        }
+
+        log.Attach(logs);
 
         // the run is a platform's to write down where the process is its own
         var runs = _runtime == null ? _runs : null;
@@ -173,13 +192,17 @@ public sealed class LambdaPlatformBuilder
 
         try
         {
+            // first, so what the others say as they are prepared is kept
+            // where it is read
+            await logs.PrepareAsync(cancellation);
+
             runtime ??= new LambdaRuntime(RuntimeOptions.Of(_options), loggers);
 
-            integrations = await BuildIntegrationsAsync(new IntegrationContext(_options.DataDirectory, loggers), cancellation);
+            integrations = await BuildIntegrationsAsync(logs, context, cancellation);
 
             await Migrator.MigrateAsync(integrations.Database, loggers.CreateLogger<LambdaPlatform>(), cancellation);
 
-            platform = new LambdaPlatform(_options, loggers, _loggers == null, book, runs, runtime, integrations);
+            platform = new LambdaPlatform(_options, loggers, log, runs, runtime, integrations);
 
             await platform.PrepareAsync(cancellation);
 
@@ -189,8 +212,8 @@ public sealed class LambdaPlatformBuilder
         {
             if (platform != null)
             {
-                // its services and its integrations with them, but the
-                // loggers it was handed, which are let go of below
+                // its services and its integrations with them, but not the
+                // loggers and the log, which are let go of below
                 await platform.DisposeAsync(false);
             }
             else
@@ -212,10 +235,7 @@ public sealed class LambdaPlatformBuilder
 
             logger.LogCritical(e, "The platform could not be started");
 
-            if (_loggers == null)
-            {
-                loggers.Dispose();
-            }
+            await LambdaPlatform.DisposeLoggingAsync(loggers, log, logs);
 
             throw;
         }
@@ -224,7 +244,7 @@ public sealed class LambdaPlatformBuilder
     /// <summary>
     /// Builds what the host chose, and the platform's own where it chose
     /// nothing, then prepares each - the database, the files, the secrets,
-    /// the agent.
+    /// the agent. The log was built and prepared before them.
     /// </summary>
     /// <remarks>
     /// Building only configures, so all are built before the first reaches
@@ -232,7 +252,7 @@ public sealed class LambdaPlatformBuilder
     /// platform from starting, and every one built is let go of again,
     /// prepared or not.
     /// </remarks>
-    private async ValueTask<PlatformIntegrations> BuildIntegrationsAsync(IntegrationContext context, CancellationToken cancellation)
+    private async ValueTask<PlatformIntegrations> BuildIntegrationsAsync(ILogProvider log, IntegrationContext context, CancellationToken cancellation)
     {
         var built = new List<IIntegration>();
 
@@ -252,7 +272,7 @@ public sealed class LambdaPlatformBuilder
             }
 
             // a host naming the platform's own has not chosen another
-            return new PlatformIntegrations(database, files, secrets, agent);
+            return new PlatformIntegrations(log, database, files, secrets, agent);
         }
         catch
         {
@@ -260,6 +280,14 @@ public sealed class LambdaPlatformBuilder
             throw;
         }
     }
+
+    /// <summary>
+    /// The platform's own log, as large as the options say.
+    /// </summary>
+    private LocalLogBuilder DefaultLog() => LocalLog.Create()
+                                                    .Lines(_options.LogHistory)
+                                                    .Memory(_options.LogMemory)
+                                                    .Repeats(_options.RepeatWindow);
 
     /// <summary>
     /// The agent the host chose, or the platform's own where it names a

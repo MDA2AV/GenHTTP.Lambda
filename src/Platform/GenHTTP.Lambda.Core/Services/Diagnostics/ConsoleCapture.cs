@@ -1,8 +1,10 @@
+using GenHTTP.Lambda.Services.Logging;
+
 namespace GenHTTP.Lambda.Services.Diagnostics;
 
 /// <summary>
-/// Keeps what is printed to the console in the book of an application, for
-/// as long as the application runs.
+/// Hands what is printed to the console to the log of an application, for as
+/// long as the application runs.
 /// </summary>
 /// <remarks>
 /// Lambdas and the engine both print to this console, so the console is where
@@ -11,7 +13,7 @@ namespace GenHTTP.Lambda.Services.Diagnostics;
 /// <see cref="ConsoleTee"/>).
 ///
 /// The console is one per process and so is the tee over it, installed once
-/// whoever asks first. What belongs to the application is the book the
+/// whoever asks first. What belongs to the application is the log the
 /// process's own lines go to, attached here and detached when the application
 /// is disposed of - so tests, which run many applications side by side, each
 /// keep theirs, rather than the last one started taking all of them.
@@ -22,9 +24,9 @@ namespace GenHTTP.Lambda.Services.Diagnostics;
 /// talking about itself and is the first thing wanted when connections start
 /// misbehaving. The switch is applied where a lambda is marked, not here.
 ///
-/// Built after the logger factory, deliberately: the provider writing to the
-/// console holds the writer it was given, and the tee replaces the one
-/// everything else will find.
+/// The platform's records do not come back through here: a log integration
+/// that writes them to the console writes to the one under the tee
+/// (<see cref="ProcessConsole"/>).
 /// </remarks>
 public sealed class ConsoleCapture : IDisposable
 {
@@ -37,11 +39,11 @@ public sealed class ConsoleCapture : IDisposable
 
     #region Initialization
 
-    public ConsoleCapture(LogBook book)
+    public ConsoleCapture(ILogService log)
     {
         // uncapped, unlike a request's: this is the server talking about
-        // itself, and the ring and the folding are what bound it
-        Scope = new OutputScope(null, book, int.MaxValue);
+        // itself, and whatever keeps the log bounds it
+        Scope = new OutputScope(log, int.MaxValue);
 
         ConsoleTee.Install();
 

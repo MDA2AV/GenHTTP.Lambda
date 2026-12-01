@@ -156,7 +156,7 @@ public sealed class SecretTests
         }
 
         Assert.IsTrue(answers[0].Contains("GREETING"), "the name is there to be seen");
-        Assert.IsFalse(Logged(fixture).Any(l => l.Contains(Value)), "and the server logged the name at most");
+        Assert.IsFalse((await LoggedAsync(fixture)).Any(l => l.Contains(Value)), "and the server logged the name at most");
     }
 
     [TestMethod]
@@ -237,7 +237,7 @@ public sealed class SecretTests
             using var refused = await third.GetAsync($"http://{publicKey}.localhost/read");
 
             Assert.AreEqual(HttpStatusCode.InternalServerError, refused.StatusCode);
-            Assert.IsTrue(Logged(third).Any(l => l.Contains("another key")), "and the server says why");
+            Assert.IsTrue((await LoggedAsync(third)).Any(l => l.Contains("another key")), "and the server says why");
         }
     }
 
@@ -564,8 +564,8 @@ public sealed class SecretTests
         return to;
     }
 
-    private static IEnumerable<string> Logged(LambdaFixture fixture)
-        => fixture.Book.Read(0, null, LogLevel.Trace, 50_000).Lines.Select(l => l.Text + " " + l.Detail);
+    private static async Task<IEnumerable<string>> LoggedAsync(LambdaFixture fixture)
+        => (await fixture.LogAsync(LogLevel.Trace)).Select(l => l.Text + " " + l.Detail);
 
     private static JsonObject Structured(JsonObject answer) => (JsonObject)answer["result"]!["structuredContent"]!;
 

@@ -172,7 +172,7 @@ with a status and `{ status, error, message }`, where `error` is `Invalid`
 | `GET /lambdas/:privateKey/deployment/history`         | every stretch it was online, and what ended it |
 | `GET /lambdas/:privateKey/summary`                    | the dashboard: state, traffic, problems, storage, what the documentation says |
 | `GET /lambdas/:privateKey/traffic`                    | requests by minute and quarter hour, statuses, paths |
-| `GET /lambdas/:privateKey/logs`                       | its own log, followed with `?since=`; no visitor addresses |
+| `GET /lambdas/:privateKey/logs`                       | its own log, followed with `?since=`; no visitor addresses; `readable: false` where the log is sent elsewhere |
 | `GET /lambdas/:privateKey/agent`                      | the agent's change of it - under way, or the last one - and how many are left today |
 | `POST /lambdas/:privateKey/agent/start` / `stop`      | asks the agent for a change, stops it     |
 | `GET /lambdas/:privateKey/data`                       | the kinds of data it keeps, and how full each is |
@@ -1640,7 +1640,7 @@ project, the tests included, fails a build that breaks this (`GL0001`,
 
 | Project | Below `src/` | What it is |
 |---|---|---|
-| `GenHTTP.Lambda.Core` | `Platform/` | the platform: `LambdaPlatform`, what several of one process share (`LambdaRuntime`), its services (`Services/`), its database and migrations (`Data/`), the demos, the licenses, the files of an export and the API's introduction (`Resources/`), its options (`Configuration/LambdaOptions.cs`) and its logging (`PlatformLogging`) |
+| `GenHTTP.Lambda.Core` | `Platform/` | the platform: `LambdaPlatform`, what several of one process share (`LambdaRuntime`), its services (`Services/`), its database and migrations (`Data/`), the demos, the licenses, the files of an export and the API's introduction (`Resources/`), its options (`Configuration/LambdaOptions.cs`) and its loggers, which hand every record to the log integration (`PlatformLogging`) |
 | `GenHTTP.Lambda.Web` | `Serving/` | what serving pages takes, for every component that has some: `Bundle`, a built frontend on disk, found below `bundles/<name>/` beside the host; `ClientApplication`, a bundle drawn in the browser (the editor, the panel); `SitePages`, a site's public pages named and prerendered per language, with `robots.txt`, `sitemap.xml`, `llms.txt` and, where asked, `/.well-known/ai-catalog.json`; `SiteMeta`, `SitePrerender` and `SiteLanguages`; `PageBranding`, which names every index page for the installation as its operator branded it |
 | `GenHTTP.Lambda.Execution` | `Serving/` | `Runner.Create(platform).Site(site)`: serves the lambdas - at their own domains, at subdomains, below `/lambda/` where they answer by path, and the previews below `/features/` - and hands every other request to the site; `PlatformHandler.Create(platform).Handler(runner)`: the platform as a handler, for a server that serves more than it (see [Several platforms in one process](#several-platforms-in-one-process)); `HostingPages`, with their words in its own `Resources/hosting.json` |
 | `GenHTTP.Lambda.Api` | `Interfaces/` | `RestApi.Create(platform)`, mounted at `/api` |
@@ -1834,7 +1834,7 @@ folder; `ServiceBoundaryTests` fails on a constructor or method elsewhere, in
 the assembly of any component, that takes one of them. Where other services
 work through a lower layer of a
 folder rather than the service the API calls, that layer has an interface of
-its own (`IDatabaseVault`, `ISecretVault`, `IDomainRegistry`, `ILogBook`,
+its own (`IDatabaseVault`, `ISecretVault`, `IDomainRegistry`, `ILogService`,
 `IRunLog`).
 
 - **Meta** (`Services/Meta`) - lambdas and their versions, the only part of
@@ -2048,18 +2048,20 @@ what the demo seeder, a deployment or a merge asks for. Whatever answers a
 request reads `IRequest.Server`.
 
 What is printed to the console - what a lambda prints, and what the engine
-says about its reactors - is kept by `Services/Diagnostics/ConsoleCapture.cs`,
+says about its reactors - is caught by `Services/Diagnostics/ConsoleCapture.cs`,
 which the platform owns: it puts a tee over the console, once per process,
-and files what is printed outside any lambda into the book of every
-platform that has its process for itself, until that platform is disposed of -
-a server runs one, tests many side by side. Where several share a process they
+and hands what is printed outside any lambda to the log of every platform
+that has its process for itself, until that platform is disposed of - a
+server runs one, tests many side by side. Where several share a process they
 keep what their lambdas print - in a request, as they are deployed and as they
 are warmed up - and nothing else of the console, and nothing of it goes on to
-the console, which is their host's. The logger
-writes its lines to the console it was given before the tee existed, and takes
-the lock of `Console.Out` first - the console takes that lock itself under
-every write, and in the other order a print and a log line waited for each
-other for good.
+the console, which is their host's. A log integration that writes the
+platform's records to the console writes to the one it is handed
+(`IntegrationContext.Console`, `ProcessConsole`): the console under the tee,
+so a record does not come back as output of the process, written under the
+lock of `Console.Out` first - the console takes that lock itself under every
+write, and in the other order a print and a record waited for each other for
+good.
 - **Background** (`Services/Background`) - a small scheduler that runs the
   sweeps: it takes sandbox lambdas offline once nobody has visited or edited
   them for the window of the [limits](#limits), and removes them later.
@@ -2128,29 +2130,35 @@ and the seccomp profile is left alone.
 ### Integrations
 
 What the platform keeps its data in is an integration of one of three kinds,
-and the agent that builds and changes apps a fourth, each behind a contract of
-`GenHTTP.Lambda.Integrations` - a project that takes nothing of the
-platform's, so an integration can be built and exchanged on its own:
+where its log goes a fourth and the agent that builds and changes apps a
+fifth, each behind a contract of `GenHTTP.Lambda.Integrations` - a project
+that takes nothing of the platform's, so an integration can be built and
+exchanged on its own:
 
 | Kind | Contract | Keeps | The platform's own | Others |
 |---|---|---|---|---|
 | database | `IDatabaseProvider` | the platform's records and analytics (`DatabaseStore.Platform` and `Analytics`), and the database of every lambda and draft | SQLite files in the data directory (`SqliteDatabase`) | PostgreSQL (`PostgreSqlDatabase`), community edition only |
 | files | `IFileProvider` | the workspace of every lambda and draft, and the platform's own files (`FileStore.Branding`, `Showcase` and `Shared`) | directories in the data directory (`LocalFiles`, `GenHTTP.Lambda.Integrations.Local`) | - |
 | secrets | `ISecretProvider` | the secrets of every lambda and draft | sealed in the platform's own records (`DatabaseSecrets`), wherever the database integration keeps them | - |
+| log | `ILogProvider` | what the platform said, how every request was answered and what the lambdas printed (see [The log](#the-log)) | the newest lines in memory, the platform's records on the console (`LocalLog`, `GenHTTP.Lambda.Integrations.Local`) | - |
 | agent | `IAgentProvider` | nothing: it runs what it is handed (see [The agent](#the-agent)) | Claude Code in containers, through the runner (`ClaudeCodeRunner`, `GenHTTP.Lambda.Integrations.ClaudeCode`), where `LAMBDA_AGENT_URL` names one | none at all |
 
 A host chooses them on the platform's builder - `LambdaPlatform.Create()
-.Database(...).Files(...).Secrets(...).Agent(...)` - and the platform uses its
-own for a kind it is given nothing for; an installation may have no agent. They live as GenHTTP's handlers do: built
-with what the platform hands their builder (`IIntegrationBuilder<T>.Build`,
-with an `IntegrationContext`: the data directory, the loggers), which only
-configures; prepared once, awaited, before anything is migrated
+.Log(...).Database(...).Files(...).Secrets(...).Agent(...)` - and the platform
+uses its own for a kind it is given nothing for; an installation may have no
+agent. They live as GenHTTP's handlers do: built with what the platform hands
+their builder (`IIntegrationBuilder<T>.Build`, with an `IntegrationContext`:
+the data directory, the loggers, the console), which only configures;
+prepared once, awaited, before anything is migrated
 (`IIntegration.PrepareAsync` - where one reaches its server, so a server that
 does not answer stops the platform from starting); and disposed of with the
-platform (`IAsyncDisposable`), the last built first. All are built before the
-first is prepared, and where one fails to build or prepare, every one built
-is disposed of again, prepared or not. One of each per installation:
-moving what one holds into another is not something the platform does.
+platform (`IAsyncDisposable`), the last built first. The log is built before
+all the others and let go of after them and after the loggers, so it hears
+how the platform starts and stops; the others are all built before the first
+is prepared, and where one fails to build or prepare, every one built is
+disposed of again, prepared or not - and why is said to the log before it goes
+too. One of each per installation: moving what one holds into another is not
+something the platform does.
 
 **An integration keeps; the platform decides.** Whether a lambda has a
 database, how much room its data takes, what a secret may be called and how
@@ -2229,7 +2237,7 @@ keeps (`IIntegration.Describe`) - never a password, a key or a connection
 string - and is named by the assembly it is in, which the panel's
 **Integrations** section shows (`GET
 /admin/integrations`), and the usage report names (`database`, `files`,
-`secrets`, `agent`). The agent's card there adds what its system says of
+`secrets`, `log`, `agent`). The agent's card there adds what its system says of
 itself and where a run sends what; what the operator decides about it and how
 it was used are the **Build agent** section's.
 
@@ -2250,9 +2258,98 @@ number no member has reads as the sandbox, the full view
 the names an installation had saved, and cannot be undone by an older
 release.
 
+#### The log
+
+The log is the fourth kind: what the platform said, how every request was
+answered and what the lambdas printed - read by the operator in the panel's
+**Log**, by an owner in the editor's **Logs** and by their agent with
+`read_logs`, or sent to a log system of the operator's own. The platform
+catches what happens; what becomes of it is the integration's.
+
+**Stateless: fired and asked.** The platform keeps nothing of the
+integration's between two calls - no scope, no handle, no subscription. It
+hands over every event, whole, as it happens (`ILogProvider.Write`: fire and
+forget - it returns at once, never waits for the infrastructure and never
+throws, from the moment the integration is built until after it is disposed
+of), and it asks questions (`ReadAsync` with a `LogQuery`: what came after a
+position, at a level, of a lambda or one preview of it, of a caller;
+`CallersAsync`). The position a reader carries on from is a number the
+integration chose and the reader hands back.
+
+**What an event is.** `LogRecord` - what one of the platform's loggers said:
+its category, its message, its template and the values it names (plain
+values, never the objects that were logged), the exception as text
+(`LogError`); `LogRequest` - how a request was answered: method, path as it
+was asked for, status, size, time; `LogOutput` - a line that was printed, to
+the standard output or error. Each says when, at what level, whose it was
+(`LogLambda`: the lambda's id and public key, and the feature whose preview it
+was) and who was being answered (`LogCaller`: the address where the
+installation records them, the user agent, country, place, and the lambda's
+host the request was addressed to). The kinds may grow; an integration keeps
+one it does not know as it can.
+
+**What it says it can do.** `Capabilities` (`LogCapabilities`): whether what
+was written can be read back (`Reads`), whether it lists its callers
+(`Callers`), and how many of the newest lines it holds in memory (`Holds`),
+where that is how it keeps them. A log that only sends - to Seq, Graylog, a
+file - reads nothing back and is never asked to: `GET /logs` and an owner's
+`GET …/logs` then answer `readable: false` and no lines, the panel's **Log**
+says where the log goes and links to **Integrations**, the editor's **Logs**
+says it cannot be read here and whoever runs the installation reads it, and
+`read_logs` says the same with what to do instead, as the answers of
+`write_code`, `deploy` and the features' tools do. The overview's problems
+are then empty.
+
+**What the platform does itself.** It catches - and that is all of logging
+that is the platform's: the records of its loggers, filtered by what it
+thinks worth keeping (`PlatformLogging`: Entity Framework, ASP.NET Core and
+the MCP module from warnings up; debug in development), handed over by
+`PlatformLoggerProvider` with the lambda being served and the caller; the
+event of every request (`CallerConcern`, reading the visit where a lambda
+answered it), never one for the panel or an editor asking for a log; and what
+is printed (the tee, `OutputScope`), gathered into lines, at most
+`LAMBDA_LOG_MAX_LINES_PER_REQUEST` of a request, none of a lambda's where
+`LAMBDA_LOG_LAMBDA_OUTPUT=false`. Whether addresses are recorded and where
+they are placed is the platform's too (`LAMBDA_LOG_CLIENT_ADDRESS`,
+`LAMBDA_LOG_GEO`, `LAMBDA_LOG_GEO_PLACES`). What it reads back it writes out
+itself (`LogService`, `LogLines`) - the line of a request, the source, the
+level's name - so a line reads the same whatever keeps the log, and so are
+an owner's problems chosen: anything at error, and anything the server said
+about the lambda itself, never a request answered with a client error. An
+integration that throws as it is handed an event fails nothing that was
+being logged; it is said once, on the console.
+
+**The console is not the platform's to write to.** Writing the platform's
+records to the standard output is the log integration's, with the console it
+is handed (`IntegrationContext.Console`). One that replaces the platform's
+own writes them there as well: the console is what an operator reads when the
+process could not start or went down, which a queue on its way to a server
+loses with it. What an integration logs itself through its loggers comes back
+to its own `Write`: one that cannot reach its server says so once, not on
+every attempt.
+
+**The platform's own: `LocalLog`.** The newest `LAMBDA_LOG_HISTORY` lines in
+a ring in memory (`LogRing`), bounded in what their text may take as well
+(`LAMBDA_LOG_MEMORY_MB`), identical events within
+`LAMBDA_LOG_REPEAT_WINDOW_SECONDS` kept as one and counted - a request by what
+it asked for and got back, never by how long it took - and a caller shared by
+every event of theirs; the platform's records on the standard output, in the
+shape the console logger of .NET wrote. Nothing of it survives a restart but
+the console. `LocalLog.Create().Lines(…).Memory(…).Repeats(…).Console(…)`; the
+platform makes it from those options where a host chooses no other.
+
+**Another log** implements `ILogProvider` in a project of its own and is
+handed to the platform's builder (`.Log(...)`). `Write` queues and sends from
+elsewhere, dropping rather than growing where the queue is full; `PrepareAsync`
+reaches the server once; `DisposeAsync` sends what is queued, for a while,
+before it lets go. `ReadAsync` and `CallersAsync` are left out where it
+cannot answer them, which its capabilities say. The tests play one that only
+writes in their own process (`WriteOnlyLog`), to prove that every event
+reaches it with whose it was and that every door says where the log went.
+
 #### The agent
 
-The agent is the fourth kind: what builds an app from a sentence on `/build`
+The agent is the fifth kind: what builds an app from a sentence on `/build`
 and changes one when its owner asks, in the workspace or the editor's Change
 section. The platform does not care what it is - Claude Code in a container,
 another vendor's agent, a system somebody runs for several platforms at once
@@ -2387,10 +2484,10 @@ not with a variable (see [Branding](#branding)).
 | `LAMBDA_ANALYTICS_CRAWLER_LISTS`    | `true`           | fetch the list of crawlers and the addresses Google, Bing, OpenAI, Apple and Perplexity crawl from |
 | `LAMBDA_ANALYTICS_CRAWLER_REFRESH_HOURS` | `24`        | how often they are fetched again            |
 | `LAMBDA_ADMIN_TOKEN`                | -                | enables the panel, and closes the figures   |
-| `LAMBDA_LOG_HISTORY`                | `4000`           | log lines the panel can read back, to 10^6  |
+| `LAMBDA_LOG_HISTORY`                | `4000`           | log lines the platform's own log keeps in memory, to 10^6 |
 | `LAMBDA_LOG_MEMORY_MB`              | derived          | what their text may cost; whichever runs out first |
 | `LAMBDA_LOG_LAMBDA_OUTPUT`          | `true`           | keep what lambdas print, filed under them   |
-| `LAMBDA_LOG_REPEAT_WINDOW_SECONDS`  | `10`             | fold identical lines; zero writes every one |
+| `LAMBDA_LOG_REPEAT_WINDOW_SECONDS`  | `10`             | the platform's own log keeps identical lines as one within it; zero keeps every one |
 | `LAMBDA_LOG_CLIENT_ADDRESS`         | `true`           | record the address a request came from      |
 | `LAMBDA_UNBLOCKABLE_NETWORKS`       | own networks     | never recorded against a lambda nor blocked: loopback, the private ranges, link local and shared space by default; a list of networks, or `none` (see [Blocking](#blocking)) |
 | `LAMBDA_LOG_GEO`                    | `true`           | say which country a range is registered in  |
@@ -2609,8 +2706,8 @@ its operator branded it is a switch (`configuration.branded`), never the name
 or the logo, and so is whether the platform optimizes the databases
 (`configuration.optimizeDatabases`); whom it is for is its profile
 (`configuration.profile`: `home` or `enterprise`), never whose it is; the
-shared files are counted (`configuration.sharedFiles`), never named; what keeps its data is named (`configuration.database`, `files`,
-`secrets`: `sqlite` or `postgresql`, `local`, `database`), never where it is. The
+shared files are counted (`configuration.sharedFiles`), never named; what keeps its data and where its log goes are named (`configuration.database`, `files`,
+`secrets`, `log`: `sqlite` or `postgresql`, `local`, `database`, `local`), never where they are. The
 installation's identifier is random, made the first time and kept in the
 platform's database (`settings`, key `installation`).
 
@@ -3203,8 +3300,8 @@ the token. Its sections are in groups down a sidebar, the editor's navigation
 |               | **Blocked addresses** | the addresses refused, and lifting them (see [Blocking](#blocking))        |
 | Performance   | **Server**            | what the process is holding and what the engine is carrying (see [Telemetry](#telemetry)) |
 |               | **Storage**           | the free space on the volume of the data directory, read as it is asked for, and what takes the room - by part and by lambda, measured hourly by a walk over every file (`StorageCensusJob`), or at once with **Measure again** - with the lambdas whose data is beyond their tier's allowance |
-|               | **Log**               | what the server and the lambdas print, live, from `/api/v1/logs`                     |
-| Platform      | **Branding**, **Shared files**, **Guide**, **Build agent**, **Settings**, **Limits**, **Integrations**, **Quiet hours**, **Usage report** | the name, the logo, the colours and the fonts of its pages - where its host lets the operator brand it (see [Branding](#branding)); the files shared across it (see [Shared files](#shared-files)); the guide agents read first over MCP - rendered or as the Markdown they are handed - with a section of the operator's own in it for the rules of this installation (see [Rules for agents](#rules-for-agents)); whether the build agent builds and changes apps, on which models and efforts, which need the password, and what its runner says of itself (see [The build agent](#the-build-agent)); whom the installation is for, where its host lets the operator choose (see [Who it is for](#who-it-is-for)), and what the platform does by itself - optimizing the databases (see [Optimizing the databases](#optimizing-the-databases)), with how its last runs went; what a lambda may have in its tier and for every lambda; what keeps the databases, the files and the secrets, with where - read only, chosen by the host as it starts (see [Integrations](#integrations)); when the installation is usually quiet, by the hour of a typical day (see [Quiet hours](#quiet-hours)); and, last, what it reports about itself once a day (see [Usage reports](#usage-reports)) |
+|               | **Log**               | what the server and the lambdas print, live, from `/api/v1/logs` - or, where the installation sends its log elsewhere, where it goes |
+| Platform      | **Branding**, **Shared files**, **Guide**, **Build agent**, **Settings**, **Limits**, **Integrations**, **Quiet hours**, **Usage report** | the name, the logo, the colours and the fonts of its pages - where its host lets the operator brand it (see [Branding](#branding)); the files shared across it (see [Shared files](#shared-files)); the guide agents read first over MCP - rendered or as the Markdown they are handed - with a section of the operator's own in it for the rules of this installation (see [Rules for agents](#rules-for-agents)); whether the build agent builds and changes apps, on which models and efforts, which need the password, and what its runner says of itself (see [The build agent](#the-build-agent)); whom the installation is for, where its host lets the operator choose (see [Who it is for](#who-it-is-for)), and what the platform does by itself - optimizing the databases (see [Optimizing the databases](#optimizing-the-databases)), with how its last runs went; what a lambda may have in its tier and for every lambda; what keeps the databases, the files and the secrets, where the log goes and which agent builds apps, with where - read only, chosen by the host as it starts (see [Integrations](#integrations)); when the installation is usually quiet, by the hour of a typical day (see [Quiet hours](#quiet-hours)); and, last, what it reports about itself once a day (see [Usage reports](#usage-reports)) |
 
 A lambda's page sums up everything its editor would show - what its
 documentation says it is and what was asked for, its traffic and problems,
@@ -3233,7 +3330,7 @@ The routes the panel draws its dashboards from:
 | `GET /admin/storage`, `POST /admin/storage/measure` | the volume, and what the data directory holds by part and by lambda as last measured; measures again at once |
 | `GET /admin/lambdas`                     | a page of lambdas (`search`, `tier`, `state`, `uses`, `view`, `created`, `sort`, `page`), each with which features it uses; the demos are left out unless `tier=Demo` or `demos=true` asks for them, so every count of the overview leads to a list of as many |
 | `GET /admin/lambdas/{publicKey}`         | one lambda in full: the owner's summary, what it uses, its showcase entry, published source and drafts beside its versions and deployments |
-| `GET /admin/integrations`                | what keeps the database, the files and the secrets: each one's name, the assembly it is in, and where it keeps what it keeps - never a password, a key or a connection string |
+| `GET /admin/integrations`                | what keeps the database, the files and the secrets, where the log goes, and the agent: each one's name, the assembly it is in, and where it keeps what it keeps - never a password, a key or a connection string |
 | `GET /admin/quiet-hours`                 | the installation's typical day: the requests of each hour in UTC, the quietest three, and whether enough was counted to know them |
 | `GET /admin/optimization`                | whether the platform optimizes the databases, what the last optimization of its own records did, and the lambdas' databases optimized in the last day |
 | `GET / PUT /admin/agent`                 | whether the build agent builds and changes apps, the models and efforts offered and the defaults, whether there is a password, and what the runner says of itself (see [The build agent](#the-build-agent)) |

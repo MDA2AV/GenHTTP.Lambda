@@ -83,7 +83,7 @@ public sealed class ServiceWorkerTests
 
         Assert.IsFalse(script.Headers.Contains("Service-Worker-Allowed"));
 
-        Assert.IsTrue(fixture.Book.Read(0, null, Microsoft.Extensions.Logging.LogLevel.Trace, 10_000).Lines
+        Assert.IsTrue((await fixture.LogAsync(Microsoft.Extensions.Logging.LogLevel.Trace))
                              .Any(l => l.Text.Contains("Refused Service-Worker-Allowed from lambda worker", StringComparison.Ordinal)),
                       "and the log says why");
     }

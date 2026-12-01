@@ -5,6 +5,7 @@ import { refusedToken, api, type LogCaller, type LogEntry, type PreviousRun } fr
 import { IconPlay, IconStop, IconDownload, IconTrash, IconSpinner, IconLayers, IconGlobe } from '@genhttp-lambda/kit/components/Icons';
 import { Pills, Section } from '@genhttp-lambda/kit/ui/ui';
 import type { Access } from './context';
+import { Notice } from './parts';
 
 /**
  * How often the tail is asked for while following.
@@ -139,6 +140,10 @@ const SHORT: Record<string, string> = {
  * everything after the last one seen is a cheap request that survives a
  * reconnect, a sleeping laptop and a proxy that buffers - none of which a long
  * lived response does.
+ *
+ * Where the installation sends its log elsewhere - to a log server of its
+ * own - there is nothing to follow: the section says where it went, and asks
+ * no more.
  */
 export function LogSection({ access }: { access: Access }) {
   const { token, deny } = access;
@@ -151,7 +156,10 @@ export function LogSection({ access }: { access: Access }) {
   const [following, setFollowing] = useState(true);
   const [missed, setMissed] = useState(0);
   const [capturing, setCapturing] = useState(true);
-  const [capacity, setCapacity] = useState(0);
+  const [capacity, setCapacity] = useState<number | null>(null);
+  const [readable, setReadable] = useState<boolean | null>(null);
+  const [listsCallers, setListsCallers] = useState(true);
+  const [keeper, setKeeper] = useState<string | null>(null);
   const [previous, setPrevious] = useState<PreviousRun | null>(null);
   const [opened, setOpened] = useState<number | null>(null);
   const [find, setFind] = useState('');
@@ -193,7 +201,10 @@ export function LogSection({ access }: { access: Access }) {
       cursor.current = page.cursor;
 
       setCapturing(page.capturing);
-      setCapacity(page.capacity);
+      setCapacity(page.capacity ?? null);
+      setReadable(page.readable);
+      setListsCallers(page.callers);
+      setKeeper(page.integration ?? null);
       setAddresses(page.addresses);
       setPrevious(page.previous ?? null);
       setError(null);
@@ -249,14 +260,15 @@ export function LogSection({ access }: { access: Access }) {
   useEffect(() => {
     load();
 
-    if (!following) {
+    // a log kept elsewhere has nothing new to tell, however often it is asked
+    if (!following || readable === false) {
       return;
     }
 
     const timer = window.setInterval(load, EVERY);
 
     return () => window.clearInterval(timer);
-  }, [load, following]);
+  }, [load, following, readable]);
 
   // following means the newest line is the one on screen; it stops as soon as
   // somebody scrolls up to read something, and resumes when they come back
@@ -350,12 +362,29 @@ export function LogSection({ access }: { access: Access }) {
     URL.revokeObjectURL(url);
   }
 
+  if (readable === false) {
+    return (
+      <Section title="Log" hint="What the server says, how requests are answered and what the lambdas print - sent elsewhere.">
+        <div className="space-y-4">
+          <Notice tone="info" title={`This installation sends its log to ${keeper ?? 'another system'}`} to="/admin/integrations" action="Where it goes">
+            Every request, everything the server says and everything the lambdas print go there, and the panel cannot read them back:
+            read the log where it is kept. Owners and their agents are told the same - the editor shows them no log either.
+          </Notice>
+
+          {previous !== null && <PreviousRunNotice previous={previous} kept={false} />}
+        </div>
+      </Section>
+    );
+  }
+
   return (
     <Section
       title="Log"
       hint={
         <>
-          The last {capacity.toLocaleString()} lines of this run, held in memory and lost on a restart.
+          {capacity !== null
+            ? `The last ${capacity.toLocaleString()} lines of this run, held in memory and lost on a restart.`
+            : `Read from ${keeper ?? 'the log'}.`}
           {capturing
             ? ' What a lambda prints while it is serving a request is filed under it.'
             : ' What lambdas print is not being kept on this installation.'}
@@ -380,16 +409,18 @@ export function LogSection({ access }: { access: Access }) {
             Save
           </button>
 
-          <button
-            type="button"
-            onClick={() => setShowCallers((was) => !was)}
-            className={`btn-ghost ${showCallers ? 'bg-accent-500/10 dark:bg-accent-400/10' : ''}`}
-            title="Everyone the log still holds something about, and where from"
-            aria-pressed={showCallers}
-          >
-            <IconGlobe className="h-4 w-4" />
-            Callers
-          </button>
+          {listsCallers && (
+            <button
+              type="button"
+              onClick={() => setShowCallers((was) => !was)}
+              className={`btn-ghost ${showCallers ? 'bg-accent-500/10 dark:bg-accent-400/10' : ''}`}
+              title="Everyone the log still holds something about, and where from"
+              aria-pressed={showCallers}
+            >
+              <IconGlobe className="h-4 w-4" />
+              Callers
+            </button>
+          )}
 
           <button
             type="button"
@@ -496,29 +527,9 @@ export function LogSection({ access }: { access: Access }) {
         </div>
       </div>
 
-      {previous !== null && (
-        <div className="mt-4 border border-amber-500/40 bg-amber-500/5 px-4 py-3 text-sm">
-          <p className="font-medium text-amber-700 dark:text-amber-300">The run before this one did not stop, it ended.</p>
-          <p className="mt-1 text-slate-600 dark:text-slate-400">
-            It had been up {Math.round(previous.minutes).toLocaleString()} minutes and was last seen at{' '}
-            {new Date(previous.lastSeen).toLocaleString()} holding{' '}
-            {Math.round(previous.workingSet / 1024 / 1024).toLocaleString()} MB with{' '}
-            {previous.sockets.toLocaleString()} socket{previous.sockets === 1 ? '' : 's'} open, after{' '}
-            {previous.requests.toLocaleString()} request{previous.requests === 1 ? '' : 's'}.{' '}
-            {previous.signalled
-              ? 'It had been asked to stop and did not finish doing so.'
-              : 'Nothing asked it to stop.'}
-          </p>
-          {previous.fault != null && (
-            <p className="mt-1 font-mono text-xs text-red-600 dark:text-red-400">{previous.fault}</p>
-          )}
-          <p className="mt-1 text-xs text-slate-500">
-            Nothing above this point is from that run — the log is held in memory. The container’s stdout has it.
-          </p>
-        </div>
-      )}
+      {previous !== null && <PreviousRunNotice previous={previous} kept={capacity !== null} className="mt-4" />}
 
-      {showCallers && (
+      {showCallers && listsCallers && (
         <div className="surface mt-4 overflow-x-auto">
           <table className="w-full min-w-[46rem] text-left text-sm">
             <thead className="border-b border-grey-300 text-xs uppercase tracking-wide text-slate-500 dark:border-ink-800">
@@ -578,8 +589,8 @@ export function LogSection({ access }: { access: Access }) {
 
       {missed > 0 && (
         <p className="mt-3 text-xs text-amber-700 dark:text-amber-300">
-          {missed.toLocaleString()} {missed === 1 ? 'line' : 'lines'} went past before this page read them — the server
-          holds {capacity.toLocaleString()} and no more.
+          {missed.toLocaleString()} {missed === 1 ? 'line' : 'lines'} went past before this page read them
+          {capacity !== null ? ` — the server holds ${capacity.toLocaleString()} and no more.` : '.'}
         </p>
       )}
 
@@ -749,7 +760,7 @@ export function LogSection({ access }: { access: Access }) {
         {shown.length.toLocaleString()} {fold ? 'distinct of' : 'of'} {lines.length.toLocaleString()} loaded, holding{' '}
         {held.toLocaleString()}
         {following ? ' · following' : ' · paused'}
-        {' · every line is also on the container’s stdout, which is what survives a restart'}
+        {capacity !== null && ' · what the server itself says is also on the container’s stdout, which is what survives a restart'}
       </p>
 
       {lines.some((l) => l.place != null) && (
@@ -764,6 +775,36 @@ export function LogSection({ access }: { access: Access }) {
         </p>
       )}
     </Section>
+  );
+}
+
+/**
+ * That the run before this one did not stop but ended, and what it was doing
+ * when it was last seen.
+ */
+function PreviousRunNotice({ previous, kept, className = '' }: { previous: PreviousRun; kept: boolean; className?: string }) {
+  return (
+    <div className={`border border-amber-500/40 bg-amber-500/5 px-4 py-3 text-sm ${className}`}>
+      <p className="font-medium text-amber-700 dark:text-amber-300">The run before this one did not stop, it ended.</p>
+      <p className="mt-1 text-slate-600 dark:text-slate-400">
+        It had been up {Math.round(previous.minutes).toLocaleString()} minutes and was last seen at{' '}
+        {new Date(previous.lastSeen).toLocaleString()} holding{' '}
+        {Math.round(previous.workingSet / 1024 / 1024).toLocaleString()} MB with{' '}
+        {previous.sockets.toLocaleString()} socket{previous.sockets === 1 ? '' : 's'} open, after{' '}
+        {previous.requests.toLocaleString()} request{previous.requests === 1 ? '' : 's'}.{' '}
+        {previous.signalled
+          ? 'It had been asked to stop and did not finish doing so.'
+          : 'Nothing asked it to stop.'}
+      </p>
+      {previous.fault != null && (
+        <p className="mt-1 font-mono text-xs text-red-600 dark:text-red-400">{previous.fault}</p>
+      )}
+      {kept && (
+        <p className="mt-1 text-xs text-slate-500">
+          Nothing below this point is from that run — the log is held in memory. The container’s stdout has what the server said.
+        </p>
+      )}
+    </div>
   );
 }
 

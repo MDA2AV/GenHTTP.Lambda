@@ -2,8 +2,10 @@ using System.Diagnostics;
 
 using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Data;
+using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Services.Deployment;
 using GenHTTP.Lambda.Services.Diagnostics;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Settings;
 
 using Microsoft.EntityFrameworkCore;
@@ -40,7 +42,7 @@ namespace GenHTTP.Lambda.Services.Meta;
 /// first: whoever was there before the restart is likeliest to be back first.
 /// </remarks>
 public sealed class LambdaWarmup(IMetaService meta, IDeploymentService deployments, IDbContextFactory<LambdaDbContext> databases,
-                                 ILimitsService limits, IPreparationLane lane, ILogBook book, LambdaOptions options,
+                                 ILimitsService limits, IPreparationLane lane, ILogService log, LambdaOptions options,
                                  ILogger<LambdaWarmup> logger)
 {
 
@@ -87,7 +89,7 @@ public sealed class LambdaWarmup(IMetaService meta, IDeploymentService deploymen
                 // under the lambda's own name, as a deployment and a request
                 // are: its startup runs here, and what it prints is its own
                 using (options.CaptureLambdaOutput
-                       ? LambdaOutput.Enter(new OutputScope(lambda.PublicKey, book, options.MaxOutputLines, lambda.Id))
+                       ? LambdaOutput.Enter(new OutputScope(log, options.MaxOutputLines, new LogLambda(lambda.Id, lambda.PublicKey)))
                        : null)
                 {
                     await deployments.ResolveAsync(lambda.Id, lambda.ActiveVersion, lambda.Settings, cancellation);

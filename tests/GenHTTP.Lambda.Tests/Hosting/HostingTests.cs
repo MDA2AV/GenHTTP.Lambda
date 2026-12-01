@@ -5,6 +5,7 @@ using System.Text.Json;
 using GenHTTP.Lambda.Api.Model;
 using GenHTTP.Lambda.Data.Entities;
 using GenHTTP.Lambda.Services.Diagnostics;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Telemetry;
 using GenHTTP.Lambda.Tests.Infrastructure;
 
@@ -192,7 +193,7 @@ public sealed class HostingTests
 
         var requests = telemetry.TotalRequests;
 
-        var lines = RequestLines(fixture).Count;
+        var lines = (await RequestLinesAsync(fixture)).Count;
 
         using (var moved = await fixture.GetAsync("/lambda/quiz/start"))
         {
@@ -200,7 +201,7 @@ public sealed class HostingTests
         }
 
         Assert.AreEqual(requests, telemetry.TotalRequests, "not counted");
-        Assert.AreEqual(lines, RequestLines(fixture).Count, "not logged");
+        Assert.AreEqual(lines, (await RequestLinesAsync(fixture)).Count, "not logged");
 
         using var traffic = await fixture.GetAsync("http://quiz.localhost/start");
 
@@ -373,7 +374,7 @@ public sealed class HostingTests
 
         using (await fixture.GetAsync("http://quiz.localhost/api/v1/logs")) { }
 
-        var line = RequestLines(fixture).Last();
+        var line = (await RequestLinesAsync(fixture)).Last();
 
         Assert.AreEqual("quiz", line.Lambda);
         Assert.AreEqual("quiz.localhost", line.Domain);
@@ -410,8 +411,8 @@ public sealed class HostingTests
         return deployment.Lambda!;
     }
 
-    private static List<LogLine> RequestLines(LambdaFixture fixture)
-        => [.. fixture.Book.Read(0, null, Microsoft.Extensions.Logging.LogLevel.Trace, 10_000).Lines.Where(l => l.Source == "Requests")];
+    private static async Task<List<LogLine>> RequestLinesAsync(LambdaFixture fixture)
+        => [.. (await fixture.LogAsync(Microsoft.Extensions.Logging.LogLevel.Trace)).Where(l => l.Source == "Requests")];
 
     #endregion
 

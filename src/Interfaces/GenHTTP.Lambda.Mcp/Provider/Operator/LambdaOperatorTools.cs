@@ -12,6 +12,7 @@ using GenHTTP.Lambda.Services.Connectivity;
 using GenHTTP.Lambda.Services.Data;
 using GenHTTP.Lambda.Services.Diagnostics;
 using GenHTTP.Lambda.Services.Features;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Meta;
 using GenHTTP.Lambda.Services.Meta.Model;
 using GenHTTP.Lambda.Services.Optimization;
@@ -50,7 +51,7 @@ namespace GenHTTP.Lambda.Mcp;
 public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService telemetry, ILimitsService limits, IConnectivityService connectivity,
                                         IFeatureService features, IShowcaseService showcases, ISourceService sources, IQuietHoursService quietHours,
                                         IOptimizationService optimization, IAddressBlocks blocks, IWorkspaceService workspace, ISecretService secrets,
-                                        IDataService data, ILogBook book, LambdaOptions options, ILogger<LambdaOperatorTools> logger)
+                                        IDataService data, ILogService log, LambdaOptions options, ILogger<LambdaOperatorTools> logger)
 {
 
     #region Shared texts
@@ -303,7 +304,7 @@ public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService tel
                 files = facts.Documentation.Files
             },
             keeps = await KeepsAsync(privateKey, id, lambda, described?.Version, facts),
-            problems = book.Problems(id, 5).Select(l => new
+            problems = (await log.ProblemsAsync(id, 5)).Select(l => new
             {
                 l.At, l.Level, l.Source,
                 text = EditorKeyMask.Apply(l.Text),

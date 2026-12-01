@@ -624,7 +624,7 @@ public sealed class BrandLookTests
         await ColorAsync(fixture, Teal);
         await ColorAsync(fixture, Teal);
 
-        var lines = fixture.Book.Read(0, null, LogLevel.Information, 50_000).Lines.Select(l => l.Text).ToList();
+        var lines = (await fixture.LogAsync(LogLevel.Information)).Select(l => l.Text).ToList();
 
         Assert.Contains("Changed branding fonts text Acme.woff2 headings none by operator", lines);
         Assert.HasCount(1, lines.Where(l => l == $"Changed branding colors accent {Teal} second none by operator"), "once, though it was saved twice");

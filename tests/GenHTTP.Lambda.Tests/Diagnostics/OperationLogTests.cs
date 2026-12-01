@@ -38,7 +38,7 @@ public sealed class OperationLogTests
 
         Assert.AreEqual(HttpStatusCode.OK, source.StatusCode);
 
-        var logged = Logged(fixture, "Resource");
+        var logged = (await LoggedAsync(fixture, "Resource"));
 
         Assert.Contains("Created lambda logged-lambda template (none) view Full", logged);
         Assert.Contains("Saved lambda logged-lambda version 2 files 1", logged);
@@ -47,7 +47,7 @@ public sealed class OperationLogTests
         Assert.Contains("Set secret SHOP_KEY of lambda logged-lambda", logged);
         Assert.Contains("Published source of lambda logged-lambda license MIT", logged);
 
-        AssertNothingSecret(fixture, lambda.PrivateKey, "a-value-nobody-reads");
+        await AssertNothingSecretAsync(fixture, lambda.PrivateKey, "a-value-nobody-reads");
     }
 
     [TestMethod]
@@ -80,7 +80,7 @@ public sealed class OperationLogTests
 
         await CallToolAsync(fixture, "delete_feature", new JsonObject { ["privateKey"] = privateKey, ["feature"] = feature });
 
-        var logged = Logged(fixture, "McpTools");
+        var logged = (await LoggedAsync(fixture, "McpTools"));
 
         Assert.Contains("Created lambda agent-made template (none) view Full", logged);
         Assert.Contains("Saved lambda agent-made version 2 files 1", logged);
@@ -92,9 +92,9 @@ public sealed class OperationLogTests
         Assert.Contains("Read lambda agent-made version 2", logged);
         Assert.Contains("Deleted feature 'Dark mode' of lambda agent-made", logged);
 
-        AssertNothingSecret(fixture, privateKey, "a-value-nobody-reads");
+        await AssertNothingSecretAsync(fixture, privateKey, "a-value-nobody-reads");
 
-        Assert.IsFalse(Said(fixture).Any(l => l.Contains(feature, StringComparison.Ordinal)), "a feature is named by its name, never by its key");
+        Assert.IsFalse((await SaidAsync(fixture)).Any(l => l.Contains(feature, StringComparison.Ordinal)), "a feature is named by its name, never by its key");
     }
 
     [TestMethod]
@@ -110,7 +110,7 @@ public sealed class OperationLogTests
 
         Assert.AreEqual(HttpStatusCode.Accepted, build.StatusCode);
 
-        Assert.IsTrue(Logged(fixture, "BuildResource").Any(l => l.EndsWith(prompt, StringComparison.Ordinal)),
+        Assert.IsTrue((await LoggedAsync(fixture, "BuildResource")).Any(l => l.EndsWith(prompt, StringComparison.Ordinal)),
                       "the prompt is the one argument that is logged however long it is");
     }
 
@@ -119,12 +119,12 @@ public sealed class OperationLogTests
     /// <summary>
     /// What was logged by the sources whose name ends as given.
     /// </summary>
-    private static List<string> Logged(LambdaFixture fixture, string source)
-        => [.. fixture.Book.Read(0, null, LogLevel.Information, 50_000).Lines.Where(l => l.Source.EndsWith(source, StringComparison.Ordinal)).Select(l => l.Text)];
+    private static async Task<List<string>> LoggedAsync(LambdaFixture fixture, string source)
+        => [.. (await fixture.LogAsync(LogLevel.Information)).Where(l => l.Source.EndsWith(source, StringComparison.Ordinal)).Select(l => l.Text)];
 
-    private static void AssertNothingSecret(LambdaFixture fixture, string privateKey, string value)
+    private static async Task AssertNothingSecretAsync(LambdaFixture fixture, string privateKey, string value)
     {
-        var everything = Said(fixture);
+        var everything = await SaidAsync(fixture);
 
         Assert.IsFalse(everything.Any(l => l.Contains(privateKey, StringComparison.Ordinal)), "the editor key is never logged");
         Assert.IsFalse(everything.Any(l => l.Contains(value, StringComparison.Ordinal)), "and neither is the value of a secret");
@@ -135,8 +135,8 @@ public sealed class OperationLogTests
     /// the path as it was requested, editor key and all, and these tests are
     /// about the lines that say what was done.
     /// </summary>
-    private static List<string> Said(LambdaFixture fixture)
-        => [.. fixture.Book.Read(0, null, LogLevel.Trace, 50_000).Lines.Where(l => l.Source != "Requests").Select(l => l.Text + " " + l.Detail)];
+    private static async Task<List<string>> SaidAsync(LambdaFixture fixture)
+        => [.. (await fixture.LogAsync(LogLevel.Trace)).Where(l => l.Source != "Requests").Select(l => l.Text + " " + l.Detail)];
 
     private static JsonObject Structured(JsonObject answer) => (JsonObject)answer["result"]!["structuredContent"]!;
 

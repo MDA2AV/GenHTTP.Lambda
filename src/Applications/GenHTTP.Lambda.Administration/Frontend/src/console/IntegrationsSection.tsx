@@ -10,14 +10,16 @@ const KINDS: Record<Integration['kind'], string> = {
   database: 'Database',
   files: 'Files',
   secrets: 'Secrets',
+  log: 'Log',
   agent: 'Agent',
 };
 
 /**
- * What the installation keeps its data in, and which agent builds its apps -
- * read only, since the host chooses them as it starts. A card per kind: the
- * integration, the assembly that names it, and where it keeps what it keeps;
- * the agent's says what it is and can do, and where a run sends what.
+ * What the installation keeps its data in, where its log goes and which agent
+ * builds its apps - read only, since the host chooses them as it starts. A
+ * card per kind: the integration, the assembly that names it, and where it
+ * keeps what it keeps; the agent's says what it is and can do, and where a
+ * run sends what.
  */
 export function IntegrationsSection({ access }: { access: Access }) {
   const { token, deny } = access;
@@ -38,7 +40,7 @@ export function IntegrationsSection({ access }: { access: Access }) {
   }, [token, deny]);
 
   return (
-    <Section title="Integrations" hint="What the installation keeps its data in, and which agent builds its apps - chosen as it starts.">
+    <Section title="Integrations" hint="What the installation keeps its data in, where its log goes, and which agent builds its apps - chosen as it starts.">
       {integrations === null ? (
         <Reading what="the integrations" failure={error} />
       ) : (

@@ -5,9 +5,10 @@ using GenHTTP.Lambda.Api.Infrastructure;
 using GenHTTP.Lambda.Api.Model;
 using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Data.Entities;
+using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Services.Data;
-using GenHTTP.Lambda.Services.Diagnostics;
 using GenHTTP.Lambda.Services.Connectivity;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Meta;
 using GenHTTP.Lambda.Services.Secrets;
 using GenHTTP.Lambda.Services.Telemetry;
@@ -15,8 +16,6 @@ using GenHTTP.Lambda.Services.Workspace;
 using GenHTTP.Lambda.Services.Settings;
 
 using GenHTTP.Modules.Webservices;
-
-using Microsoft.Extensions.Logging;
 
 namespace GenHTTP.Lambda.Api;
 
@@ -34,16 +33,18 @@ namespace GenHTTP.Lambda.Api;
          whether it is failing, what it keeps, and how much of its allowances that takes - what an agent asks after deploying
          to see whether it works.
 
-         Traffic and logs are kept in memory: a restart of the server starts the counting again, and the log is a ring shared
-         with every other lambda, so a busy neighbour shortens how far back it reaches. They are for watching, not keeping;
-         what is counted of visitors over time is under *Analytics*. Neither ever holds a visitor's address.
+         Traffic is counted in memory: a restart of the server starts the counting again. The log is the installation's, as
+         its log integration keeps it - the platform's own holds the newest few thousand lines of every lambda together in
+         memory, so a busy neighbour shortens how far back it reaches, and a restart empties it; an installation that sends
+         its log elsewhere answers `readable: false` and no lines. Both are for watching, not keeping; what is counted of
+         visitors over time is under *Analytics*. Neither ever holds a visitor's address.
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoLambda, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
 public sealed class MonitoringResource(IMetaService meta, IWorkspaceService workspace, ISecretService secrets, IDataService data,
-                                               ITelemetryService telemetry, ILogBook book, LambdaOptions options, ILimitsService limits,
+                                               ITelemetryService telemetry, ILogService log, LambdaOptions options, ILimitsService limits,
                                                IConnectivityService connectivity)
 {
-    private readonly LambdaSummaries _summaries = new(meta, workspace, secrets, data, telemetry, book, limits, connectivity);
+    private readonly LambdaSummaries _summaries = new(meta, workspace, secrets, data, telemetry, log, limits, connectivity);
 
     #region Functionality
 
@@ -74,7 +75,8 @@ public sealed class MonitoringResource(IMetaService meta, IWorkspaceService work
              Its requests, what its code printed, and what the server said while serving it - a handler that threw, a request
              that timed out. Oldest first. To follow it, pass the `cursor` of each answer as `since` of the next; `missed` says
              how many lines went by unread in between. Requests are logged as warnings when they were answered with a client
-             error and as errors with a server error. The previews of its features have logs of their own.
+             error and as errors with a server error. The previews of its features have logs of their own. Where the
+             installation sends its log elsewhere, it cannot be read here: the answer says `readable: false` and holds no lines.
              """)]
     [return: Summary("The lines, and where to carry on from")]
     public async ValueTask<OwnerLogResponse> Logs([Summary(ApiDocumentation.PrivateKey)] string privateKey,
@@ -86,9 +88,9 @@ public sealed class MonitoringResource(IMetaService meta, IWorkspaceService work
 
         var wanted = Math.Clamp(limit ?? (since.HasValue ? 1000 : 500), 1, 2000);
 
-        var (lines, cursor, missed) = book.Read(since ?? 0, null, Minimum(level), wanted, lambdaId: id, feature: FeatureLines.None);
+        var read = await log.ReadAsync(new LogQuery(since ?? 0, LogLevelNames.Parse(level), wanted) { LambdaId = id, Features = LogFeatures.None });
 
-        return new OwnerLogResponse([.. lines.Select(Describe)], cursor, missed, options.CaptureLambdaOutput);
+        return Answer(read, log.Capabilities, options);
     }
 
     #endregion
@@ -98,15 +100,11 @@ public sealed class MonitoringResource(IMetaService meta, IWorkspaceService work
     internal static OwnerLogEntry Describe(LogLine line)
         => new(line.Seq, line.At, line.Level, line.Source, line.Text, line.Detail, line.Country, line.Agent, line.Repeats, line.Domain);
 
-    internal static LogLevel Minimum(string? level) => level?.Trim().ToLowerInvariant() switch
-    {
-        "trace" => LogLevel.Trace,
-        "debug" => LogLevel.Debug,
-        "warn" or "warning" => LogLevel.Warning,
-        "error" => LogLevel.Error,
-        "critical" => LogLevel.Critical,
-        _ => LogLevel.Information
-    };
+    /// <summary>
+    /// A page of a lambda's log - or of a preview's - as its owner reads it.
+    /// </summary>
+    internal static OwnerLogResponse Answer(LogRead read, LogCapabilities capabilities, LambdaOptions options)
+        => new([.. read.Lines.Select(Describe)], read.Cursor, read.Missed, options.CaptureLambdaOutput, capabilities.Reads, capabilities.Holds != null);
 
     #endregion
 

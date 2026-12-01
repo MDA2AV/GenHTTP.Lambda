@@ -21,6 +21,9 @@ type View = 'all' | 'requests' | 'output' | 'problems';
  * Opened on a feature, what its preview has been saying instead - kept apart
  * from the lambda's own log, so trying a feature leaves no trace among the
  * lambda's visitors, and the lambda's visitors none in the feature's.
+ *
+ * Where the installation sends its log elsewhere, nothing can be read here:
+ * the section says so, and stops asking.
  */
 export function LogsTab({ control }: { control: Control }) {
   const t = useEditorT();
@@ -31,6 +34,8 @@ export function LogsTab({ control }: { control: Control }) {
   const [loaded, setLoaded] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [capturing, setCapturing] = useState(true);
+  const [readable, setReadable] = useState(true);
+  const [memory, setMemory] = useState(true);
 
   const [view, setView] = useState<View>('all');
   const [search, setSearch] = useState('');
@@ -50,7 +55,7 @@ export function LogsTab({ control }: { control: Control }) {
   }, [level, control.privateKey, feature]);
 
   useEffect(() => {
-    if (paused) {
+    if (paused || !readable) {
       return;
     }
 
@@ -69,6 +74,8 @@ export function LogsTab({ control }: { control: Control }) {
         cursor.current = page.cursor;
 
         setCapturing(page.capturing);
+        setReadable(page.readable);
+        setMemory(page.memory);
         setFailure(null);
         setLoaded(true);
 
@@ -91,7 +98,7 @@ export function LogsTab({ control }: { control: Control }) {
       alive = false;
       window.clearInterval(timer);
     };
-  }, [control.privateKey, feature, level, paused, said]);
+  }, [control.privateKey, feature, level, paused, readable, said]);
 
   const needle = search.trim().toLowerCase();
 
@@ -106,10 +113,18 @@ export function LogsTab({ control }: { control: Control }) {
     return needle === '' || line.text.toLowerCase().includes(needle) || (line.detail?.toLowerCase().includes(needle) ?? false);
   });
 
+  if (!readable) {
+    return (
+      <Section title={t.frame.sections.logs}>
+        <Empty>{said.elsewhere}</Empty>
+      </Section>
+    );
+  }
+
   return (
     <Section
       title={t.frame.sections.logs}
-      hint={feature ? said.featureHint(capturing) : said.hint(capturing)}
+      hint={feature ? said.featureHint(capturing, memory) : said.hint(capturing, memory)}
       actions={
         <>
           <input

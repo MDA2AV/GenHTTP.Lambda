@@ -1,9 +1,15 @@
 using System.Text;
 
+using GenHTTP.Lambda.Integrations.Logging;
+using GenHTTP.Lambda.Services.Logging;
+
+using Microsoft.Extensions.Logging;
+
 namespace GenHTTP.Lambda.Services.Diagnostics;
 
 /// <summary>
-/// One request's worth of console output, gathered into lines.
+/// One request's worth of console output, gathered into lines and handed to
+/// the log one by one.
 /// </summary>
 /// <remarks>
 /// Console writes arrive in whatever pieces the caller chose - a character, a
@@ -11,26 +17,23 @@ namespace GenHTTP.Lambda.Services.Diagnostics;
 /// one. The collecting is per request rather than per process because two
 /// lambdas printing at once would otherwise splice into each other.
 /// </remarks>
-public sealed class OutputScope(string? publicKey, ILogBook book, int most, long? lambdaId = null, long? featureId = null)
+public sealed class OutputScope(ILogService log, int most, LogLambda? lambda = null)
 {
 
     #region Get-/Setters
 
     /// <summary>
-    /// The lambda every line gathered here is filed under, or nothing for the
-    /// process's own output.
+    /// The lambda - or the preview of one of its features - every line
+    /// gathered here is filed under, or nothing for the process's own output.
     /// </summary>
-    public string? PublicKey { get; } = publicKey;
+    public LogLambda? Lambda { get; } = lambda;
 
     /// <summary>
-    /// The identity of that lambda, which is what its owner's view reads by.
+    /// How long one line may grow before the rest of it is dropped: somebody
+    /// printing a whole response body without a newline is not owed a line of
+    /// a megabyte.
     /// </summary>
-    public long? LambdaId { get; } = lambdaId;
-
-    /// <summary>
-    /// The feature whose preview is being served, if it is one.
-    /// </summary>
-    public long? FeatureId { get; } = featureId;
+    private const int MaxLine = 4000;
 
     /// <summary>
     /// How many lines one request may contribute before the rest is counted
@@ -79,7 +82,7 @@ public sealed class OutputScope(string? publicKey, ILogBook book, int most, long
                 {
                     // past the cap the rest of the line is dropped, but the
                     // line is still closed by its newline
-                    if (Pending.Length < LogBook.MaxText)
+                    if (Pending.Length < MaxLine)
                     {
                         Pending.Append(c);
                     }
@@ -127,24 +130,17 @@ public sealed class OutputScope(string? publicKey, ILogBook book, int most, long
 
         Said++;
 
-        var caller = Caller.Ambient;
+        var caller = Caller.Ambient?.Log;
 
         if (Said == Most)
         {
-            book.Append("warn", "stdout", PublicKey,
-                        $"… this request printed more than {Most} lines; the rest was dropped.",
-                        null, caller?.Client, caller?.Agent, caller?.Country, caller?.Place, lambdaId: LambdaId, domain: caller?.Domain,
-                        featureId: FeatureId);
+            log.Write(new LogOutput(DateTimeOffset.UtcNow, LogLevel.Warning, Lambda, caller,
+                                    $"… this request printed more than {Most} lines; the rest was dropped.", false));
 
             return;
         }
 
-        book.Append(Stream ? "error" : "info", Stream ? "stderr" : "stdout", PublicKey, text,
-                    null, caller?.Client, caller?.Agent, caller?.Country, caller?.Place,
-                    // a print is what it says, so the same print twice is the
-                    // same line - which is what folds a reactor faulting over
-                    // and over into one line and a count
-                    text, LambdaId, caller?.Domain, FeatureId);
+        log.Write(new LogOutput(DateTimeOffset.UtcNow, Stream ? LogLevel.Error : LogLevel.Information, Lambda, caller, text, Stream));
     }
 
     #endregion

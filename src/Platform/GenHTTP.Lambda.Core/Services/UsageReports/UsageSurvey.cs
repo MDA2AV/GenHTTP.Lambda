@@ -349,7 +349,8 @@ public sealed class UsageSurvey(IDbContextFactory<LambdaDbContext> databases, ID
             site.OptimizeDatabases,
             InstallationProfiles.NameOf(site.Profile),
             sharedFiles,
-            agents.Available ? Integration(IntegrationKind.Agent) : "none"
+            agents.Available ? Integration(IntegrationKind.Agent) : "none",
+            Integration(IntegrationKind.Log)
         );
     }
 

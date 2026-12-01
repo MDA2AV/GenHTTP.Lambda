@@ -398,7 +398,7 @@ public sealed class AsynchronousIntegrationTests
 
         Assert.AreEqual(2, synchronous.Count, "each time it runs");
 
-        var (lines, _, _) = services.GetRequiredService<ILogBook>().Read(0, null, LogLevel.Warning, 1000);
+        var lines = await fixture.LogAsync(LogLevel.Warning);
 
         Assert.AreEqual(1, lines.Count(l => l.Text.StartsWith("Queried the platform's records synchronously", StringComparison.Ordinal)), "said once for the statement");
 

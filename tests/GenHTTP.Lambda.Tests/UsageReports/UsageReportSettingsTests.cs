@@ -1,9 +1,13 @@
 using GenHTTP.Lambda.Configuration;
+using GenHTTP.Lambda.Integrations;
+using GenHTTP.Lambda.Integrations.Local;
+using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Server;
-using GenHTTP.Lambda.Services.Diagnostics;
 using GenHTTP.Lambda.Services.Hosting;
+using GenHTTP.Lambda.Services.Logging;
 
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace GenHTTP.Lambda.Tests.UsageReports;
 
@@ -77,16 +81,16 @@ public sealed class UsageReportSettingsTests
     }
 
     [TestMethod]
-    public void TheOperatorIsToldOnStartupAndHowToSwitchThemOff()
+    public async Task TheOperatorIsToldOnStartupAndHowToSwitchThemOff()
     {
-        var book = new LogBook();
+        var log = new LogService(LocalLog.Create().Console(false).Build(new IntegrationContext(Path.GetTempPath(), NullLoggerFactory.Instance)));
 
-        using (var loggers = LoggerFactory.Create(builder => builder.AddProvider(new LogBookProvider(book))))
+        using (var loggers = PlatformLogging.CreateLoggers(new LambdaOptions(), log))
         {
             LambdaSettings.FromEnvironment(LambdaAddressing.Paths, usageReports: true).Report(loggers.CreateLogger("Test"));
         }
 
-        var said = book.Read(0, null, LogLevel.Information, 100).Lines.Select(l => l.Text).ToList();
+        var said = (await log.ReadAsync(new LogQuery(0, LogLevel.Information, 100))).Lines.Select(l => l.Text).ToList();
 
         var line = said.SingleOrDefault(l => l.StartsWith("Usage reports are on", StringComparison.Ordinal));
 

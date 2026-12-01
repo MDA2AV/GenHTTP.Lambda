@@ -414,7 +414,7 @@ public sealed class SharedFileTests
             Assert.IsTrue((await fixture.ToolAsync("write_shared_file", arguments))["isError"]!.GetValue<bool>(), arguments.ToJsonString());
         }
 
-        var lines = fixture.Book.Read(0, null, LogLevel.Information, 50_000).Lines.Select(l => l.Text).ToList();
+        var lines = (await fixture.LogAsync(LogLevel.Information)).Select(l => l.Text).ToList();
 
         Assert.Contains("Shared file house-style.md bytes 5 by operator", lines);
         Assert.Contains("Replaced shared file house-style.md bytes 6 by operator", lines);

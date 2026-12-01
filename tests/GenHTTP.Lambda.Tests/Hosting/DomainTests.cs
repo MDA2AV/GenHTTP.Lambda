@@ -4,6 +4,7 @@ using System.Net;
 using GenHTTP.Lambda.Api.Model;
 using GenHTTP.Lambda.Data.Entities;
 using GenHTTP.Lambda.Services.Diagnostics;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Hosting;
 using GenHTTP.Lambda.Services.Telemetry;
 using GenHTTP.Lambda.Tests.Infrastructure;
@@ -278,7 +279,7 @@ public sealed class DomainTests
 
         using (await fixture.GetAsync("/en/docs", host: Unclaimed)) { }
 
-        var line = RequestLines(fixture).Last();
+        var line = (await RequestLinesAsync(fixture)).Last();
 
         Assert.IsNull(line.Lambda);
         Assert.AreEqual(Unclaimed, line.Domain);
@@ -619,7 +620,7 @@ public sealed class DomainTests
             {
                 // what the server saw - when, from which address, answered how -
                 // for the case this fails within a second all the same
-                var seen = string.Join(" | ", RequestLines(fixture).TakeLast(4).Select(l => $"{l.At:HH:mm:ss.fff} {l.Client} {l.Text}"));
+                var seen = string.Join(" | ", (await RequestLinesAsync(fixture)).TakeLast(4).Select(l => $"{l.At:HH:mm:ss.fff} {l.Client} {l.Text}"));
 
                 Assert.AreEqual(HttpStatusCode.OK, first.StatusCode, seen);
                 Assert.AreEqual("home", await second.GetContentAsync(), $"answered by the lambda, not by a page of the platform: {seen}");
@@ -643,7 +644,7 @@ public sealed class DomainTests
 
         using (await fixture.GetAsync("/start", host: Domain)) { }
 
-        var line = RequestLines(fixture).Last();
+        var line = (await RequestLinesAsync(fixture)).Last();
 
         Assert.AreEqual("shop", line.Lambda);
         Assert.AreEqual(Domain, line.Domain);
@@ -661,7 +662,7 @@ public sealed class DomainTests
         // lambda that happens to have the same path is not polling anything
         using (await fixture.GetAsync("/api/v1/logs", host: Domain)) { }
 
-        Assert.IsTrue(RequestLines(fixture).Any(l => l.Text.StartsWith($"GET {Domain}/api/v1/logs", StringComparison.Ordinal)));
+        Assert.IsTrue((await RequestLinesAsync(fixture)).Any(l => l.Text.StartsWith($"GET {Domain}/api/v1/logs", StringComparison.Ordinal)));
     }
 
     [TestMethod]
@@ -673,7 +674,7 @@ public sealed class DomainTests
 
         using (await fixture.GetAsync("/api/v1/system")) { }
 
-        var line = RequestLines(fixture).Last();
+        var line = (await RequestLinesAsync(fixture)).Last();
 
         Assert.IsNull(line.Domain);
         Assert.StartsWith("GET /api/v1/system", line.Text);
@@ -753,8 +754,8 @@ public sealed class DomainTests
         return await response.GetContentAsync<DomainResponse>();
     }
 
-    private static List<LogLine> RequestLines(LambdaFixture fixture)
-        => [.. fixture.Book.Read(0, null, Microsoft.Extensions.Logging.LogLevel.Trace, 10_000).Lines.Where(l => l.Source == "Requests")];
+    private static async Task<List<LogLine>> RequestLinesAsync(LambdaFixture fixture)
+        => [.. (await fixture.LogAsync(Microsoft.Extensions.Logging.LogLevel.Trace)).Where(l => l.Source == "Requests")];
 
     #endregion
 

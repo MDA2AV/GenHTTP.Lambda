@@ -13,6 +13,7 @@ using GenHTTP.Modules.Mcp;
 using GenHTTP.Lambda.Infrastructure;
 using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Data.Entities;
+using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Services.Analytics;
 using GenHTTP.Lambda.Services.Data;
 using GenHTTP.Lambda.Services.Databases;
@@ -23,6 +24,7 @@ using GenHTTP.Lambda.Services.Connectivity;
 using GenHTTP.Lambda.Services.Features;
 using GenHTTP.Lambda.Services.Guide;
 using GenHTTP.Lambda.Services.Hosting;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Meta;
 using GenHTTP.Lambda.Services.Agents;
 using GenHTTP.Lambda.Services.Meta.Model;
@@ -83,7 +85,7 @@ namespace GenHTTP.Lambda.Mcp;
 public sealed class McpTools(IMetaService meta, IWorkspaceService workspace, IDataService data, IFeatureService features, ISecretService secrets,
                               IDatabaseService databases, ISourceService sources, IAnalyticsService analytics,
                               IConnectivityService connectivity,
-                              ITelemetryService telemetry, ILogBook book,
+                              ITelemetryService telemetry, ILogService log,
                               LambdaOptions options, ILimitsService tiers, ILambdaAddresses addresses, IGuideService guide, ISharedFiles shared, IAgentService agents, IAgentJournal journal, IShowcaseService showcases,
                               ILogger<McpTools> logger)
 {
@@ -215,7 +217,7 @@ public sealed class McpTools(IMetaService meta, IWorkspaceService workspace, IDa
         => RecordingAsync(request, "read_lambda", RunSteps.Of("read", feature, file != null ? [file] : null), _ => ReadAsync(privateKey, version, feature, file, RequestOrigin.Of(request)));
 
     [Tool("read_logs", Title = "Read a lambda's logs", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Summary("What a deployed lambda has been doing: its recent requests and how they were answered, what it printed, the errors it threw with their stack traces, and how much traffic it has had in the last hour and day. With feature, what that feature's preview has been doing instead, kept apart from the lambda's visitors. Call it after deploying to see that it works, and first when something is reported broken.")]
+    [Summary("What a deployed lambda has been doing: its recent requests and how they were answered, what it printed, the errors it threw with their stack traces, and how much traffic it has had in the last hour and day. With feature, what that feature's preview has been doing instead, kept apart from the lambda's visitors. Call it after deploying to see that it works, and first when something is reported broken. An installation that sends its log elsewhere says so, with the traffic and no lines.")]
     public ValueTask<object> ReadLogs(IRequest request, [Summary(PrivateKeyOrDemo)] string privateKey,
                                       [Summary("Read what this feature's preview did instead.")] string? feature = null,
                                       [Summary("The lowest level worth reading: 'info' for everything, 'warn' for problems, 'error' for failures."), AllowedValues("debug", "info", "warn", "warning", "error")] string level = "info",
@@ -755,7 +757,7 @@ public sealed class McpTools(IMetaService meta, IWorkspaceService workspace, IDa
         {
             ok = true,
             feature = Brief(created, origin),
-            next = $"Change it with change_code (or write_code) and feature: '{created.Key}' - it holds the files of version {created.Base} and a copy of the lambda's data. deploy: true on a save puts it online at previewUrl, never at the lambda's address; read_logs with feature shows how it answers. merge_feature when it does what was asked."
+            next = $"Change it with change_code (or write_code) and feature: '{created.Key}' - it holds the files of version {created.Base} and a copy of the lambda's data. deploy: true on a save puts it online at previewUrl, never at the lambda's address; {Logs("read_logs with feature shows how it answers", "call it there to see how it answers - this installation's log cannot be read here")}. merge_feature when it does what was asked."
         };
     }
 
@@ -847,7 +849,7 @@ public sealed class McpTools(IMetaService meta, IWorkspaceService workspace, IDa
             version = lambda.ActiveVersion,
             online = true,
             onlineUntil = lambda.DeployedUntil,
-            next = "Merged and online. Call the public address, then read_logs to see how it answers."
+            next = $"Merged and online. {Logs("Call the public address, then read_logs to see how it answers.", "Call the public address to see how it answers - this installation's log cannot be read here.")}"
         };
     }
 
@@ -1353,7 +1355,7 @@ public sealed class McpTools(IMetaService meta, IWorkspaceService workspace, IDa
             version = lambda.ActiveVersion,
             online = true,
             onlineUntil = lambda.DeployedUntil,
-            next = "Call the public address, then read_logs to see how it answered. While you are still building it, fix with change_code and deploy: true; once people use it, make changes in a feature (create_feature), which is tried at an address of its own and merged into the next version once it is right.",
+            next = $"{Logs("Call the public address, then read_logs to see how it answered.", "Call the public address to see how it answered - this installation's log cannot be read here.")} While you are still building it, fix with change_code and deploy: true; once people use it, make changes in a feature (create_feature), which is tried at an address of its own and merged into the next version once it is right.",
             note = reminder ?? (lambda.DeployedUntil != null ? "Deploying again extends onlineUntil." : null),
             documentation
         };
@@ -1392,8 +1394,8 @@ public sealed class McpTools(IMetaService meta, IWorkspaceService workspace, IDa
             previewUrl = $"{origin}{result.Feature.Path}",
             warning,
             next = result.Feature.Mergeable
-                ? $"Call previewUrl, and read_logs with feature: '{result.Feature.Key}' to see how it answered. It works on its own copy of the data. Run what tests/README.md describes against previewUrl, and bring docs/ and tests/ up to date with what the feature changes. When it does what was asked: merge_feature (deploy: true to put it live)."
-                : $"Call previewUrl, and read_logs with feature to see how it answered. Before merging: {Later(result.Feature)} saved after this feature's base, version {result.Feature.Base} - bring those changes in and move the base to {result.Feature.Newest} with update_feature.",
+                ? $"{Logs($"Call previewUrl, and read_logs with feature: '{result.Feature.Key}' to see how it answered.", "Call previewUrl to see how it answered - this installation's log cannot be read here.")} It works on its own copy of the data. Run what tests/README.md describes against previewUrl, and bring docs/ and tests/ up to date with what the feature changes. When it does what was asked: merge_feature (deploy: true to put it live)."
+                : $"{Logs("Call previewUrl, and read_logs with feature to see how it answered.", "Call previewUrl to see how it answered - this installation's log cannot be read here.")} Before merging: {Later(result.Feature)} saved after this feature's base, version {result.Feature.Base} - bring those changes in and move the base to {result.Feature.Newest} with update_feature.",
             documentation = Unwritten(files)
         };
     }
@@ -1438,11 +1440,11 @@ public sealed class McpTools(IMetaService meta, IWorkspaceService workspace, IDa
         var id = await meta.GetIdAsync(privateKey)
               ?? throw LambdaException.NotFound("There is no lambda with that editor key.");
 
-        var lines = FeatureLines.None;
+        var lines = LogFeatures.None;
 
         if (feature != null)
         {
-            lines = FeatureLines.Of((await features.RequireAsync(privateKey, feature, false)).FeatureId);
+            lines = LogFeatures.Of((await features.RequireAsync(privateKey, feature, false)).FeatureId);
         }
 
         var lambda = await meta.GetAsync(privateKey);
@@ -1456,15 +1458,21 @@ public sealed class McpTools(IMetaService meta, IWorkspaceService workspace, IDa
             logger.LogInformation("Read logs of lambda {Lambda}", await meta.PublicKeyOfAsync(privateKey));
         }
 
-        var (said, next, missed) = book.Read(since, null, Level(level), limit, lambdaId: id, feature: lines);
+        var readable = log.Capabilities.Reads;
 
-        var shown = said.Select(l => new { l.At, l.Level, l.Source, l.Text, detail = l.Detail, repeats = l.Repeats > 1 ? l.Repeats : (int?)null });
+        var said = await log.ReadAsync(new LogQuery(since, LogLevelNames.Parse(level), limit) { LambdaId = id, Features = lines });
 
-        var note = said.Count == 0
+        var shown = said.Lines.Select(l => new { l.At, l.Level, l.Source, l.Text, detail = l.Detail, repeats = l.Repeats > 1 ? l.Repeats : (int?)null });
+
+        var note = !readable
             ? feature == null
-                ? "Nothing yet. Requests appear here once somebody calls the lambda - call its public address and read again."
-                : "Nothing yet. Requests appear here once somebody calls the feature's preview - call its previewUrl and read again."
-            : "Requests are the source 'Requests'; what the code printed is 'stdout' and 'stderr'; a handler that threw appears with its stack trace in detail. Pass cursor as since to read only what is new.";
+                ? "This installation sends its log elsewhere, where only its operator reads it: there are no lines to read here. Call the public address and judge by what it answers - a handler that throws answers 500 - and read the traffic below."
+                : "This installation sends its log elsewhere, where only its operator reads it: there are no lines to read here. Call the feature's previewUrl and judge by what it answers - a handler that throws answers 500."
+            : said.Lines.Count == 0
+                ? feature == null
+                    ? "Nothing yet. Requests appear here once somebody calls the lambda - call its public address and read again."
+                    : "Nothing yet. Requests appear here once somebody calls the feature's preview - call its previewUrl and read again."
+                : "Requests are the source 'Requests'; what the code printed is 'stdout' and 'stderr'; a handler that threw appears with its stack trace in detail. Pass cursor as since to read only what is new.";
 
         if (feature != null)
         {
@@ -1473,9 +1481,10 @@ public sealed class McpTools(IMetaService meta, IWorkspaceService workspace, IDa
             {
                 ok = true,
                 feature,
+                readable,
                 lines = shown,
-                cursor = next,
-                missed,
+                cursor = said.Cursor,
+                missed = said.Missed,
                 capturingOutput = options.CaptureLambdaOutput,
                 note,
                 visitorContent = VisitorContent
@@ -1495,9 +1504,10 @@ public sealed class McpTools(IMetaService meta, IWorkspaceService workspace, IDa
                 lastDay = new { requests = traffic.Quarters.Sum(m => m.Requests), serverErrors = traffic.Quarters.Sum(m => m.Failed), clientErrors = traffic.Quarters.Sum(m => m.Rejected) },
                 countedSince = traffic.Since
             },
+            readable,
             lines = shown,
-            cursor = next,
-            missed,
+            cursor = said.Cursor,
+            missed = said.Missed,
             capturingOutput = options.CaptureLambdaOutput,
             note,
             visitorContent = VisitorContent
@@ -1505,16 +1515,11 @@ public sealed class McpTools(IMetaService meta, IWorkspaceService workspace, IDa
     }
 
     /// <summary>
-    /// The lowest level read_logs reads, by one of the names its schema allows -
-    /// warning and debug among them, since agents send those as well.
+    /// How an agent is told to see what it put online answer: with read_logs
+    /// where the log can be read here, by calling it where the installation
+    /// sends its log elsewhere.
     /// </summary>
-    private static LogLevel Level(string level) => level switch
-    {
-        "debug" => LogLevel.Debug,
-        "warn" or "warning" => LogLevel.Warning,
-        "error" => LogLevel.Error,
-        _ => LogLevel.Information
-    };
+    private string Logs(string reading, string calling) => log.Capabilities.Reads ? reading : calling;
 
     private async ValueTask<object> ReadAsync(string privateKey, int? asked, string? wanted, string? only, string origin)
     {
@@ -2160,7 +2165,7 @@ public sealed class McpTools(IMetaService meta, IWorkspaceService workspace, IDa
             url = addresses.Of(d.Key),
             files = DemoCatalog.FilesFor(d).Select(f => f.Name)
         }),
-        howToRead = "read_lambda with the demo's privateKey returns every file and the version history; list_files shows what it keeps as data; read_logs shows how it answers real traffic. Open the url to use it.",
+        howToRead = $"read_lambda with the demo's privateKey returns every file and the version history; list_files shows what it keeps as data; {Logs("read_logs shows how it answers real traffic. ", "")}Open the url to use it.",
         readOnly = "Anything that would change a demo is refused. To build on one, create_lambda with its id as template - that gives a lambda of your own with the same files."
     };
 

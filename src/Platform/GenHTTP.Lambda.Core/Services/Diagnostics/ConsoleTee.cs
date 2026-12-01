@@ -3,7 +3,7 @@ using System.Text;
 namespace GenHTTP.Lambda.Services.Diagnostics;
 
 /// <summary>
-/// Passes the console through untouched and keeps a copy of what a lambda
+/// Passes the console through untouched and hands the log a copy of what was
 /// printed.
 /// </summary>
 /// <remarks>
@@ -13,12 +13,12 @@ namespace GenHTTP.Lambda.Services.Diagnostics;
 /// the console rather than through a logger, and while the rule here was "no
 /// lambda, no copy" those lines existed only on stdout.
 ///
-/// What it must not do is take the console logger's own output, or every
-/// record would be in the book twice - once as the record and once as the
-/// console writing it out. That is handled by when this is installed rather
-/// than by a check: the logger holds the writer it was given when it was
-/// built, so installing afterwards leaves it writing to the real console
-/// while everything that reaches Console.Out later comes through here.
+/// What it must not do is take the platform's records that a log integration
+/// writes to the console, or every record would be in the log twice - once as
+/// the record and once as the console writing it out. That is handled by which
+/// writer is used rather than by a check: an integration writes to the console
+/// under the tee (<see cref="ProcessConsole"/>), and everything that reaches
+/// Console.Out comes through here.
 ///
 /// Passed through where a platform has the process for itself, that is. Where
 /// several share it the console is their host's, whose log is read by others
@@ -34,12 +34,12 @@ namespace GenHTTP.Lambda.Services.Diagnostics;
 ///
 /// That lock is the one of <c>Console.Out</c>, and the console takes it again
 /// underneath every write to its stream - from this tee's writer and from the
-/// logger's alike. So a print here holds it and then wants the real console's
-/// writer, and the logger must want them in the same order: it takes
-/// <c>Console.Out</c> before writing (see <see cref="LogBookProvider"/>).
-/// Holding the real console's writer first and getting to the stream's lock
-/// second, it waited for a print that was waiting for it, and the process
-/// stopped.
+/// console under it alike. So a print here holds it and then wants the real
+/// console's writer, and whatever writes to the real console must want them in
+/// the same order: it takes <c>Console.Out</c> before writing (see
+/// <see cref="ProcessConsole"/>). Holding the real console's writer first and
+/// getting to the stream's lock second, it waited for a print that was waiting
+/// for it, and the process stopped.
 /// </remarks>
 public sealed class ConsoleTee(TextWriter inner, bool error) : TextWriter
 {
@@ -51,8 +51,8 @@ public sealed class ConsoleTee(TextWriter inner, bool error) : TextWriter
     /// Process wide, which is why it is guarded: there is one console, and
     /// wrapping it twice would file every lambda line twice with it. Nothing
     /// about it is specific to an installation - it reads whose request is
-    /// running and writes into the book that scope was given - so a process
-    /// hosting more than one application still only needs the one.
+    /// running and hands the line to the log that scope was given - so a
+    /// process hosting more than one application still only needs the one.
     /// </remarks>
     public static void Install()
     {
@@ -79,8 +79,9 @@ public sealed class ConsoleTee(TextWriter inner, bool error) : TextWriter
     private static TextWriter? _console;
 
     /// <summary>
-    /// The console itself, whether or not there is a tee over it: what a
-    /// logger writes to, whose records are in the book already.
+    /// The console itself, whether or not there is a tee over it: what a log
+    /// integration writes the platform's records to, which are in the log
+    /// already.
     /// </summary>
     public static TextWriter Underlying
     {

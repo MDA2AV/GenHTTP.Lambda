@@ -4,11 +4,11 @@ using GenHTTP.Lambda.Services.Integrations;
 
 namespace GenHTTP.Lambda.Api.Model;
 
-[Summary("What the installation keeps some of its data in: its database, its files or its secrets.")]
+[Summary("What the installation keeps some of its data in - its database, its files or its secrets - where its log goes, or the agent that builds its apps.")]
 public sealed record IntegrationResponse(
-    [Summary("What it keeps: `database` - the platform's records, its analytics and the lambdas' databases; `files` - the lambdas' workspaces; `secrets` - their API keys and passwords")]
+    [Summary("What it keeps: `database` - the platform's records, its analytics and the lambdas' databases; `files` - the lambdas' workspaces; `secrets` - their API keys and passwords; `log` - what the platform said, how requests were answered and what the lambdas printed; `agent` - nothing, it builds and changes apps")]
     string Kind,
-    [Summary("What it is called: `SQLite`, `PostgreSQL`, `Local`, `Database`")]
+    [Summary("What it is called: `SQLite`, `PostgreSQL`, `Local`, `Database`, `Claude Code runner`")]
     string Name,
     [Summary("The assembly it is in, which names it: what a host references to use it, such as `GenHTTP.Lambda.Integrations.Sqlite`")]
     string Assembly,

@@ -23,7 +23,7 @@ using GenHTTP.Lambda.Execution;
 using GenHTTP.Lambda.Mcp;
 using GenHTTP.Lambda.Server;
 using GenHTTP.Lambda.Services.Hosting;
-using GenHTTP.Lambda.Services.Diagnostics;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Settings;
 using GenHTTP.Lambda.Sources;
 using GenHTTP.Lambda.Integrations;
@@ -31,6 +31,8 @@ using GenHTTP.Lambda.Integrations.Agents;
 using GenHTTP.Lambda.Integrations.ClaudeCode;
 using GenHTTP.Lambda.Integrations.Databases;
 using GenHTTP.Lambda.Integrations.Files;
+using GenHTTP.Lambda.Integrations.Local;
+using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Integrations.Secrets;
 
 using GenHTTP.Modules.Layouting;
@@ -76,11 +78,16 @@ internal sealed class LambdaFixture : IAsyncDisposable
     public LambdaOptions Options { get; }
 
     /// <summary>
-    /// What the server logged, as the panel reads it back.
+    /// The log the platform writes to and its doors read.
     /// </summary>
-    public LogBook Book => Platform.Services.GetRequiredService<LogBook>();
+    public ILogService Log => Platform.Services.GetRequiredService<ILogService>();
 
-    private ILoggerFactory Loggers { get; }
+    /// <summary>
+    /// What the server logged, as the panel reads it back - all of it the log
+    /// still holds, or only what was said about one lambda.
+    /// </summary>
+    public async ValueTask<IReadOnlyList<LogLine>> LogAsync(LogLevel minimum = LogLevel.Trace, string? lambda = null)
+        => (await Log.ReadAsync(new LogQuery(0, minimum, 50_000) { PublicKey = lambda })).Lines;
 
     public IMetaService Meta => Platform.Services.GetRequiredService<IMetaService>();
 
@@ -128,13 +135,12 @@ internal sealed class LambdaFixture : IAsyncDisposable
 
     #region Initialization
 
-    private LambdaFixture(string root, LambdaOptions options, LambdaPlatform platform, TestHost host, ILoggerFactory loggers)
+    private LambdaFixture(string root, LambdaOptions options, LambdaPlatform platform, TestHost host)
     {
         Root = root;
         Options = options;
         Platform = platform;
         Host = host;
-        Loggers = loggers;
     }
 
     /// <summary>
@@ -149,14 +155,22 @@ internal sealed class LambdaFixture : IAsyncDisposable
     /// </param>
     public static Task<LambdaFixture> CreateAsync(Func<LambdaOptions, LambdaOptions>? configure = null, ServerSettings? server = null,
                                                   bool compiled = false)
-        => CreateAsync(Edition.Cloud, configure, server, compiled, null, null, null, null);
+        => CreateAsync(Edition.Cloud, configure, server, compiled, null, null, null, null, null);
 
     /// <summary>
     /// Creates and starts the cloud's composition with the given agent - one
     /// played in the test's own process (<see cref="FakeAgentProvider"/>).
     /// </summary>
     public static Task<LambdaFixture> CreateWithAgentAsync(IIntegrationBuilder<IAgentProvider> agent, Func<LambdaOptions, LambdaOptions>? configure = null)
-        => CreateAsync(Edition.Cloud, configure, null, false, null, null, null, agent);
+        => CreateAsync(Edition.Cloud, configure, null, false, null, null, null, agent, null);
+
+    /// <summary>
+    /// Creates and starts the cloud's composition with the given log - one
+    /// played in the test's own process, such as one that only writes
+    /// (<see cref="WriteOnlyLog"/>).
+    /// </summary>
+    public static Task<LambdaFixture> CreateWithLogAsync(IIntegrationBuilder<ILogProvider> log, Func<LambdaOptions, LambdaOptions>? configure = null)
+        => CreateAsync(Edition.Cloud, configure, null, false, null, null, null, null, log);
 
     /// <summary>
     /// Creates and starts the community edition: put together the way its
@@ -172,12 +186,12 @@ internal sealed class LambdaFixture : IAsyncDisposable
                                                            IIntegrationBuilder<IDatabaseProvider>? database = null,
                                                            IIntegrationBuilder<IFileProvider>? files = null,
                                                            IIntegrationBuilder<ISecretProvider>? secrets = null)
-        => CreateAsync(Edition.Community, configure, null, false, database, files, secrets, null);
+        => CreateAsync(Edition.Community, configure, null, false, database, files, secrets, null, null);
 
     private static async Task<LambdaFixture> CreateAsync(Edition edition, Func<LambdaOptions, LambdaOptions>? configure, ServerSettings? server,
                                                          bool compiled, IIntegrationBuilder<IDatabaseProvider>? database,
                                                          IIntegrationBuilder<IFileProvider>? files, IIntegrationBuilder<ISecretProvider>? secrets,
-                                                         IIntegrationBuilder<IAgentProvider>? agent)
+                                                         IIntegrationBuilder<IAgentProvider>? agent, IIntegrationBuilder<ILogProvider>? log)
     {
         var root = Path.Combine(Path.GetTempPath(), "genhttp-lambda-tests", Guid.NewGuid().ToString("n"));
 
@@ -206,16 +220,12 @@ internal sealed class LambdaFixture : IAsyncDisposable
             }
         }
 
-        var book = new LogBook(options.LogHistory);
-
-        // the book rather than nothing, and nothing else: a test that asks what
-        // the server logged has to have somewhere for it to have been logged,
-        // and a console provider here would print every line of every fixture
-        var loggers = LoggerFactory.Create(builder => builder.AddProvider(new LogBookProvider(book)));
-
+        // the platform's own log without the console: a test that asks what the
+        // server logged reads it back, and the console would print every line
+        // of every fixture
         var building = LambdaPlatform.Create()
                                      .Options(options)
-                                     .Logging(loggers, book);
+                                     .Log(log ?? LocalLog.Create().Lines(options.LogHistory).Console(false));
 
         if (database != null)
         {
@@ -266,7 +276,7 @@ internal sealed class LambdaFixture : IAsyncDisposable
 
         await host.StartAsync();
 
-        return new LambdaFixture(root, options, platform, host, loggers);
+        return new LambdaFixture(root, options, platform, host);
     }
 
     #endregion
@@ -473,8 +483,6 @@ internal sealed class LambdaFixture : IAsyncDisposable
         await Host.DisposeAsync();
 
         await Platform.DisposeAsync();
-
-        Loggers.Dispose();
 
         Cleanup();
 

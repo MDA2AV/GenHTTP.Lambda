@@ -480,6 +480,7 @@ needs is given to its builder, not read from the environment.
 | Integration contracts | `GenHTTP.Lambda.Integrations` | - | - |
 | SQLite (default database) | `GenHTTP.Lambda.Integrations.Sqlite` | `SqliteDatabase.Create()` | `.Database(...)` |
 | Local directories (default files) | `GenHTTP.Lambda.Integrations.Local` | the platform's own | `.Files(...)` |
+| The log in memory and on the console (default log) | `GenHTTP.Lambda.Integrations.Local` | `LocalLog.Create()` | `.Log(...)` |
 | PostgreSQL, community only | `GenHTTP.Lambda.Integrations.PostgreSql` | `PostgreSqlDatabase.Create(connection)` | `.Database(...)` |
 
 - **The folders below `src/` are the roles (owner)**, and the solution's
@@ -1214,19 +1215,40 @@ Read the reference's "How it is put together" before touching services.
 
 ### Integrations
 
-**(owner)** The database, the files, the secrets and the agent are
-integrations that can be exchanged (PostgreSQL, S3, Vault, another agent
-system…) without the rules changing. Observability and logging are not
-integrations, for now.
+**(owner)** The database, the files, the secrets, the log and the agent are
+integrations that can be exchanged (PostgreSQL, S3, Vault, Seq, another agent
+system…) without the rules changing. Observability is not one, for now.
 
 - One of each kind per installation, behind the contracts in
-  `GenHTTP.Lambda.Integrations` (`IDatabaseProvider`, `IFileProvider`,
-  `ISecretProvider`, `IAgentProvider`), which takes nothing of the platform's.
-  A host chooses them on the builder (`.Database(...)`, `.Files(...)`,
-  `.Secrets(...)`, `.Agent(...)`); defaults are SQLite, `LocalFiles`,
-  `DatabaseSecrets` (in Core, since it needs the platform's database) and the
-  Claude Code runner where `LAMBDA_AGENT_URL` names one - none otherwise.
-  **Data is never moved between integrations (owner)**.
+  `GenHTTP.Lambda.Integrations` (`ILogProvider`, `IDatabaseProvider`,
+  `IFileProvider`, `ISecretProvider`, `IAgentProvider`), which takes nothing
+  of the platform's. A host chooses them on the builder (`.Log(...)`,
+  `.Database(...)`, `.Files(...)`, `.Secrets(...)`, `.Agent(...)`); defaults
+  are `LocalLog`, SQLite, `LocalFiles`, `DatabaseSecrets` (in Core, since it
+  needs the platform's database) and the Claude Code runner where
+  `LAMBDA_AGENT_URL` names one - none otherwise. **Data is never moved
+  between integrations (owner)**.
+- **The log is stateless: fired and asked (owner).** The platform keeps
+  nothing of the integration's between two calls - no scope, handle or
+  subscription: it hands over every event whole (`ILogProvider.Write`, fire
+  and forget: returns at once, never waits, never throws) and asks questions
+  (`ReadAsync` from a position the integration chose, `CallersAsync`).
+- **The platform catches, the log integration processes (owner).** Nothing of
+  logging is the platform's but what catches events - its loggers and their
+  filters (`PlatformLogging`, `PlatformLoggerProvider`), the event of every
+  request (`CallerConcern`), the tee and the per-request cap on prints - and
+  writing out what it reads back, so a line reads the same whatever keeps it
+  (`LogService`, `LogLines`). Keeping, folding, the console, a log server:
+  the integration's. Events carry values, never the platform's objects.
+- **A log says what it can (owner)** (`LogCapabilities`: reads back, lists
+  callers, holds in memory). One that only writes - Seq, Graylog - is never
+  asked to read; every door then says where the log went instead of showing
+  nothing (`readable: false`), and an agent is told to call the address
+  instead. Built before every other integration, let go of after them and the
+  loggers. The platform's own is `LocalLog` (`Integrations.Local`), which both
+  hosts use; one replacing it writes the platform's records to the console it
+  is handed (`IntegrationContext.Console`) as well. No log integration of
+  another system ships, nor an untested sample of one, for now **(owner)**.
 - **The agent's contract is faked in the test's process** (`FakeAgentProvider`,
   options no real agent has), so any integration's runs are tested through the
   platform's doors; `FakeAgent` stays the runner's stand-in over HTTP.
@@ -1269,7 +1291,8 @@ integrations, for now.
   in its budget.
 - **The panel's Integrations section (owner)**: terse cards (kind, name,
   assembly, facts) from `Describe` - never a password, key or connection
-  string; the agent's with what it says of itself and where a run sends what.
+  string - the log among them; the agent's with what it says of itself and
+  where a run sends what.
   What the operator decides about the agent and how it was used are the
   **Build agent** section's **(owner)**. The usage report names them, never
   where they are.
@@ -1339,7 +1362,8 @@ taken from every other request. So:
 - **No lock every request takes is held for more than a moment** (the log
   ring's: append under it, readers walk back only to their cursor).
 - **The console's lock comes first**: whatever writes to the real console takes
-  `Console.Out` first (`LogBookProvider`); the other order deadlocked startup.
+  `Console.Out` first (`ProcessConsole`, what a log integration is handed);
+  the other order deadlocked startup.
 - What is read off a version is read once (`VersionFactsCache`).
 
 ### Logging what was done

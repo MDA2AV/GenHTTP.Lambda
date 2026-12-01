@@ -1,7 +1,7 @@
 using GenHTTP.Lambda.Api.Model;
 using GenHTTP.Lambda.Services.Connectivity;
 using GenHTTP.Lambda.Services.Data;
-using GenHTTP.Lambda.Services.Diagnostics;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Meta;
 using GenHTTP.Lambda.Services.Secrets;
 using GenHTTP.Lambda.Services.Settings;
@@ -22,7 +22,7 @@ namespace GenHTTP.Lambda.Api.Infrastructure;
 /// was handed, since the container registers nothing of the API.
 /// </remarks>
 internal sealed class LambdaSummaries(IMetaService meta, IWorkspaceService workspace, ISecretService secrets, IDataService data,
-                                      ITelemetryService telemetry, ILogBook book, ILimitsService limits, IConnectivityService connectivity)
+                                      ITelemetryService telemetry, ILogService log, ILimitsService limits, IConnectivityService connectivity)
 {
 
     #region Functionality
@@ -51,7 +51,7 @@ internal sealed class LambdaSummaries(IMetaService meta, IWorkspaceService works
 
         var product = limits.Get();
 
-        var problems = book.Problems(id, 5);
+        var problems = await log.ProblemsAsync(id, 5);
 
         var measured = live?.Version ?? latest?.Version;
 

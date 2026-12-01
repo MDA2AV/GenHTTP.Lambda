@@ -293,6 +293,10 @@ export interface OwnerLogPage {
   missed: number;
   /** Whether what the lambda prints is kept at all on this installation. */
   capturing: boolean;
+  /** Whether the log can be read here; false where the installation sends it elsewhere, and the lines are always empty. */
+  readable: boolean;
+  /** Whether the log is held in memory: it reaches back minutes to hours, and is empty after a restart. */
+  memory: boolean;
 }
 
 /** The dashboard in one answer. */
@@ -1420,14 +1424,21 @@ export interface LogPage {
   cursor: number;
   /** Lines dropped before this reader reached them. */
   missed: number;
-  capacity: number;
-  written: number;
+  /** How many lines the log holds in memory; absent for a log kept elsewhere. */
+  capacity?: number | null;
+  written?: number | null;
   /** Whether what lambdas print is being kept at all. */
   capturing: boolean;
   /** Whether caller addresses are being recorded. */
   addresses: boolean;
   /** Absent when the run before this one stopped the way it meant to. */
   previous?: PreviousRun;
+  /** Whether the log can be read here; false where it is sent elsewhere, and the lines are always empty. */
+  readable: boolean;
+  /** Whether the log lists its callers. */
+  callers: boolean;
+  /** What keeps the log: the name of the log integration. */
+  integration?: string | null;
 }
 
 export interface AdminListing {
@@ -1943,8 +1954,8 @@ export interface UsageReportStatus {
 
 /** What the installation keeps some of its data in: its database, its files or its secrets. */
 export interface Integration {
-  /** What it is: what keeps the database, the lambdas' files or their secrets, or the agent that builds apps. */
-  kind: 'database' | 'files' | 'secrets' | 'agent';
+  /** What it is: what keeps the database, the lambdas' files or their secrets, where the log goes, or the agent that builds apps. */
+  kind: 'database' | 'files' | 'secrets' | 'log' | 'agent';
   /** What it is called, such as SQLite or PostgreSQL. */
   name: string;
   /** The assembly it is in, which names it - what a host references to use it. */
