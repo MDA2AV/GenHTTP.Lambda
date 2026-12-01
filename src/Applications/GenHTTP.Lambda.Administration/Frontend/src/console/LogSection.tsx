@@ -366,9 +366,10 @@ export function LogSection({ access }: { access: Access }) {
     return (
       <Section title="Log" hint="What the server says, how requests are answered and what the lambdas print - sent elsewhere.">
         <div className="space-y-4">
-          <Notice tone="info" title={`This installation sends its log to ${keeper ?? 'another system'}`} to="/admin/integrations" action="Where it goes">
-            Every request, everything the server says and everything the lambdas print go there, and the panel cannot read them back:
-            read the log where it is kept. Owners and their agents are told the same - the editor shows them no log either.
+          <Notice tone="info" title="This installation's log is kept elsewhere" to="/admin/integrations" action="Where it goes">
+            {keeper ? <>Its log integration, <strong className="font-medium">{keeper}</strong>, takes</> : 'Its log integration takes'} every request, everything the
+            server says and everything the lambdas print, and cannot hand them back here: read the log where it is kept. Owners and their
+            agents are told the same - the editor shows them no log either.
           </Notice>
 
           {previous !== null && <PreviousRunNotice previous={previous} kept={false} />}
