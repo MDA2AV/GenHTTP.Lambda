@@ -2,6 +2,7 @@ using GenHTTP.Api.Content;
 
 using GenHTTP.Lambda.Infrastructure;
 using GenHTTP.Lambda.Services.Agents;
+using GenHTTP.Lambda.Services.Logging;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -33,7 +34,7 @@ public sealed class McpServerBuilder(LambdaPlatform platform) : IHandlerBuilder<
         var tools = ActivatorUtilities.CreateInstance<McpTools>(platform.Services);
 
         // a call of a run of the agent is the run's: found before the module reads the body
-        return Concerns.Chain([.. _concerns, ServiceConcern.Of<AgentCallerConcern>(platform.Services)], McpEndpoint.Create(platform.Options, tools).Build());
+        return Concerns.Chain([.. _concerns, ServiceConcern.Of<AgentCallerConcern>(platform.Services)], McpEndpoint.Create(platform.Options, tools, platform.Services.GetRequiredService<ILogService>().Capabilities.Reads).Build());
     }
 
     #endregion

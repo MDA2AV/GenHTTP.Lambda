@@ -63,8 +63,8 @@ public sealed class LogIntegrationTests
 
         var started = events.OfType<LogOutput>().Single(o => o.Text == "printed as it starts");
 
-        Assert.AreEqual("talkative", started.Lambda?.PublicKey, "a deployment is not a request, and carries the mark itself");
-        Assert.IsNull(started.Caller);
+        Assert.AreEqual("talkative", started.Lambda?.PublicKey, "a deployment is not a request to the lambda, and carries the mark itself");
+        Assert.IsNull(started.Caller?.Domain, "and was asked for at the platform, not at the lambda's host");
 
         var deployed = events.OfType<LogRecord>().Last(r => r.Message.StartsWith("Deployed lambda talkative", StringComparison.Ordinal));
 
@@ -254,12 +254,12 @@ public sealed class LogIntegrationTests
             ["change"] = "Says done."
         }, "/mcp");
 
-        var next = OperatorCalls.TextOf(saved);
+        var next = saved["structuredContent"]!["next"]!.GetValue<string>();
 
         Assert.DoesNotContain("then read_logs", next, "an agent is not sent to a log it cannot read");
         Assert.Contains("cannot be read here", next);
 
-        var read = JsonNode.Parse(OperatorCalls.TextOf(await fixture.ToolAsync("read_logs", new JsonObject { ["privateKey"] = lambda.PrivateKey }, "/mcp")))!;
+        var read = (await fixture.ToolAsync("read_logs", new JsonObject { ["privateKey"] = lambda.PrivateKey }, "/mcp"))["structuredContent"]!;
 
         Assert.IsFalse(read["readable"]!.GetValue<bool>());
         Assert.IsEmpty(read["lines"]!.AsArray());
@@ -272,13 +272,13 @@ public sealed class LogIntegrationTests
     {
         await using var fixture = await LambdaFixture.CreateWithLogAsync(WriteOnlyLog.Create(), LambdaFixture.WithPanel);
 
-        var read = JsonNode.Parse(OperatorCalls.TextOf(await fixture.AnswerAsync("read_logs")))!;
+        var read = await fixture.AnswerAsync("read_logs");
 
         Assert.IsFalse(read["readable"]!.GetValue<bool>());
         Assert.AreEqual("Elsewhere", read["keptBy"]!.GetValue<string>());
         Assert.IsEmpty(read["lines"]!.AsArray());
 
-        var callers = JsonNode.Parse(OperatorCalls.TextOf(await fixture.AnswerAsync("list_callers")))!;
+        var callers = await fixture.AnswerAsync("list_callers");
 
         Assert.IsFalse(callers["listed"]!.GetValue<bool>());
     }

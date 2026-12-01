@@ -465,7 +465,7 @@ needs is given to its builder, not read from the environment.
 
 | Component | Project | Builder | Mounted at |
 |---|---|---|---|
-| Services, database, jobs, log book | `GenHTTP.Lambda.Core` | `LambdaPlatform.Create().Options(...)` | - |
+| Services, database, jobs, what is logged | `GenHTTP.Lambda.Core` | `LambdaPlatform.Create().Options(...)` | - |
 | REST API | `GenHTTP.Lambda.Api` | `RestApi.Create(platform)` | `/api` |
 | MCP endpoint | `GenHTTP.Lambda.Mcp` | `McpServer.Create(platform)` | `/mcp` |
 | Operator's MCP endpoint | `GenHTTP.Lambda.Mcp` | `OperatorMcp.Create(platform)` | `/admin/mcp`, a concern in front of the panel |

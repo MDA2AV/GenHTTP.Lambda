@@ -11,6 +11,7 @@ using GenHTTP.Lambda.Integrations.Secrets;
 using GenHTTP.Lambda.Services.Deployment.Compilation;
 using GenHTTP.Lambda.Services.Deployment.Model;
 using GenHTTP.Lambda.Services.Hosting;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Secrets;
 using GenHTTP.Lambda.Services.Settings;
 using GenHTTP.Lambda.Services.SharedFiles;
@@ -52,7 +53,7 @@ namespace GenHTTP.Lambda.Services.Guide;
 /// </para>
 /// </remarks>
 internal sealed class GuideDocument(LambdaOptions options, ILimitsService tiers, ILambdaAddresses addresses, IDatabaseProvider database, IFileProvider files,
-                                    ISecretProvider secrets, IAgentProvider? agent = null)
+                                    ISecretProvider secrets, ILogService log, IAgentProvider? agent = null)
 {
     /// <summary>
     /// A file to read the headings with: the section of them is one of the
@@ -160,7 +161,7 @@ internal sealed class GuideDocument(LambdaOptions options, ILimitsService tiers,
 
             New lambda: create_lambda, write_code with deploy: true, docs/ and tests/ in the same save, fix with change_code and deploy: true. No feature needed.
 
-            Existing lambda: read_lambda, documentation first; create_feature or continue one; change it with feature and deploy: true; read_logs with feature; run its tests against the previewUrl; update docs/ and tests/; merge_feature with deploy: true - or hand the user the previewUrl to look first.
+            Existing lambda: read_lambda, documentation first; create_feature or continue one; change it with feature and deploy: true; {{(log.Capabilities.Reads ? "read_logs with feature; " : "")}}run its tests against the previewUrl; update docs/ and tests/; merge_feature with deploy: true - or hand the user the previewUrl to look first.
 
             Only a feature based on the newest version merges. When read_lambda with feature lists newerVersions, make their changes in the feature yourself, then move its base with update_feature. Nothing merges or rebases for you, and nothing checks that the changes are in. A merge drops the feature's copy of the data: changed code must still read the lambda's.
 
