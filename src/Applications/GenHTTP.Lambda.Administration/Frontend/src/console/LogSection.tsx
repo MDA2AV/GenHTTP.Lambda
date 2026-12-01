@@ -802,7 +802,7 @@ function PreviousRunNotice({ previous, kept, className = '' }: { previous: Previ
       )}
       {kept && (
         <p className="mt-1 text-xs text-slate-500">
-          Nothing below this point is from that run — the log is held in memory. The container’s stdout has what the server said.
+          None of the lines below are from that run — the log is held in memory. The container’s stdout has what the server said.
         </p>
       )}
     </div>

@@ -199,6 +199,8 @@ public sealed class MonitoringOperatorTools(ITelemetryService telemetry, IMetaSe
             cursor = read.Cursor,
             missed = read.Missed,
             capacity = capabilities.Holds,
+            // positions count the lines one by one in a log held in memory
+            written = capabilities.Holds != null ? read.Cursor : (long?)null,
             capturesLambdaOutput = options.CaptureLambdaOutput,
             keepsAddresses = options.LogClientAddress,
             // a clean stop is not worth saying anything about; one that was

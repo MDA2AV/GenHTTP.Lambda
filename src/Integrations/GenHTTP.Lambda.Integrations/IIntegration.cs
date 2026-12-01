@@ -1,8 +1,8 @@
 namespace GenHTTP.Lambda.Integrations;
 
 /// <summary>
-/// A piece of infrastructure the platform keeps something in: the database,
-/// the files, the secrets.
+/// A piece of infrastructure the platform keeps something in or hands
+/// something to: the database, the files, the secrets, the log, the agent.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -51,8 +51,9 @@ public interface IIntegration : IAsyncDisposable
     /// request.
     /// </summary>
     /// <remarks>
-    /// Awaited once, in the order the integrations are built - the database,
-    /// the files, the secrets - before the platform's records are migrated.
+    /// Awaited once, in the order the integrations are built - the log, the
+    /// database, the files, the secrets, the agent - before the platform's
+    /// records are migrated.
     /// One with nothing to prepare returns a completed task.
     /// </remarks>
     ValueTask PrepareAsync(CancellationToken cancellation = default);

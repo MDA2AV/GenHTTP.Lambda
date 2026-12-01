@@ -182,7 +182,7 @@ public sealed class InstallationOperatorTools(IMetaService meta, ICensusService 
     #region What it runs on
 
     [Tool("list_integrations", Title = "List what the data is kept in", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Summary("What the installation keeps its data in - the database, the files and the secrets, in that order - each with its name, its assembly and what it says of itself. Never a password, key or connection string.")]
+    [Summary("What the installation keeps its data in - the database, the files and the secrets - where its log goes and which agent builds apps, in that order, each with its name, its assembly and what it says of itself. Never a password, key or connection string.")]
     public ValueTask<object> ListIntegrations()
         => Refusing.Async(() =>
         {

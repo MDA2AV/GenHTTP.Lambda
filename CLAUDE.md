@@ -1240,15 +1240,16 @@ system…) without the rules changing. Observability is not one, for now.
   writing out what it reads back, so a line reads the same whatever keeps it
   (`LogService`, `LogLines`). Keeping, folding, the console, a log server:
   the integration's. Events carry values, never the platform's objects.
-- **A log says what it can (owner)** (`LogCapabilities`: reads back, lists
-  callers, holds in memory). One that only writes - Seq, Graylog - is never
-  asked to read; every door then says where the log went instead of showing
-  nothing (`readable: false`), and an agent is told to call the address
-  instead. Built before every other integration, let go of after them and the
-  loggers. The platform's own is `LocalLog` (`Integrations.Local`), which both
+- **A log declares what it can (owner)** (`LogCapabilities`: reads back, lists
+  callers, how many lines it holds in memory). One that only writes - Seq,
+  Graylog - is never asked to read; every door then says where the log went
+  instead of showing nothing (`readable: false`), and an agent is told to
+  call the address instead. It is built before every other integration and
+  let go of after them and the loggers, so it hears why a platform could not
+  start. The platform's own is `LocalLog` (`Integrations.Local`), which both
   hosts use; one replacing it writes the platform's records to the console it
-  is handed (`IntegrationContext.Console`) as well. No log integration of
-  another system ships, nor an untested sample of one, for now **(owner)**.
+  is handed (`IntegrationContext.Console`) as well. **No log integration of
+  another system ships for now (owner).**
 - **The agent's contract is faked in the test's process** (`FakeAgentProvider`,
   options no real agent has), so any integration's runs are tested through the
   platform's doors; `FakeAgent` stays the runner's stand-in over HTTP.
@@ -1525,6 +1526,10 @@ the feature.** The places, each touched where it applies:
    (`GenHTTP.Lambda.Mcp`), `AGENTS.md` of every lambda's repository
    (`Resources/Export/Agents.md.txt`), and the build agent's briefs.
 4. The API description (Scalar at `/api/v1/scalar/`).
+
+**No sample in the documentation that was not fully tested (owner)**: a
+listing people copy runs as shown, against the release the page describes,
+or it is left out and the contract described instead.
 
 `README.md` is **short and leads to the documentation (owner)**: what GenHTTP
 Lambda is, the teaser picture, the entry points, a two-command quick start, why
