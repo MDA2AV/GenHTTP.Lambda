@@ -2,14 +2,18 @@ import type { EditorMessages } from '../en';
 
 export const logs: EditorMessages['logs'] = {
   readFailed: 'De logs konden niet worden gelezen.',
-  hint: (capturing) =>
+  hint: (capturing, memory) =>
     'Requests, output van de lambda en wat er misging, live.' +
     (capturing ? '' : " Deze installatie bewaart de output van lambda's niet, dus je ziet alleen requests en fouten.") +
-    " De logs staan in het geheugen, dat alle lambda's hier delen. Ze gaan dus minuten tot uren terug, en zijn leeg na een herstart. Adressen van bezoekers worden niet getoond.",
-  featureHint: (capturing) =>
+    (memory ? " De logs staan in het geheugen, dat alle lambda's hier delen. Ze gaan dus minuten tot uren terug, en zijn leeg na een herstart." : '') +
+    ' Adressen van bezoekers worden niet getoond.',
+  featureHint: (capturing, memory) =>
     'Requests, output en fouten van de voorvertoning van dit concept, live.' +
     (capturing ? '' : " Deze installatie bewaart de output van lambda's niet, dus je ziet alleen requests en fouten.") +
-    ' Ze staan los van de logs van de lambda zelf, die de voorvertoning nooit tonen. De logs staan in het geheugen, dus ze gaan minuten tot uren terug.',
+    ' Ze staan los van de logs van de lambda zelf, die de voorvertoning nooit tonen.' +
+    (memory ? ' De logs staan in het geheugen, dus ze gaan minuten tot uren terug.' : ''),
+  elsewhere:
+    'Deze installatie stuurt de log naar een eigen logsysteem, dus je kunt hem hier niet lezen: wie de installatie beheert, leest hem daar. Open je app om te zien of hij werkt, en vraag het aan hen als er iets misgaat.',
   nothingPreview: 'Nog niets. Open de voorvertoning van het concept, dan verschijnen de requests hier.',
   search: 'Zoeken',
   searchLabel: 'Zoeken in de logs',

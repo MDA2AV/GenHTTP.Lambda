@@ -4181,15 +4181,19 @@ with every request rather than held in memory; browsers keep what they were
 given by a versioned address. Uploading, replacing and deleting are logged with
 the name and the size.
 
-`/logs` is the tail of this run, live. It holds everything the server logged
-and everything a lambda printed while it was serving a request - the two are
+### Reading the log
+
+The panel's **Log** reads `/logs`, the tail of the log, live - where the log
+integration can be read back (see [The log](#the-log)); the platform's own
+holds the newest lines of this run. It holds every request, everything the
+server logged and everything a lambda printed while it was serving one - the two are
 told apart because the console is shared but the attribution is not: the
 concern that serves a lambda marks the request, the mark travels with it
 through every await into the code of the user, and the writer over the console
 reads it back to decide whose line it is. Constructing a lambda is marked the
 same way, so a print at the top of a snippet is filed under it as well.
 
-Identical lines are folded before they are ever written: the same request from
+The platform's own log folds identical lines before it keeps them: the same request from
 the same caller answered the same way is counted rather than repeated, and one
 line every `LAMBDA_LOG_REPEAT_WINDOW_SECONDS` says how many there were. What
 the window bounds is how stale a count may be, not how many are folded into

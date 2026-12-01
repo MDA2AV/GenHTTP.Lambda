@@ -100,7 +100,7 @@ internal sealed class LocalLogProvider(LogRing ring, TextWriter? console) : ILog
     public IntegrationInfo Describe() => new(IntegrationKind.Log, "Local",
                                              [
                                                  new IntegrationDetail("Kept", $"the newest {ring.Capacity:N0} lines, in memory, until the server restarts"),
-                                                 new IntegrationDetail("Text", $"up to {ring.Budget * 2 / 1024 / 1024:N0} MB"),
+                                                 new IntegrationDetail("Memory", $"up to {Math.Max(1, ring.Budget * 2 / 1024 / 1024):N0} MB of text"),
                                                  new IntegrationDetail("Repeats", ring.Fold > TimeSpan.Zero
                                                                                       ? $"identical lines within {ring.Fold.TotalSeconds:N0} s kept as one, counted"
                                                                                       : "every line kept"),
