@@ -72,7 +72,7 @@ const GROUPS: { id: string; label: string | null; sections: { id: SectionId; lab
     { id: 'agent', label: 'Build agent', note: 'Whether it builds and changes apps here, on what, and how it was used' },
     { id: 'settings', label: 'Settings', note: 'What the platform does by itself, switched without a restart' },
     { id: 'limits', label: 'Limits', note: 'What a lambda may have in its tier, and for every lambda' },
-    { id: 'integrations', label: 'Integrations', note: 'What keeps the database, the files and the secrets, and which agent builds apps' },
+    { id: 'integrations', label: 'Integrations', note: 'What keeps the database, the files and the secrets, where the log goes, and which agent builds apps' },
     { id: 'quiet', label: 'Quiet hours', note: 'When the installation is usually quiet, by the hour of a typical day' },
     { id: 'usage', label: 'Usage report', note: 'What the installation reports about itself once a day' },
   ] },

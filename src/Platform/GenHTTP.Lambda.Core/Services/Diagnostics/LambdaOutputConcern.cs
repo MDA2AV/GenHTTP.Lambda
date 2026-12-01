@@ -2,6 +2,8 @@ using GenHTTP.Api.Content;
 using GenHTTP.Api.Protocol;
 
 using GenHTTP.Lambda.Configuration;
+using GenHTTP.Lambda.Integrations.Logging;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Protection;
 
 using GenHTTP.Modules.DependencyInjection;
@@ -19,7 +21,7 @@ namespace GenHTTP.Lambda.Services.Diagnostics;
 /// than with the thread: work the lambda starts and awaits stays attributed to
 /// it however many thread pool hops it takes.
 /// </remarks>
-public sealed class LambdaOutputConcern(LogBook book, LambdaOptions options) : IDependentConcern
+public sealed class LambdaOutputConcern(ILogService log, LambdaOptions options) : IDependentConcern
 {
 
     public async ValueTask<IResponse?> HandleAsync(IHandler content, IRequest request)
@@ -31,7 +33,7 @@ public sealed class LambdaOutputConcern(LogBook book, LambdaOptions options) : I
             return await content.HandleAsync(request);
         }
 
-        using (LambdaOutput.Enter(new OutputScope(lambda.PublicKey, book, options.MaxOutputLines, lambda.Id, lambda.Feature?.Id)))
+        using (LambdaOutput.Enter(new OutputScope(log, options.MaxOutputLines, new LogLambda(lambda.Id, lambda.PublicKey, lambda.Feature?.Id))))
         {
             return await content.HandleAsync(request);
         }

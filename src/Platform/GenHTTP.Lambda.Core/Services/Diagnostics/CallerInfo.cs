@@ -2,6 +2,8 @@ using System.Net;
 
 using GenHTTP.Api.Protocol;
 
+using GenHTTP.Lambda.Integrations.Logging;
+
 namespace GenHTTP.Lambda.Services.Diagnostics;
 
 /// <summary>
@@ -22,15 +24,22 @@ public sealed record CallerInfo(string? Client, string? Agent, string Method, st
 {
 
     /// <summary>
-    /// Reads them off a request, sharing the repeated ones.
+    /// Who this is, as every event of the request names them - made once, and
+    /// shared by all of them.
     /// </summary>
+    public LogCaller Log { get; } = new(Client, Agent, Country, Place, Domain);
+
+    /// <summary>
+    /// Reads them off a request.
+    /// </summary>
+
     /// <remarks>
     /// A forwarded address is recorded as what was claimed and what it arrived
     /// from, both, because the header is written by the sender: taking it at
     /// face value would let anyone put any address in this log, and ignoring
     /// it would name the proxy on every line of a proxied installation.
     /// </remarks>
-    public static CallerInfo From(IRequest request, StringPool pool, bool addresses, GeoTable? geo = null, GeoPlaces? places = null,
+    public static CallerInfo From(IRequest request, bool addresses, GeoTable? geo = null, GeoPlaces? places = null,
                                   string? domain = null)
     {
         var peer = Format(request.Client.Address);
@@ -44,19 +53,17 @@ public sealed record CallerInfo(string? Client, string? Agent, string Method, st
         var client = addresses ? address : null;
 
         return new CallerInfo(
-            pool.Share(client),
-            pool.Share(Trim(request.Header.Headers.GetEntry("User-Agent"), 200)),
+            client,
+            Trim(request.Header.Headers.GetEntry("User-Agent"), 200),
             request.Header.Method.ToString(),
             request.Header.Path.ToString(),
             // looked up once here rather than per line, and the codes are
             // already shared by the table that produced them
             geo?.CountryOf(address),
-            // a town and a network, where a database has one. Pooled: a busy
-            // server sees the same few hundred callers over and over
-            pool.Share(Empty(places?.Find(client)?.Describe())),
-            // a host of a lambda, read off every request it serves and
-            // shared, since its lines repeat it
-            pool.Share(domain),
+            // a town and a network, where a database has one
+            Empty(places?.Find(client)?.Describe()),
+            // a host of a lambda, read off every request it serves
+            domain,
             addresses ? request.Client.Address : null
         );
     }

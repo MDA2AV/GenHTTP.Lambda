@@ -2,17 +2,23 @@ using System.Net;
 
 using GenHTTP.Lambda.Api.Model;
 using GenHTTP.Lambda.Configuration;
+using GenHTTP.Lambda.Integrations;
+using GenHTTP.Lambda.Integrations.Local;
+using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Services.Diagnostics;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Tests.Infrastructure;
 
 using GenHTTP.Testing;
 
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace GenHTTP.Lambda.Tests.Diagnostics;
 
 /// <summary>
-/// What the server and the lambdas on it said, and who is allowed to read it.
+/// What the server and the lambdas on it said, how it reaches the log, and who
+/// is allowed to read it.
 /// </summary>
 [TestClass]
 public sealed class LogTests
@@ -20,200 +26,6 @@ public sealed class LogTests
     private const string Token = "a-token-nobody-would-guess";
 
     private static Func<LambdaOptions, LambdaOptions> WithPanel => o => o with { AdminToken = Token };
-
-    #region The ring
-
-    [TestMethod]
-    public void TheOldestLineIsDroppedRatherThanGrowing()
-    {
-        var book = new LogBook(100);
-
-        for (var i = 0; i < 250; i++)
-        {
-            book.Append("info", "test", null, $"line {i}");
-        }
-
-        var (lines, cursor, _) = book.Read(0, null, LogLevel.Information, 5000);
-
-        Assert.AreEqual(100, lines.Count, "it holds what it was told to hold and no more");
-        Assert.AreEqual(250, cursor);
-        Assert.AreEqual("line 150", lines[0].Text);
-        Assert.AreEqual("line 249", lines[^1].Text);
-    }
-
-    [TestMethod]
-    public void AReaderIsGivenOnlyWhatItHasNotSeen()
-    {
-        var book = new LogBook(100);
-
-        book.Append("info", "test", null, "first");
-
-        var (first, cursor, _) = book.Read(0, null, LogLevel.Information, 5000);
-
-        Assert.AreEqual(1, first.Count);
-
-        book.Append("info", "test", null, "second");
-
-        var (second, _, missed) = book.Read(cursor, null, LogLevel.Information, 5000);
-
-        Assert.AreEqual(1, second.Count);
-        Assert.AreEqual("second", second[0].Text);
-        Assert.AreEqual(0, missed);
-    }
-
-    [TestMethod]
-    public void AReaderThatFellBehindIsToldSoRatherThanQuietlyMissingLines()
-    {
-        var book = new LogBook(100);
-
-        book.Append("info", "test", null, "the one it saw");
-
-        // away long enough for the ring to turn over completely
-        for (var i = 0; i < 250; i++)
-        {
-            book.Append("info", "test", null, $"while it was away {i}");
-        }
-
-        var (lines, _, missed) = book.Read(1, null, LogLevel.Information, 5000);
-
-        Assert.AreEqual(100, lines.Count);
-        Assert.AreEqual(150, missed, "and the count of what it will never see is part of the answer");
-    }
-
-    [TestMethod]
-    public void LongLinesCostTheRingMoreThanTheirPlaceInIt()
-    {
-        var book = new LogBook(4000);
-
-        // every line as long as one may be, which is the shape a lambda in a
-        // throw loop leaves behind
-        for (var i = 0; i < 4000; i++)
-        {
-            book.Append("error", "stderr", "noisy", new string('x', LogBook.MaxText), new string('y', 4000));
-        }
-
-        var (lines, _, _) = book.Read(0, null, LogLevel.Information, 5000);
-
-        Assert.IsTrue(lines.Count < 400,
-                      $"the ring is bounded in memory and not only in lines, but it held {lines.Count}");
-
-        Assert.IsTrue(lines.Count > 0, "and it still holds the newest of them");
-    }
-
-    [TestMethod]
-    public void ADeepRingIsAllowedAndStillBoundedInMemory()
-    {
-        // a million is what the ceiling allows; the byte budget is what
-        // decides whether a million of these particular lines actually fit
-        var book = new LogBook(1_000_000, megabytes: 8);
-
-        Assert.AreEqual(1_000_000, book.Capacity);
-        Assert.AreEqual(8L * 1024 * 1024 / 2, book.Budget, "counted in chars, which are two bytes each");
-
-        for (var i = 0; i < 50_000; i++)
-        {
-            book.Append("info", "Requests", null, new string('x', 500));
-        }
-
-        var (lines, _, _) = book.Read(0, null, LogLevel.Information, 50_000);
-
-        Assert.IsTrue(lines.Count < 10_000,
-                      $"eight megabytes of five hundred character lines is about eight thousand, not {lines.Count}");
-    }
-
-    [TestMethod]
-    public void OneCallerCanBeReadWithoutTheRest()
-    {
-        var book = new LogBook(100);
-
-        book.Append("info", "Requests", null, "from the first", null, "203.0.113.7");
-        book.Append("info", "Requests", null, "from the second", null, "198.51.100.4");
-        book.Append("info", "Requests", null, "from behind a proxy", null, "203.0.113.7 via 104.23.221.210");
-
-        var (mine, _, _) = book.Read(0, null, LogLevel.Information, 5000, "203.0.113.7");
-
-        Assert.AreEqual(2, mine.Count, "the claim and the hop are both searchable");
-
-        var (hop, _, _) = book.Read(0, null, LogLevel.Information, 5000, "104.23.221.210");
-
-        Assert.AreEqual(1, hop.Count);
-    }
-
-    [TestMethod]
-    public void RepeatedCallersAreSharedRatherThanCopied()
-    {
-        var pool = new StringPool();
-
-        var first = pool.Share("203.0.113.7");
-        var second = pool.Share(string.Concat("203.0.", "113.7"));
-
-        Assert.AreSame(first, second, "a million lines from one caller is one string, not a million");
-        Assert.AreEqual(1, pool.Count);
-        Assert.IsNull(pool.Share(null));
-    }
-
-    [TestMethod]
-    public void ThePoolStopsRatherThanGrowingWithoutBound()
-    {
-        var pool = new StringPool(most: 4);
-
-        for (var i = 0; i < 50; i++)
-        {
-            pool.Share($"198.51.100.{i}");
-        }
-
-        Assert.AreEqual(4, pool.Count, "past the bound it hands back what it was given and holds nothing");
-    }
-
-    [TestMethod]
-    public void ArrivingIsNotFallingBehind()
-    {
-        var book = new LogBook(1000);
-
-        for (var i = 0; i < 400; i++)
-        {
-            book.Append("info", "test", null, $"line {i}");
-        }
-
-        var (lines, _, missed) = book.Read(0, null, LogLevel.Information, 50);
-
-        Assert.AreEqual(50, lines.Count, "a reader with no cursor is asking for the tail");
-        Assert.AreEqual(0, missed, "and has not missed the rest, it never asked for it");
-
-        var (_, _, behind) = book.Read(1, null, LogLevel.Information, 50);
-
-        Assert.IsTrue(behind > 0, "one that did have a cursor is told what it will not be shown");
-    }
-
-    [TestMethod]
-    public void OneLambdaCanBeReadWithoutTheRest()
-    {
-        var book = new LogBook(100);
-
-        book.Append("info", "stdout", "alpha", "from alpha");
-        book.Append("info", "stdout", "beta", "from beta");
-        book.Append("info", "Server", null, "from the server");
-
-        var (lines, _, _) = book.Read(0, "alpha", LogLevel.Information, 5000);
-
-        Assert.AreEqual(1, lines.Count);
-        Assert.AreEqual("from alpha", lines[0].Text);
-    }
-
-    [TestMethod]
-    public void ALineIsCutRatherThanKeptWhole()
-    {
-        var book = new LogBook(100);
-
-        book.Append("info", "stdout", "noisy", new string('x', LogBook.MaxText * 4));
-
-        var (lines, _, _) = book.Read(0, null, LogLevel.Information, 5000);
-
-        Assert.IsTrue(lines[0].Text.Length < LogBook.MaxText + 16,
-                      "a lambda printing a whole response body cannot push the rest of the ring out with it");
-    }
-
-    #endregion
 
     #region What a lambda prints
 
@@ -237,9 +49,7 @@ public sealed class LogTests
 
         Assert.AreEqual(HttpStatusCode.OK, called.StatusCode);
 
-        var book = fixture.Book;
-
-        var (lines, _, _) = book.Read(0, "talkative", LogLevel.Information, 5000);
+        var lines = await fixture.LogAsync(LogLevel.Information, "talkative");
 
         Assert.IsTrue(lines.Any(l => l.Text == "a line from inside the lambda" && l.Source == "stdout"),
                       $"instead: {string.Join(" | ", lines.Select(l => $"{l.Source}:{l.Text}"))}");
@@ -265,9 +75,7 @@ public sealed class LogTests
         using var first = await fixture.GetAsync($"http://{loud.PublicKey}.localhost/");
         using var second = await fixture.GetAsync($"http://{quiet.PublicKey}.localhost/");
 
-        var book = fixture.Book;
-
-        var (mine, _, _) = book.Read(0, "quiet", LogLevel.Information, 5000);
+        var mine = await fixture.LogAsync(LogLevel.Information, "quiet");
 
         Assert.IsFalse(mine.Any(l => l.Text == "mine"), "the console is shared; the attribution is not");
     }
@@ -285,7 +93,7 @@ public sealed class LogTests
             return Inline.Create().Get(() => "done");
             """);
 
-        var (lines, _, _) = fixture.Book.Read(0, "starting", LogLevel.Information, 5000);
+        var lines = await fixture.LogAsync(LogLevel.Information, "starting");
 
         Assert.IsTrue(lines.Any(l => l.Text == "this runs once, when the lambda is built"),
                       "a deployment is not a request, so it carries the mark itself");
@@ -308,9 +116,7 @@ public sealed class LogTests
 
         Assert.AreEqual(HttpStatusCode.InternalServerError, called.StatusCode);
 
-        var book = fixture.Book;
-
-        var (lines, _, _) = book.Read(0, "broken", LogLevel.Warning, 5000);
+        var lines = await fixture.LogAsync(LogLevel.Warning, "broken");
 
         var failure = lines.FirstOrDefault(l => l.Text.Contains("the lambda is broken"));
 
@@ -332,9 +138,7 @@ public sealed class LogTests
 
         using var called = await fixture.GetAsync($"http://{lambda.PublicKey}.localhost/");
 
-        var book = fixture.Book;
-
-        var (lines, _, _) = book.Read(0, "unwatched", LogLevel.Information, 5000);
+        var lines = await fixture.LogAsync(LogLevel.Information, "unwatched");
 
         Assert.IsFalse(lines.Any(l => l.Text == "nobody is writing this down"));
 
@@ -349,20 +153,20 @@ public sealed class LogTests
     #endregion
 
     [TestMethod]
-    public void WhatTheEngineItselfPrintsIsKept()
+    public async Task WhatTheEngineItselfPrintsIsKept()
     {
-        var book = new LogBook(1000);
+        var log = Log();
 
         // the test's own, so a test beside it capturing as well cannot take
         // these lines away from it
-        using var capture = new ConsoleCapture(book);
+        using var capture = new ConsoleCapture(log);
 
         // the shape the ioxide engine writes: straight to the console, no
         // logger, no lambda being served
         Console.WriteLine("[r0] listening on 0.0.0.0:80,443 (incremental=False)");
         Console.WriteLine("[r1] connection handler faulted: FlushAsync already in progress.");
 
-        var (lines, _, _) = book.Read(0, null, LogLevel.Information, 5000);
+        var lines = await ReadAsync(log);
 
         Assert.IsTrue(lines.Any(l => l.Text.Contains("[r0] listening")), "a reactor coming up");
         Assert.IsTrue(lines.Any(l => l.Text.Contains("[r1] connection handler faulted")),
@@ -373,21 +177,21 @@ public sealed class LogTests
     }
 
     [TestMethod]
-    public void ARecordIsKeptOnceRatherThanAlsoAsConsoleOutput()
+    public async Task ARecordIsKeptOnceRatherThanAlsoAsConsoleOutput()
     {
-        var book = new LogBook(1000);
+        // the platform's own log, writing its records to the console the
+        // platform hands it, which is the one under the tee
+        var log = Log(new ProcessConsole());
 
-        using var capture = new ConsoleCapture(book);
+        using var capture = new ConsoleCapture(log);
 
-        // the console the provider writes to is taken before the tee, so its
-        // line goes to the console and not back through the tee
-        using var loggers = LoggerFactory.Create(b => b.AddProvider(new LogBookProvider(book, TextWriter.Null)));
+        using var loggers = PlatformLogging.CreateLoggers(new LambdaOptions(), log);
 
         loggers.CreateLogger("Probe").LogInformation("said once");
 
-        var (lines, _, _) = book.Read(0, null, LogLevel.Information, 5000);
+        var lines = await ReadAsync(log);
 
-        Assert.AreEqual(1, lines.Count(l => l.Text == "said once"));
+        Assert.AreEqual(1, lines.Count(l => l.Text == "said once"), "as the record, and not again as what the process printed");
     }
 
     /// <summary>
@@ -395,22 +199,22 @@ public sealed class LogTests
     /// as the second one of a process is.
     /// </summary>
     [TestMethod]
-    public void ARecordWrittenWhileALambdaIsServedIsKeptOnce()
+    public async Task ARecordWrittenWhileALambdaIsServedIsKeptOnce()
     {
-        var book = new LogBook(1000);
+        var log = Log(new ProcessConsole());
 
-        using var capture = new ConsoleCapture(book);
+        using var capture = new ConsoleCapture(log);
 
-        using var loggers = PlatformLogging.CreateLoggers(new LambdaOptions(), book);
+        using var loggers = PlatformLogging.CreateLoggers(new LambdaOptions(), log);
 
-        using (LambdaOutput.Enter(new OutputScope("quiz", book, 100)))
+        using (LambdaOutput.Enter(new OutputScope(log, 100, Quiz)))
         {
             loggers.CreateLogger("Probe").LogInformation("said once, for the quiz");
 
             Console.WriteLine("printed by the quiz");
         }
 
-        var (lines, _, _) = book.Read(0, null, LogLevel.Information, 5000);
+        var lines = await ReadAsync(log);
 
         Assert.AreEqual(1, lines.Count(l => l.Text.Contains("said once, for the quiz")), "as the record it is, and not as output of the lambda");
         Assert.AreEqual("quiz", lines.Single(l => l.Text == "printed by the quiz").Lambda);
@@ -421,7 +225,7 @@ public sealed class LogTests
     /// is asked is whether any has the process for itself, as each of them has.
     /// </summary>
     [TestMethod, DoNotParallelize]
-    public void WhatALambdaPrintsIsNotPrintedWhereTheConsoleIsAHosts()
+    public async Task WhatALambdaPrintsIsNotPrintedWhereTheConsoleIsAHosts()
     {
         var others = LambdaOutput.Process.ToArray();
 
@@ -432,12 +236,12 @@ public sealed class LogTests
 
         try
         {
-            var book = new LogBook(1000);
+            var log = Log();
 
             using var console = new StringWriter();
             using var tee = new ConsoleTee(console, false);
 
-            using (LambdaOutput.Enter(new OutputScope("quiz", book, 100)))
+            using (LambdaOutput.Enter(new OutputScope(log, 100, Quiz)))
             {
                 tee.WriteLine("for the owner of the quiz");
             }
@@ -446,14 +250,14 @@ public sealed class LogTests
 
             Assert.AreEqual($"from the host{Environment.NewLine}", console.ToString());
 
-            var (lines, _, _) = book.Read(0, null, LogLevel.Information, 5000);
+            var lines = await ReadAsync(log);
 
             Assert.AreEqual("quiz", lines.Single(l => l.Text == "for the owner of the quiz").Lambda);
 
             // and it is where the console is that of the platform it runs in
-            using var capture = new ConsoleCapture(book);
+            using var capture = new ConsoleCapture(log);
 
-            using (LambdaOutput.Enter(new OutputScope("quiz", book, 100)))
+            using (LambdaOutput.Enter(new OutputScope(log, 100, Quiz)))
             {
                 tee.WriteLine("for whoever runs the server");
             }
@@ -468,188 +272,6 @@ public sealed class LogTests
             }
         }
     }
-
-    #region Folding what repeats
-
-    [TestMethod]
-    public void IdenticalLinesAreGatheredRatherThanWrittenAgain()
-    {
-        var book = new LogBook(1000, repeatWindow: TimeSpan.FromMinutes(5));
-
-        for (var i = 0; i < 500; i++)
-        {
-            book.Append("info", "Requests", null, "GET /probe — 404", null, "203.0.113.7", folding: "GET /probe 404");
-        }
-
-        var (lines, _, _) = book.Read(0, null, LogLevel.Information, 5000);
-
-        Assert.AreEqual(1, lines.Count, "five hundred of the same thing is one fact and a rate");
-        Assert.AreEqual(1, lines[0].Repeats, "the window has not closed, so nothing has been counted out yet");
-    }
-
-    [TestMethod]
-    public void TheCountIsWrittenOutWhenTheWindowCloses()
-    {
-        // a window already past, so the next repeat closes it
-        var book = new LogBook(1000, repeatWindow: TimeSpan.FromTicks(1));
-
-        book.Append("info", "Requests", null, "GET /probe — 404", null, "203.0.113.7", folding: "GET /probe 404");
-
-        for (var i = 0; i < 9; i++)
-        {
-            book.Append("info", "Requests", null, "GET /probe — 404", null, "203.0.113.7", folding: "GET /probe 404");
-        }
-
-        var (lines, _, _) = book.Read(0, null, LogLevel.Information, 5000);
-
-        Assert.AreEqual(10, lines.Sum(l => l.Repeats), "every request is accounted for, written or folded");
-    }
-
-    [TestMethod]
-    public void WhatMeasuresALineDoesNotStopItFolding()
-    {
-        var book = new LogBook(1000, repeatWindow: TimeSpan.FromMinutes(5));
-
-        // the shape a request line really has: identical request, different
-        // duration every time. Keyed on the text, none of these would fold.
-        for (var i = 0; i < 60; i++)
-        {
-            book.Append("info", "Requests", null, $"GET /api/v1/examples — 200 · 0 B · {9 + i * 0.27:N2} ms",
-                        null, "203.0.113.7", folding: "GET /api/v1/examples 200");
-        }
-
-        var (lines, _, _) = book.Read(0, null, LogLevel.Information, 5000);
-
-        Assert.AreEqual(1, lines.Count, "sixty requests, one line");
-    }
-
-    [TestMethod]
-    public void ALineWithNothingToFoldOnIsAlwaysWritten()
-    {
-        var book = new LogBook(1000, repeatWindow: TimeSpan.FromMinutes(5));
-
-        for (var i = 0; i < 5; i++)
-        {
-            book.Append("info", "Startup", null, "the same words every time");
-        }
-
-        var (lines, _, _) = book.Read(0, null, LogLevel.Information, 5000);
-
-        Assert.AreEqual(5, lines.Count, "folding is opted into by whoever knows what identifies the line");
-    }
-
-    [TestMethod]
-    public void AFoldedLineShowsTheMostRecentOfWhatItStandsFor()
-    {
-        var book = new LogBook(1000, repeatWindow: TimeSpan.FromMilliseconds(40));
-
-        book.Append("info", "Requests", null, "GET /x — 200 · 0 B · 1.00 ms", null, "203.0.113.7", folding: "GET /x 200");
-        book.Append("info", "Requests", null, "GET /x — 200 · 0 B · 2.00 ms", null, "203.0.113.7", folding: "GET /x 200");
-        book.Append("info", "Requests", null, "GET /x — 200 · 0 B · 3.00 ms", null, "203.0.113.7", folding: "GET /x 200");
-
-        Thread.Sleep(80);
-
-        var (lines, _, _) = book.Read(0, null, LogLevel.Information, 5000);
-
-        var folded = lines.Last();
-
-        Assert.AreEqual(2, folded.Repeats);
-        Assert.Contains("3.00 ms", folded.Text, "the newest of them, not the one that opened the run");
-    }
-
-    [TestMethod]
-    public void ARunThatStopsStillOwesItsCount()
-    {
-        var book = new LogBook(1000, repeatWindow: TimeSpan.FromMilliseconds(40));
-
-        book.Append("info", "Requests", null, "GET /probe — 404", null, "203.0.113.7", folding: "GET /probe 404");
-        book.Append("info", "Requests", null, "GET /probe — 404", null, "203.0.113.7", folding: "GET /probe 404");
-        book.Append("info", "Requests", null, "GET /probe — 404", null, "203.0.113.7", folding: "GET /probe 404");
-
-        Thread.Sleep(80);
-
-        // nothing more arrives; reading is what closes it out
-        var (lines, _, _) = book.Read(0, null, LogLevel.Information, 5000);
-
-        Assert.AreEqual(3, lines.Sum(l => l.Repeats),
-                        "a scanner that has moved on would otherwise leave its last few counted and unseen");
-    }
-
-    [TestMethod]
-    public void DifferentCallersDoingTheSameThingStayApart()
-    {
-        var book = new LogBook(1000, repeatWindow: TimeSpan.FromMinutes(5));
-
-        for (var i = 0; i < 20; i++)
-        {
-            book.Append("info", "Requests", null, "GET /probe — 404", null, "203.0.113.7", folding: "GET /probe 404");
-            book.Append("info", "Requests", null, "GET /probe — 404", null, "198.51.100.4", folding: "GET /probe 404");
-        }
-
-        var (lines, _, _) = book.Read(0, null, LogLevel.Information, 5000);
-
-        Assert.AreEqual(2, lines.Count, "which of them is doing it is the question");
-    }
-
-    [TestMethod]
-    public void NothingIsFoldedWhenTheWindowIsZero()
-    {
-        var book = new LogBook(1000);
-
-        for (var i = 0; i < 50; i++)
-        {
-            book.Append("info", "Requests", null, "GET /probe — 404", null, "203.0.113.7", folding: "GET /probe 404");
-        }
-
-        var (lines, _, _) = book.Read(0, null, LogLevel.Information, 5000);
-
-        Assert.AreEqual(50, lines.Count);
-    }
-
-    [TestMethod]
-    public void EveryCallerIsSummarised()
-    {
-        var book = new LogBook(1000);
-
-        for (var i = 0; i < 30; i++)
-        {
-            book.Append("info", "Requests", null, $"GET /a/{i} — 200", null, "203.0.113.7", null, "PT", "Aveiro, PT · MEO");
-        }
-
-        book.Append("error", "Requests", null, "GET /b — 500", null, "198.51.100.4", null, "US", "Atlanta, US");
-        book.Append("info", "Requests", null, "GET /c — 200", null, "198.51.100.4", null, "US", "Atlanta, US");
-        book.Append("info", "Startup", null, "no caller here");
-
-        var callers = book.Callers();
-
-        Assert.AreEqual(2, callers.Count, "lines with no address are not a caller");
-
-        Assert.AreEqual("203.0.113.7", callers[0].Client, "busiest first");
-        Assert.AreEqual(30, callers[0].Lines);
-        Assert.AreEqual("Aveiro, PT · MEO", callers[0].Place);
-        Assert.AreEqual(0, callers[0].Failed);
-
-        Assert.AreEqual(2, callers[1].Lines);
-        Assert.AreEqual(1, callers[1].Failed, "and what went wrong for them");
-    }
-
-    [TestMethod]
-    public void ASummaryCountsWhatAFoldedLineStandsFor()
-    {
-        var book = new LogBook(1000, repeatWindow: TimeSpan.FromTicks(1));
-
-        for (var i = 0; i < 40; i++)
-        {
-            book.Append("info", "Requests", null, "GET /probe — 404", null, "203.0.113.7", folding: "GET /probe 404");
-        }
-
-        var callers = book.Callers();
-
-        Assert.AreEqual(1, callers.Count);
-        Assert.AreEqual(40, callers[0].Lines, "requests, not rows");
-    }
-
-    #endregion
 
     #region Where a caller is registered
 
@@ -798,7 +420,7 @@ public sealed class LogTests
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
 
-        var (lines, _, _) = fixture.Book.Read(0, null, LogLevel.Information, 5000);
+        var lines = await fixture.LogAsync(LogLevel.Information);
 
         var served = lines.LastOrDefault(l => l.Source == "Requests" && l.Text.Contains("/api/v1/system"));
 
@@ -814,7 +436,7 @@ public sealed class LogTests
 
         using var response = await fixture.GetAsync("/api/v1/system");
 
-        var (lines, _, _) = fixture.Book.Read(0, null, LogLevel.Information, 5000);
+        var lines = await fixture.LogAsync(LogLevel.Information);
 
         var served = lines.LastOrDefault(l => l.Source == "Requests" && l.Text.Contains("/api/v1/system"));
 
@@ -836,7 +458,7 @@ public sealed class LogTests
 
         using var called = await fixture.GetAsync($"http://{lambda.PublicKey}.localhost/");
 
-        var (lines, _, _) = fixture.Book.Read(0, "traced", LogLevel.Information, 5000);
+        var lines = await fixture.LogAsync(LogLevel.Information, "traced");
 
         var printed = lines.FirstOrDefault(l => l.Text == "who asked for this");
 
@@ -856,7 +478,7 @@ public sealed class LogTests
             using var poll = await Send(fixture, "/api/v1/logs", Token);
         }
 
-        var (lines, _, _) = fixture.Book.Read(0, null, LogLevel.Information, 50_000);
+        var lines = await fixture.LogAsync(LogLevel.Information);
 
         Assert.IsFalse(lines.Any(l => l.Source == "Requests" && l.Text.Contains("/api/v1/logs")),
                        "the panel polls every second and a half; a line each would be most of the ring");
@@ -864,7 +486,7 @@ public sealed class LogTests
         // and a request that is not the log being read is still recorded
         using var other = await fixture.GetAsync("/api/v1/system");
 
-        var (after, _, _) = fixture.Book.Read(0, null, LogLevel.Information, 50_000);
+        var after = await fixture.LogAsync(LogLevel.Information);
 
         Assert.IsTrue(after.Any(l => l.Source == "Requests" && l.Text.Contains("/api/v1/system")));
     }
@@ -894,9 +516,7 @@ public sealed class LogTests
     {
         await using var fixture = await LambdaFixture.CreateAsync(WithPanel);
 
-        var book = fixture.Book;
-
-        book.Append("info", "Test", null, "something the server said");
+        fixture.Log.Write(new LogRecord(DateTimeOffset.UtcNow, LogLevel.Information, null, null, "Test", 0, "something the server said", null, [], null));
 
         using var response = await Send(fixture, "/api/v1/logs", Token);
 
@@ -907,6 +527,9 @@ public sealed class LogTests
         Assert.IsTrue(body.Lines.Any(l => l.Text == "something the server said"));
         Assert.IsTrue(body.Cursor > 0);
         Assert.AreEqual(fixture.Options.LogHistory, body.Capacity);
+        Assert.IsTrue(body.Readable, "the platform's own log is read here");
+        Assert.IsTrue(body.Callers);
+        Assert.AreEqual("Local", body.Integration);
     }
 
     [TestMethod]
@@ -914,10 +537,8 @@ public sealed class LogTests
     {
         await using var fixture = await LambdaFixture.CreateAsync(WithPanel);
 
-        var book = fixture.Book;
-
-        book.Append("info", "stdout", "wanted", "keep this");
-        book.Append("info", "stdout", "other", "not this");
+        fixture.Log.Write(new LogOutput(DateTimeOffset.UtcNow, LogLevel.Information, new LogLambda(1001, "wanted"), null, "keep this", false));
+        fixture.Log.Write(new LogOutput(DateTimeOffset.UtcNow, LogLevel.Information, new LogLambda(1002, "other"), null, "not this", false));
 
         using var response = await Send(fixture, "/api/v1/logs?lambda=wanted", Token);
 
@@ -938,6 +559,22 @@ public sealed class LogTests
 
         return await fixture.Host.GetResponseAsync(request);
     }
+
+    #endregion
+
+    #region Helpers
+
+    private static readonly LogLambda Quiz = new(1, "quiz");
+
+    /// <summary>
+    /// A log of the platform's own kind for a test of its own, outside a
+    /// platform - writing its records to the given console, or nowhere.
+    /// </summary>
+    private static LogService Log(TextWriter? console = null)
+        => new(LocalLog.Create().Console(console != null).Build(new IntegrationContext(Path.GetTempPath(), NullLoggerFactory.Instance, console)));
+
+    private static async Task<IReadOnlyList<LogLine>> ReadAsync(LogService log)
+        => (await log.ReadAsync(new LogQuery(0, LogLevel.Information, 5000))).Lines;
 
     #endregion
 

@@ -1,4 +1,4 @@
-namespace GenHTTP.Lambda.Services.Diagnostics;
+namespace GenHTTP.Lambda.Services.Logging;
 
 /// <summary>
 /// One caller, and everything the log still holds about them.

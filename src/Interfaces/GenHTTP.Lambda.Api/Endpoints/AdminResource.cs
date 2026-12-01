@@ -13,6 +13,7 @@ using GenHTTP.Lambda.Services.Data;
 using GenHTTP.Lambda.Services.Diagnostics;
 using GenHTTP.Lambda.Services.Features;
 using GenHTTP.Lambda.Services.Hosting;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Meta;
 using GenHTTP.Lambda.Services.Meta.Model;
 using GenHTTP.Lambda.Services.Optimization;
@@ -59,11 +60,11 @@ namespace GenHTTP.Lambda.Api;
 public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry, ISettingsService settings, ILimitsService limits,
                                    IAddressBlocks blocks, IConnectivityService connectivity, IUsageReportService usageReports, IIntegrationService integrations,
                                    ICensusService census, IShowcaseService showcases, ISourceService sources, IFeatureService features,
-                                   IWorkspaceService workspace, ISecretService secrets, IDataService data, ILogBook book,
+                                   IWorkspaceService workspace, ISecretService secrets, IDataService data, ILogService log,
                                    ILambdaAddresses addresses, IQuietHoursService quietHours, IOptimizationService optimization, LambdaOptions options,
                                    ILogger<AdminResource> logger)
 {
-    private readonly LambdaSummaries _summaries = new(meta, workspace, secrets, data, telemetry, book, limits, connectivity);
+    private readonly LambdaSummaries _summaries = new(meta, workspace, secrets, data, telemetry, log, limits, connectivity);
 
     #region Listing
 
@@ -630,11 +631,12 @@ public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry
     [Summary("Lists what the installation keeps its data in")]
     [Remarks("""
              The database the platform keeps its records, its analytics and the lambdas' databases in, where the lambdas' files
-             are kept, and where their secrets are - each with what it says about where, and whether it is the platform's own,
-             which every installation has unless its host chooses another. Chosen by the host as it starts (`LAMBDA_DATABASE` on the community edition), not
-             here. Never a password, a key or a connection string.
+             are kept, where their secrets are, where the log goes and - where there is one - the agent that builds apps, each
+             with what it says about where, and whether it is the platform's own, which every installation has unless its host
+             chooses another. Chosen by the host as it starts (`LAMBDA_DATABASE` on the community edition), not here. Never a
+             password, a key or a connection string.
              """)]
-    [return: Summary("The database, the files and the secrets, in that order")]
+    [return: Summary("The database, the files, the secrets, the log and the agent, in that order")]
     public IReadOnlyList<IntegrationResponse> GetIntegrations() => [.. integrations.List().Select(IntegrationResponse.Of)];
 
     #endregion

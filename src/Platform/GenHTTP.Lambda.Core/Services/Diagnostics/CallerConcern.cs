@@ -4,30 +4,35 @@ using GenHTTP.Api.Content;
 using GenHTTP.Api.Protocol;
 
 using GenHTTP.Lambda.Configuration;
+using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Services.Hosting;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Protection;
 using GenHTTP.Lambda.Services.Visits;
 
 using GenHTTP.Modules.DependencyInjection;
 
+using Microsoft.Extensions.Logging;
+
 namespace GenHTTP.Lambda.Services.Diagnostics;
 
 /// <summary>
-/// Names the caller on every line a request causes, and writes the line that
-/// says how the request itself went.
+/// Names the caller on every event a request causes, and hands the log the
+/// event of how the request itself went.
 /// </summary>
 /// <remarks>
 /// The engine can log a line per request, but it has only the parts it needs
 /// - the method, the path, the status - and not who was asking, which is the
 /// first thing wanted when a path is being hit five hundred times a minute and
-/// nobody knows by what. So this one is written instead, and the engine's is
-/// switched off (see Application.Configure).
+/// nobody knows by what. So this one is handed over instead, and the engine's
+/// is switched off (see Application.Configure). How it reads is the log's and
+/// its doors' to decide; this says what happened.
 ///
 /// Outermost, so the mark is in place before anything below can log under it,
 /// and so the duration covers the whole answer rather than the part after the
 /// throttle let it through.
 /// </remarks>
-public sealed class CallerConcern(LogBook book, StringPool pool, GeoTable geo, GeoPlaces places, IDomainRegistry domains,
+public sealed class CallerConcern(ILogService log, GeoTable geo, GeoPlaces places, IDomainRegistry domains,
                                   LambdaOptions options) : IDependentConcern
 {
 
@@ -37,7 +42,7 @@ public sealed class CallerConcern(LogBook book, StringPool pool, GeoTable geo, G
         // headers with it, and remembered on the request for the router
         var host = request.ResolveHost(domains);
 
-        var caller = CallerInfo.From(request, pool, options.LogClientAddress, options.Geo ? geo : null,
+        var caller = CallerInfo.From(request, options.LogClientAddress, options.Geo ? geo : null,
                                      options.GeoPlaces ? places : null, host?.Name);
 
         var started = Stopwatch.GetTimestamp();
@@ -107,24 +112,16 @@ public sealed class CallerConcern(LogBook book, StringPool pool, GeoTable geo, G
 
         took = visit?.Elapsed ?? took;
 
-        var level = status >= 500 ? "error" : status >= 400 ? "warn" : "info";
+        var level = status >= 500 ? LogLevel.Error : status >= 400 ? LogLevel.Warning : LogLevel.Information;
 
         // resolved by a concern below this one, so by the time the answer is
         // on its way back the request knows which lambda it reached - even
         // where it never got to be a visit, refused by the rate limit
         var lambda = visit?.Lambda ?? request.GetLambda();
 
-        // a lambda's host is named in front of the path: its paths are its
-        // own, and "/api/v1/logs" there is not the platform's
-        var target = caller.Domain != null ? caller.Domain + caller.Path : caller.Path;
-
-        book.Append(level, "Requests", lambda?.PublicKey,
-                    $"{caller.Method} {target} — {status} · {bytes:N0} B · {took.TotalMilliseconds:N2} ms",
-                    null, caller.Client, caller.Agent, caller.Country, caller.Place,
-                    // what it asked for and what it got back identifies the
-                    // line; how many microseconds it took measures it
-                    $"{caller.Method} {target} {status}",
-                    lambda?.Id, caller.Domain, lambda?.Feature?.Id);
+        log.Write(new LogRequest(DateTimeOffset.UtcNow, level,
+                                 lambda != null ? new LogLambda(lambda.Id, lambda.PublicKey, lambda.Feature?.Id) : null,
+                                 caller.Log, caller.Method, caller.Path, status, bytes, took));
     }
 
 }

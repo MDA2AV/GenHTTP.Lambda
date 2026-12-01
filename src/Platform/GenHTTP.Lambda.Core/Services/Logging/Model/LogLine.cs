@@ -1,12 +1,13 @@
-namespace GenHTTP.Lambda.Services.Diagnostics;
+namespace GenHTTP.Lambda.Services.Logging;
 
 /// <summary>
-/// One line the server or a lambda has said.
+/// One line the server or a lambda has said, as the doors show it - whatever
+/// keeps the log.
 /// </summary>
 /// <param name="Seq">
-/// Counts from one and never repeats. A reader asks for everything after the
-/// last one it saw, which is what makes following the tail a poll rather than
-/// a diff.
+/// Its position in the log: larger for what came later, never given twice. A
+/// reader asks for everything after the last one it saw, which is what makes
+/// following the tail a poll rather than a diff.
 /// </param>
 /// <param name="Source">
 /// Where it came from: the last part of a logger category for the server,
@@ -35,8 +36,7 @@ namespace GenHTTP.Lambda.Services.Diagnostics;
 /// </param>
 /// <param name="Country">
 /// The two letter code the caller's range is registered under, where it is
-/// known. The registration of the range, not the location of the person - see
-/// <see cref="GeoTable"/>.
+/// known. The registration of the range, not the location of the person.
 /// </param>
 /// <param name="Repeats">
 /// How many identical lines this one stands for. One is itself alone.

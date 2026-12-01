@@ -172,7 +172,7 @@ public sealed class UsageReportTests
         Assert.IsNull(second.Sent);
         Assert.IsNotNull(second.Report, "what would have been sent is kept for the panel");
 
-        var warnings = fixture.Book.Read(0, null, LogLevel.Warning, 5000).Lines
+        var warnings = (await fixture.LogAsync(LogLevel.Warning))
                               .Where(l => l.Text.StartsWith("Failed to send usage report", StringComparison.Ordinal))
                               .ToList();
 

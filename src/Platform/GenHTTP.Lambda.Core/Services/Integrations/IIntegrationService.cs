@@ -8,8 +8,8 @@ public interface IIntegrationService
 {
 
     /// <summary>
-    /// Every integration in use - the database, the files, the secrets, in
-    /// that order.
+    /// Every integration in use - the database, the files, the secrets, the
+    /// log and the agent where there is one, in that order.
     /// </summary>
     IReadOnlyList<IntegrationState> List();
 

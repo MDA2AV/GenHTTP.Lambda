@@ -37,9 +37,7 @@ public sealed class ServiceBoundaryTests
     /// </summary>
     private static readonly Dictionary<Type, string> Exempt = new()
     {
-        [typeof(LambdaPlatform)] = "It builds the container: it registers the classes, and makes the log book and the run log before there is a container to take them from.",
-        [typeof(LambdaPlatformBuilder)] = "It is handed the log book and the run log a host made before there is a container, to register them.",
-        [typeof(PlatformLogging)] = "It makes the log book and the loggers writing into it before there is a container to take them from."
+        [typeof(LambdaPlatform)] = "It builds the container: it registers the classes, and is handed the log and the run log made before there is a container to take them from."
     };
 
     [TestMethod]

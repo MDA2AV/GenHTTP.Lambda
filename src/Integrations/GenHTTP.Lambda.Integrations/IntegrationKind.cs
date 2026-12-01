@@ -28,6 +28,13 @@ public enum IntegrationKind
     /// installation's pages - optional: without one, nothing is built from a
     /// request there.
     /// </summary>
-    Agent
+    Agent,
+
+    /// <summary>
+    /// Where the log goes: what the platform said, how requests were answered
+    /// and what the lambdas printed - and, where it can be read back, what the
+    /// operator, the owners and their agents read.
+    /// </summary>
+    Log
 
 }

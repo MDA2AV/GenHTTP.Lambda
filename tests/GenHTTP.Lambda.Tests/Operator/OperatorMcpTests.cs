@@ -384,7 +384,7 @@ public sealed class OperatorMcpTests
 
         Assert.IsTrue(gone["result"]!["isError"]!.GetValue<bool>(), "a refusal that says why, not a failed call");
 
-        var said = Lines(fixture);
+        var said = (await LinesAsync(fixture));
 
         Assert.Contains("Set tier of lambda shop to Production by operator", said, "logged in the panel's words");
         Assert.Contains("Blocked lambda shop addresses 0 by operator", said);
@@ -416,7 +416,7 @@ public sealed class OperatorMcpTests
             Assert.DoesNotContain(LambdaFixture.OperatorToken, answer, tool);
         }
 
-        Assert.IsFalse(fixture.Book.Read(0, null, LogLevel.Trace, 50_000).Lines.Any(l => l.Text.Contains(LambdaFixture.OperatorToken, StringComparison.Ordinal)),
+        Assert.IsFalse((await fixture.LogAsync(LogLevel.Trace)).Any(l => l.Text.Contains(LambdaFixture.OperatorToken, StringComparison.Ordinal)),
                        "no line logs the token");
     }
 
@@ -490,7 +490,7 @@ public sealed class OperatorMcpTests
         Assert.AreEqual(before["features"]!.GetValue<int>(), changed["features"]!.GetValue<int>(), "what was not named stays");
         Assert.AreEqual(before["sandbox"]!["buildBytes"]!.GetValue<long>(), changed["sandbox"]!["buildBytes"]!.GetValue<long>());
 
-        Assert.Contains("Changed limit limits.versions from", string.Join('\n', Lines(fixture)), "in the words of the panel's API");
+        Assert.Contains("Changed limit limits.versions from", string.Join('\n', (await LinesAsync(fixture))), "in the words of the panel's API");
 
         var refused = await ToolAsync(fixture, "change_limits", new JsonObject { ["versions"] = -1 });
 
@@ -593,7 +593,7 @@ public sealed class OperatorMcpTests
 
         Assert.AreEqual("Acme Apps", read["name"]!.GetValue<string>(), "without arguments it reads");
 
-        Assert.Contains("Changed branding name from 'GenHTTP Lambda' to 'Acme Apps' by operator", Lines(fixture));
+        Assert.Contains("Changed branding name from 'GenHTTP Lambda' to 'Acme Apps' by operator", (await LinesAsync(fixture)));
     }
 
     #endregion
@@ -667,8 +667,8 @@ public sealed class OperatorMcpTests
         return await fixture.Host.GetResponseAsync(request);
     }
 
-    private static IReadOnlyList<string> Lines(LambdaFixture fixture)
-        => [.. fixture.Book.Read(0, null, LogLevel.Information, 50_000).Lines.Select(l => l.Text)];
+    private static async Task<IReadOnlyList<string>> LinesAsync(LambdaFixture fixture)
+        => [.. (await fixture.LogAsync(LogLevel.Information)).Select(l => l.Text)];
 
     #endregion
 

@@ -35,10 +35,10 @@ public sealed class IntegrationTests
 
         var integrations = await response.GetContentAsync<List<IntegrationResponse>>();
 
-        CollectionAssert.AreEqual(new[] { "database", "files", "secrets" }, integrations.Select(i => i.Kind).ToArray(), "in that order");
-        CollectionAssert.AreEqual(new[] { "SQLite", "Local", "Database" }, integrations.Select(i => i.Name).ToArray());
+        CollectionAssert.AreEqual(new[] { "database", "files", "secrets", "log" }, integrations.Select(i => i.Kind).ToArray(), "in that order");
+        CollectionAssert.AreEqual(new[] { "SQLite", "Local", "Database", "Local" }, integrations.Select(i => i.Name).ToArray());
 
-        CollectionAssert.AreEqual(new[] { "GenHTTP.Lambda.Integrations.Sqlite", "GenHTTP.Lambda.Integrations.Local", "GenHTTP.Lambda.Core" },
+        CollectionAssert.AreEqual(new[] { "GenHTTP.Lambda.Integrations.Sqlite", "GenHTTP.Lambda.Integrations.Local", "GenHTTP.Lambda.Core", "GenHTTP.Lambda.Integrations.Local" },
                                   integrations.Select(i => i.Assembly).ToArray(), "each named by the assembly a host references for it");
 
         var database = integrations[0];
@@ -185,6 +185,7 @@ public sealed class IntegrationTests
         Assert.AreEqual("sqlite", configuration.GetProperty("database").GetString());
         Assert.AreEqual("local", configuration.GetProperty("files").GetString());
         Assert.AreEqual("database", configuration.GetProperty("secrets").GetString());
+        Assert.AreEqual("local", configuration.GetProperty("log").GetString());
 
         Assert.DoesNotContain(fixture.Options.DataDirectory, collector.Reports.Single().Body, "which, never where");
     }

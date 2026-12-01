@@ -30,9 +30,10 @@ on next.
   shares across the installation (never what they are called or hold), and
   what keeps its data: the
   database (`sqlite` or `postgresql`), the apps' files and their secrets, by
-  name only - never where they are or how they are reached - and which agent
-  builds and changes apps (`agent`: the name of its integration, `none`
-  without one);
+  name only - never where they are or how they are reached - where its log
+  goes (`log`: the name of its integration, `local` for the platform's own,
+  sent since 0.13.0 - never where it is sent), and which agent builds and
+  changes apps (`agent`: the name of its integration, `none` without one);
 - the number of apps by tier (`sandbox`, `production`, `system` - and `free`
   and `premium`, the sandbox and production under the names they had before,
   which older collectors read), online, blocked, created and active in the

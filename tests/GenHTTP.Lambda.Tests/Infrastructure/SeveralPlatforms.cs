@@ -14,9 +14,11 @@ using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Editing;
 using GenHTTP.Lambda.Execution;
 using GenHTTP.Lambda.Mcp;
+using GenHTTP.Lambda.Integrations.Local;
+using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Services.Deployment.Model;
-using GenHTTP.Lambda.Services.Diagnostics;
 using GenHTTP.Lambda.Services.Hosting;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Sources;
 
 using GenHTTP.Modules.Layouting;
@@ -104,13 +106,9 @@ internal sealed class SeveralPlatforms : IAsyncDisposable
 
         options = configure?.Invoke(options) ?? options;
 
-        var book = new LogBook(options.LogHistory);
-
-        var loggers = LoggerFactory.Create(builder => builder.AddProvider(new LogBookProvider(book)));
-
         var platform = await LambdaPlatform.Create()
                                            .Options(options)
-                                           .Logging(loggers, book)
+                                           .Log(LocalLog.Create().Lines(options.LogHistory).Console(false))
                                            .Runtime(Runtime)
                                            .BuildAsync();
 
@@ -128,7 +126,7 @@ internal sealed class SeveralPlatforms : IAsyncDisposable
 
         await handler.PrepareAsync(Router.Server);
 
-        _installations[name] = new Installation(platform, handler, loggers);
+        _installations[name] = new Installation(platform, handler);
 
         return platform;
     }
@@ -141,8 +139,6 @@ internal sealed class SeveralPlatforms : IAsyncDisposable
         if (_installations.TryRemove(name, out var installation))
         {
             await installation.Platform.DisposeAsync();
-
-            installation.Loggers.Dispose();
         }
     }
 
@@ -162,8 +158,8 @@ internal sealed class SeveralPlatforms : IAsyncDisposable
     /// <summary>
     /// What an installation logged, as its panel reads it back.
     /// </summary>
-    public IReadOnlyList<LogLine> LogOf(string name)
-        => _installations[name].Platform.Services.GetRequiredService<LogBook>().Read(0, null, LogLevel.Trace, 5000).Lines;
+    public async ValueTask<IReadOnlyList<LogLine>> LogOfAsync(string name)
+        => (await _installations[name].Platform.Services.GetRequiredService<ILogService>().ReadAsync(new LogQuery(0, LogLevel.Trace, 5000))).Lines;
 
     /// <param name="operatorOf">Whose operator asks, if one does</param>
     public async Task<HttpResponseMessage> SendAsync(HttpMethod method, string name, string path, object? payload = null, string? operatorOf = null)
@@ -258,7 +254,7 @@ internal sealed class SeveralPlatforms : IAsyncDisposable
 
     #endregion
 
-    private sealed record Installation(LambdaPlatform Platform, IHandler Handler, ILoggerFactory Loggers);
+    private sealed record Installation(LambdaPlatform Platform, IHandler Handler);
 
     /// <summary>
     /// Hands a request to the installation its host names.

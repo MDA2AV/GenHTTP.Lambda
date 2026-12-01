@@ -19,6 +19,7 @@ public static class IntegrationKindNames
         IntegrationKind.Files => "files",
         IntegrationKind.Secrets => "secrets",
         IntegrationKind.Agent => "agent",
+        IntegrationKind.Log => "log",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "There is no such kind of integration.")
     };
 

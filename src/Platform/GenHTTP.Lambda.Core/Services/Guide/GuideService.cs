@@ -7,6 +7,7 @@ using GenHTTP.Lambda.Integrations.Files;
 using GenHTTP.Lambda.Integrations.Secrets;
 using GenHTTP.Lambda.Services.Branding;
 using GenHTTP.Lambda.Services.Hosting;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Meta;
 using GenHTTP.Lambda.Services.Settings;
 using GenHTTP.Lambda.Services.SharedFiles;
@@ -31,13 +32,13 @@ namespace GenHTTP.Lambda.Services.Guide;
 /// </remarks>
 public sealed class GuideService(IDbContextFactory<LambdaDbContext> databases, LambdaOptions options, ILimitsService tiers, ILambdaAddresses addresses,
                                  IBrandingService branding, ISettingsService settings, IDatabaseProvider database, IFileProvider files,
-                                 ISecretProvider secrets, ISharedFiles shared, IAgentProvider? agent = null) : IGuideService
+                                 ISecretProvider secrets, ISharedFiles shared, ILogService log, IAgentProvider? agent = null) : IGuideService
 {
     private const string TitleKey = "guide.title";
 
     private const string TextKey = "guide.text";
 
-    private readonly GuideDocument _document = new(options, tiers, addresses, database, files, secrets, agent);
+    private readonly GuideDocument _document = new(options, tiers, addresses, database, files, secrets, log, agent);
 
     /// <summary>
     /// Who is changing the section: one at a time, across the write.

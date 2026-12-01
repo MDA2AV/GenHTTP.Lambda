@@ -5,6 +5,7 @@ using GenHTTP.Lambda.Api.Model;
 using GenHTTP.Lambda.Data.Entities;
 using GenHTTP.Lambda.Services.Deployment.Model;
 using GenHTTP.Lambda.Services.Diagnostics;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Meta;
 using GenHTTP.Lambda.Tests.Infrastructure;
 
@@ -113,8 +114,8 @@ public sealed class SeveralPlatformsTests
 
         Console.WriteLine("printed by the host");
 
-        var one = several.LogOf("one");
-        var two = several.LogOf("two");
+        var one = await several.LogOfAsync("one");
+        var two = await several.LogOfAsync("two");
 
         foreach (var text in new[] { "printed as it starts", "printed as it is asked" })
         {
@@ -142,8 +143,8 @@ public sealed class SeveralPlatformsTests
 
         await several["one"].Services.GetRequiredService<LambdaWarmup>().WarmUpAsync();
 
-        Assert.AreEqual("warm", several.LogOf("one").Single(l => l.Text == "warming up").Lambda);
-        Assert.IsFalse(several.LogOf("two").Any(l => l.Text == "warming up"));
+        Assert.AreEqual("warm", (await several.LogOfAsync("one")).Single(l => l.Text == "warming up").Lambda);
+        Assert.IsFalse((await several.LogOfAsync("two")).Any(l => l.Text == "warming up"));
     }
 
     [TestMethod]
@@ -187,7 +188,7 @@ public sealed class SeveralPlatformsTests
 
         using var _ = await several.GetAsync("two", "/api/v1/system");
 
-        Assert.IsTrue(several.LogOf("two").Any(l => l.Country == "PT"), "read once, for every installation of the process");
+        Assert.IsTrue((await several.LogOfAsync("two")).Any(l => l.Country == "PT"), "read once, for every installation of the process");
 
         Assert.AreSame(one.Services.GetRequiredService<GeoTable>(), two.Services.GetRequiredService<GeoTable>());
     }
@@ -414,7 +415,7 @@ public sealed class SeveralPlatformsTests
 
         Assert.AreEqual("Open", await several.AskAsync("one", "notes"));
 
-        var container = new WeakReference(several["one"].Services.GetRequiredService<LogBook>());
+        var container = new WeakReference(several["one"].Services.GetRequiredService<ILogService>());
 
         await several.StopAsync("one");
 

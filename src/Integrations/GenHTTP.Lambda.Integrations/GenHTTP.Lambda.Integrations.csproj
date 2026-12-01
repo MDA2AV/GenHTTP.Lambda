@@ -2,8 +2,9 @@
 
     <!--
         What the platform asks of the infrastructure it keeps data in - a
-        database, files, secrets - and nothing else: the contracts an
-        integration implements, with no business logic of the platform's.
+        database, files, secrets - of where its log goes and of the agent that
+        builds apps, and nothing else: the contracts an integration
+        implements, with no business logic of the platform's.
         An integration takes this project and none of the platform's, so it
         can be built, shipped and exchanged on its own.
     -->

@@ -59,7 +59,7 @@ public sealed class AgentWriterTests
         Assert.AreEqual("sonnet", newest["model"]!.GetValue<string>(), "the model of the job, as the server issued it");
         Assert.AreEqual("low", newest["effort"]!.GetValue<string>());
 
-        Assert.IsFalse(fixture.Book.Read(0, null, LogLevel.Trace, 50_000).Lines.Any(l => l.Text.Contains(ticket, StringComparison.Ordinal)),
+        Assert.IsFalse((await fixture.LogAsync(LogLevel.Trace)).Any(l => l.Text.Contains(ticket, StringComparison.Ordinal)),
                        "no line logs the ticket");
 
         var template = (await VersionsAsync(fixture, lambda.PrivateKey))[^1]!;

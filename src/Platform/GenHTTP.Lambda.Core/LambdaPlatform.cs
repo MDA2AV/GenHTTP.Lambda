@@ -2,6 +2,7 @@ using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Data;
 using GenHTTP.Lambda.Infrastructure;
 using GenHTTP.Lambda.Integrations.Databases;
+using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Integrations.Sealed;
 using GenHTTP.Lambda.Integrations.Secrets;
 using GenHTTP.Lambda.Services.Analytics;
@@ -20,6 +21,7 @@ using GenHTTP.Lambda.Services.Features;
 using GenHTTP.Lambda.Services.Git;
 using GenHTTP.Lambda.Services.Hosting;
 using GenHTTP.Lambda.Services.Integrations;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Meta;
 using GenHTTP.Lambda.Services.Optimization;
 using GenHTTP.Lambda.Services.Protection;
@@ -55,10 +57,11 @@ namespace GenHTTP.Lambda;
 /// may run several, each on the runtime it hands them (see <see cref="LambdaRuntime"/>).
 ///
 /// Disposing of it stops the background jobs and the services, gives the
-/// console back, lets go of its integrations and takes back what the lambdas
-/// were handed to reach it with. Their code stays loaded, as it does when a
-/// lambda is taken offline, so whoever disposes of one that others outlive
-/// stops handing it requests first.
+/// console back, lets go of its integrations - the log last, after its
+/// loggers - and takes back what the lambdas were handed to reach it with.
+/// Their code stays loaded, as it does when a lambda is taken offline, so
+/// whoever disposes of one that others outlive stops handing it requests
+/// first.
 /// </remarks>
 public sealed class LambdaPlatform : IAsyncDisposable
 {
@@ -95,7 +98,11 @@ public sealed class LambdaPlatform : IAsyncDisposable
 
     private BackgroundScheduler Scheduler { get; }
 
-    private bool OwnsLoggers { get; }
+    /// <summary>
+    /// What the loggers and everything else that is caught write to, handing it
+    /// on to the log integration.
+    /// </summary>
+    private LogService Log { get; }
 
     /// <summary>
     /// Stops the warm-up and the seeding between two lambdas once the platform
@@ -114,18 +121,18 @@ public sealed class LambdaPlatform : IAsyncDisposable
 
     #region Initialization
 
-    internal LambdaPlatform(LambdaOptions options, ILoggerFactory loggers, bool ownsLoggers, LogBook book, RunLog? runs, LambdaRuntime runtime, PlatformIntegrations integrations)
+    internal LambdaPlatform(LambdaOptions options, ILoggerFactory loggers, LogService log, RunLog? runs, LambdaRuntime runtime, PlatformIntegrations integrations)
     {
         Options = options;
         Loggers = loggers;
-        OwnsLoggers = ownsLoggers;
+        Log = log;
         Runtime = runtime;
         OwnsProcess = runs != null;
         Integrations = integrations;
 
-        Services = BuildServices(options, loggers, book, runs, runtime, integrations);
+        Services = BuildServices(options, loggers, log, runs, runtime, integrations);
 
-        // what is printed to the console goes into this platform's book from
+        // what is printed to the console goes into this platform's log from
         // here on, until it is disposed of with the services - where there is
         // nobody else it could be about
         if (OwnsProcess)
@@ -194,7 +201,7 @@ public sealed class LambdaPlatform : IAsyncDisposable
     /// </summary>
     public static LambdaPlatformBuilder Create() => new();
 
-    private static ServiceProvider BuildServices(LambdaOptions options, ILoggerFactory loggers, LogBook book, RunLog? runs, LambdaRuntime runtime, PlatformIntegrations integrations)
+    private static ServiceProvider BuildServices(LambdaOptions options, ILoggerFactory loggers, LogService log, RunLog? runs, LambdaRuntime runtime, PlatformIntegrations integrations)
     {
         var services = new ServiceCollection();
 
@@ -207,6 +214,7 @@ public sealed class LambdaPlatform : IAsyncDisposable
          * otherwise, which takes the platform's own database to do.
          */
         services.AddSingleton(integrations);
+        services.AddSingleton(integrations.Log);
         services.AddSingleton(integrations.Database);
         services.AddSingleton(integrations.Files);
 
@@ -233,9 +241,8 @@ public sealed class LambdaPlatform : IAsyncDisposable
          * by, both answered with the one instance. Taking the class itself
          * from another folder is refused by ServiceBoundaryTests.
          */
-        services.AddSingleton(book);
-        services.AddSingleton<ILogBook>(book);
-        services.AddSingleton<StringPool>();
+        services.AddSingleton(log);
+        services.AddSingleton<ILogService>(log);
 
         /*
          * What the process has once, handed on as it is - by instance, so the
@@ -504,10 +511,10 @@ public sealed class LambdaPlatform : IAsyncDisposable
 #pragma warning restore RS0030
     }
 
-    public ValueTask DisposeAsync() => DisposeAsync(OwnsLoggers);
+    public ValueTask DisposeAsync() => DisposeAsync(true);
 
-    /// <param name="loggers">Whether to let go of the loggers as well, which a build that fails does itself once it said so</param>
-    internal async ValueTask DisposeAsync(bool loggers)
+    /// <param name="logging">Whether to let go of the loggers and the log as well, which a build that fails does itself once it said so</param>
+    internal async ValueTask DisposeAsync(bool logging)
     {
         // the lambda being compiled is finished, the rest are not started:
         // the services it compiles with are disposed of next. For a while
@@ -539,11 +546,24 @@ public sealed class LambdaPlatform : IAsyncDisposable
             await Runtime.DisposeAsync();
         }
 
-        // a factory handed in is its owner's to dispose of
-        if (loggers)
+        if (logging)
         {
-            Loggers.Dispose();
+            await DisposeLoggingAsync(Loggers, Log, Integrations.Log);
         }
+    }
+
+    /// <summary>
+    /// Lets go of the loggers, then of the log: last, so what is said while
+    /// everything else goes is still written down - and what the log keeps
+    /// queued gets its chance to leave.
+    /// </summary>
+    internal static async ValueTask DisposeLoggingAsync(ILoggerFactory loggers, LogService log, ILogProvider provider)
+    {
+        loggers.Dispose();
+
+        log.Detach();
+
+        await provider.DisposeAsync();
     }
 
     #endregion

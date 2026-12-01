@@ -489,7 +489,7 @@ public sealed class ControlCenterTests
             using var _ = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}/summary");
         }
 
-        var (lines, _, _) = fixture.Book.Read(0, null, Microsoft.Extensions.Logging.LogLevel.Information, 5000);
+        var lines = await fixture.LogAsync(Microsoft.Extensions.Logging.LogLevel.Information);
 
         Assert.IsFalse(lines.Any(l => l.Text.Contains("/summary")), "a page that polls should not become the log");
     }

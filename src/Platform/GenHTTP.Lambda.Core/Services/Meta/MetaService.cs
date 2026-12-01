@@ -2,6 +2,7 @@ using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Data;
 using GenHTTP.Lambda.Data.Entities;
 using GenHTTP.Lambda.Infrastructure;
+using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Services.Blocking;
 using GenHTTP.Lambda.Services.Agents;
 using GenHTTP.Lambda.Services.Data;
@@ -9,6 +10,7 @@ using GenHTTP.Lambda.Services.Databases;
 using GenHTTP.Lambda.Services.Deployment;
 using GenHTTP.Lambda.Services.Deployment.Model;
 using GenHTTP.Lambda.Services.Diagnostics;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Connectivity;
 using GenHTTP.Lambda.Services.Meta.Model;
 using GenHTTP.Lambda.Services.Settings;
@@ -71,7 +73,7 @@ public sealed class MetaService : IMetaService
 
     private ILimitsService Limits { get; }
 
-    private ILogBook Book { get; }
+    private ILogService Log { get; }
 
     private IDatabaseVault DatabaseVault { get; }
 
@@ -120,7 +122,7 @@ public sealed class MetaService : IMetaService
     #region Initialization
 
     public MetaService(IDbContextFactory<LambdaDbContext> databases, IStorageService storage, IDeploymentService deployments,
-        LambdaOptions options, ILimitsService limits, ILogBook book, IDatabaseVault databaseVault, LambdaHosting hosting, LambdaHistory history,
+        LambdaOptions options, ILimitsService limits, ILogService log, IDatabaseVault databaseVault, LambdaHosting hosting, LambdaHistory history,
         LambdaLifetime lifetime, LambdaRemoval removal, LambdaDescriber describer, LambdaListing listing, VersionFactsCache facts, EventReader events,
         EditorAddresses editors, DatabaseChanges changes, IAddressBlocks blocks, IAgentJournal journal, ILogger<MetaService> logger)
     {
@@ -137,7 +139,7 @@ public sealed class MetaService : IMetaService
         Deployments = deployments;
         Options = options;
         Limits = limits;
-        Book = book;
+        Log = log;
         DatabaseVault = databaseVault;
         Hosting = hosting;
         History = history;
@@ -612,7 +614,7 @@ public sealed class MetaService : IMetaService
         CompilationOutcome outcome;
 
         using (Options.CaptureLambdaOutput
-               ? LambdaOutput.Enter(new OutputScope(publicKey, Book, Options.MaxOutputLines, id))
+               ? LambdaOutput.Enter(new OutputScope(Log, Options.MaxOutputLines, new LogLambda(id, publicKey)))
                : null)
         {
             outcome = await Deployments.ActivateAsync(id, target, settings, cancellation);

@@ -5,12 +5,14 @@ using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Data;
 using GenHTTP.Lambda.Data.Entities;
 using GenHTTP.Lambda.Infrastructure;
+using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Services.Agents;
 using GenHTTP.Lambda.Services.Data;
 using GenHTTP.Lambda.Services.Databases;
 using GenHTTP.Lambda.Services.Deployment;
 using GenHTTP.Lambda.Services.Deployment.Model;
 using GenHTTP.Lambda.Services.Diagnostics;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Connectivity;
 using GenHTTP.Lambda.Services.Meta;
 using GenHTTP.Lambda.Services.Meta.Model;
@@ -30,7 +32,7 @@ namespace GenHTTP.Lambda.Services.Features;
 /// service beside the lambdas themselves.
 /// </summary>
 public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases, IMetaService meta, IStorageService storage,
-                                   IDeploymentService deployments, ISecretVault secrets, IDatabaseVault stores, IWorkspaceVault workspaces, LambdaOptions options, ILimitsService limits, ILogBook book,
+                                   IDeploymentService deployments, ISecretVault secrets, IDatabaseVault stores, IWorkspaceVault workspaces, LambdaOptions options, ILimitsService limits, ILogService log,
                                    DatabaseChanges changes, IAgentJournal journal, ILogger<FeatureService> logger)
     : IFeatureService
 {
@@ -447,7 +449,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
         // the lambda's: building the preview runs its code, and what that
         // prints belongs with the feature
         using (options.CaptureLambdaOutput
-               ? LambdaOutput.Enter(new OutputScope(publicKey, book, options.MaxOutputLines, lambdaId, featureId))
+               ? LambdaOutput.Enter(new OutputScope(log, options.MaxOutputLines, new LogLambda(lambdaId, publicKey, featureId)))
                : null)
         {
             outcome = await deployments.PreviewAsync(lambdaId, featureId, stamp, files, settings, cancellation);

@@ -31,11 +31,12 @@ public static class McpEndpoint
     /// does is on an endpoint of its own (<see cref="OperatorMcp"/>), so no
     /// agent here is shown a tool it could not use.
     /// </summary>
-    internal static IHandlerBuilder Create(LambdaOptions options, McpTools instance)
+    /// <param name="reads">Whether the installation's log can be read back here</param>
+    internal static IHandlerBuilder Create(LambdaOptions options, McpTools instance, bool reads)
     {
         var tools = Tools.Create()
                          .Server("genhttp-lambda", "1.0.0", "GenHTTP Lambda")
-                         .Instructions(InstructionsFor(options))
+                         .Instructions(InstructionsFor(options, reads))
                          .Add(instance);
 
         foreach (var origin in Origins(options))
@@ -60,12 +61,15 @@ public static class McpEndpoint
     /// The instructions as this installation gives them: with its own address
     /// where it has one, and the path below it where it does not.
     /// </summary>
-    internal static string InstructionsFor(LambdaOptions options)
-        => Instructions.Replace("{home}", options.PublicUrl is { } url ? url + "/" : "/", StringComparison.Ordinal);
+    /// <param name="reads">Whether the log can be read here: where it is sent elsewhere, an agent is not sent to read_logs</param>
+    internal static string InstructionsFor(LambdaOptions options, bool reads = true)
+        => Instructions.Replace("{home}", options.PublicUrl is { } url ? url + "/" : "/", StringComparison.Ordinal)
+                       .Replace("{reading}", reads ? " (read_logs with feature)" : "", StringComparison.Ordinal);
 
     /// <summary>
     /// What an agent is told before it calls anything, with <c>{home}</c>
-    /// where the installation's address goes (see <see cref="InstructionsFor"/>).
+    /// where the installation's address goes and <c>{reading}</c> where it is
+    /// sent to the log (see <see cref="InstructionsFor"/>).
     /// </summary>
     /// <remarks>
     /// Short: how to get from nothing to something online, how a lambda that
@@ -84,7 +88,7 @@ public static class McpEndpoint
         "the user the editor key it returns: it cannot be recovered and grants write access.",
         "",
         "A lambda that exists is changed in a feature: create_feature, then change_code or write_code with",
-        "feature and deploy: true to try it at its preview address (read_logs with feature), then",
+        "feature and deploy: true to try it at its preview address{reading}, then",
         "merge_feature with deploy: true. Only a feature based on the newest version merges; if others were",
         "saved since, bring their changes in and move its base with update_feature.",
         "",

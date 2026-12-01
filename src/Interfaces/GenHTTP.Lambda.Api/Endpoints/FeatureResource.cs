@@ -6,11 +6,13 @@ using GenHTTP.Lambda.Api.Infrastructure;
 using GenHTTP.Lambda.Api.Model;
 using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Data.Entities;
+using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Services.Agents;
 using GenHTTP.Lambda.Services.Data;
 using GenHTTP.Lambda.Services.Deployment.Model;
 using GenHTTP.Lambda.Services.Diagnostics;
 using GenHTTP.Lambda.Services.Features;
+using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Meta;
 using GenHTTP.Lambda.Services.Meta.Model;
 using GenHTTP.Lambda.Services.Settings;
@@ -58,7 +60,7 @@ namespace GenHTTP.Lambda.Api;
          changes the feature for a while.
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoFeature, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class FeatureResource(IFeatureService features, IMetaService meta, IDataService data, ILogBook book, LambdaOptions options,
+public sealed class FeatureResource(IFeatureService features, IMetaService meta, IDataService data, ILogService log, LambdaOptions options,
                                      ILogger<FeatureResource> logger)
 {
 
@@ -299,10 +301,9 @@ public sealed class FeatureResource(IFeatureService features, IMetaService meta,
 
         var wanted = Math.Clamp(limit ?? (since.HasValue ? 1000 : 500), 1, 2000);
 
-        var (lines, cursor, missed) = book.Read(since ?? 0, null, MonitoringResource.Minimum(level), wanted, lambdaId: lambdaId,
-                                                feature: FeatureLines.Of(featureId));
+        var read = await log.ReadAsync(new LogQuery(since ?? 0, LogLevelNames.Parse(level), wanted) { LambdaId = lambdaId, Features = LogFeatures.Of(featureId) });
 
-        return new OwnerLogResponse([.. lines.Select(MonitoringResource.Describe)], cursor, missed, options.CaptureLambdaOutput);
+        return MonitoringResource.Answer(read, log.Capabilities, options);
     }
 
     #endregion

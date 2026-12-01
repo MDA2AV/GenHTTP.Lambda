@@ -51,7 +51,7 @@ public sealed class WarmupTests
         Assert.IsLessThan(visited, await BuiltAsync(fixture, "http://shop.localhost/"), "built before anybody asked for it");
         Assert.IsLessThan(visited, await BuiltAsync(fixture, "http://collector.localhost/"));
 
-        Assert.IsTrue(Logged(fixture).Any(l => l.StartsWith("Warmed up 2 lambda(s)", StringComparison.Ordinal)), "and said so");
+        Assert.IsTrue((await LoggedAsync(fixture)).Any(l => l.StartsWith("Warmed up 2 lambda(s)", StringComparison.Ordinal)), "and said so");
     }
 
     [TestMethod]
@@ -84,11 +84,11 @@ public sealed class WarmupTests
 
         await RestartAsync(fixture, stopped, blocked, trial);
 
-        var before = Deployed(fixture);
+        var before = (await DeployedAsync(fixture));
 
         await fixture.WarmUpAsync();
 
-        Assert.AreEqual(before, Deployed(fixture), "offline, blocked or in the sandbox, none of them is built");
+        Assert.AreEqual(before, (await DeployedAsync(fixture)), "offline, blocked or in the sandbox, none of them is built");
     }
 
     [TestMethod]
@@ -139,7 +139,7 @@ public sealed class WarmupTests
 
         Assert.IsLessThan(visited, await BuiltAsync(fixture, "http://steady.localhost/"), "warmed whichever came first");
 
-        Assert.IsTrue(fixture.Book.Read(0, null, LogLevel.Warning, 5000).Lines.Any(l => l.Text.StartsWith("Failed to warm up lambda flaky", StringComparison.Ordinal)),
+        Assert.IsTrue((await fixture.LogAsync(LogLevel.Warning)).Any(l => l.Text.StartsWith("Failed to warm up lambda flaky", StringComparison.Ordinal)),
                       "the one that failed is said in the log");
     }
 
@@ -188,11 +188,11 @@ public sealed class WarmupTests
     /// <summary>
     /// How many builds the deployment service has put online so far.
     /// </summary>
-    private static int Deployed(LambdaFixture fixture)
-        => fixture.Book.Read(0, null, LogLevel.Information, 50_000).Lines.Count(l => l.Text.StartsWith("Deployed lambda #", StringComparison.Ordinal));
+    private static async Task<int> DeployedAsync(LambdaFixture fixture)
+        => (await fixture.LogAsync(LogLevel.Information)).Count(l => l.Text.StartsWith("Deployed lambda #", StringComparison.Ordinal));
 
-    private static IEnumerable<string> Logged(LambdaFixture fixture)
-        => fixture.Book.Read(0, null, LogLevel.Information, 50_000).Lines.Select(l => l.Text);
+    private static async Task<IEnumerable<string>> LoggedAsync(LambdaFixture fixture)
+        => (await fixture.LogAsync(LogLevel.Information)).Select(l => l.Text);
 
     #endregion
 
