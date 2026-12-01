@@ -58,9 +58,10 @@ namespace GenHTTP.Lambda;
 ///
 /// Disposing of it stops the background jobs and the services, gives the
 /// console back, lets go of its integrations - the log last, after its
-/// loggers - and takes back what the lambdas were handed to reach it with. Their code stays loaded, as it does when a
-/// lambda is taken offline, so whoever disposes of one that others outlive
-/// stops handing it requests first.
+/// loggers - and takes back what the lambdas were handed to reach it with.
+/// Their code stays loaded, as it does when a lambda is taken offline, so
+/// whoever disposes of one that others outlive stops handing it requests
+/// first.
 /// </remarks>
 public sealed class LambdaPlatform : IAsyncDisposable
 {

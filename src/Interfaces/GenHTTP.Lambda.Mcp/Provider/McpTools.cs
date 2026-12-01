@@ -1515,9 +1515,9 @@ public sealed class McpTools(IMetaService meta, IWorkspaceService workspace, IDa
     }
 
     /// <summary>
-    /// How an agent is told to see what it put online answer: with read_logs
-    /// where the log can be read here, by calling it where the installation
-    /// sends its log elsewhere.
+    /// How an agent is told to see how what it put online answers: with
+    /// read_logs where the log can be read here, by calling it where the
+    /// installation sends its log elsewhere.
     /// </summary>
     private string Logs(string reading, string calling) => log.Capabilities.Reads ? reading : calling;
 
@@ -2165,7 +2165,7 @@ public sealed class McpTools(IMetaService meta, IWorkspaceService workspace, IDa
             url = addresses.Of(d.Key),
             files = DemoCatalog.FilesFor(d).Select(f => f.Name)
         }),
-        howToRead = $"read_lambda with the demo's privateKey returns every file and the version history; list_files shows what it keeps as data; {Logs("read_logs shows how it answers real traffic. ", "")}Open the url to use it.",
+        howToRead = $"read_lambda with the demo's privateKey returns every file and the version history; list_files shows what it keeps as data{Logs("; read_logs shows how it answers real traffic", "")}. Open the url to use it.",
         readOnly = "Anything that would change a demo is refused. To build on one, create_lambda with its id as template - that gives a lambda of your own with the same files."
     };
 
