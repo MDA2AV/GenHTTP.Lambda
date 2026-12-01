@@ -103,8 +103,8 @@ dotnet run --project src/Hosts/GenHTTP.Lambda.Community -c Release
 
 - [docs/reference.md](docs/reference.md) - routes, the API, configuration,
   operations and architecture.
-- [CLAUDE.md](CLAUDE.md) - the design decisions behind the project and the
-  rules for changing it.
+- [CLAUDE.md](CLAUDE.md) and [docs/steering](docs/steering/) - the design
+  decisions behind the project and the rules for changing it, an area a file.
 
 ## License
 

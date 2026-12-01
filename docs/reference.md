@@ -7,7 +7,8 @@ and the community edition anybody runs on a server of their own
 (`src/Hosts/GenHTTP.Lambda.Community`, the image `genhttp/lambda`). Both are the same
 platform, put together by two hosts, and where they differ it says so. How to
 run the community edition is in the [README](../README.md); the decisions
-behind all of it are in [CLAUDE.md](../CLAUDE.md). Paths of the platform's
+behind all of it are in [CLAUDE.md](../CLAUDE.md) and, an area each, in
+[steering/](steering/). Paths of the platform's
 code - `Services/`, `Data/`, `Resources/`, `Infrastructure/` - are below
 `src/Platform/GenHTTP.Lambda.Core/`.
 
@@ -95,7 +96,7 @@ npm run translations -- apply     # the answers into the catalogs, checked
 npm run translations -- check     # every language against English
 ```
 
-CLAUDE.md ("How a change is translated") has the rules.
+[steering/translations.md](steering/translations.md) has the rules.
 
 Build and test everything the way CI does:
 
@@ -1648,9 +1649,11 @@ project, the tests included, fails a build that breaks this (`GL0001`,
 | `GenHTTP.Lambda.Editing` | `Applications/` | `Editor.Create(platform)`, mounted at `/editor`: the editor, the page that creates a lambda, and the owner's git repositories `/editor/{key}/{name}.git` |
 | `GenHTTP.Lambda.Administration` | `Applications/` | `AdminPanel.Create(platform)`, mounted at `/admin`: the operator's panel, pages only, over the REST API - of the platform it takes only how the installation presents itself, to name its page |
 | `GenHTTP.Lambda.Sources` | `Applications/` | `SourcePages.Create(platform)`, without a path of its own: the pages at `/{language}/source` and the public git repositories `/source/{key}.git` |
-| `GenHTTP.Lambda.Integrations` | `Integrations/` | the contracts of what the platform keeps its data in - `IDatabaseProvider`, `IFileProvider`, `ISecretProvider` - and nothing of the platform's (see [Integrations](#integrations)) |
+| `GenHTTP.Lambda.Integrations` | `Integrations/` | the contracts of the integrations - the database, the files, the secrets, the log and the agent (`IDatabaseProvider`, `IFileProvider`, `ISecretProvider`, `ILogProvider`, `IAgentProvider`) - and nothing of the platform's (see [Integrations](#integrations)) |
 | `GenHTTP.Lambda.Integrations.Sqlite` | `Integrations/` | the database every installation has unless it chooses another: SQLite files in the data directory (`SqliteDatabase.Create()`) |
+| `GenHTTP.Lambda.Integrations.Local` | `Integrations/` | the files and the log every installation has unless it chooses others: directories in the data directory (`LocalFiles`) and the newest lines in memory with the platform's records on the console (`LocalLog.Create()`) |
 | `GenHTTP.Lambda.Integrations.PostgreSql` | `Integrations/` | one PostgreSQL database, a schema per lambda (`PostgreSqlDatabase.Create(connection)`); referenced by the community host only |
+| `GenHTTP.Lambda.Integrations.ClaudeCode` | `Integrations/` | the build agent: Claude Code in containers, through the runner (`ClaudeCodeRunner.Create(url)`), where `LAMBDA_AGENT_URL` names one |
 | `GenHTTP.Lambda.Server` | `Serving/` | `LambdaServer.Create(platform)`: the engine, the ports, TLS and ACME, the platform's concerns around every request (`PlatformHosting`), the signals and the note about the run; `ServerSettings`; `LambdaSettings.FromEnvironment()`, the only place below the hosts that reads the environment |
 | `GenHTTP.Lambda.Cloud` | `Hosts/` | the host of genhttp.dev: `Program.cs`, `Website` (its own pages), `CloudInstallation` (its terms, its contact and abuse mailboxes, its legal pages), `CloudStructuredData`, its `Dockerfile` |
 | `GenHTTP.Lambda.Community` | `Hosts/` | the host of the community edition: `Program.cs`, which lets its operator brand it, `LandingPage`, its `Dockerfile`, published as `genhttp/lambda` |

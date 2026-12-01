@@ -46,7 +46,7 @@ import ts from 'typescript';
 
 const KIT = path.resolve(import.meta.dirname, '..');
 const REPOSITORY = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: KIT, encoding: 'utf8' }).trim();
-const STEERING = path.join(REPOSITORY, 'CLAUDE.md');
+const STEERING = path.join(REPOSITORY, 'docs', 'steering', 'translations.md');
 const WORK = path.join(REPOSITORY, '.translations');
 
 /** The catalogs of the frontends by name, each a folder per language. */
@@ -882,8 +882,8 @@ function noteFor(catalog, segments)
 }
 
 /**
- * The register of each language, read from the table in CLAUDE.md so it is
- * written down once.
+ * The register of each language, read from the table in the steering
+ * (docs/steering/translations.md) so it is written down once.
  */
 function readRegisters()
 {
@@ -900,7 +900,7 @@ function readRegisters()
   {
     if (!registers[language])
     {
-      throw new Error(`CLAUDE.md has no row for "${language}" in the table of registers.`);
+      throw new Error(`docs/steering/translations.md has no row for "${language}" in the table of registers.`);
     }
   }
 

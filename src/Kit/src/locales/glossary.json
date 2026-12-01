@@ -1,5 +1,5 @@
 {
-  "about": "The words every language has fixed for the platform, and how each language sets its text. scripts/translations.mjs puts a language's part into each request for a translator, beside its register from the table in CLAUDE.md. A word that changes in a language changes here first, then in its catalogs.",
+  "about": "The words every language has fixed for the platform, and how each language sets its text. scripts/translations.mjs puts a language's part into each request for a translator, beside its register from the table in docs/steering/translations.md. A word that changes in a language changes here first, then in its catalogs.",
   "languages": {
     "id": { "name": "Indonesian", "style": "Quotes “…”." },
     "de": { "name": "German", "style": "Quotes „…“. A dash is – with spaces." },
