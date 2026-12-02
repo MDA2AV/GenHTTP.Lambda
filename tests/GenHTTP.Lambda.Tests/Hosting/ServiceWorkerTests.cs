@@ -25,11 +25,20 @@ public sealed class ServiceWorkerTests
                                                                 .Build());
         """;
 
+    /// <remarks>
+    /// Where lambdas answer below a path, see <see cref="CommunityTests"/>.
+    /// </remarks>
     [TestMethod]
-    public async Task ALambdaAtAHostOfItsOwnDecidesItsWorkersScope()
+    public async Task ALambdaAtAHostOfItsOwnDecidesItsWorkersScopeButItsPreviewOnThePlatformsHostDoesNot()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await ALambdaAtAHostOfItsOwnDecidesItsWorkersScopeAsync(fixture);
+        await APreviewMayNotTakeOverThePlatformAsync(fixture);
+    }
+
+    private static async Task ALambdaAtAHostOfItsOwnDecidesItsWorkersScopeAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync("worker");
 
         await fixture.DeployAsync(lambda.PrivateKey, Worker);
@@ -40,12 +49,9 @@ public sealed class ServiceWorkerTests
         Assert.AreEqual("/", string.Join(",", script.Headers.GetValues("Service-Worker-Allowed")));
     }
 
-    [TestMethod]
-    public async Task APreviewMayNotTakeOverThePlatform()
+    private static async Task APreviewMayNotTakeOverThePlatformAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await fixture.CreateLambdaAsync("worker");
+        var lambda = await fixture.CreateLambdaAsync("drafted");
 
         using var created = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/features", new CreateFeatureRequest("Offline"));
 
@@ -66,26 +72,6 @@ public sealed class ServiceWorkerTests
 
         StringAssert.Contains(await script.GetContentAsync(), "Service-Worker-Allowed");
         Assert.IsFalse(script.Headers.Contains("Service-Worker-Allowed"));
-    }
-
-    [TestMethod]
-    public async Task ALambdaBelowAPathMayNotTakeOverThePlatform()
-    {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync();
-
-        var lambda = await fixture.CreateLambdaAsync("worker");
-
-        await fixture.DeployAsync(lambda.PrivateKey, Worker);
-
-        using var script = await fixture.GetAsync("/lambda/worker/sw.js");
-
-        Assert.AreEqual(HttpStatusCode.InternalServerError, script.StatusCode);
-
-        Assert.IsFalse(script.Headers.Contains("Service-Worker-Allowed"));
-
-        Assert.IsTrue((await fixture.LogAsync(Microsoft.Extensions.Logging.LogLevel.Trace))
-                             .Any(l => l.Text.Contains("Refused Service-Worker-Allowed from lambda worker", StringComparison.Ordinal)),
-                      "and the log says why");
     }
 
 }

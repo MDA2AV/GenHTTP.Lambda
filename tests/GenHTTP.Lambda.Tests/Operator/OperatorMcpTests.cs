@@ -24,11 +24,48 @@ public sealed class OperatorMcpTests
 
     #region The door
 
+    /// <summary>
+    /// One installation, emptied of lambdas between one thing and the next, since the panel counts all of them. What changes the installation comes late, and the operator blocking their own address last: it shuts out everything but the panel.
+    /// </summary>
     [TestMethod]
-    public async Task TheOperatorsEndpointAsksForTheTokenAsTheApiDoes()
+    public async Task TheOperatorsAgentDoesAndReadsWhatThePanelDoesWithTheTokenAndNothingOfTheOwners()
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(LambdaFixture.WithPanel);
+        await using var fixture = await LambdaFixture.CreateCommunityAsync(o => LambdaFixture.WithPanel(o) with { UnblockableNetworks = [], McpOrigins = ["https://apps.example.com"] });
 
+        await TheOperatorsEndpointAsksForTheTokenAsTheApiDoesAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await NoBrowserPageDrivesTheEndpointAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ThePanelIsServedAroundTheEndpointAsBeforeAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ThePublicEndpointShowsNoOperatorsToolAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await EveryRouteOfTheOperatorsApiHasAToolAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ReadsSayTheyChangeNothingAndWhatCannotBeUndoneIsDestructiveAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await NoAnswerHoldsAnEditorKeyOrTheTokenAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await AVersionIsReadAFileAtATimeAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheOperatorDecidesWhatWaitsToConnectAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await EverythingThePanelShowsIsReadAndBoundedAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await AnOperatorsAgentTakesALambdaThroughWhatThePanelDoesAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ALimitIsChangedWithoutRepeatingTheOthersAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheSettingsTheGuideAndTheBuildAgentAreTheOperatorsAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheOperatorsAgentNamesTheInstallationAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ABlockedAddressStillReachesTheOperatorsEndpointAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+    }
+
+    private static async Task TheOperatorsEndpointAsksForTheTokenAsTheApiDoesAsync(LambdaFixture fixture)
+    {
         using (var anonymous = await PostAsync(fixture, List(), token: null))
         {
             Assert.AreEqual(HttpStatusCode.Unauthorized, anonymous.StatusCode);
@@ -50,11 +87,8 @@ public sealed class OperatorMcpTests
         Assert.Contains("customize_installation", tools, "the community edition lets the operator brand it");
     }
 
-    [TestMethod]
-    public async Task NoBrowserPageDrivesTheEndpoint()
+    private static async Task NoBrowserPageDrivesTheEndpointAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(o => LambdaFixture.WithPanel(o) with { McpOrigins = ["https://apps.example.com"] });
-
         using var request = fixture.Host.GetRequest("/admin/mcp", HttpMethod.Post);
 
         request.Headers.Add("Accept", "application/json, text/event-stream");
@@ -97,11 +131,8 @@ public sealed class OperatorMcpTests
         Assert.AreEqual(HttpStatusCode.OK, panel.StatusCode, "the panel's pages are where they were");
     }
 
-    [TestMethod]
-    public async Task ThePanelIsServedAroundTheEndpointAsBefore()
+    private static async Task ThePanelIsServedAroundTheEndpointAsBeforeAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(LambdaFixture.WithPanel);
-
         foreach (var path in new[] { "/admin", "/admin/", "/admin/lambdas", "/admin/lambdas/some-key", "/admin/mcpx" })
         {
             using var page = await fixture.GetAsync(path);
@@ -110,11 +141,8 @@ public sealed class OperatorMcpTests
         }
     }
 
-    [TestMethod]
-    public async Task ThePublicEndpointShowsNoOperatorsTool()
+    private static async Task ThePublicEndpointShowsNoOperatorsToolAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(LambdaFixture.WithPanel);
-
         using var request = fixture.Host.GetRequest("/mcp", HttpMethod.Post);
 
         request.Headers.Add("Accept", "application/json, text/event-stream");
@@ -129,11 +157,8 @@ public sealed class OperatorMcpTests
         Assert.DoesNotContain("list_lambdas", listed);
     }
 
-    [TestMethod]
-    public async Task ABlockedAddressStillReachesTheOperatorsEndpoint()
+    private static async Task ABlockedAddressStillReachesTheOperatorsEndpointAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(o => LambdaFixture.WithPanel(o) with { UnblockableNetworks = [] });
-
         var caller = (await CallAsync(fixture, "list_address_blocks"))["caller"]!.GetValue<string>();
 
         await fixture.Platform.Services.GetRequiredService<IAddressBlocks>().BlockAsync([caller], "Myself, by mistake", null);
@@ -175,11 +200,8 @@ public sealed class OperatorMcpTests
 
     #region What it offers
 
-    [TestMethod]
-    public async Task EveryRouteOfTheOperatorsApiHasATool()
+    private static async Task EveryRouteOfTheOperatorsApiHasAToolAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(LambdaFixture.WithPanel);
-
         using var described = await fixture.GetAsync("/api/v1/openapi.json");
 
         var paths = JsonNode.Parse(await described.Content.ReadAsStringAsync())!["paths"]!.AsObject();
@@ -271,11 +293,8 @@ public sealed class OperatorMcpTests
         ["GET /logs/callers"] = "list_callers"
     };
 
-    [TestMethod]
-    public async Task ReadsSayTheyChangeNothingAndWhatCannotBeUndoneIsDestructive()
+    private static async Task ReadsSayTheyChangeNothingAndWhatCannotBeUndoneIsDestructiveAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(LambdaFixture.WithPanel);
-
         var listed = await RpcAsync(fixture, List());
 
         string[] destructive = ["delete_lambda", "remove_guide_section", "delete_shared_file", "customize_installation"];
@@ -308,13 +327,12 @@ public sealed class OperatorMcpTests
 
     #region Running the lambdas
 
-    [TestMethod]
-    public async Task AnOperatorsAgentTakesALambdaThroughWhatThePanelDoes()
+    /// <remarks>
+    /// The fixture's own address is recorded where it is not one of the
+    /// installation's own networks.
+    /// </remarks>
+    private static async Task AnOperatorsAgentTakesALambdaThroughWhatThePanelDoesAsync(LambdaFixture fixture)
     {
-        // the fixture's own address is recorded where it is not one of the
-        // installation's own networks
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(o => LambdaFixture.WithPanel(o) with { UnblockableNetworks = [] });
-
         var lambda = await fixture.CreateLambdaAsync("shop");
 
         await fixture.DeployAsync(lambda.PrivateKey, Live);
@@ -392,11 +410,8 @@ public sealed class OperatorMcpTests
         Assert.Contains("Read lambda shop by operator", said, "reads are logged as every MCP read is");
     }
 
-    [TestMethod]
-    public async Task NoAnswerHoldsAnEditorKeyOrTheToken()
+    private static async Task NoAnswerHoldsAnEditorKeyOrTheTokenAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(LambdaFixture.WithPanel);
-
         var lambda = await fixture.CreateLambdaAsync("private-things");
 
         await fixture.DeployAsync(lambda.PrivateKey, Live);
@@ -420,11 +435,8 @@ public sealed class OperatorMcpTests
                        "no line logs the token");
     }
 
-    [TestMethod]
-    public async Task AVersionIsReadAFileAtATime()
+    private static async Task AVersionIsReadAFileAtATimeAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(LambdaFixture.WithPanel);
-
         var lambda = await fixture.CreateLambdaAsync("readable");
 
         await fixture.DeployAsync(lambda.PrivateKey, Live);
@@ -445,11 +457,8 @@ public sealed class OperatorMcpTests
         Assert.IsTrue(missing["result"]!["isError"]!.GetValue<bool>());
     }
 
-    [TestMethod]
-    public async Task TheOperatorDecidesWhatWaitsToConnect()
+    private static async Task TheOperatorDecidesWhatWaitsToConnectAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(LambdaFixture.WithPanel);
-
         var lambda = await fixture.CreateLambdaAsync("weather");
 
         using (var asked = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/connectivity", new ConnectivityRequest("api.weather.example for the forecast")))
@@ -471,11 +480,8 @@ public sealed class OperatorMcpTests
 
     #region The installation
 
-    [TestMethod]
-    public async Task ALimitIsChangedWithoutRepeatingTheOthers()
+    private static async Task ALimitIsChangedWithoutRepeatingTheOthersAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(LambdaFixture.WithPanel);
-
         var before = await CallAsync(fixture, "read_limits");
 
         var changed = await CallAsync(fixture, "change_limits", new JsonObject
@@ -498,11 +504,8 @@ public sealed class OperatorMcpTests
         Assert.AreEqual(7, (await CallAsync(fixture, "read_limits"))["versions"]!.GetValue<int>(), "nothing was changed");
     }
 
-    [TestMethod]
-    public async Task TheSettingsTheGuideAndTheBuildAgentAreTheOperators()
+    private static async Task TheSettingsTheGuideAndTheBuildAgentAreTheOperatorsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(LambdaFixture.WithPanel);
-
         var settings = await CallAsync(fixture, "change_settings", new JsonObject { ["profile"] = "enterprise" });
 
         Assert.AreEqual("enterprise", settings["profile"]!.GetValue<string>());
@@ -531,11 +534,8 @@ public sealed class OperatorMcpTests
         Assert.IsFalse((await CallAsync(fixture, "read_agent_settings"))["agentConfigured"]!.GetValue<bool>());
     }
 
-    [TestMethod]
-    public async Task EverythingThePanelShowsIsReadAndBounded()
+    private static async Task EverythingThePanelShowsIsReadAndBoundedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(LambdaFixture.WithPanel);
-
         var lambda = await fixture.CreateLambdaAsync("counted");
 
         await fixture.DeployAsync(lambda.PrivateKey, Live);
@@ -580,11 +580,8 @@ public sealed class OperatorMcpTests
         Assert.IsTrue(outside["result"]?["isError"]?.GetValue<bool>() == true || outside["error"] != null, "more than an answer carries is refused");
     }
 
-    [TestMethod]
-    public async Task TheOperatorsAgentNamesTheInstallation()
+    private static async Task TheOperatorsAgentNamesTheInstallationAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(LambdaFixture.WithPanel);
-
         var named = await CallAsync(fixture, "customize_installation", new JsonObject { ["name"] = "Acme Apps" });
 
         Assert.AreEqual("Acme Apps", named["name"]!.GetValue<string>());

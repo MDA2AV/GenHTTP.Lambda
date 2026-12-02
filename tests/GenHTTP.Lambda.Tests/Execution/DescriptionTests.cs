@@ -16,10 +16,16 @@ public sealed class DescriptionTests
 {
 
     [TestMethod]
-    public async Task ALambdaCanOfferToolsToAnAgent()
+    public async Task ALambdaOffersToolsToAnAgentAndDescribesItsApiInItsOwnWords()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await OffersToolsAsync(fixture);
+        await DescribesItsApiAsync(fixture);
+    }
+
+    private static async Task OffersToolsAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync("abacus");
 
         // no using: the module and what describes a tool are imported for every lambda
@@ -57,11 +63,8 @@ public sealed class DescriptionTests
         Assert.AreEqual("5", called["result"]!["content"]![0]!["text"]!.GetValue<string>());
     }
 
-    [TestMethod]
-    public async Task ALambdaDescribesItsApiInItsOwnWords()
+    private static async Task DescribesItsApiAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("greeter");
 
         await fixture.DeployAsync(lambda.PrivateKey, """

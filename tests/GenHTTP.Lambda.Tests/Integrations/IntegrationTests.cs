@@ -25,10 +25,19 @@ public sealed class IntegrationTests
 {
 
     [TestMethod]
-    public async Task TheOperatorSeesWhatTheInstallationKeepsItsDataIn()
+    public async Task TheDatabaseIsAnIntegrationTheOperatorSeesAndALambdaNeverNames()
     {
         await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
 
+        await TheOperatorSeesWhatTheInstallationKeepsItsDataInAsync(fixture);
+        await OnlyTheOperatorIsToldWhatTheDataIsKeptInAsync(fixture);
+        await ALambdaKeepsItsRecordsWithoutNamingItsDatabaseAsync(fixture);
+        await CodeWrittenBeforeKeepsItsRecordsAsItDidAsync(fixture);
+        await TheGuideSaysWhatKeepsTheDatabaseAndTeachesCodeThatNamesNoneAsync(fixture);
+    }
+
+    private static async Task TheOperatorSeesWhatTheInstallationKeepsItsDataInAsync(LambdaFixture fixture)
+    {
         using var response = await fixture.GetAsOperatorAsync("/api/v1/admin/integrations");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync());
@@ -62,21 +71,15 @@ public sealed class IntegrationTests
         Assert.AreEqual("GenHTTP.Lambda.Integrations.Sqlite", integrations[0].Assembly);
     }
 
-    [TestMethod]
-    public async Task OnlyTheOperatorIsToldWhatTheDataIsKeptIn()
+    private static async Task OnlyTheOperatorIsToldWhatTheDataIsKeptInAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
         using var response = await fixture.GetAsync("/api/v1/admin/integrations");
 
         Assert.AreEqual(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
-    [TestMethod]
-    public async Task ALambdaKeepsItsRecordsWithoutNamingItsDatabase()
+    private static async Task ALambdaKeepsItsRecordsWithoutNamingItsDatabaseAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await NeutralNotes.SaveAsync(fixture, lambda.PrivateKey);
@@ -96,11 +99,8 @@ public sealed class IntegrationTests
         Assert.IsTrue(database.Tables.Any(t => t.Name == "notes"), "what the owner reads is the same database");
     }
 
-    [TestMethod]
-    public async Task CodeWrittenBeforeKeepsItsRecordsAsItDid()
+    private static async Task CodeWrittenBeforeKeepsItsRecordsAsItDidAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await NeutralNotes.SaveAsync(fixture, lambda.PrivateKey, NeutralNotes.Before);
@@ -128,11 +128,8 @@ public sealed class IntegrationTests
         Assert.IsTrue(version.Deployment.Diagnostics.Any(d => d.Id is "CS0246" or "CS0234"), string.Join(" | ", version.Deployment.Diagnostics.Select(d => d.Message)));
     }
 
-    [TestMethod]
-    public async Task TheGuideSaysWhatKeepsTheDatabaseAndTeachesCodeThatNamesNone()
+    private static async Task TheGuideSaysWhatKeepsTheDatabaseAndTeachesCodeThatNamesNoneAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var database = Guide.Section(await Guide.ReadAsync(fixture), "database");
 
         Assert.Contains("options.UseDatabase(connection)", database);

@@ -14,10 +14,18 @@ public sealed class WebsocketTests
 {
 
     [TestMethod]
-    public async Task FunctionalHandlersAnswer()
+    public async Task EveryFlavourOfHandlerAnswersAndReadsTheUpgradeRequest()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await FunctionalHandlersAnswerAsync(fixture);
+        await ReactiveHandlersAnswerAsync(fixture);
+        await ImperativeHandlersAnswerWithoutAnImportAsync(fixture);
+        await TheUpgradeRequestCanStillBeReadAsync(fixture);
+    }
+
+    private static async Task FunctionalHandlersAnswerAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync("functional");
 
         await fixture.DeployAsync(lambda.PrivateKey, """
@@ -28,11 +36,8 @@ public sealed class WebsocketTests
         Assert.AreEqual("echo: hello", await RoundtripAsync(fixture, "http://functional.localhost/", "hello"));
     }
 
-    [TestMethod]
-    public async Task ReactiveHandlersAnswer()
+    private static async Task ReactiveHandlersAnswerAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("reactive");
 
         await fixture.DeployAsync(lambda.PrivateKey, """
@@ -52,11 +57,8 @@ public sealed class WebsocketTests
         Assert.AreEqual("echo: hello", await RoundtripAsync(fixture, "http://reactive.localhost/", "hello"));
     }
 
-    [TestMethod]
-    public async Task ImperativeHandlersAnswerWithoutAnImport()
+    private static async Task ImperativeHandlersAnswerWithoutAnImportAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("imperative");
 
         // no using for the protocol namespace: FrameType is one of the names
@@ -116,11 +118,8 @@ public sealed class WebsocketTests
         Assert.AreEqual("second", await RoundtripAsync(client, "second"));
     }
 
-    [TestMethod]
-    public async Task TheUpgradeRequestCanStillBeRead()
+    private static async Task TheUpgradeRequestCanStillBeReadAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("upgraded");
 
         // what the guide tells people to do: a browser cannot set a header on

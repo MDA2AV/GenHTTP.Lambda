@@ -126,11 +126,27 @@ public sealed class SourceTests
                new LambdaFile("greeter.cs", "")
            ]));
 
+    /// <summary>
+    /// What compiles to nothing new is asked first, while it is all there is to count.
+    /// </summary>
     [TestMethod]
-    public async Task ATypeInAnotherFileIsReachableFromTheSnippet()
+    public async Task TheFilesOfAVersionAreCompiledTogetherGuardedTogetherAndServedAsTheyAre()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await AVersionThatOnlyChangesWhatIsNotCompiledIsServedWithoutBeingCompiledAgainAsync(fixture);
+        await ATypeInAnotherFileIsReachableFromTheSnippetAsync(fixture);
+        await AMistakeInAnotherFileIsReportedAgainstThatFileAsync(fixture);
+        await FilesSurviveBeingSavedAndReadBackAsync(fixture);
+        await AFileNameThatWouldEscapeIsRefusedAsync(fixture);
+        await AResourceIsShippedAndServedWithoutBeingCompiledAsync(fixture);
+        await AResourceDroppedFromAVersionStopsBeingServedAsync(fixture);
+        await AHelperNamedAfterABannedTypeIsTheAuthorsOwnAsync(fixture);
+        await TheGuardReadsEveryFileRatherThanOnlyTheSnippetAsync(fixture);
+    }
+
+    private static async Task ATypeInAnotherFileIsReachableFromTheSnippetAsync(LambdaFixture fixture)
+    {
         var files = VersionFile.FromSent([
             new LambdaFile(LambdaSource.EntryName,
                 "return Inline.Create().Get(() => Greeter.Greet(\"world\"));"),
@@ -143,11 +159,8 @@ public sealed class SourceTests
         Assert.IsTrue(outcome.Success, string.Join("; ", outcome.Diagnostics.Select(d => $"{d.File}:{d.Line} {d.Message}")));
     }
 
-    [TestMethod]
-    public async Task AMistakeInAnotherFileIsReportedAgainstThatFile()
+    private static async Task AMistakeInAnotherFileIsReportedAgainstThatFileAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var files = VersionFile.FromSent([
             new LambdaFile(LambdaSource.EntryName, "return Inline.Create().Get(() => Greeter.Greet());"),
             new LambdaFile("Greeter.cs", "static class Greeter\n{\n    public static string Greet() => nope;\n}")
@@ -163,11 +176,8 @@ public sealed class SourceTests
         Assert.AreEqual(3, complaint.Line, "and at the line it is on in that file");
     }
 
-    [TestMethod]
-    public async Task FilesSurviveBeingSavedAndReadBack()
+    private static async Task FilesSurviveBeingSavedAndReadBackAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("split");
 
         using var saved = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/versions", new
@@ -195,11 +205,8 @@ public sealed class SourceTests
         Assert.Contains("Inline.Create()", content.Files[0].Code, "the snippet comes first");
     }
 
-    [TestMethod]
-    public async Task AFileNameThatWouldEscapeIsRefused()
+    private static async Task AFileNameThatWouldEscapeIsRefusedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("nasty");
 
         using var response = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/versions", new
@@ -259,11 +266,8 @@ public sealed class SourceTests
                new LambdaFile("resources/logo.png", "not base64 at all !!", "base64")
            ]));
 
-    [TestMethod]
-    public async Task AResourceIsShippedAndServedWithoutBeingCompiled()
+    private static async Task AResourceIsShippedAndServedWithoutBeingCompiledAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("shipper");
 
         var deployment = await fixture.DeployAsync(lambda.PrivateKey, [
@@ -283,11 +287,8 @@ public sealed class SourceTests
                         "the content type comes from the extension");
     }
 
-    [TestMethod]
-    public async Task AResourceDroppedFromAVersionStopsBeingServed()
+    private static async Task AResourceDroppedFromAVersionStopsBeingServedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("forgetful");
 
         await fixture.DeployAsync(lambda.PrivateKey, [
@@ -307,11 +308,8 @@ public sealed class SourceTests
         Assert.AreEqual(HttpStatusCode.OK, kept.StatusCode);
     }
 
-    [TestMethod]
-    public async Task AVersionThatOnlyChangesWhatIsNotCompiledIsServedWithoutBeingCompiledAgain()
+    private static async Task AVersionThatOnlyChangesWhatIsNotCompiledIsServedWithoutBeingCompiledAgainAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("restyled");
 
         await fixture.DeployAsync(lambda.PrivateKey, [
@@ -338,11 +336,8 @@ public sealed class SourceTests
         Assert.HasCount(1, compiled, "the code did not change, so neither does what it compiles to");
     }
 
-    [TestMethod]
-    public async Task AHelperNamedAfterABannedTypeIsTheAuthorsOwn()
+    private static async Task AHelperNamedAfterABannedTypeIsTheAuthorsOwnAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         // the name is banned as a type; as somebody's own helper it is theirs
         var outcome = await fixture.Deployments.ValidateAsync(
             LambdaFixture.Snippet("static string File(string name) => name.Trim();\n\n"
@@ -357,11 +352,8 @@ public sealed class SourceTests
         Assert.IsFalse(reaching.Success, "declaring a helper must not open the door to the type it is named after");
     }
 
-    [TestMethod]
-    public async Task TheGuardReadsEveryFileRatherThanOnlyTheSnippet()
+    private static async Task TheGuardReadsEveryFileRatherThanOnlyTheSnippetAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var files = VersionFile.FromSent([
             new LambdaFile(LambdaSource.EntryName, "return Inline.Create().Get(() => Sneaky.Read());"),
             // reflection is refused in the snippet; moving it must not help

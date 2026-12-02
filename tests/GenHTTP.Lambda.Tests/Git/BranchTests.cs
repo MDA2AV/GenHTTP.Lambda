@@ -13,12 +13,23 @@ public sealed class BranchTests
 {
 
     [TestMethod]
-    public async Task ABranchPushedIsAFeatureWithItsPreviewOnline()
+    public async Task ABranchIsAFeatureWithItsPreviewOnlineMergedOrDeletedAsItIsPushed()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
         using var git = new GitClient();
 
+        await ABranchPushedIsAFeatureWithItsPreviewOnlineAsync(fixture, git);
+        await ABranchPushedWithMergeIsTheNextVersionAsync(fixture, git);
+        await ABranchPushedToMainIsMergedAVersionForEachCommitAsync(fixture, git);
+        await ABranchDeletedTakesItsFeatureWithItAsync(fixture, git);
+        await ABranchThatStartsFromNoVersionIsRefusedAsync(fixture, git);
+        await AFeatureChangedElsewhereIsNotOverwrittenByAPushAsync(fixture, git);
+        await ABranchRefusedLeavesNoFeatureBehindAsync(fixture, git);
+    }
+
+    private static async Task ABranchPushedIsAFeatureWithItsPreviewOnlineAsync(LambdaFixture fixture, GitClient git)
+    {
         var lambda = await fixture.CreateLambdaAsync("branched");
 
         await fixture.SaveAsync(lambda, "Says live", new LambdaFile(LambdaSource.EntryName, Repository.Says("live")));
@@ -57,13 +68,8 @@ public sealed class BranchTests
         Assert.Contains("LIVE!", (await fixture.FeatureAsync(lambda, feature.Key)).Files.Single().Code);
     }
 
-    [TestMethod]
-    public async Task ABranchPushedWithMergeIsTheNextVersion()
+    private static async Task ABranchPushedWithMergeIsTheNextVersionAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("squashed");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "squashed");
@@ -95,13 +101,8 @@ public sealed class BranchTests
         Assert.Contains("one", git.Read("squashed", "resources/one.txt"));
     }
 
-    [TestMethod]
-    public async Task ABranchPushedToMainIsMergedAVersionForEachCommit()
+    private static async Task ABranchPushedToMainIsMergedAVersionForEachCommitAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("forwarded");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "forwarded");
@@ -126,13 +127,8 @@ public sealed class BranchTests
         CollectionAssert.AreEqual(new[] { "Adds two", "Adds one", "Started empty" }, (await fixture.VersionsAsync(lambda)).Select(v => v.Change).ToList());
     }
 
-    [TestMethod]
-    public async Task ABranchDeletedTakesItsFeatureWithIt()
+    private static async Task ABranchDeletedTakesItsFeatureWithItAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("pruned");
 
         var feature = await fixture.CreateFeatureAsync(lambda, "Not wanted");
@@ -146,13 +142,8 @@ public sealed class BranchTests
         Assert.IsEmpty(await fixture.FeaturesAsync(lambda));
     }
 
-    [TestMethod]
-    public async Task ABranchThatStartsFromNoVersionIsRefused()
+    private static async Task ABranchThatStartsFromNoVersionIsRefusedAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("orphaned");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "orphaned");
@@ -169,13 +160,8 @@ public sealed class BranchTests
         Assert.IsEmpty(await fixture.FeaturesAsync(lambda));
     }
 
-    [TestMethod]
-    public async Task ABranchRefusedLeavesNoFeatureBehind()
+    private static async Task ABranchRefusedLeavesNoFeatureBehindAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var limits = fixture.Limits.Get();
 
         await fixture.Limits.SaveAsync(limits with { Sandbox = limits.Sandbox with { BuildBytes = 1024 } });
@@ -196,13 +182,8 @@ public sealed class BranchTests
         Assert.IsEmpty(await fixture.FeaturesAsync(lambda), "the feature started for the branch went with the refusal");
     }
 
-    [TestMethod]
-    public async Task AFeatureChangedElsewhereIsNotOverwrittenByAPush()
+    private static async Task AFeatureChangedElsewhereIsNotOverwrittenByAPushAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("raced");
 
         var feature = await fixture.CreateFeatureAsync(lambda, "Shared");

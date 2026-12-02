@@ -83,10 +83,18 @@ public sealed class TierAllowanceTests
     }
 
     [TestMethod]
-    public async Task ALambdaMayHaveAnyNumberOfFilesAndResources()
+    public async Task ALambdaMayHaveAnyNumberOfFilesHeldToItsTiersAllowanceAndIsBuiltOnce()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await ALambdaMayHaveAnyNumberOfFilesAndResourcesAsync(fixture);
+        await AnArchiveMayHoldAnyNumberOfFilesAsync(fixture);
+        await ALambdaIsBuiltOnceHoweverManyRequestsArriveTogetherAsync(fixture);
+        await TheSummaryShowsTheAllowanceOfTheTierAsync(fixture);
+    }
+
+    private static async Task ALambdaMayHaveAnyNumberOfFilesAndResourcesAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync();
 
         // there was room for twelve C# files and sixty assets once; now only
@@ -104,11 +112,8 @@ public sealed class TierAllowanceTests
         Assert.AreEqual("<p>page 150</p>", await page.GetContentAsync());
     }
 
-    [TestMethod]
-    public async Task AnArchiveMayHoldAnyNumberOfFiles()
+    private static async Task AnArchiveMayHoldAnyNumberOfFilesAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var archive = LambdaArchive.Pack(VersionFile.FromSent([
@@ -261,10 +266,17 @@ public sealed class TierAllowanceTests
     }
 
     [TestMethod]
-    public async Task TheQuotaCountsEveryFileTogether()
+    public async Task AFullWorkspaceIsHeldToItsQuotaWhoeverWritesIt()
     {
         await using var fixture = await LambdaFixture.CreateAsync(Small);
 
+        await TheQuotaCountsEveryFileTogetherAsync(fixture);
+        await AWorkspaceOverItsQuotaMayBeRewrittenButNotGrowAsync(fixture);
+        await ALambdaIsHeldToTheQuotaFromInsideAsync(fixture);
+    }
+
+    private static async Task TheQuotaCountsEveryFileTogetherAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Production);
@@ -297,11 +309,8 @@ public sealed class TierAllowanceTests
                                        "and nothing that was refused is left behind");
     }
 
-    [TestMethod]
-    public async Task AWorkspaceOverItsQuotaMayBeRewrittenButNotGrow()
+    private static async Task AWorkspaceOverItsQuotaMayBeRewrittenButNotGrowAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Small);
-
         var lambda = await fixture.CreateLambdaAsync("squeezed");
 
         await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Production);
@@ -336,11 +345,8 @@ public sealed class TierAllowanceTests
         Assert.AreEqual(HttpStatusCode.InternalServerError, added.StatusCode, "and so does anything new");
     }
 
-    [TestMethod]
-    public async Task ALambdaIsHeldToTheQuotaFromInside()
+    private static async Task ALambdaIsHeldToTheQuotaFromInsideAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Small);
-
         var lambda = await fixture.CreateLambdaAsync("hoarder");
 
         await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Production);
@@ -444,11 +450,8 @@ public sealed class TierAllowanceTests
         Assert.AreEqual(HttpStatusCode.InternalServerError, demoted.StatusCode, "and back again");
     }
 
-    [TestMethod]
-    public async Task ALambdaIsBuiltOnceHoweverManyRequestsArriveTogether()
+    private static async Task ALambdaIsBuiltOnceHoweverManyRequestsArriveTogetherAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("crowded");
 
         // the snippet counts its own starts, which is how often it was built
@@ -484,11 +487,8 @@ public sealed class TierAllowanceTests
 
     #region Summary
 
-    [TestMethod]
-    public async Task TheSummaryShowsTheAllowanceOfTheTier()
+    private static async Task TheSummaryShowsTheAllowanceOfTheTierAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         // the allowances as they were decided: versions of 32 MB and 512 MB

@@ -10,28 +10,26 @@ using GenHTTP.Testing;
 namespace GenHTTP.Lambda.Tests.Api;
 
 /// <summary>
-/// Versions downloaded and uploaded as a zip archive.
+/// Versions and drafts downloaded and uploaded as a zip archive.
 /// </summary>
 [TestClass]
 public sealed class ArchiveTests
 {
 
     [TestMethod]
-    public async Task AVersionCanBeDownloadedChangedAndUploadedAgain()
+    public async Task TheCodeGoesOutAsAZipAndComesBackChanged()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
         var lambda = await fixture.CreateLambdaAsync();
 
-        using var downloaded = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}/versions/1/zip");
-
-        Assert.AreEqual(HttpStatusCode.OK, downloaded.StatusCode);
-        Assert.AreEqual("application/zip", downloaded.Content.Headers.ContentType?.MediaType);
-
-        var archive = await downloaded.Content.ReadAsByteArrayAsync();
-
-        using (var zip = new ZipArchive(new MemoryStream(archive)))
+        using (var downloaded = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}/versions/1/zip"))
         {
+            Assert.AreEqual(HttpStatusCode.OK, downloaded.StatusCode);
+            Assert.AreEqual("application/zip", downloaded.Content.Headers.ContentType?.MediaType);
+
+            using var zip = new ZipArchive(new MemoryStream(await downloaded.Content.ReadAsByteArrayAsync()));
+
             Assert.IsNotNull(zip.GetEntry("lambda.cs"), "the files keep the names they have in the lambda");
         }
 
@@ -45,15 +43,7 @@ public sealed class ArchiveTests
                           ("resources/site/logo.gif", picture),
                           ("resources/site/page.html", [.. mark, .. mark, .. Encoding.UTF8.GetBytes("<p>twice</p>")]));
 
-        using var uploaded = await UploadAsync(fixture, lambda.PrivateKey, changed);
-
-        Assert.AreEqual(HttpStatusCode.Created, uploaded.StatusCode, await uploaded.Content.ReadAsStringAsync());
-
-        var version = await uploaded.GetContentAsync<VersionResponse>();
-
-        using var read = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}/versions/{version.Version}");
-
-        var content = await read.GetContentAsync<VersionContentResponse>();
+        var content = await UploadAsync(fixture, lambda.PrivateKey, changed);
 
         CollectionAssert.AreEqual(new[] { "lambda.cs", "Greeter.cs", "resources/site/logo.gif", "resources/site/page.html" }, content.Files.Select(f => f.Name).ToArray());
 
@@ -63,98 +53,44 @@ public sealed class ArchiveTests
         Assert.AreEqual("return Content.From(Resource.FromString(Greeter.Text));", content.Files[0].Code, "text without its byte order mark");
         Assert.AreEqual("<p>twice</p>", content.Files[3].Code, "and without every one it begins with");
 
-        var deployed = await fixture.DeployAsync(lambda.PrivateKey);
+        Assert.IsTrue((await fixture.DeployAsync(lambda.PrivateKey)).Success);
 
-        Assert.IsTrue(deployed.Success);
-
-        using var served = await fixture.GetAsync($"http://{lambda.PublicKey}.localhost/");
-
-        Assert.AreEqual("from a zip", await served.GetContentAsync());
-    }
-
-    [TestMethod]
-    public async Task AWrappingFolderAndHiddenFilesAreIgnored()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await fixture.CreateLambdaAsync();
-
-        var archive = Zip(("project/lambda.cs", Encoding.UTF8.GetBytes("return Content.From(Resource.FromString(\"hi\"));")),
-                          ("project/resources/site/app.css", Encoding.UTF8.GetBytes("body { margin: 0 }")),
-                          ("project/.git/HEAD", Encoding.UTF8.GetBytes("ref: refs/heads/main")),
-                          ("project/.DS_Store", [0x00, 0x01]));
-
-        using var uploaded = await UploadAsync(fixture, lambda.PrivateKey, archive);
-
-        Assert.AreEqual(HttpStatusCode.Created, uploaded.StatusCode, await uploaded.Content.ReadAsStringAsync());
-
-        var version = await uploaded.GetContentAsync<VersionResponse>();
-
-        using var read = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}/versions/{version.Version}");
-
-        var content = await read.GetContentAsync<VersionContentResponse>();
-
-        CollectionAssert.AreEqual(new[] { "lambda.cs", "resources/site/app.css" }, content.Files.Select(f => f.Name).ToArray());
-
-        Assert.IsNull(content.Files[1].Encoding, "text files stay text");
-    }
-
-    [TestMethod]
-    public async Task SomethingThatIsNotAZipIsRejected()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await fixture.CreateLambdaAsync();
-
-        using var uploaded = await UploadAsync(fixture, lambda.PrivateKey, Encoding.UTF8.GetBytes("not a zip"));
-
-        Assert.AreEqual(HttpStatusCode.BadRequest, uploaded.StatusCode);
-    }
-
-    [TestMethod]
-    public async Task AnArchiveWithoutTheEntryFileIsRejected()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await fixture.CreateLambdaAsync();
-
-        using var uploaded = await UploadAsync(fixture, lambda.PrivateKey, Zip(("Other.cs", Encoding.UTF8.GetBytes("class Other { }"))));
-
-        Assert.AreEqual(HttpStatusCode.BadRequest, uploaded.StatusCode);
-    }
-
-    [TestMethod]
-    public async Task NotesSentInTheQueryAreKeptAsTheyWereWritten()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await fixture.CreateLambdaAsync();
-
-        // how curl and every URL builder send a space
-        using var request = fixture.Host.GetRequest($"/api/v1/lambdas/{lambda.PrivateKey}/versions/zip?change=Says%20hello+again", HttpMethod.Post);
-
-        request.Content = new ByteArrayContent(Zip(("lambda.cs", Encoding.UTF8.GetBytes("return Content.From(Resource.FromString(\"hello\"));"))));
-        request.Content.Headers.ContentType = new("application/zip");
-
-        using var uploaded = await fixture.Host.GetResponseAsync(request);
-
-        var version = await uploaded.GetContentAsync<SavedVersionResponse>();
-
-        Assert.AreEqual("Says hello again", version.Change);
-    }
-
-    [TestMethod]
-    public async Task AFeatureCanBeDownloadedChangedAndPutBack()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await fixture.CreateLambdaAsync();
-
-        using (var first = await UploadAsync(fixture, lambda.PrivateKey, Zip(("lambda.cs", Encoding.UTF8.GetBytes("return Content.From(Resource.FromString(\"first\"));")))))
+        using (var served = await fixture.GetAsync($"http://{lambda.PublicKey}.localhost/"))
         {
-            Assert.AreEqual(HttpStatusCode.Created, first.StatusCode);
+            Assert.AreEqual("from a zip", await served.GetContentAsync());
         }
 
+        // a wrapping folder and hidden files are left out
+        var wrapped = await UploadAsync(fixture, lambda.PrivateKey, Zip(("project/lambda.cs", Encoding.UTF8.GetBytes("return Content.From(Resource.FromString(\"hi\"));")),
+                                                                        ("project/resources/site/app.css", Encoding.UTF8.GetBytes("body { margin: 0 }")),
+                                                                        ("project/.git/HEAD", Encoding.UTF8.GetBytes("ref: refs/heads/main")),
+                                                                        ("project/.DS_Store", [0x00, 0x01])));
+
+        CollectionAssert.AreEqual(new[] { "lambda.cs", "resources/site/app.css" }, wrapped.Files.Select(f => f.Name).ToArray());
+        Assert.IsNull(wrapped.Files[1].Encoding, "text files stay text");
+
+        // notes sent in the query are kept as they were written - with a space as curl and every URL builder send one
+        using (var request = fixture.Host.GetRequest($"/api/v1/lambdas/{lambda.PrivateKey}/versions/zip?change=Says%20hello+again", HttpMethod.Post))
+        {
+            request.Content = new ByteArrayContent(Zip(("lambda.cs", Encoding.UTF8.GetBytes("return Content.From(Resource.FromString(\"hello\"));"))));
+            request.Content.Headers.ContentType = new("application/zip");
+
+            using var uploaded = await fixture.Host.GetResponseAsync(request);
+
+            Assert.AreEqual("Says hello again", (await uploaded.GetContentAsync<SavedVersionResponse>()).Change);
+        }
+
+        // what is no zip of a lambda is refused
+        foreach (var (archive, what) in new[] { (Encoding.UTF8.GetBytes("not a zip"), "not a zip"), (Zip(("Other.cs", Encoding.UTF8.GetBytes("class Other { }"))), "no entry file") })
+        {
+            using var refused = await SendAsync(fixture, lambda.PrivateKey, archive);
+
+            Assert.AreEqual(HttpStatusCode.BadRequest, refused.StatusCode, what);
+        }
+
+        var versions = await VersionsAsync(fixture, lambda.PrivateKey);
+
+        // a draft is downloaded, changed and put back as often as it takes
         using var created = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/features", new CreateFeatureRequest("Second"));
 
         var feature = await created.GetContentAsync<FeatureResponse>();
@@ -166,7 +102,6 @@ public sealed class ArchiveTests
             Assert.IsNotNull(zip.GetEntry("lambda.cs"), "a feature downloads like a version");
         }
 
-        // edited locally and pushed back, as often as it takes, into the same feature
         for (var i = 0; i < 2; i++)
         {
             using var request = fixture.Host.GetRequest($"/api/v1/lambdas/{lambda.PrivateKey}/features/{feature.Key}/zip?deploy=true&change=Says%20second", HttpMethod.Put);
@@ -184,20 +119,20 @@ public sealed class ArchiveTests
             Assert.IsTrue(saved.Preview?.Success);
         }
 
-        using var preview = await fixture.GetAsync($"/features/{feature.Key}/");
+        using (var preview = await fixture.GetAsync($"/features/{feature.Key}/"))
+        {
+            Assert.AreEqual("second 1", await preview.GetContentAsync());
+        }
 
-        Assert.AreEqual("second 1", await preview.GetContentAsync());
+        using (var live = await fixture.GetAsync($"http://{lambda.PublicKey}.localhost/"))
+        {
+            Assert.AreEqual("from a zip", await live.GetContentAsync(), "and the lambda itself is not touched");
+        }
 
-        using var live = await fixture.GetAsync($"http://{lambda.PublicKey}.localhost/");
-
-        Assert.AreNotEqual("second 1", await live.GetContentAsync(), "and the lambda itself is not touched");
-
-        using var versions = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}/versions");
-
-        Assert.HasCount(2, await versions.GetContentAsync<List<VersionResponse>>(), "however often a feature is saved, no version is made");
+        Assert.AreEqual(versions, await VersionsAsync(fixture, lambda.PrivateKey), "however often a feature is saved, no version is made");
     }
 
-    private static async Task<HttpResponseMessage> UploadAsync(LambdaFixture fixture, string privateKey, byte[] archive)
+    private static async Task<HttpResponseMessage> SendAsync(LambdaFixture fixture, string privateKey, byte[] archive)
     {
         using var request = fixture.Host.GetRequest($"/api/v1/lambdas/{privateKey}/versions/zip", HttpMethod.Post);
 
@@ -205,6 +140,29 @@ public sealed class ArchiveTests
         request.Content.Headers.ContentType = new("application/zip");
 
         return await fixture.Host.GetResponseAsync(request);
+    }
+
+    /// <summary>
+    /// Uploads an archive as a new version, and reads that version back.
+    /// </summary>
+    private static async Task<VersionContentResponse> UploadAsync(LambdaFixture fixture, string privateKey, byte[] archive)
+    {
+        using var uploaded = await SendAsync(fixture, privateKey, archive);
+
+        Assert.AreEqual(HttpStatusCode.Created, uploaded.StatusCode, await uploaded.Content.ReadAsStringAsync());
+
+        var version = await uploaded.GetContentAsync<VersionResponse>();
+
+        using var read = await fixture.GetAsync($"/api/v1/lambdas/{privateKey}/versions/{version.Version}");
+
+        return await read.GetContentAsync<VersionContentResponse>();
+    }
+
+    private static async Task<int> VersionsAsync(LambdaFixture fixture, string privateKey)
+    {
+        using var listed = await fixture.GetAsync($"/api/v1/lambdas/{privateKey}/versions");
+
+        return (await listed.GetContentAsync<List<VersionResponse>>()).Count;
     }
 
     private static byte[] Zip(params (string Name, byte[] Content)[] files)

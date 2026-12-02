@@ -212,6 +212,16 @@ public sealed class AsynchronousIntegrationTests
         Assert.IsEmpty(await services.GetRequiredService<ISecretVault>().ListAsync(id, null), "and its secrets");
     }
 
+    [TestMethod]
+    public async Task ThePlatformsOwnIntegrationsAndRecordsAnswerOnTheThreadThatAsksAndKeepWhatIsServedFresh()
+    {
+        await using var fixture = await LambdaFixture.CreateAsync();
+
+        await ThePlatformsOwnIntegrationsAnswerOnTheThreadThatAsksAsync(fixture);
+        await ThePlatformsOwnRecordsAnswerOnTheThreadThatAsksAsync(fixture);
+        await AnAwaitedWriteMakesWhatServingHoldsStaleAsync(fixture);
+    }
+
     /// <summary>
     /// What an installation on the Ioxide engine relies on: the platform's own
     /// integrations - SQLite, local directories, secrets in its own records -
@@ -220,11 +230,8 @@ public sealed class AsynchronousIntegrationTests
     /// The same for what a lambda sends over the connection it is handed,
     /// through ADO.NET and Entity Framework.
     /// </summary>
-    [TestMethod]
-    public async Task ThePlatformsOwnIntegrationsAnswerOnTheThreadThatAsks()
+    private static async Task ThePlatformsOwnIntegrationsAnswerOnTheThreadThatAsksAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         foreach (var kind in new[] { "database", "secrets" })
@@ -285,11 +292,8 @@ public sealed class AsynchronousIntegrationTests
     /// reactor either: reading a lambda, loading what answers to its key,
     /// saving a version in its turn, what the operator writes.
     /// </summary>
-    [TestMethod]
-    public async Task ThePlatformsOwnRecordsAnswerOnTheThreadThatAsks()
+    private static async Task ThePlatformsOwnRecordsAnswerOnTheThreadThatAsksAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("records");
 
         await fixture.DeployAsync(lambda.PrivateKey);
@@ -338,11 +342,8 @@ public sealed class AsynchronousIntegrationTests
     /// ones did - an update in place and a save of what was read alike - so a
     /// lambda never goes on serving what it no longer is.
     /// </summary>
-    [TestMethod]
-    public async Task AnAwaitedWriteMakesWhatServingHoldsStale()
+    private static async Task AnAwaitedWriteMakesWhatServingHoldsStaleAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("cached");
 
         await fixture.DeployAsync(lambda.PrivateKey);

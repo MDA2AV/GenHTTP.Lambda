@@ -413,6 +413,28 @@ internal sealed class LambdaFixture : IAsyncDisposable
     }
 
     /// <summary>
+    /// Deletes every lambda but the demos, the way their owners would - for a
+    /// test that asks one installation one thing after the other and counts
+    /// what it lists, each from an installation with nothing on it.
+    /// </summary>
+    public async Task DeleteEveryLambdaAsync()
+    {
+        var databases = Platform.Services.GetRequiredService<IDbContextFactory<LambdaDbContext>>();
+
+        List<string> keys;
+
+        await using (var database = await databases.CreateDbContextAsync())
+        {
+            keys = await database.Lambdas.Where(l => l.Tier != LambdaTier.Demo).Select(l => l.PrivateKey).ToListAsync();
+        }
+
+        foreach (var key in keys)
+        {
+            await Meta.DeleteAsync(key);
+        }
+    }
+
+    /// <summary>
     /// Moves a lambda to a tier, which only an administrator can do.
     /// </summary>
     public async Task ChangeTierAsync(string privateKey, LambdaTier tier) => await Meta.ChangeTierAsync(privateKey, tier);

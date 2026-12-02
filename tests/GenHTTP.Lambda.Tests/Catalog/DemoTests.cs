@@ -11,38 +11,65 @@ using GenHTTP.Testing;
 namespace GenHTTP.Lambda.Tests.Catalog;
 
 /// <summary>
-/// The lambdas the installation keeps online to be read, and the tier that
-/// keeps anybody holding their announced keys from changing them.
+/// The lambdas the installation keeps online to be read, the tier that keeps
+/// anybody holding their announced keys from changing them, and what a new
+/// lambda starts as: nothing much, or a copy of one of them.
 /// </summary>
+/// <remarks>
+/// Seeding compiles every demo, so it is done once and everything about the
+/// demos asked of the same installation.
+/// </remarks>
 [TestClass]
 public sealed class DemoTests
 {
 
     [TestMethod]
-    public async Task EveryDemoCompiles()
+    public async Task TheDemosAreSeededOfferedOnlineReadOnlyAndCopiedToStartFrom()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
-        foreach (var demo in DemoCatalog.All)
-        {
-            var outcome = await fixture.Deployments.ValidateAsync(TemplateCatalog.ForKey(demo.Id, demo.Key));
+        // a demo dropped from the catalogue should not sit on its key for ever
+        var stale = await fixture.CreateLambdaAsync("example-gone-away");
 
-            Assert.IsTrue(outcome.Success, $"'{demo.Id}' did not compile:\n" + string.Join("\n",
-                outcome.Diagnostics.Select(d => $"  {d.Severity} {d.File}:{d.Line} {d.Message}")));
-        }
-    }
-
-    /// <summary>
-    /// The demos are what agents learn from, so they show what is written
-    /// beside a program as well as the program.
-    /// </summary>
-    [TestMethod]
-    public async Task EveryDemoSaysWhatItIsWhyAndHowItIsTested()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        await fixture.MakeDemoAsync(stale.PublicKey);
 
         await fixture.SeedDemosAsync();
 
+        Assert.IsFalse((await fixture.Meta.DescribeKeyAsync("example-gone-away")).Exists, "a demo that is no longer one is retired");
+        Assert.IsTrue((await fixture.Meta.DescribeKeyAsync("demo-crud")).Exists);
+
+        // every demo is offered and online - and where one is not, it is said why it did not compile
+        using (var response = await fixture.GetAsync("/api/v1/demos"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+
+            var demos = await response.GetContentAsync<List<DemoResponse>>();
+
+            CollectionAssert.AreEqual(DemoCatalog.All.Select(d => d.Id).ToArray(), demos.Select(d => d.Id).ToArray());
+
+            foreach (var demo in demos)
+            {
+                if (!demo.Live)
+                {
+                    var known = DemoCatalog.All.Single(d => d.Id == demo.Id);
+
+                    var outcome = await fixture.Deployments.ValidateAsync(TemplateCatalog.ForKey(known.Id, known.Key));
+
+                    Assert.Fail($"'{demo.Id}' should be answering once seeded:\n" + string.Join("\n", outcome.Diagnostics.Select(d => $"  {d.Severity} {d.File}:{d.Line} {d.Message}")));
+                }
+
+                Assert.AreEqual(demo.PublicKey, demo.PrivateKey, "a demo's editor key is its public key, announced");
+                Assert.AreEqual(LambdaSource.EntryName, demo.Files[0]);
+
+                using var page = await fixture.GetAsync(demo.Address);
+
+                Assert.AreEqual(HttpStatusCode.OK, page.StatusCode, $"'{demo.Id}' should serve its page");
+                Assert.AreEqual("text/html", page.Content.Headers.ContentType?.MediaType);
+            }
+        }
+
+        // the demos are what agents learn from, so they show what is written
+        // beside a program as well as the program
         foreach (var demo in DemoCatalog.All)
         {
             var files = DemoCatalog.FilesFor(demo);
@@ -57,67 +84,36 @@ public sealed class DemoTests
             Assert.IsFalse(string.IsNullOrWhiteSpace(about), $"{demo.Id} says what it is in a paragraph the overview shows");
             Assert.IsLessThan(280, about!.Length, $"{demo.Id} says it in a paragraph, not a page");
         }
-    }
 
-    [TestMethod]
-    public async Task EveryDemoIsOfferedAndOnline()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        await fixture.SeedDemosAsync();
-
-        using var response = await fixture.GetAsync("/api/v1/demos");
-
-        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-
-        var demos = await response.GetContentAsync<List<DemoResponse>>();
-
-        CollectionAssert.AreEqual(DemoCatalog.All.Select(d => d.Id).ToArray(), demos.Select(d => d.Id).ToArray());
-
-        foreach (var demo in demos)
+        // and every one is offered as something to build, beside starting empty, which copies nothing
+        using (var response = await fixture.GetAsync("/api/v1/system"))
         {
-            Assert.IsTrue(demo.Live, $"'{demo.Id}' should be answering once seeded");
-            Assert.AreEqual(demo.PublicKey, demo.PrivateKey, "a demo's editor key is its public key, announced");
-            Assert.AreEqual(LambdaSource.EntryName, demo.Files[0]);
+            var platform = await response.GetContentAsync<PlatformResponse>();
 
-            using var page = await fixture.GetAsync(demo.Address);
+            CollectionAssert.AreEqual(DemoCatalog.All.Select(d => d.Id).Append(TemplateCatalog.EmptyId).ToArray(), platform.Starters.Select(s => s.Id).ToArray());
 
-            Assert.AreEqual(HttpStatusCode.OK, page.StatusCode, $"'{demo.Id}' should serve its page");
-            Assert.AreEqual("text/html", page.Content.Headers.ContentType?.MediaType);
+            Assert.IsNull(platform.Starters[^1].Demo, "starting empty copies nothing");
         }
-    }
 
-    [TestMethod]
-    public async Task ADemoIsReadLikeAnyOtherLambda()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        // a demo is read like any other lambda
+        using (var lambda = await fixture.GetAsync("/api/v1/lambdas/demo-crud"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, lambda.StatusCode);
+            Assert.AreEqual(nameof(LambdaTier.Demo), (await lambda.GetContentAsync<LambdaResponse>()).Tier);
+        }
 
-        await fixture.SeedDemosAsync();
+        foreach (var (path, what) in new[] { ("versions/1", "its code and history are there to be read"), ("logs", "and so is how it answers"), ("files", "and what it keeps") })
+        {
+            using var read = await fixture.GetAsync($"/api/v1/lambdas/demo-crud/{path}");
 
-        using var lambda = await fixture.GetAsync("/api/v1/lambdas/demo-crud");
+            Assert.AreEqual(HttpStatusCode.OK, read.StatusCode, what);
+        }
 
-        Assert.AreEqual(HttpStatusCode.OK, lambda.StatusCode);
-        Assert.AreEqual(nameof(LambdaTier.Demo), (await lambda.GetContentAsync<LambdaResponse>()).Tier);
-
-        using var version = await fixture.GetAsync("/api/v1/lambdas/demo-crud/versions/1");
-
-        Assert.AreEqual(HttpStatusCode.OK, version.StatusCode, "its code and history are there to be read");
-
-        using var logs = await fixture.GetAsync("/api/v1/lambdas/demo-crud/logs");
-
-        Assert.AreEqual(HttpStatusCode.OK, logs.StatusCode, "and so is how it answers");
-
-        using var files = await fixture.GetAsync("/api/v1/lambdas/demo-crud/files");
-
-        Assert.AreEqual(HttpStatusCode.OK, files.StatusCode, "and what it keeps");
-    }
-
-    [TestMethod]
-    public async Task NobodyCanChangeADemo()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        await fixture.SeedDemosAsync();
+        // and checking code against it is not changing it - but nobody can change it
+        using (var check = await fixture.SendAsync(HttpMethod.Post, "/api/v1/lambdas/demo-crud/code/check", LambdaFixture.Code("return Inline.Create();")))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, check.StatusCode);
+        }
 
         const string key = "demo-crud";
 
@@ -142,90 +138,84 @@ public sealed class DemoTests
             Assert.AreEqual(HttpStatusCode.Forbidden, response.StatusCode, $"{method} {path} should be refused");
         }
 
-        var lambda = await fixture.Meta.GetAsync(key);
+        var unchanged = await fixture.Meta.GetAsync(key);
 
-        Assert.AreEqual(1, lambda!.LatestVersion, "nothing was saved");
-        Assert.IsNotNull(lambda.ActiveVersion, "and it is still online");
-    }
+        Assert.AreEqual(1, unchanged!.LatestVersion, "nothing was saved");
+        Assert.IsNotNull(unchanged.ActiveVersion, "and it is still online");
 
-    [TestMethod]
-    public async Task CheckingCodeAgainstADemoIsNotChangingIt()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        // the demo tier is not handed out by hand, and not taken away either
+        var somebodys = await fixture.CreateLambdaAsync("somebodys");
 
-        await fixture.SeedDemosAsync();
-
-        using var response = await fixture.SendAsync(HttpMethod.Post, "/api/v1/lambdas/demo-crud/code/check",
-                                                     LambdaFixture.Code("return Inline.Create();"));
-
-        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-    }
-
-    [TestMethod]
-    public async Task TheDemoTierIsNotHandedOutByHand()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        await fixture.SeedDemosAsync();
-
-        var lambda = await fixture.CreateLambdaAsync("somebodys");
-
-        await Assert.ThrowsExactlyAsync<LambdaException>(async () => await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Demo),
+        await Assert.ThrowsExactlyAsync<LambdaException>(async () => await fixture.ChangeTierAsync(somebodys.PrivateKey, LambdaTier.Demo),
                                                          "the seeder would delete it on the next start");
 
         await Assert.ThrowsExactlyAsync<LambdaException>(async () => await fixture.ChangeTierAsync("demo-crud", LambdaTier.Sandbox),
                                                          "and it would be anybody's to change");
-    }
 
-    [TestMethod]
-    public async Task KeysOfDemosCannotBeClaimed()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        // the keys of demos cannot be claimed
+        using (var created = await fixture.SendAsync(HttpMethod.Post, "/api/v1/lambdas", new CreateLambdaRequest("demo-mine", true, null)))
+        {
+            Assert.AreEqual(HttpStatusCode.BadRequest, created.StatusCode);
+        }
 
-        using var created = await fixture.SendAsync(HttpMethod.Post, "/api/v1/lambdas", new CreateLambdaRequest("demo-mine", true, null));
+        using (var moved = await fixture.SendAsync(HttpMethod.Patch, $"/api/v1/lambdas/{somebodys.PrivateKey}", new UpdateLambdaRequest("demo-mine")))
+        {
+            Assert.AreEqual(HttpStatusCode.BadRequest, moved.StatusCode);
+        }
 
-        Assert.AreEqual(HttpStatusCode.BadRequest, created.StatusCode);
+        using (var described = await fixture.GetAsync("/api/v1/keys/demo-mine"))
+        {
+            var claimed = await described.GetContentAsync<KeyResponse>();
 
-        var lambda = await fixture.CreateLambdaAsync("mine");
+            Assert.IsFalse(claimed.Valid);
+            Assert.IsFalse(claimed.Available);
+        }
 
-        using var moved = await fixture.SendAsync(HttpMethod.Patch, $"/api/v1/lambdas/{lambda.PrivateKey}", new UpdateLambdaRequest("demo-mine"));
-
-        Assert.AreEqual(HttpStatusCode.BadRequest, moved.StatusCode);
-
-        using var described = await fixture.GetAsync("/api/v1/keys/demo-mine");
-
-        var key = await described.GetContentAsync<KeyResponse>();
-
-        Assert.IsFalse(key.Valid);
-        Assert.IsFalse(key.Available);
-    }
-
-    [TestMethod]
-    public async Task ACopyOfADemoIsOnesOwn()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        await fixture.SeedDemosAsync();
-
+        // a copy of a demo is one's own
         var copy = await fixture.CreateLambdaAsync(template: "demo-crud");
 
         Assert.AreEqual(nameof(LambdaTier.Sandbox), copy.Tier);
 
         await fixture.DeployAsync(copy.PrivateKey);
 
-        using var tasks = await fixture.GetAsync($"http://{copy.PublicKey}.localhost/tasks/", "application/json");
+        using (var tasks = await fixture.GetAsync($"http://{copy.PublicKey}.localhost/tasks/", "application/json"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, tasks.StatusCode);
+        }
 
-        Assert.AreEqual(HttpStatusCode.OK, tasks.StatusCode);
-    }
+        // nothing chosen means an empty lambda that works
+        var blank = await fixture.CreateLambdaAsync("blank");
 
-    [TestMethod]
-    public async Task DemosOutliveTheSweeps()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        using (var response = await fixture.GetAsync($"/api/v1/lambdas/{blank.PrivateKey}/versions/1"))
+        {
+            var version = await response.GetContentAsync<VersionContentResponse>();
 
+            Assert.HasCount(1, version.Files, "empty means one file");
+            Assert.Contains("blank", version.Files[0].Code, "the key belongs in the comments");
+        }
+
+        await fixture.DeployAsync(blank.PrivateKey);
+
+        using (var answer = await fixture.GetAsync("http://blank.localhost/"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, answer.StatusCode);
+        }
+
+        // and a starting point there is not is refused
+        using (var unknown = await fixture.SendAsync(HttpMethod.Post, "/api/v1/lambdas", new { publicKey = (string?)null, acceptedTerms = true, template = "rest-service" }))
+        {
+            Assert.AreEqual(HttpStatusCode.BadRequest, unknown.StatusCode);
+        }
+
+        // seeding again changes nothing: a demo that is current is left alone
         await fixture.SeedDemosAsync();
 
-        // far enough ahead that everything else would be long gone
+        var versions = await fixture.Meta.GetVersionsAsync("demo-crud");
+
+        Assert.HasCount(1, versions, "a demo that is current is left alone");
+        Assert.AreEqual("system", versions[0].Origin);
+
+        // and the demos outlive the sweeps - far enough ahead that everything else would be long gone
         await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow.AddYears(1));
 
         var status = await fixture.Meta.DescribeKeyAsync("demo-crud");
@@ -235,35 +225,28 @@ public sealed class DemoTests
     }
 
     [TestMethod]
-    public async Task SeedingAgainChangesNothing()
+    public void ACopyOfADemoDoesNotClaimToBeOne()
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        foreach (var demo in DemoCatalog.All)
+        {
+            var copy = TemplateCatalog.FilesFor(demo.Id, "mine");
 
-        await fixture.SeedDemosAsync();
+            var original = DemoCatalog.FilesFor(demo);
 
-        await fixture.SeedDemosAsync();
+            Assert.AreEqual(LambdaSource.EntryName, copy[0].Name, "the snippet comes first");
+            Assert.IsNull(LambdaSource.Validate(copy), $"a copy of {demo.Id} would be refused");
+            CollectionAssert.AreEqual(original.Select(f => f.Name).ToArray(), copy.Select(f => f.Name).ToArray(), "the same files");
 
-        var versions = await fixture.Meta.GetVersionsAsync("demo-crud");
+            foreach (var file in copy)
+            {
+                Assert.DoesNotContain("read-only demo", file.Code, $"{demo.Id}/{file.Name} is a copy, and its owner may change it");
+                Assert.DoesNotContain("[demo]", file.Code, $"{demo.Id}/{file.Name} still carries a marker");
+                Assert.DoesNotContain("{{KEY}}", file.Code);
+            }
 
-        Assert.HasCount(1, versions, "a demo that is current is left alone");
-        Assert.AreEqual("system", versions[0].Origin);
-    }
-
-    [TestMethod]
-    public async Task ADemoThatIsNoLongerOneIsRetired()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var stale = await fixture.CreateLambdaAsync("example-gone-away");
-
-        await fixture.MakeDemoAsync(stale.PublicKey);
-
-        await fixture.SeedDemosAsync();
-
-        Assert.IsFalse((await fixture.Meta.DescribeKeyAsync("example-gone-away")).Exists,
-                       "a demo dropped from the catalogue should not sit on its key for ever");
-
-        Assert.IsTrue((await fixture.Meta.DescribeKeyAsync("demo-crud")).Exists);
+            Assert.IsTrue(original.Any(f => f.Code.Contains("read-only demo", StringComparison.Ordinal)), $"the demo {demo.Id} itself says what it is");
+            Assert.IsFalse(original.Any(f => f.Code.Contains("[demo]", StringComparison.Ordinal)), "without its markers");
+        }
     }
 
 }

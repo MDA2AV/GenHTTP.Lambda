@@ -29,11 +29,24 @@ public sealed class TierTests
 
     #region Policy
 
+    /// <summary>
+    /// The address block last, since it shuts the test out of everything else.
+    /// </summary>
     [TestMethod]
-    public async Task EveryTierIsResolvedToOnePolicy()
+    public async Task EveryTierIsOnePolicyAndASystemLambdaIsTheOperatorsAlone()
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        await using var fixture = await LambdaFixture.CreateAsync(o => LambdaFixture.WithPanel(o) with { UnblockableNetworks = [] });
 
+        await EveryTierIsResolvedToOnePolicyAsync(fixture);
+        await MovingALambdaToAnotherTierLeavesItRunningAsync(fixture);
+        await ASystemLambdaCannotBeBlockedAsync(fixture);
+        await OnlyTheOperatorDeletesASystemLambdaAsync(fixture);
+        await ASystemLambdaIsNeverInTheShowcaseAsync(fixture);
+        await ABlockedAddressReachesNoSystemLambdaEitherAsync(fixture);
+    }
+
+    private static async Task EveryTierIsResolvedToOnePolicyAsync(LambdaFixture fixture)
+    {
         var sandbox = fixture.Limits.PolicyOf(LambdaTier.Sandbox);
 
         Assert.AreEqual(32L * 1024 * 1024, sandbox.MaxVersionBytes);
@@ -108,12 +121,16 @@ public sealed class TierTests
 
     #region Lifetime
 
+    /// <summary>
+    /// A month of lifetime, a quarter of retention, and a lambda of every
+    /// tier left alone for months - swept together, as they are.
+    /// </summary>
     [TestMethod]
-    public async Task OnlyTheSandboxIsTakenOfflineAndRemovedWhenUnused()
+    public async Task OnlyTheSandboxIsTakenOfflineAndRemovedWhenUnusedCountedFromTheMoveIntoIt()
     {
         await using var fixture = await LambdaFixture.CreateAsync(Lifetimes);
 
-        foreach (var (key, tier) in new[] { ("trying", LambdaTier.Sandbox), ("running", LambdaTier.Production), ("depended", LambdaTier.System) })
+        foreach (var (key, tier, ago) in new[] { ("trying", LambdaTier.Sandbox, 120), ("running", LambdaTier.Production, 120), ("depended", LambdaTier.System, 120), ("collector", LambdaTier.System, 365) })
         {
             var lambda = await fixture.CreateLambdaAsync(key);
 
@@ -121,17 +138,34 @@ public sealed class TierTests
 
             await fixture.ChangeTierAsync(lambda.PrivateKey, tier);
 
-            var long_ago = DateTime.UtcNow.AddDays(-120);
+            var long_ago = DateTime.UtcNow.AddDays(-ago);
 
-            await TouchAsync(fixture, key, modified: long_ago, lastSeen: long_ago, tierChanged: long_ago);
+            await TouchAsync(fixture, key, modified: long_ago, lastSeen: long_ago, deployed: long_ago, tierChanged: long_ago);
         }
+
+        // moved to the sandbox after two months in production, where nothing measured that nobody visited or edited it
+        var demoted = await fixture.CreateLambdaAsync("demoted");
+
+        await fixture.DeployAsync(demoted.PrivateKey);
+
+        await fixture.ChangeTierAsync(demoted.PrivateKey, LambdaTier.Production);
+
+        var before = DateTime.UtcNow;
+
+        await fixture.ChangeTierAsync(demoted.PrivateKey, LambdaTier.Sandbox);
+
+        var quiet = DateTime.UtcNow.AddDays(-60);
+
+        await TouchAsync(fixture, "demoted", modified: quiet, lastSeen: quiet, deployed: quiet);
 
         var report = await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow);
 
         Assert.AreEqual(1, report.Deleted, "the sandbox lambda nobody used for four months");
-        Assert.AreEqual(0, report.Undeployed);
+        Assert.AreEqual(0, report.Undeployed, "the one moved into the sandbox is never counted back from its last visit");
 
-        foreach (var key in new[] { "running", "depended" })
+        Assert.IsNull(await fixture.Meta.GetPrivateKeyAsync("trying"));
+
+        foreach (var key in new[] { "running", "depended", "collector" })
         {
             var kept = (await fixture.Meta.GetAsync((await fixture.Meta.GetPrivateKeyAsync(key))!))!;
 
@@ -140,57 +174,23 @@ public sealed class TierTests
             Assert.IsNull(kept.KeptUntil);
         }
 
-        Assert.IsNull(await fixture.Meta.GetPrivateKeyAsync("trying"));
-    }
-
-    [TestMethod]
-    public async Task MovedToTheSandboxALambdaIsGivenTheWholeTimeFromTheMove()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(Lifetimes);
-
-        var lambda = await fixture.CreateLambdaAsync("demoted");
-
-        await fixture.DeployAsync(lambda.PrivateKey);
-
-        await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Production);
-
-        var before = DateTime.UtcNow;
-
-        await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Sandbox);
-
-        // nobody visited or edited it for two months while it was in
-        // production, where nothing measured that
-        var quiet = DateTime.UtcNow.AddDays(-60);
-
-        await TouchAsync(fixture, "demoted", modified: quiet, lastSeen: quiet, deployed: quiet);
-
-        var report = await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow);
-
-        Assert.AreEqual(0, report.Undeployed, "never counted back from the last visit");
-        Assert.AreEqual(0, report.Deleted);
-
-        var info = (await fixture.Meta.GetAsync(lambda.PrivateKey))!;
+        var info = (await fixture.Meta.GetAsync(demoted.PrivateKey))!;
 
         Assert.IsTrue(info.DeployedUntil >= before + fixture.Options.DeploymentLifetime, "the clock starts at the move");
 
         Assert.AreEqual(1, (await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow + fixture.Options.DeploymentLifetime + TimeSpan.FromHours(1))).Undeployed,
-                        "and runs from there like any sandbox lambda's");
-    }
+                        "and runs from there like any sandbox lambda's - nobody else's");
 
-    [TestMethod]
-    public async Task APreviewOfALambdaMovedToTheSandboxIsGivenTheWholeTimeAsWell()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(Lifetimes);
+        // a preview of a lambda moved to the sandbox is given the whole time as well
+        var previewed = await fixture.CreateLambdaAsync();
 
-        var lambda = await fixture.CreateLambdaAsync();
+        await fixture.DeployAsync(previewed.PrivateKey);
 
-        await fixture.DeployAsync(lambda.PrivateKey);
+        await fixture.ChangeTierAsync(previewed.PrivateKey, LambdaTier.Production);
 
-        await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Production);
+        var feature = await CreateFeatureAsync(fixture, previewed.PrivateKey, "Slow work");
 
-        var feature = await CreateFeatureAsync(fixture, lambda.PrivateKey, "Slow work");
-
-        using (var started = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{feature.Key}/preview/start"))
+        using (var started = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{previewed.PrivateKey}/features/{feature.Key}/preview/start"))
         {
             Assert.AreEqual(HttpStatusCode.OK, started.StatusCode, await started.Content.ReadAsStringAsync());
         }
@@ -208,7 +208,7 @@ public sealed class TierTests
 
         Assert.AreEqual(0, await features.RunMaintenanceAsync(DateTime.UtcNow), "in production a preview is kept like the lambda");
 
-        await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Sandbox);
+        await fixture.ChangeTierAsync(previewed.PrivateKey, LambdaTier.Sandbox);
 
         Assert.AreEqual(0, await features.RunMaintenanceAsync(DateTime.UtcNow), "and moved to the sandbox, it is measured from the move");
 
@@ -219,11 +219,8 @@ public sealed class TierTests
 
     #region Transitions
 
-    [TestMethod]
-    public async Task MovingALambdaToAnotherTierLeavesItRunning()
+    private static async Task MovingALambdaToAnotherTierLeavesItRunningAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("steady");
 
         // counts in memory from when it started: started again, it would
@@ -250,10 +247,16 @@ public sealed class TierTests
     }
 
     [TestMethod]
-    public async Task FilesBeyondTheRoomOfTheNewTierAreKeptAndReadButNothingIsAdded()
+    public async Task AWorkspaceBeyondTheRoomOfItsTierKeepsWhatItHasAndSaysWhichTierHasMore()
     {
         await using var fixture = await LambdaFixture.CreateAsync(o => o.WithSizes(data: 4 * WorkspaceLimits.Block, productionData: 32 * WorkspaceLimits.Block));
 
+        await FilesBeyondTheRoomOfTheNewTierAreKeptAndReadButNothingIsAddedAsync(fixture);
+        await AFullWorkspaceSaysWhichTierHasMoreRoomAsync(fixture);
+    }
+
+    private static async Task FilesBeyondTheRoomOfTheNewTierAreKeptAndReadButNothingIsAddedAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync("crowded");
 
         await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Production);
@@ -280,11 +283,8 @@ public sealed class TierTests
         Assert.AreEqual(size.ToString(), await ServedAsync(fixture, "http://crowded.localhost/read?name=big.bin"), "and nothing was deleted");
     }
 
-    [TestMethod]
-    public async Task AFullWorkspaceSaysWhichTierHasMoreRoom()
+    private static async Task AFullWorkspaceSaysWhichTierHasMoreRoomAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o.WithSizes(data: 4 * WorkspaceLimits.Block, productionData: 32 * WorkspaceLimits.Block));
-
         var lambda = await fixture.CreateLambdaAsync();
 
         using var refused = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/files/big.bin",
@@ -409,41 +409,15 @@ public sealed class TierTests
 
     #region System
 
-    [TestMethod]
-    public async Task ASystemLambdaIsNeverTakenOfflineNorRemoved()
+    private static async Task ASystemLambdaCannotBeBlockedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Lifetimes);
-
-        var lambda = await fixture.CreateLambdaAsync("collector");
+        var lambda = await fixture.CreateLambdaAsync("unblockable");
 
         await fixture.DeployAsync(lambda.PrivateKey);
 
         await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.System);
 
-        var long_ago = DateTime.UtcNow.AddYears(-1);
-
-        await TouchAsync(fixture, "collector", modified: long_ago, lastSeen: long_ago, deployed: long_ago, tierChanged: long_ago);
-
-        var report = await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow);
-
-        Assert.AreEqual(0, report.Undeployed);
-        Assert.AreEqual(0, report.Deleted);
-
-        Assert.IsNotNull((await fixture.Meta.GetAsync(lambda.PrivateKey))!.ActiveVersion);
-    }
-
-    [TestMethod]
-    public async Task ASystemLambdaCannotBeBlocked()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        var lambda = await fixture.CreateLambdaAsync("collector");
-
-        await fixture.DeployAsync(lambda.PrivateKey);
-
-        await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.System);
-
-        using (var refused = await AsOperatorAsync(fixture, HttpMethod.Post, "/api/v1/admin/lambdas/collector/block", new BlockRequest("Looks odd")))
+        using (var refused = await AsOperatorAsync(fixture, HttpMethod.Post, "/api/v1/admin/lambdas/unblockable/block", new BlockRequest("Looks odd")))
         {
             Assert.AreEqual(HttpStatusCode.Forbidden, refused.StatusCode);
             Assert.Contains("cannot be blocked", (await refused.GetContentAsync<ErrorResponse>()).Message);
@@ -455,21 +429,18 @@ public sealed class TierTests
         // the explicit way: out of the tier first, as a decision of its own
         await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Sandbox);
 
-        using (var blocked = await AsOperatorAsync(fixture, HttpMethod.Post, "/api/v1/admin/lambdas/collector/block", new BlockRequest("Looks odd")))
+        using (var blocked = await AsOperatorAsync(fixture, HttpMethod.Post, "/api/v1/admin/lambdas/unblockable/block", new BlockRequest("Looks odd")))
         {
             Assert.AreEqual(HttpStatusCode.OK, blocked.StatusCode);
         }
 
-        using var back = await AsOperatorAsync(fixture, HttpMethod.Put, "/api/v1/admin/lambdas/collector/tier", new TierRequest("System"));
+        using var back = await AsOperatorAsync(fixture, HttpMethod.Put, "/api/v1/admin/lambdas/unblockable/tier", new TierRequest("System"));
 
         Assert.AreEqual(HttpStatusCode.Conflict, back.StatusCode, "a blocked lambda is not moved where it could not be unblocked");
     }
 
-    [TestMethod]
-    public async Task ABlockedAddressReachesNoSystemLambdaEither()
+    private static async Task ABlockedAddressReachesNoSystemLambdaEitherAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(o => LambdaFixture.WithPanel(o) with { UnblockableNetworks = [] });
-
         var lambda = await fixture.CreateLambdaAsync("collector");
 
         await fixture.DeployAsync(lambda.PrivateKey, "return Content.From(Resource.FromString(\"reported\"));");
@@ -490,12 +461,9 @@ public sealed class TierTests
         Assert.AreEqual(HttpStatusCode.Forbidden, refused.StatusCode, "an address block refuses it everywhere");
     }
 
-    [TestMethod]
-    public async Task OnlyTheOperatorDeletesASystemLambda()
+    private static async Task OnlyTheOperatorDeletesASystemLambdaAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        var lambda = await fixture.CreateLambdaAsync("collector");
+        var lambda = await fixture.CreateLambdaAsync("undeletable");
 
         await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.System);
 
@@ -512,18 +480,15 @@ public sealed class TierTests
             Assert.AreEqual(HttpStatusCode.OK, other.StatusCode, "the editor key works as before for everything else");
         }
 
-        using var deleted = await AsOperatorAsync(fixture, HttpMethod.Delete, "/api/v1/admin/lambdas/collector");
+        using var deleted = await AsOperatorAsync(fixture, HttpMethod.Delete, "/api/v1/admin/lambdas/undeletable");
 
         Assert.AreEqual(HttpStatusCode.NoContent, deleted.StatusCode, await deleted.Content.ReadAsStringAsync());
         Assert.IsNull(await fixture.Meta.GetAsync(lambda.PrivateKey));
     }
 
-    [TestMethod]
-    public async Task ASystemLambdaIsNeverInTheShowcase()
+    private static async Task ASystemLambdaIsNeverInTheShowcaseAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await fixture.CreateLambdaAsync("collector");
+        var lambda = await fixture.CreateLambdaAsync("unlisted");
 
         await fixture.DeployAsync(lambda.PrivateKey);
 

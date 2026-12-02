@@ -109,11 +109,34 @@ public sealed class DatabaseTests
         }
         """;
 
+    /// <summary>
+    /// The demos are seeded last, which takes a while.
+    /// </summary>
     [TestMethod]
-    public async Task TheDatabaseIsOffUntilSomebodySwitchesItOn()
+    public async Task ALambdaKeepsItsRecordsInADatabaseOfItsOwnWhichOnlyItWritesAndItsOwnerReads()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await TheDatabaseIsOffUntilSomebodySwitchesItOnAsync(fixture);
+        await SwitchingItOnMakesAnEmptyDatabaseAsync(fixture);
+        await ALambdaMigratesItsDatabaseAndKeepsRecordsAcrossVersionsAsync(fixture);
+        await SwitchingItOffDeletesTheDatabaseAsync(fixture);
+        await ALambdaCannotOpenAConnectionOfItsOwnAsync(fixture);
+        await ALambdaKeepsItsRecordsWithEntityFrameworkAsync(fixture);
+        await WhatDescribingAModelTakesIsThereAsync(fixture);
+        await EntityFrameworkLeavesTheSchemaToEvolveAsync(fixture);
+        await InsideAContextTheLambdasDatabaseIsNamedForWhatItIsAsync(fixture);
+        await SqlCannotReachBeyondTheDatabaseAsync(fixture);
+        await AFeatureWorksOnACopyOfTheDatabaseAsync(fixture);
+        await TheOwnerReadsTheTablesAndTheirRowsAsync(fixture);
+        await TheExportCarriesTheDatabaseAsync(fixture);
+        await AnAgentSwitchesTheDatabaseOnAndReadsItAsync(fixture);
+        await DeletingALambdaDeletesItsDatabaseAsync(fixture);
+        await ACopyOfADemoStartsWithADatabaseOfItsOwnAsync(fixture);
+    }
+
+    private static async Task TheDatabaseIsOffUntilSomebodySwitchesItOnAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync();
 
         var store = await StoreAsync(fixture, lambda.PrivateKey);
@@ -131,11 +154,8 @@ public sealed class DatabaseTests
         Assert.IsFalse(File.Exists(await FileOfAsync(fixture, lambda.PrivateKey)), "nothing is made while it is off");
     }
 
-    [TestMethod]
-    public async Task SwitchingItOnMakesAnEmptyDatabase()
+    private static async Task SwitchingItOnMakesAnEmptyDatabaseAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -160,11 +180,8 @@ public sealed class DatabaseTests
         Assert.AreEqual("SQLite format 3", Encoding.ASCII.GetString(header, 0, 15), "an ordinary SQLite file, which any tool opens");
     }
 
-    [TestMethod]
-    public async Task ALambdaMigratesItsDatabaseAndKeepsRecordsAcrossVersions()
+    private static async Task ALambdaMigratesItsDatabaseAndKeepsRecordsAcrossVersionsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -193,11 +210,8 @@ public sealed class DatabaseTests
         Assert.AreEqual(2, store.Items, "the notes, and the history Evolve keeps");
     }
 
-    [TestMethod]
-    public async Task SwitchingItOffDeletesTheDatabase()
+    private static async Task SwitchingItOffDeletesTheDatabaseAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -224,11 +238,8 @@ public sealed class DatabaseTests
         Assert.AreEqual(string.Empty, await ServedAsync(fixture, $"http://{lambda.PublicKey}.localhost/notes"));
     }
 
-    [TestMethod]
-    public async Task ALambdaCannotOpenAConnectionOfItsOwn()
+    private static async Task ALambdaCannotOpenAConnectionOfItsOwnAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         string[] attempts =
@@ -268,11 +279,8 @@ public sealed class DatabaseTests
         }
     }
 
-    [TestMethod]
-    public async Task ALambdaKeepsItsRecordsWithEntityFramework()
+    private static async Task ALambdaKeepsItsRecordsWithEntityFrameworkAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("notes-in-context");
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -304,11 +312,8 @@ public sealed class DatabaseTests
         Assert.Contains("global using Microsoft.EntityFrameworkCore;", Read("Platform/Usings.cs"));
     }
 
-    [TestMethod]
-    public async Task WhatDescribingAModelTakesIsThere()
+    private static async Task WhatDescribingAModelTakesIsThereAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var outcome = await fixture.Deployments.ValidateAsync(LambdaFixture.Snippet("""
             using Microsoft.EntityFrameworkCore.ChangeTracking;
             using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -346,11 +351,8 @@ public sealed class DatabaseTests
         Assert.IsTrue(outcome.Success, string.Join("; ", outcome.Diagnostics.Select(d => d.Message)));
     }
 
-    [TestMethod]
-    public async Task EntityFrameworkLeavesTheSchemaToEvolve()
+    private static async Task EntityFrameworkLeavesTheSchemaToEvolveAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         string[] attempts = ["EnsureCreated()", "EnsureDeleted()", "Migrate()"];
 
         foreach (var attempt in attempts)
@@ -369,11 +371,8 @@ public sealed class DatabaseTests
         }
     }
 
-    [TestMethod]
-    public async Task InsideAContextTheLambdasDatabaseIsNamedForWhatItIs()
+    private static async Task InsideAContextTheLambdasDatabaseIsNamedForWhatItIsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         // inside a DbContext, Database is the context's own - the message says so
         var outcome = await fixture.Deployments.ValidateAsync(LambdaFixture.Snippet("""
             return Inline.Create();
@@ -388,11 +387,8 @@ public sealed class DatabaseTests
         Assert.IsTrue(outcome.Diagnostics.Any(d => d.Message.Contains("Inside a DbContext", StringComparison.Ordinal)), string.Join("; ", outcome.Diagnostics.Select(d => d.Message)));
     }
 
-    [TestMethod]
-    public async Task SqlCannotReachBeyondTheDatabase()
+    private static async Task SqlCannotReachBeyondTheDatabaseAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -469,11 +465,8 @@ public sealed class DatabaseTests
         StringAssert.Contains(await ServedAsync(fixture, $"http://{lambda.PublicKey}.localhost/"), "full");
     }
 
-    [TestMethod]
-    public async Task AFeatureWorksOnACopyOfTheDatabase()
+    private static async Task AFeatureWorksOnACopyOfTheDatabaseAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -532,11 +525,8 @@ public sealed class DatabaseTests
                        "the copy goes with the feature");
     }
 
-    [TestMethod]
-    public async Task TheOwnerReadsTheTablesAndTheirRows()
+    private static async Task TheOwnerReadsTheTablesAndTheirRowsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -603,11 +593,8 @@ public sealed class DatabaseTests
         }
     }
 
-    [TestMethod]
-    public async Task ACopyOfADemoStartsWithADatabaseOfItsOwn()
+    private static async Task ACopyOfADemoStartsWithADatabaseOfItsOwnAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         await fixture.SeedDemosAsync();
 
         var lambda = await fixture.CreateLambdaAsync(template: "demo-crud");
@@ -636,11 +623,8 @@ public sealed class DatabaseTests
         Assert.AreEqual(HttpStatusCode.Forbidden, refused.StatusCode);
     }
 
-    [TestMethod]
-    public async Task TheExportCarriesTheDatabase()
+    private static async Task TheExportCarriesTheDatabaseAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("notes-to-go");
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -696,11 +680,8 @@ public sealed class DatabaseTests
                        "the copy is not left lying about");
     }
 
-    [TestMethod]
-    public async Task AnAgentSwitchesTheDatabaseOnAndReadsIt()
+    private static async Task AnAgentSwitchesTheDatabaseOnAndReadsItAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var enabled = Structured(await CallToolAsync(fixture, "enable_data", new JsonObject { ["privateKey"] = lambda.PrivateKey, ["kind"] = "database" }));
@@ -729,11 +710,8 @@ public sealed class DatabaseTests
         Assert.AreEqual(2, read["data"]!["database"]!["tables"]!.GetValue<int>());
     }
 
-    [TestMethod]
-    public async Task DeletingALambdaDeletesItsDatabase()
+    private static async Task DeletingALambdaDeletesItsDatabaseAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);

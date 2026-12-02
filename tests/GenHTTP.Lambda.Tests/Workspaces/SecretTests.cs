@@ -33,11 +33,42 @@ public sealed class SecretTests
                      .Get("exists", async () => await Secret.ExistsAsync("GREETING") ? "yes" : "no");
         """;
 
+    /// <summary>
+    /// One installation, emptied of lambdas between one thing and the next, since the sealed values are read as they are kept - the demos seeded last.
+    /// </summary>
     [TestMethod]
-    public async Task SecretsAreOffUntilSomebodySwitchesThemOn()
+    public async Task TheOwnerSetsSecretsTheLambdaReadsAndNobodyReadsBack()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await SecretsAreOffUntilSomebodySwitchesThemOnAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ALambdaReadsWhatItsOwnerSetsWithoutBeingDeployedAgainAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await SecretsAreReadFromEveryFileAndWhileTheLambdaIsBuiltAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await NobodyReadsAValueBackAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ValuesAreNotStoredAsTheyWereGivenAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheListingSaysWhichValuesTheCodeIsWaitingForAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await AFeatureWorksOnACopyOfTheSecretsAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await SwitchingSecretsOffDeletesThemAndTheCopiesAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await NamesAreThoseOfEnvironmentVariablesAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await AnAgentSwitchesSecretsOnAndStoresOneAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheExportedProjectReadsSecretsFromTheEnvironmentAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheSecretsOfADemoAreReadAndNotChangedAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+    }
+
+    private static async Task SecretsAreOffUntilSomebodySwitchesThemOnAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync();
 
         using (var data = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}/data/secrets"))
@@ -67,11 +98,8 @@ public sealed class SecretTests
         await AssertProblemAsync(fixture, lambda.PrivateKey, "switched off");
     }
 
-    [TestMethod]
-    public async Task ALambdaReadsWhatItsOwnerSetsWithoutBeingDeployedAgain()
+    private static async Task ALambdaReadsWhatItsOwnerSetsWithoutBeingDeployedAgainAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -95,11 +123,8 @@ public sealed class SecretTests
         Assert.AreEqual("hello again", await ServedAsync(fixture, $"http://{lambda.PublicKey}.localhost/read"), "replaced, and read at once");
     }
 
-    [TestMethod]
-    public async Task SecretsAreReadFromEveryFileAndWhileTheLambdaIsBuilt()
+    private static async Task SecretsAreReadFromEveryFileAndWhileTheLambdaIsBuiltAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -119,11 +144,8 @@ public sealed class SecretTests
         Assert.AreEqual("hello nobody", await ServedAsync(fixture, $"http://{lambda.PublicKey}.localhost/"));
     }
 
-    [TestMethod]
-    public async Task NobodyReadsAValueBack()
+    private static async Task NobodyReadsAValueBackAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -159,11 +181,8 @@ public sealed class SecretTests
         Assert.IsFalse((await LoggedAsync(fixture)).Any(l => l.Contains(Value)), "and the server logged the name at most");
     }
 
-    [TestMethod]
-    public async Task ValuesAreNotStoredAsTheyWereGiven()
+    private static async Task ValuesAreNotStoredAsTheyWereGivenAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -241,11 +260,8 @@ public sealed class SecretTests
         }
     }
 
-    [TestMethod]
-    public async Task TheListingSaysWhichValuesTheCodeIsWaitingFor()
+    private static async Task TheListingSaysWhichValuesTheCodeIsWaitingForAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -276,11 +292,8 @@ public sealed class SecretTests
         Assert.IsTrue(listing.Secrets.Single(s => s.Name == "STRIPE_KEY").Used);
     }
 
-    [TestMethod]
-    public async Task AFeatureWorksOnACopyOfTheSecrets()
+    private static async Task AFeatureWorksOnACopyOfTheSecretsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -332,11 +345,8 @@ public sealed class SecretTests
         Assert.AreEqual(1, await database.Secrets.CountAsync(), "the copy went with the feature");
     }
 
-    [TestMethod]
-    public async Task SwitchingSecretsOffDeletesThemAndTheCopies()
+    private static async Task SwitchingSecretsOffDeletesThemAndTheCopiesAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -374,11 +384,8 @@ public sealed class SecretTests
         Assert.IsEmpty((await ListAsync(fixture, lambda.PrivateKey)).Secrets, "switched on again, they start empty");
     }
 
-    [TestMethod]
-    public async Task NamesAreThoseOfEnvironmentVariables()
+    private static async Task NamesAreThoseOfEnvironmentVariablesAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -401,11 +408,8 @@ public sealed class SecretTests
         }
     }
 
-    [TestMethod]
-    public async Task AnAgentSwitchesSecretsOnAndStoresOne()
+    private static async Task AnAgentSwitchesSecretsOnAndStoresOneAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey, "return Inline.Create().Get(\"read\", () => Secret.Read(\"GREETING\"));");
@@ -434,11 +438,8 @@ public sealed class SecretTests
         Assert.AreEqual("GREETING", read["data"]!["secrets"]!["names"]![0]!.GetValue<string>());
     }
 
-    [TestMethod]
-    public async Task TheExportedProjectReadsSecretsFromTheEnvironment()
+    private static async Task TheExportedProjectReadsSecretsFromTheEnvironmentAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await EnableAsync(fixture, lambda.PrivateKey);
@@ -466,11 +467,8 @@ public sealed class SecretTests
         Assert.Contains("-e GREETING", texts["Program.cs"], "for docker run as well");
     }
 
-    [TestMethod]
-    public async Task TheSecretsOfADemoAreReadAndNotChanged()
+    private static async Task TheSecretsOfADemoAreReadAndNotChangedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         await fixture.SeedDemosAsync();
 
         var listing = await ListAsync(fixture, "demo-registration");

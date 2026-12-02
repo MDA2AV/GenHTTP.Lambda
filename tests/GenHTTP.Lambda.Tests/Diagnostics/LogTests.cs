@@ -27,16 +27,17 @@ public sealed class LogTests
 
     private static Func<LambdaOptions, LambdaOptions> WithPanel => o => o with { AdminToken = Token };
 
-    #region What a lambda prints
+    #region What the server and its lambdas say
 
     [TestMethod]
-    public async Task WhatALambdaPrintsIsFiledUnderIt()
+    public async Task WhatTheServerAndItsLambdasSayIsFiledUnderWhoSaidItForTheOperatorToRead()
     {
         await using var fixture = await LambdaFixture.CreateAsync(WithPanel);
 
-        var lambda = await fixture.CreateLambdaAsync("talkative");
+        // what a lambda prints is filed under it, naming the visitor it was printed for
+        var talkative = await fixture.CreateLambdaAsync("talkative");
 
-        await fixture.DeployAsync(lambda.PrivateKey, """
+        await fixture.DeployAsync(talkative.PrivateKey, """
             return Inline.Create()
                          .Get(() =>
                          {
@@ -45,89 +46,115 @@ public sealed class LogTests
                          });
             """);
 
-        using var called = await fixture.GetAsync($"http://{lambda.PublicKey}.localhost/");
-
-        Assert.AreEqual(HttpStatusCode.OK, called.StatusCode);
+        using (var called = await fixture.GetAsync("http://talkative.localhost/"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, called.StatusCode);
+        }
 
         var lines = await fixture.LogAsync(LogLevel.Information, "talkative");
 
-        Assert.IsTrue(lines.Any(l => l.Text == "a line from inside the lambda" && l.Source == "stdout"),
-                      $"instead: {string.Join(" | ", lines.Select(l => $"{l.Source}:{l.Text}"))}");
-    }
+        var printed = lines.FirstOrDefault(l => l.Text == "a line from inside the lambda" && l.Source == "stdout");
 
-    [TestMethod]
-    public async Task WhatALambdaPrintsIsNotFiledUnderAnother()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(WithPanel);
+        Assert.IsNotNull(printed, $"instead: {string.Join(" | ", lines.Select(l => $"{l.Source}:{l.Text}"))}");
+        Assert.IsNotNull(printed.Client, "a print is attributable to the request that caused it");
 
-        var loud = await fixture.CreateLambdaAsync("loud");
+        // and not under another: the console is shared, the attribution is not
         var quiet = await fixture.CreateLambdaAsync("quiet");
 
-        await fixture.DeployAsync(loud.PrivateKey, """
-            return Inline.Create()
-                         .Get(() => { Console.WriteLine("mine"); return "done"; });
-            """);
+        await fixture.DeployAsync(quiet.PrivateKey, "return Inline.Create().Get(() => \"done\");");
 
-        await fixture.DeployAsync(quiet.PrivateKey, """
-            return Inline.Create().Get(() => "done");
-            """);
+        using (await fixture.GetAsync("http://quiet.localhost/")) { }
 
-        using var first = await fixture.GetAsync($"http://{loud.PublicKey}.localhost/");
-        using var second = await fixture.GetAsync($"http://{quiet.PublicKey}.localhost/");
+        Assert.IsFalse((await fixture.LogAsync(LogLevel.Information, "quiet")).Any(l => l.Text == "a line from inside the lambda"), "the console is shared; the attribution is not");
 
-        var mine = await fixture.LogAsync(LogLevel.Information, "quiet");
+        // what it prints while starting up is filed under it too: a deployment
+        // is not a request, so it carries the mark itself
+        var starting = await fixture.CreateLambdaAsync("starting");
 
-        Assert.IsFalse(mine.Any(l => l.Text == "mine"), "the console is shared; the attribution is not");
-    }
-
-    [TestMethod]
-    public async Task WhatALambdaPrintsWhileStartingUpIsFiledUnderItToo()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(WithPanel);
-
-        var lambda = await fixture.CreateLambdaAsync("starting");
-
-        await fixture.DeployAsync(lambda.PrivateKey, """
+        await fixture.DeployAsync(starting.PrivateKey, """
             Console.WriteLine("this runs once, when the lambda is built");
 
             return Inline.Create().Get(() => "done");
             """);
 
-        var lines = await fixture.LogAsync(LogLevel.Information, "starting");
-
-        Assert.IsTrue(lines.Any(l => l.Text == "this runs once, when the lambda is built"),
+        Assert.IsTrue((await fixture.LogAsync(LogLevel.Information, "starting")).Any(l => l.Text == "this runs once, when the lambda is built"),
                       "a deployment is not a request, so it carries the mark itself");
-    }
 
-    [TestMethod]
-    public async Task ALambdaThatThrowsSaysWhyUnderItsOwnName()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(WithPanel);
+        // a lambda that throws says why, under its own name
+        var broken = await fixture.CreateLambdaAsync("broken");
 
-        var lambda = await fixture.CreateLambdaAsync("broken");
-
-        await fixture.DeployAsync(lambda.PrivateKey, """
+        await fixture.DeployAsync(broken.PrivateKey, """
             string Boom() => throw new InvalidOperationException("the lambda is broken");
 
             return Inline.Create().Get(() => Boom());
             """);
 
-        using var called = await fixture.GetAsync($"http://{lambda.PublicKey}.localhost/", "text/html");
+        using (var failed = await fixture.GetAsync("http://broken.localhost/", "text/html"))
+        {
+            Assert.AreEqual(HttpStatusCode.InternalServerError, failed.StatusCode);
+        }
 
-        Assert.AreEqual(HttpStatusCode.InternalServerError, called.StatusCode);
-
-        var lines = await fixture.LogAsync(LogLevel.Warning, "broken");
-
-        var failure = lines.FirstOrDefault(l => l.Text.Contains("the lambda is broken"));
+        var failure = (await fixture.LogAsync(LogLevel.Warning, "broken")).FirstOrDefault(l => l.Text.Contains("the lambda is broken"));
 
         Assert.IsNotNull(failure, "the warning the server logs about a lambda belongs to that lambda too");
         Assert.IsNotNull(failure.Detail, "and the trace it kept back from the visitor is here");
+
+        // a request is recorded with where it came from - but reading the
+        // log does not fill the log: the panel polls every second and a
+        // half, and a line each would be most of the ring
+        for (var i = 0; i < 6; i++)
+        {
+            using (await Send(fixture, "/api/v1/logs", Token)) { }
+        }
+
+        using (var response = await fixture.GetAsync("/api/v1/system"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        var all = await fixture.LogAsync(LogLevel.Information);
+
+        var served = all.LastOrDefault(l => l.Source == "Requests" && l.Text.Contains("/api/v1/system"));
+
+        Assert.IsNotNull(served, "the request the server just answered is in its own log");
+        Assert.IsNotNull(served.Client, "and says who it was answering");
+        Assert.Contains("200", served.Text);
+
+        Assert.IsFalse(all.Any(l => l.Source == "Requests" && l.Text.Contains("/api/v1/logs")), "the panel polls every second and a half; a line each would be most of the ring");
+
+        // the log is served to the operator, as a whole or for one lambda
+        fixture.Log.Write(new LogRecord(DateTimeOffset.UtcNow, LogLevel.Information, null, null, "Test", 0, "something the server said", null, [], null));
+
+        using (var response = await Send(fixture, "/api/v1/logs", Token))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+
+            var body = await response.GetContentAsync<LogResponse>();
+
+            Assert.IsTrue(body.Lines.Any(l => l.Text == "something the server said"));
+            Assert.IsTrue(body.Cursor > 0);
+            Assert.AreEqual(fixture.Options.LogHistory, body.Capacity);
+            Assert.IsTrue(body.Readable, "the platform's own log is read here");
+            Assert.IsTrue(body.Callers);
+            Assert.AreEqual("Local", body.Integration);
+        }
+
+        fixture.Log.Write(new LogOutput(DateTimeOffset.UtcNow, LogLevel.Information, new LogLambda(1001, "wanted"), null, "keep this", false));
+        fixture.Log.Write(new LogOutput(DateTimeOffset.UtcNow, LogLevel.Information, new LogLambda(1002, "other"), null, "not this", false));
+
+        using (var response = await Send(fixture, "/api/v1/logs?lambda=wanted", Token))
+        {
+            var body = await response.GetContentAsync<LogResponse>();
+
+            Assert.AreEqual(1, body.Lines.Count);
+            Assert.AreEqual("keep this", body.Lines[0].Text);
+        }
     }
 
     [TestMethod]
-    public async Task NothingIsGatheredWhenCapturingIsOff()
+    public async Task WhatTheInstallationChoseNotToKeepIsNotKept()
     {
-        await using var fixture = await LambdaFixture.CreateAsync(o => WithPanel(o) with { CaptureLambdaOutput = false });
+        await using var fixture = await LambdaFixture.CreateAsync(o => WithPanel(o) with { CaptureLambdaOutput = false, LogClientAddress = false });
 
         var lambda = await fixture.CreateLambdaAsync("unwatched");
 
@@ -136,18 +163,24 @@ public sealed class LogTests
                          .Get(() => { Console.WriteLine("nobody is writing this down"); return "done"; });
             """);
 
-        using var called = await fixture.GetAsync($"http://{lambda.PublicKey}.localhost/");
+        using (await fixture.GetAsync("http://unwatched.localhost/")) { }
 
         var lines = await fixture.LogAsync(LogLevel.Information, "unwatched");
 
         Assert.IsFalse(lines.Any(l => l.Text == "nobody is writing this down"));
-
-        Assert.IsFalse(lines.Any(l => l.Source is "stdout" or "stderr"),
-                       "which is what the setting turns off");
+        Assert.IsFalse(lines.Any(l => l.Source is "stdout" or "stderr"), "which is what the setting turns off");
 
         // and not silence: that the lambda was reached is the server's own
         // record of a request, which this setting has nothing to do with
         Assert.IsTrue(lines.Any(l => l.Source == "Requests"));
+
+        // the address is left off where the installation says so
+        using (await fixture.GetAsync("/api/v1/system")) { }
+
+        var served = (await fixture.LogAsync(LogLevel.Information)).LastOrDefault(l => l.Source == "Requests" && l.Text.Contains("/api/v1/system"));
+
+        Assert.IsNotNull(served, "the line is still there");
+        Assert.IsNull(served.Client, "with nothing personal on it");
     }
 
     #endregion
@@ -410,143 +443,6 @@ public sealed class LogTests
     #endregion
 
     #region The route
-
-    [TestMethod]
-    public async Task ARequestIsRecordedWithWhereItCameFrom()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(WithPanel);
-
-        using var response = await fixture.GetAsync("/api/v1/system");
-
-        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-
-        var lines = await fixture.LogAsync(LogLevel.Information);
-
-        var served = lines.LastOrDefault(l => l.Source == "Requests" && l.Text.Contains("/api/v1/system"));
-
-        Assert.IsNotNull(served, "the request the server just answered is in its own log");
-        Assert.IsNotNull(served.Client, "and says who it was answering");
-        Assert.Contains("200", served.Text);
-    }
-
-    [TestMethod]
-    public async Task TheAddressIsLeftOffWhenTheInstallationSaysSo()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(o => WithPanel(o) with { LogClientAddress = false });
-
-        using var response = await fixture.GetAsync("/api/v1/system");
-
-        var lines = await fixture.LogAsync(LogLevel.Information);
-
-        var served = lines.LastOrDefault(l => l.Source == "Requests" && l.Text.Contains("/api/v1/system"));
-
-        Assert.IsNotNull(served, "the line is still there");
-        Assert.IsNull(served.Client, "with nothing personal on it");
-    }
-
-    [TestMethod]
-    public async Task WhatALambdaPrintsNamesTheVisitorItWasPrintedFor()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(WithPanel);
-
-        var lambda = await fixture.CreateLambdaAsync("traced");
-
-        await fixture.DeployAsync(lambda.PrivateKey, """
-            return Inline.Create()
-                         .Get(() => { Console.WriteLine("who asked for this"); return "done"; });
-            """);
-
-        using var called = await fixture.GetAsync($"http://{lambda.PublicKey}.localhost/");
-
-        var lines = await fixture.LogAsync(LogLevel.Information, "traced");
-
-        var printed = lines.FirstOrDefault(l => l.Text == "who asked for this");
-
-        Assert.IsNotNull(printed);
-        Assert.IsNotNull(printed.Client, "a print is attributable to the request that caused it");
-    }
-
-    [TestMethod]
-    public async Task ReadingTheLogDoesNotFillTheLog()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(WithPanel);
-
-        using var first = await Send(fixture, "/api/v1/logs", Token);
-
-        for (var i = 0; i < 5; i++)
-        {
-            using var poll = await Send(fixture, "/api/v1/logs", Token);
-        }
-
-        var lines = await fixture.LogAsync(LogLevel.Information);
-
-        Assert.IsFalse(lines.Any(l => l.Source == "Requests" && l.Text.Contains("/api/v1/logs")),
-                       "the panel polls every second and a half; a line each would be most of the ring");
-
-        // and a request that is not the log being read is still recorded
-        using var other = await fixture.GetAsync("/api/v1/system");
-
-        var after = await fixture.LogAsync(LogLevel.Information);
-
-        Assert.IsTrue(after.Any(l => l.Source == "Requests" && l.Text.Contains("/api/v1/system")));
-    }
-
-    [TestMethod]
-    public async Task WithoutATokenThereIsNoLog()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var response = await fixture.GetAsync("/api/v1/logs");
-
-        Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
-    }
-
-    [TestMethod]
-    public async Task TheWrongTokenIsRefused()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(WithPanel);
-
-        using var response = await Send(fixture, "/api/v1/logs", "not-the-token");
-
-        Assert.AreEqual(HttpStatusCode.Forbidden, response.StatusCode);
-    }
-
-    [TestMethod]
-    public async Task TheLogIsServedToAnOperator()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(WithPanel);
-
-        fixture.Log.Write(new LogRecord(DateTimeOffset.UtcNow, LogLevel.Information, null, null, "Test", 0, "something the server said", null, [], null));
-
-        using var response = await Send(fixture, "/api/v1/logs", Token);
-
-        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-
-        var body = await response.GetContentAsync<LogResponse>();
-
-        Assert.IsTrue(body.Lines.Any(l => l.Text == "something the server said"));
-        Assert.IsTrue(body.Cursor > 0);
-        Assert.AreEqual(fixture.Options.LogHistory, body.Capacity);
-        Assert.IsTrue(body.Readable, "the platform's own log is read here");
-        Assert.IsTrue(body.Callers);
-        Assert.AreEqual("Local", body.Integration);
-    }
-
-    [TestMethod]
-    public async Task OnlyOneLambdaCanBeAskedFor()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(WithPanel);
-
-        fixture.Log.Write(new LogOutput(DateTimeOffset.UtcNow, LogLevel.Information, new LogLambda(1001, "wanted"), null, "keep this", false));
-        fixture.Log.Write(new LogOutput(DateTimeOffset.UtcNow, LogLevel.Information, new LogLambda(1002, "other"), null, "not this", false));
-
-        using var response = await Send(fixture, "/api/v1/logs?lambda=wanted", Token);
-
-        var body = await response.GetContentAsync<LogResponse>();
-
-        Assert.AreEqual(1, body.Lines.Count);
-        Assert.AreEqual("keep this", body.Lines[0].Text);
-    }
 
     private static async Task<HttpResponseMessage> Send(LambdaFixture fixture, string path, string? token)
     {

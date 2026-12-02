@@ -18,12 +18,36 @@ public sealed class CloneTests
     #region The project
 
     [TestMethod]
-    public async Task ALambdaClonesAsTheProjectItIsExportedAs()
+    public async Task ALambdaClonesAsTheProjectItIsExportedAsAtAnyNameBelowItsKey()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
         using var git = new GitClient();
 
+        await ALambdaClonesAsTheProjectItIsExportedAsAsync(fixture, git);
+        await TheGuideForAgentsNamesTheLambdaAndNotItsKeyAsync(fixture, git);
+        await AnyNameBelowTheEditorKeyIsTheSameRepositoryAsync(fixture, git);
+        await AKeyNobodyHasIsNoRepositoryAsync(fixture, git);
+        await TheAddressOfARepositoryLeadsABrowserToItsPageAsync(fixture, git);
+    }
+
+    [TestMethod]
+    public async Task EveryVersionIsACommitMadeOnceAndEveryFeatureABranch()
+    {
+        await using var fixture = await LambdaFixture.CreateAsync();
+
+        using var git = new GitClient();
+
+        await EveryVersionIsACommitOfMainTaggedWithItsNumberAsync(fixture, git);
+        await ACommitIsTheSameCommitForEverybodyWhoReadsItLaterAsync(fixture, git);
+        await AVersionThatOnlyChangesAnAssetChangesOnlyThatFileAsync(fixture, git);
+        await AFeatureIsABranchNamedAfterItAsync(fixture, git);
+        await AFeatureBroughtUpToDateFollowsTheVersionItWasBroughtToAsync(fixture, git);
+        await VersionsNoLongerKeptLeaveAShallowHistoryAsync(fixture, git);
+    }
+
+    private static async Task ALambdaClonesAsTheProjectItIsExportedAsAsync(LambdaFixture fixture, GitClient git)
+    {
         var lambda = await fixture.CreateLambdaAsync("shelf", "demo-crud");
 
         var clone = await git.CloneAsync(fixture.EditorUrl(lambda), "shelf");
@@ -44,13 +68,8 @@ public sealed class CloneTests
         Assert.Contains("@AGENTS.md", git.Read("shelf", "CLAUDE.md"));
     }
 
-    [TestMethod]
-    public async Task TheGuideForAgentsNamesTheLambdaAndNotItsKey()
+    private static async Task TheGuideForAgentsNamesTheLambdaAndNotItsKeyAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("guided");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "guided");
@@ -97,13 +116,8 @@ public sealed class CloneTests
 
     #region History
 
-    [TestMethod]
-    public async Task EveryVersionIsACommitOfMainTaggedWithItsNumber()
+    private static async Task EveryVersionIsACommitOfMainTaggedWithItsNumberAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("history");
 
         await fixture.SaveAsync(lambda, "Says one", new LambdaFile(LambdaSource.EntryName, Repository.Says("one")));
@@ -121,13 +135,8 @@ public sealed class CloneTests
         Assert.AreEqual("GenHTTP Lambda", await git.ReadAsync("history", "log", "-1", "--format=%an"));
     }
 
-    [TestMethod]
-    public async Task ACommitIsTheSameCommitForEverybodyWhoReadsItLater()
+    private static async Task ACommitIsTheSameCommitForEverybodyWhoReadsItLaterAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("stable");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "first");
@@ -144,13 +153,8 @@ public sealed class CloneTests
         Assert.AreEqual(await git.ReadAsync("second", "rev-parse", "main"), await git.ReadAsync("first", "rev-parse", "main"), fetched.Said);
     }
 
-    [TestMethod]
-    public async Task AVersionThatOnlyChangesAnAssetChangesOnlyThatFile()
+    private static async Task AVersionThatOnlyChangesAnAssetChangesOnlyThatFileAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("pictures");
 
         var code = new LambdaFile(LambdaSource.EntryName, "return Resources.App(\"web\");\n");
@@ -163,13 +167,8 @@ public sealed class CloneTests
         Assert.AreEqual("resources/web/index.html", await git.ReadAsync("pictures", "diff", "--name-only", "v2", "v3"));
     }
 
-    [TestMethod]
-    public async Task VersionsNoLongerKeptLeaveAShallowHistory()
+    private static async Task VersionsNoLongerKeptLeaveAShallowHistoryAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var limits = fixture.Limits.Get();
 
         await fixture.Limits.SaveAsync(limits with { Versions = 2 });
@@ -201,13 +200,8 @@ public sealed class CloneTests
 
     #region Features
 
-    [TestMethod]
-    public async Task AFeatureIsABranchNamedAfterIt()
+    private static async Task AFeatureIsABranchNamedAfterItAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("drafts");
 
         var feature = await fixture.CreateFeatureAsync(lambda, "Dark mode for the page");
@@ -235,13 +229,8 @@ public sealed class CloneTests
         Assert.AreEqual("dark-mode-for-the-page", (await fixture.FeaturesAsync(lambda)).Single().Branch);
     }
 
-    [TestMethod]
-    public async Task AFeatureBroughtUpToDateFollowsTheVersionItWasBroughtTo()
+    private static async Task AFeatureBroughtUpToDateFollowsTheVersionItWasBroughtToAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("catchup");
 
         var feature = await fixture.CreateFeatureAsync(lambda, "Louder");
@@ -270,13 +259,8 @@ public sealed class CloneTests
 
     #region Addresses
 
-    [TestMethod]
-    public async Task AnyNameBelowTheEditorKeyIsTheSameRepository()
+    private static async Task AnyNameBelowTheEditorKeyIsTheSameRepositoryAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("named");
 
         await git.CloneAsync(fixture.Host.GetUrl($"/editor/{lambda.PrivateKey}/whatever.git"), "one");
@@ -286,13 +270,8 @@ public sealed class CloneTests
                         "the name only names the folder, so a clone keeps working once the public key changes");
     }
 
-    [TestMethod]
-    public async Task AKeyNobodyHasIsNoRepository()
+    private static async Task AKeyNobodyHasIsNoRepositoryAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var cloned = await git.TryAsync(null, "clone", fixture.Host.GetUrl("/editor/nobody-has-this-key/x.git"), "nothing");
 
         Assert.AreNotEqual(0, cloned.ExitCode);
@@ -302,11 +281,8 @@ public sealed class CloneTests
         Assert.AreEqual(HttpStatusCode.NotFound, answer.StatusCode, "never the page, which git would take for a broken server");
     }
 
-    [TestMethod]
-    public async Task TheAddressOfARepositoryLeadsABrowserToItsPage()
+    private static async Task TheAddressOfARepositoryLeadsABrowserToItsPageAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("browsed");
 
         using var editor = await fixture.GetAsync($"/editor/{lambda.PrivateKey}/browsed.git");

@@ -67,10 +67,17 @@ public sealed class DataAllowanceTests
         """;
 
     [TestMethod]
-    public async Task TheDatabaseGrowsOnlyIntoWhatTheWorkspaceLeaves()
+    public async Task TheDatabaseAndTheWorkspaceShareTheRoomOfTheData()
     {
         await using var fixture = await LambdaFixture.CreateAsync(Small);
 
+        await TheDatabaseGrowsOnlyIntoWhatTheWorkspaceLeavesAsync(fixture);
+        await TheLambdaCountsItsDatabaseWhereItWritesItsWorkspaceAsync(fixture);
+        await TheOverviewSaysHowFarEachKindMayGrowAsync(fixture);
+    }
+
+    private static async Task TheDatabaseGrowsOnlyIntoWhatTheWorkspaceLeavesAsync(LambdaFixture fixture)
+    {
         var lambda = await PrepareAsync(fixture, "crowded");
 
         await PutAsync(fixture, lambda.PrivateKey, "upload.bin", 900 * 1024, HttpStatusCode.OK);
@@ -87,11 +94,8 @@ public sealed class DataAllowanceTests
         await PutAsync(fixture, lambda.PrivateKey, "upload.bin", 900 * 1024, HttpStatusCode.BadRequest);
     }
 
-    [TestMethod]
-    public async Task TheLambdaCountsItsDatabaseWhereItWritesItsWorkspace()
+    private static async Task TheLambdaCountsItsDatabaseWhereItWritesItsWorkspaceAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Small);
-
         await PrepareAsync(fixture, "keeper");
 
         Assert.AreEqual("grew", await ServedAsync(fixture, "http://keeper.localhost/grow"));
@@ -108,11 +112,8 @@ public sealed class DataAllowanceTests
                               "which the next connection to the database knows of, without a deploy");
     }
 
-    [TestMethod]
-    public async Task TheOverviewSaysHowFarEachKindMayGrow()
+    private static async Task TheOverviewSaysHowFarEachKindMayGrowAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Small);
-
         var lambda = await PrepareAsync(fixture, "measured");
 
         await PutAsync(fixture, lambda.PrivateKey, "upload.bin", 100 * 1024, HttpStatusCode.OK);

@@ -14,12 +14,21 @@ public sealed class SourceRepositoryTests
 {
 
     [TestMethod]
-    public async Task APublishedSourceIsTheOwnersHistoryWithoutTheFeatures()
+    public async Task APublishedSourceIsTheOwnersHistoryReadOnlyWithoutFeaturesOrData()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
         using var git = new GitClient();
 
+        await APublishedSourceIsTheOwnersHistoryWithoutTheFeaturesAsync(fixture, git);
+        await ACommitMadeWhileTheSourceIsPublishedCarriesItsLicenseAsync(fixture, git);
+        await ASourceNotPublishedIsNoRepositoryAsync(fixture, git);
+        await APublishedSourceIsNotPushedToAsync(fixture, git);
+        await TheDataIsNeverInTheRepositoryAsync(fixture, git);
+    }
+
+    private static async Task APublishedSourceIsTheOwnersHistoryWithoutTheFeaturesAsync(LambdaFixture fixture, GitClient git)
+    {
         var lambda = await fixture.CreateLambdaAsync("opened");
 
         await fixture.SaveAsync(lambda, "Says hello", new LambdaFile(LambdaSource.EntryName, Repository.Says("hello")));
@@ -45,13 +54,8 @@ public sealed class SourceRepositoryTests
         Assert.AreNotEqual(0, fetched.ExitCode, "a feature's commit is not found by its id either");
     }
 
-    [TestMethod]
-    public async Task ACommitMadeWhileTheSourceIsPublishedCarriesItsLicense()
+    private static async Task ACommitMadeWhileTheSourceIsPublishedCarriesItsLicenseAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("licensed");
 
         await fixture.PublishAsync(lambda, "Apache-2.0");
@@ -61,13 +65,8 @@ public sealed class SourceRepositoryTests
         Assert.Contains("Apache License", git.Read("licensed", "LICENSE"));
     }
 
-    [TestMethod]
-    public async Task ASourceNotPublishedIsNoRepository()
+    private static async Task ASourceNotPublishedIsNoRepositoryAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         await fixture.CreateLambdaAsync("closed");
 
         var cloned = await git.TryAsync(null, "clone", fixture.SourceUrl("closed"), "closed");
@@ -79,13 +78,8 @@ public sealed class SourceRepositoryTests
         Assert.AreEqual(HttpStatusCode.NotFound, answer.StatusCode, "the same as a key nobody has");
     }
 
-    [TestMethod]
-    public async Task APublishedSourceIsNotPushedTo()
+    private static async Task APublishedSourceIsNotPushedToAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("readonly");
 
         await fixture.PublishAsync(lambda);
@@ -102,13 +96,8 @@ public sealed class SourceRepositoryTests
         Assert.HasCount(1, await fixture.VersionsAsync(lambda));
     }
 
-    [TestMethod]
-    public async Task TheDataIsNeverInTheRepository()
+    private static async Task TheDataIsNeverInTheRepositoryAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("private", "demo-crud");
 
         await fixture.DeployAsync(lambda.PrivateKey);

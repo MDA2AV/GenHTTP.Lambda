@@ -25,14 +25,29 @@ public sealed class SeveralPlatformsTests
 
     #region Apart from one another
 
+    /// <summary>
+    /// Two installations, asked one thing after the other - the one stopped
+    /// and started again last.
+    /// </summary>
     [TestMethod]
-    public async Task EveryInstallationHasItsOwnLambdas()
+    public async Task EveryInstallationIsOneOfItsOwnAndNoneOfThemNoticesTheOthers()
     {
         await using var several = await SeveralPlatforms.CreateAsync();
 
         await several.StartAsync("one");
         await several.StartAsync("two");
 
+        await EveryInstallationHasItsOwnLambdasAsync(several);
+        await TheSameCodeRunsOverTheDataOfItsOwnInstallationAsync(several);
+        await TheOperatorOfOneIsNobodyInAnotherAsync(several);
+        await WhatIsPrintedIsInTheLogOfItsInstallationOnlyAsync(several);
+        await TheProcessIsNotDescribedToAnOperatorAsync(several);
+        await WhereAddressesAreIsKnownToAllOfThemAsync(several);
+        await WhatALambdaPrintsAsItIsWarmedUpIsItsOwnAsync(several);
+    }
+
+    private static async Task EveryInstallationHasItsOwnLambdasAsync(SeveralPlatforms several)
+    {
         await several.DeployAsync("one", "quiz", "var asked = 0; return Inline.Create().Get(() => $\"one {++asked}\");");
         await several.DeployAsync("two", "quiz", "var asked = 0; return Inline.Create().Get(() => $\"two {++asked}\");");
         await several.DeployAsync("one", "only-here", "return Inline.Create().Get(() => \"here\");");
@@ -45,14 +60,8 @@ public sealed class SeveralPlatformsTests
         Assert.AreEqual("404", await several.AskAsync("two", "only-here"));
     }
 
-    [TestMethod]
-    public async Task TheSameCodeRunsOverTheDataOfItsOwnInstallation()
+    private static async Task TheSameCodeRunsOverTheDataOfItsOwnInstallationAsync(SeveralPlatforms several)
     {
-        await using var several = await SeveralPlatforms.CreateAsync();
-
-        await several.StartAsync("one");
-        await several.StartAsync("two");
-
         const string code = """
             return Inline.Create()
                          .Get(() => Workspace.Exists("note.txt") ? Workspace.ReadText("note.txt") : "nothing")
@@ -76,14 +85,8 @@ public sealed class SeveralPlatformsTests
         Assert.AreEqual("nothing", await several.AskAsync("two", "notes"));
     }
 
-    [TestMethod]
-    public async Task TheOperatorOfOneIsNobodyInAnother()
+    private static async Task TheOperatorOfOneIsNobodyInAnotherAsync(SeveralPlatforms several)
     {
-        await using var several = await SeveralPlatforms.CreateAsync();
-
-        await several.StartAsync("one");
-        await several.StartAsync("two");
-
         using var own = await several.GetAsync("one", "/api/v1/admin/overview", operatorOf: "one");
         using var other = await several.GetAsync("two", "/api/v1/admin/overview", operatorOf: "one");
 
@@ -97,14 +100,8 @@ public sealed class SeveralPlatformsTests
         Assert.AreEqual(HttpStatusCode.OK, brand.StatusCode);
     }
 
-    [TestMethod]
-    public async Task WhatIsPrintedIsInTheLogOfItsInstallationOnly()
+    private static async Task WhatIsPrintedIsInTheLogOfItsInstallationOnlyAsync(SeveralPlatforms several)
     {
-        await using var several = await SeveralPlatforms.CreateAsync();
-
-        await several.StartAsync("one");
-        await several.StartAsync("two");
-
         await several.DeployAsync("one", "printer", """
             Console.WriteLine("printed as it starts");
             return Inline.Create().Get(() => { Console.WriteLine("printed as it is asked"); return "done"; });
@@ -126,14 +123,8 @@ public sealed class SeveralPlatformsTests
         Assert.IsFalse(one.Concat(two).Any(l => l.Text == "printed by the host"), "nor is what the host says");
     }
 
-    [TestMethod]
-    public async Task WhatALambdaPrintsAsItIsWarmedUpIsItsOwn()
+    private static async Task WhatALambdaPrintsAsItIsWarmedUpIsItsOwnAsync(SeveralPlatforms several)
     {
-        await using var several = await SeveralPlatforms.CreateAsync();
-
-        await several.StartAsync("one");
-        await several.StartAsync("two");
-
         var key = await several.DeployAsync("one", "warm", "Console.WriteLine(\"warming up\"); return Inline.Create().Get(() => \"warm\");");
 
         await several["one"].Services.GetRequiredService<IMetaService>().ChangeTierAsync(key, LambdaTier.Production);
@@ -147,13 +138,8 @@ public sealed class SeveralPlatformsTests
         Assert.IsFalse((await several.LogOfAsync("two")).Any(l => l.Text == "warming up"));
     }
 
-    [TestMethod]
-    public async Task TheProcessIsNotDescribedToAnOperator()
+    private static async Task TheProcessIsNotDescribedToAnOperatorAsync(SeveralPlatforms several)
     {
-        await using var several = await SeveralPlatforms.CreateAsync();
-
-        await several.StartAsync("one");
-
         using var _ = await several.GetAsync("one", "/api/v1/system");
 
         using var response = await several.GetAsync("one", "/api/v1/telemetry", operatorOf: "one");
@@ -175,13 +161,9 @@ public sealed class SeveralPlatformsTests
 
     #region What they share
 
-    [TestMethod]
-    public async Task WhereAddressesAreIsKnownToAllOfThem()
+    private static async Task WhereAddressesAreIsKnownToAllOfThemAsync(SeveralPlatforms several)
     {
-        await using var several = await SeveralPlatforms.CreateAsync();
-
-        var one = await several.StartAsync("one");
-        var two = await several.StartAsync("two");
+        var (one, two) = (several["one"], several["two"]);
 
         // the test's own address, in both families
         one.Services.GetRequiredService<GeoTable>().Load(["test|PT|ipv4|127.0.0.0|16777216|20000101|allocated", "test|PT|ipv6|::1|128|20000101|allocated"]);

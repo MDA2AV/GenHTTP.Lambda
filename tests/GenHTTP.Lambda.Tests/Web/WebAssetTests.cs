@@ -31,6 +31,17 @@ public sealed class WebAssetTests
         return options;
     }
 
+    [TestMethod]
+    public async Task ABundleIsServedToBeKeptAndItsIndexPageToBeAskedAgain()
+    {
+        await using var fixture = await LambdaFixture.CreateAsync(WithBundle);
+
+        await AMissingBundleIsNotFoundRatherThanTheIndexPageAsync(fixture);
+        await TheBundleIsServedAndMayBeKeptForeverAsync(fixture);
+        await TheIndexPageIsRevalidatedAsync(fixture);
+        await AClientRouteStillReachesTheApplicationAsync(fixture);
+    }
+
     /// <summary>
     /// The failure this guards against: a browser holding a stale index page
     /// asks for the bundle it was built with, that file is long gone, and server
@@ -38,11 +49,8 @@ public sealed class WebAssetTests
     /// browser then parses markup as script, throws on the first angle bracket
     /// and never starts the application - with no failed request to show for it.
     /// </summary>
-    [TestMethod]
-    public async Task AMissingBundleIsNotFoundRatherThanTheIndexPage()
+    private static async Task AMissingBundleIsNotFoundRatherThanTheIndexPageAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(WithBundle);
-
         using var response = await fixture.GetAsync("/assets/index-STALEHASH.js");
 
         Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
@@ -53,11 +61,8 @@ public sealed class WebAssetTests
                        "a missing bundle was answered with the index page");
     }
 
-    [TestMethod]
-    public async Task TheBundleIsServedAndMayBeKeptForever()
+    private static async Task TheBundleIsServedAndMayBeKeptForeverAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(WithBundle);
-
         using var response = await fixture.GetAsync($"/assets/{Bundle}");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
@@ -73,11 +78,8 @@ public sealed class WebAssetTests
     /// The index page may be reused, but only after asking - otherwise it
     /// outlives the bundle it names.
     /// </summary>
-    [TestMethod]
-    public async Task TheIndexPageIsRevalidated()
+    private static async Task TheIndexPageIsRevalidatedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(WithBundle);
-
         using var response = await fixture.GetAsync("/");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
@@ -88,11 +90,8 @@ public sealed class WebAssetTests
     /// Routes the client side router owns still resolve to the application, so
     /// narrowing the fallback did not break deep links into the editor.
     /// </summary>
-    [TestMethod]
-    public async Task AClientRouteStillReachesTheApplication()
+    private static async Task AClientRouteStillReachesTheApplicationAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(WithBundle);
-
         var lambda = await fixture.CreateLambdaAsync("deep-link");
 
         using var response = await fixture.GetAsync(lambda.EditorPath, accept: "text/html");
@@ -132,15 +131,21 @@ public sealed class WebAssetTests
         Assert.AreEqual(100, (await response.Content.ReadAsByteArrayAsync()).Length);
     }
 
+    [TestMethod]
+    public async Task WithoutABundleTheWebRootServesAndAFrontEndMayLiveInTheWorkspace()
+    {
+        await using var fixture = await LambdaFixture.CreateAsync();
+
+        await AWebRootWithoutABundleStillServesAsync(fixture);
+        await AFrontEndCanLiveInTheWorkspaceInsteadAsync(fixture);
+    }
+
     /// <summary>
     /// A web root without a built frontend still starts, and the asset route is
     /// simply not there.
     /// </summary>
-    [TestMethod]
-    public async Task AWebRootWithoutABundleStillServes()
+    private static async Task AWebRootWithoutABundleStillServesAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         using var response = await fixture.GetAsync("/");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
@@ -213,11 +218,8 @@ public sealed class WebAssetTests
     }
 
 
-    [TestMethod]
-    public async Task AFrontEndCanLiveInTheWorkspaceInstead()
+    private static async Task AFrontEndCanLiveInTheWorkspaceInsteadAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("uploaded");
 
         /*

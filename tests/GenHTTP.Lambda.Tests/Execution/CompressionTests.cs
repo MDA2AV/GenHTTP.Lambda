@@ -20,11 +20,7 @@ public sealed class CompressionTests
 {
 
     [TestMethod]
-    [DataRow("br")]
-    [DataRow("zstd")]
-    [DataRow("gzip, deflate, br, zstd")]
-    [DataRow("gzip")]
-    public async Task ALargeAnswerSurvivesWhateverTheClientAsksFor(string encodings)
+    public async Task ALargeAnswerSurvivesWhateverTheClientAsksFor()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
@@ -34,7 +30,15 @@ public sealed class CompressionTests
         await fixture.DeployAsync(lambda.PrivateKey,
             "return Inline.Create().Get(() => new Blob(new string('x', 80_000)));\n\nrecord Blob(string Data);");
 
-        using var request = fixture.Request($"http://{lambda.PublicKey}.localhost/", HttpMethod.Get);
+        foreach (var encodings in new[] { "br", "zstd", "gzip, deflate, br, zstd", "gzip" })
+        {
+            await ReceivedWholeAsync(fixture, lambda.PublicKey, encodings);
+        }
+    }
+
+    private static async Task ReceivedWholeAsync(LambdaFixture fixture, string publicKey, string encodings)
+    {
+        using var request = fixture.Request($"http://{publicKey}.localhost/", HttpMethod.Get);
 
         request.Headers.Add("Accept-Encoding", encodings);
 

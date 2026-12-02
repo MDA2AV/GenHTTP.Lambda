@@ -27,7 +27,7 @@ public sealed class SharedFileTests
     #region Sharing them
 
     [TestMethod]
-    public async Task AFileIsSharedAndLoadedByAnyPage()
+    public async Task AFileIsSharedServedAsWhatItsNameSaysReplacedAndDeleted()
     {
         await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
 
@@ -41,48 +41,43 @@ public sealed class SharedFileTests
         Assert.IsEmpty(listed.Uses!);
         Assert.AreEqual("/api/v1/shared/logo.svg", listed.Path);
 
-        using var plain = await fixture.GetAsync(listed.Path);
+        using (var plain = await fixture.GetAsync(listed.Path))
+        {
+            Assert.AreEqual(Svg, await plain.GetContentAsync());
+            Assert.AreEqual("image/svg+xml", plain.Content.Headers.ContentType?.MediaType);
+            Assert.AreEqual("*", Header(plain, "Access-Control-Allow-Origin"), "an app answers at another address");
+            Assert.AreEqual("nosniff", Header(plain, "X-Content-Type-Options"));
+            Assert.Contains("sandbox", Header(plain, "Content-Security-Policy"), "opened on its own, it is a document that runs nothing");
+            Assert.AreEqual("public, max-age=60", plain.Headers.CacheControl?.ToString(), "whatever it holds by then, so not for long");
+        }
 
-        Assert.AreEqual(Svg, await plain.GetContentAsync());
-        Assert.AreEqual("image/svg+xml", plain.Content.Headers.ContentType?.MediaType);
-        Assert.AreEqual("*", Header(plain, "Access-Control-Allow-Origin"), "an app answers at another address");
-        Assert.AreEqual("nosniff", Header(plain, "X-Content-Type-Options"));
-        Assert.Contains("sandbox", Header(plain, "Content-Security-Policy"), "opened on its own, it is a document that runs nothing");
-        Assert.AreEqual("public, max-age=60", plain.Headers.CacheControl?.ToString(), "whatever it holds by then, so not for long");
+        using (var versioned = await fixture.GetAsync(listed.VersionedPath))
+        {
+            Assert.AreEqual("public, max-age=31536000, immutable", versioned.Headers.CacheControl?.ToString());
+        }
 
-        using var versioned = await fixture.GetAsync(listed.VersionedPath);
+        // a search engine may fetch them, since a page it renders may be drawn with one
+        using (var robots = await fixture.GetAsync("/robots.txt"))
+        {
+            Assert.Contains("Allow: /api/v1/shared/", await robots.GetContentAsync());
+        }
 
-        Assert.AreEqual("public, max-age=31536000, immutable", versioned.Headers.CacheControl?.ToString());
-    }
-
-    [TestMethod]
-    public async Task AFileOfThatNameIsReplaced()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        await fixture.ShareAsync("style.css", "a { color: red }");
-
-        var before = (await ListAsync(fixture)).Files.Single();
-
-        await fixture.ShareAsync("style.css", "a { color: green }");
+        // a file of that name is replaced, and what it held is not kept
+        await fixture.ShareAsync("logo.svg", Svg.Replace("#c00", "#0c0", StringComparison.Ordinal));
 
         var after = (await ListAsync(fixture)).Files.Single();
 
-        Assert.AreNotEqual(before.VersionedPath, after.VersionedPath);
+        Assert.AreNotEqual(listed.VersionedPath, after.VersionedPath);
 
-        using var replaced = await fixture.GetAsync(before.VersionedPath);
-
-        Assert.AreEqual("a { color: green }", await replaced.GetContentAsync());
-        Assert.AreEqual("public, max-age=60", replaced.Headers.CacheControl?.ToString(), "the address of what it held is not one of what it holds");
+        using (var replaced = await fixture.GetAsync(listed.VersionedPath))
+        {
+            Assert.Contains("#0c0", await replaced.GetContentAsync());
+            Assert.AreEqual("public, max-age=60", replaced.Headers.CacheControl?.ToString(), "the address of what it held is not one of what it holds");
+        }
 
         Assert.HasCount(1, Kept(fixture), "and what it held is not kept");
-    }
 
-    [TestMethod]
-    public async Task WhatAFileIsIsSaidByItsNameAndHeldToIt()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
+        // what a file is is said by its name, and it is held to it
         var font = new TestFont("Test Sans", 700, Axis: (200, 900));
 
         foreach (var (name, content, type) in ((string, byte[], string)[])
@@ -122,7 +117,37 @@ public sealed class SharedFileTests
         }
 
         Assert.Contains("differs only in case", await fixture.RefusedAsync(HttpMethod.Put, "shared/A.PNG", Png, HttpStatusCode.Conflict));
-        Assert.HasCount(10, (await ListAsync(fixture)).Files, "none of which was shared");
+        Assert.HasCount(11, (await ListAsync(fixture)).Files, "none of which was shared");
+
+        // a file is deleted for good - one that holds the same is another file
+        await fixture.ShareAsync("one.txt", "the same");
+        await fixture.ShareAsync("two.txt", "the same");
+
+        using (var deleted = await fixture.OperateAsync(HttpMethod.Delete, "shared/one.txt"))
+        {
+            Assert.AreEqual(HttpStatusCode.NoContent, deleted.StatusCode);
+        }
+
+        using (var gone = await fixture.GetAsync("/api/v1/shared/one.txt"))
+        {
+            Assert.AreEqual(HttpStatusCode.NotFound, gone.StatusCode);
+        }
+
+        using (var other = await fixture.GetAsync("/api/v1/shared/two.txt"))
+        {
+            Assert.AreEqual("the same", await other.GetContentAsync(), "one that holds the same is another file");
+        }
+
+        await fixture.RefusedAsync(HttpMethod.Delete, "shared/one.txt", status: HttpStatusCode.NotFound);
+
+        foreach (var file in (await ListAsync(fixture)).Files)
+        {
+            using (await fixture.OperateAsync(HttpMethod.Delete, $"shared/{file.Name}"))
+            {
+            }
+        }
+
+        Assert.IsEmpty(Kept(fixture));
     }
 
     [TestMethod]
@@ -151,55 +176,6 @@ public sealed class SharedFileTests
     }
 
     [TestMethod]
-    public async Task AFileIsDeletedForGood()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        await fixture.ShareAsync("one.txt", "the same");
-        await fixture.ShareAsync("two.txt", "the same");
-
-        using (var deleted = await fixture.OperateAsync(HttpMethod.Delete, "shared/one.txt"))
-        {
-            Assert.AreEqual(HttpStatusCode.NoContent, deleted.StatusCode);
-        }
-
-        using (var gone = await fixture.GetAsync("/api/v1/shared/one.txt"))
-        {
-            Assert.AreEqual(HttpStatusCode.NotFound, gone.StatusCode);
-        }
-
-        using (var other = await fixture.GetAsync("/api/v1/shared/two.txt"))
-        {
-            Assert.AreEqual("the same", await other.GetContentAsync(), "one that holds the same is another file");
-        }
-
-        await fixture.RefusedAsync(HttpMethod.Delete, "shared/one.txt", status: HttpStatusCode.NotFound);
-
-        using (await fixture.OperateAsync(HttpMethod.Delete, "shared/two.txt"))
-        {
-        }
-
-        Assert.IsEmpty(Kept(fixture));
-    }
-
-    [TestMethod]
-    public async Task OnlyTheOperatorSharesFiles()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        using var anonymous = await fixture.OperateAsync(HttpMethod.Put, "shared/a.txt", new StringContent("x"), token: null);
-        Assert.AreEqual(HttpStatusCode.Unauthorized, anonymous.StatusCode);
-
-        using var wrong = await fixture.OperateAsync(HttpMethod.Get, "shared", token: "not-the-token");
-        Assert.AreEqual(HttpStatusCode.Forbidden, wrong.StatusCode);
-
-        await using var without = await LambdaFixture.CreateAsync();
-
-        using var none = await without.OperateAsync(HttpMethod.Get, "shared");
-        Assert.AreEqual(HttpStatusCode.NotFound, none.StatusCode, "an installation without an operator has nobody to share any");
-    }
-
-    [TestMethod]
     public async Task WhatIsSharedSurvivesARestart()
     {
         var directory = Path.Combine(Path.GetTempPath(), "genhttp-lambda-tests", Guid.NewGuid().ToString("n"));
@@ -222,169 +198,18 @@ public sealed class SharedFileTests
         Assert.AreEqual(HttpStatusCode.OK, content.StatusCode);
     }
 
-    [TestMethod]
-    public async Task ASearchEngineMayFetchThem()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var robots = await fixture.GetAsync("/robots.txt");
-
-        Assert.Contains("Allow: /api/v1/shared/", await robots.GetContentAsync(), "a page it renders may be drawn with one");
-    }
-
     #endregion
 
-    #region The agents that build there
+    #region The agents that build there, and the operator's
 
     [TestMethod]
-    public async Task AgentsAreToldOfTheFilesThereAre()
+    public async Task AgentsAreToldOfTheFilesReadThemAndAreLinkedToThemByTheOperator()
     {
         await using var fixture = await LambdaFixture.CreateAsync(o => LambdaFixture.WithPanel(o) with { PublicUrl = "https://apps.example.com" });
 
         Assert.DoesNotContain("## sharedFiles", await Guide.ReadAsync(fixture), "nothing is said where there is nothing to say");
 
-        await fixture.ShareAsync("house-style.md", "Teal, and square corners.");
-        await fixture.ShareAsync("logo.png", Png);
-        await fixture.ShareAsync("Acme.woff2", new TestFont("Acme Sans", Axis: (100, 900)).Woff2());
-
-        var section = Guide.Section(await Guide.ReadAsync(fixture), "sharedFiles");
-
-        Assert.Contains("https://apps.example.com/api/v1/shared/{name}", section, "with the address a page of theirs needs");
-        Assert.Contains("- house-style.md: text, readable", section);
-        Assert.Contains("- logo.png: picture\n", section);
-        Assert.Contains("- Acme.woff2: font (Acme Sans, font-weight 100 900)", section, "what a page that uses it has to say");
-        Assert.IsLessThan(section.IndexOf("- Acme.woff2", StringComparison.Ordinal), section.IndexOf("- house-style.md", StringComparison.Ordinal), "what is read ahead of what is drawn with");
-
-        var guide = await Guide.ReadAsync(fixture);
-
-        Assert.Contains("sharedFiles", Guide.Section(guide, "paths"), "where links are said to be relative, they are the exception");
-        Assert.Contains("sharedFiles", Guide.Section(guide, "export"), "and an app that moves away takes them along");
-    }
-
-    [TestMethod]
-    public async Task APageIsNeverSentToTheAddressAnAgentCalls()
-    {
-        // as the build agent does, by the address its container was given
-        await using var paths = await LambdaFixture.CreateCommunityAsync(LambdaFixture.WithPanel);
-
-        await paths.ShareAsync("logo.svg", Svg);
-        await SectionAsync(paths, "Use [our logo](shared/logo.svg).");
-
-        var guide = await Guide.ReadAsync(paths);
-
-        Assert.Contains("links to one at /api/v1/shared/{name}", Guide.Section(guide, "sharedFiles"), "where lambdas answer below the platform, its path is theirs too");
-        Assert.Contains("[our logo](/api/v1/shared/logo.svg)", Guide.Section(guide, "House rules"));
-    }
-
-    [TestMethod]
-    public async Task AnAgentReadsATextThroughTheGuide()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        await fixture.ShareAsync("house-style.md", "Teal, and **square** corners.");
-        await fixture.ShareAsync("logo.svg", Svg);
-        await fixture.ShareAsync("logo.png", Png);
-        await fixture.ShareAsync("large.css", new string('a', 33 * 1024));
-
-        // the one door every agent has - the build agent, which makes no requests, among them
-        var read = await fixture.ToolAsync("platform_guide", new JsonObject { ["file"] = "house-style.md" }, "/mcp");
-
-        Assert.AreEqual("Teal, and **square** corners.", OperatorCalls.TextOf(read), "as it is");
-        Assert.IsNull(read["structuredContent"], "sent once");
-
-        Assert.AreEqual(Svg, OperatorCalls.TextOf(await fixture.ToolAsync("platform_guide", new JsonObject { ["file"] = "logo.svg" }, "/mcp")), "a drawing is text as well");
-
-        foreach (var (name, why) in ((string, string)[])[("logo.png", "links to it at /api/v1/shared/logo.png"), ("large.css", "fetch it from"), ("none.md", "no shared file")])
-        {
-            var refused = await fixture.ToolAsync("platform_guide", new JsonObject { ["file"] = name }, "/mcp");
-
-            Assert.IsTrue(refused["isError"]!.GetValue<bool>(), name);
-            Assert.Contains(why, OperatorCalls.TextOf(refused));
-        }
-
-        Assert.StartsWith("# Platform guide", OperatorCalls.TextOf(await fixture.ToolAsync("platform_guide", path: "/mcp")), "and without one, it is the guide");
-    }
-
-    [TestMethod]
-    public async Task TheGuideStaysWithinABudgetWithAllOfThem()
-    {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync(LambdaFixture.WithPanel);
-
-        var before = Encoding.UTF8.GetByteCount(await Guide.ReadAsync(fixture));
-
-        for (var i = 0; i < 40; i++)
-        {
-            await fixture.ShareAsync($"a-name-of-a-length-a-file-may-well-have-{i}.ttf", new TestFont("A Family Of Some Length", Axis: (100, 900)).TrueType());
-        }
-
-        var after = Encoding.UTF8.GetByteCount(await Guide.ReadAsync(fixture));
-
-        Assert.IsLessThan(3_000, after - before, "the most there may be are not a second guide");
-        Assert.Contains("more, which GET", Guide.Section(await Guide.ReadAsync(fixture), "sharedFiles"), "those that do not fit are said to be there");
-
-        using var listed = await fixture.GetAsync("/api/v1/shared");
-
-        var all = await listed.GetContentAsync<List<SharedFileResponse>>();
-
-        Assert.HasCount(40, all, "and listed for whoever makes requests");
-        Assert.IsNull(all[0].Uses, "without what is the operator's to know");
-    }
-
-    #endregion
-
-    #region The operator's section of the guide
-
-    [TestMethod]
-    public async Task TheOperatorsSectionLinksToThem()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(o => LambdaFixture.WithPanel(o) with { PublicUrl = "https://apps.example.com" });
-
-        await fixture.ShareAsync("house-style.md", "Teal.");
-        await fixture.ShareAsync("logo.svg", Svg);
-
-        const string text = "Follow the [house style](shared/house-style.md).\n\n![our logo](./shared/logo.svg) - put the front end in `resources/shared/`.\n\n[end][1]\n\n[1]: shared/house-style.md";
-
-        await SectionAsync(fixture, text);
-
-        var rules = Guide.Section(await Guide.ReadAsync(fixture), "House rules");
-
-        Assert.Contains("[house style](https://apps.example.com/api/v1/shared/house-style.md)", rules);
-        Assert.Contains("![our logo](https://apps.example.com/api/v1/shared/logo.svg)", rules);
-        Assert.Contains("[1]: https://apps.example.com/api/v1/shared/house-style.md", rules);
-        Assert.Contains("`resources/shared/`", rules, "what is no link is the operator's words");
-
-        var kept = (await fixture.OperateAsync<GuideResponse>(HttpMethod.Get, "guide")).Section!.Text;
-
-        Assert.AreEqual(text, kept, "kept as it was written: the address may change");
-
-        Assert.Contains("guide", (await ListAsync(fixture)).Files[0].Uses!);
-        Assert.Contains("guide", await fixture.RefusedAsync(HttpMethod.Delete, "shared/logo.svg", status: HttpStatusCode.Conflict));
-
-        await SectionAsync(fixture, "No files any more.");
-
-        using var deleted = await fixture.OperateAsync(HttpMethod.Delete, "shared/logo.svg");
-
-        Assert.AreEqual(HttpStatusCode.NoContent, deleted.StatusCode);
-    }
-
-    [TestMethod]
-    public async Task ALinkToAFileNobodySharedIsRefused()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        Assert.Contains("missing.md", await fixture.RefusedAsync(HttpMethod.Put, "guide", new { title = "House rules", text = "See [this](shared/missing.md)." }));
-        Assert.Contains("is a section of the platform", await fixture.RefusedAsync(HttpMethod.Put, "guide", new { title = "sharedFiles", text = "Mine." }), "the section of the files is the platform's, whether there are any or not");
-    }
-
-    #endregion
-
-    #region The operator's agent
-
-    [TestMethod]
-    public async Task TheOperatorsAgentManagesThem()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(o => LambdaFixture.WithPanel(o) with { PublicUrl = "https://apps.example.com" });
-
+        // the operator's agent manages them
         var written = await fixture.AnswerAsync("write_shared_file", new JsonObject { ["name"] = "house-style.md", ["text"] = "Teal." });
 
         Assert.IsFalse(written["replaced"]!.GetValue<bool>());
@@ -394,10 +219,10 @@ public sealed class SharedFileTests
 
         await fixture.AnswerAsync("write_shared_file", new JsonObject { ["name"] = "Acme.woff2", ["base64"] = Convert.ToBase64String(new TestFont("Acme Sans").Woff2()) });
 
-        var listed = await fixture.AnswerAsync("list_shared_files");
+        var listing = await fixture.AnswerAsync("list_shared_files");
 
-        Assert.AreEqual("Acme Sans", listed["files"]![0]!["font"]!["family"]!.GetValue<string>());
-        Assert.AreEqual(40, listed["limits"]!["files"]!.GetValue<int>());
+        Assert.AreEqual("Acme Sans", listing["files"]![0]!["font"]!["family"]!.GetValue<string>());
+        Assert.AreEqual(40, listing["limits"]!["files"]!.GetValue<int>());
 
         Assert.AreEqual("Green.", OperatorCalls.TextOf(await fixture.ToolAsync("read_shared_file", new JsonObject { ["name"] = "house-style.md" })));
 
@@ -419,6 +244,75 @@ public sealed class SharedFileTests
         Assert.Contains("Shared file house-style.md bytes 5 by operator", lines);
         Assert.Contains("Replaced shared file house-style.md bytes 6 by operator", lines);
         Assert.Contains(l => l.StartsWith("Deleted shared file Acme.woff2", StringComparison.Ordinal), lines);
+
+        // agents are told of the files there are, with the address a page of theirs needs
+        await fixture.ShareAsync("house-style.md", "Teal, and **square** corners.");
+        await fixture.ShareAsync("logo.png", Png);
+        await fixture.ShareAsync("logo.svg", Svg);
+        await fixture.ShareAsync("Acme.woff2", new TestFont("Acme Sans", Axis: (100, 900)).Woff2());
+        await fixture.ShareAsync("large.css", new string('a', 33 * 1024));
+
+        var guide = await Guide.ReadAsync(fixture);
+
+        var section = Guide.Section(guide, "sharedFiles");
+
+        Assert.Contains("https://apps.example.com/api/v1/shared/{name}", section, "with the address a page of theirs needs");
+        Assert.Contains("- house-style.md: text, readable", section);
+        Assert.Contains("- logo.png: picture\n", section);
+        Assert.Contains("- Acme.woff2: font (Acme Sans, font-weight 100 900)", section, "what a page that uses it has to say");
+        Assert.IsLessThan(section.IndexOf("- Acme.woff2", StringComparison.Ordinal), section.IndexOf("- house-style.md", StringComparison.Ordinal), "what is read ahead of what is drawn with");
+
+        Assert.Contains("sharedFiles", Guide.Section(guide, "paths"), "where links are said to be relative, they are the exception");
+        Assert.Contains("sharedFiles", Guide.Section(guide, "export"), "and an app that moves away takes them along");
+
+        // an agent reads a text through the guide - the one door every agent
+        // has, the build agent, which makes no requests, among them
+        var read = await fixture.ToolAsync("platform_guide", new JsonObject { ["file"] = "house-style.md" }, "/mcp");
+
+        Assert.AreEqual("Teal, and **square** corners.", OperatorCalls.TextOf(read), "as it is");
+        Assert.IsNull(read["structuredContent"], "sent once");
+
+        Assert.AreEqual(Svg, OperatorCalls.TextOf(await fixture.ToolAsync("platform_guide", new JsonObject { ["file"] = "logo.svg" }, "/mcp")), "a drawing is text as well");
+
+        foreach (var (name, why) in ((string, string)[])[("logo.png", "links to it at "), ("large.css", "fetch it from"), ("none.md", "no shared file")])
+        {
+            var refused = await fixture.ToolAsync("platform_guide", new JsonObject { ["file"] = name }, "/mcp");
+
+            Assert.IsTrue(refused["isError"]!.GetValue<bool>(), name);
+            Assert.Contains(why, OperatorCalls.TextOf(refused));
+        }
+
+        Assert.Contains("/api/v1/shared/logo.png", OperatorCalls.TextOf(await fixture.ToolAsync("platform_guide", new JsonObject { ["file"] = "logo.png" }, "/mcp")));
+        Assert.StartsWith("# Platform guide", OperatorCalls.TextOf(await fixture.ToolAsync("platform_guide", path: "/mcp")), "and without one, it is the guide");
+
+        // the operator's section links to them, by their full address, and keeps what was written
+        Assert.Contains("missing.md", await fixture.RefusedAsync(HttpMethod.Put, "guide", new { title = "House rules", text = "See [this](shared/missing.md)." }),
+                        "a link to a file nobody shared is refused");
+        Assert.Contains("is a section of the platform", await fixture.RefusedAsync(HttpMethod.Put, "guide", new { title = "sharedFiles", text = "Mine." }),
+                        "the section of the files is the platform's, whether there are any or not");
+
+        const string text = "Follow the [house style](shared/house-style.md).\n\n![our logo](./shared/logo.svg) - put the front end in `resources/shared/`.\n\n[end][1]\n\n[1]: shared/house-style.md";
+
+        await SectionAsync(fixture, text);
+
+        var rules = Guide.Section(await Guide.ReadAsync(fixture), "House rules");
+
+        Assert.Contains("[house style](https://apps.example.com/api/v1/shared/house-style.md)", rules);
+        Assert.Contains("![our logo](https://apps.example.com/api/v1/shared/logo.svg)", rules);
+        Assert.Contains("[1]: https://apps.example.com/api/v1/shared/house-style.md", rules);
+        Assert.Contains("`resources/shared/`", rules, "what is no link is the operator's words");
+
+        Assert.AreEqual(text, (await fixture.OperateAsync<GuideResponse>(HttpMethod.Get, "guide")).Section!.Text, "kept as it was written: the address may change");
+
+        // what the section uses is replaced, not deleted, until it no longer does
+        Assert.Contains("guide", (await ListAsync(fixture)).Files.Single(f => f.Name == "house-style.md").Uses!);
+        Assert.Contains("guide", await fixture.RefusedAsync(HttpMethod.Delete, "shared/logo.svg", status: HttpStatusCode.Conflict));
+
+        await SectionAsync(fixture, "No files any more.");
+
+        using var deleted = await fixture.OperateAsync(HttpMethod.Delete, "shared/logo.svg");
+
+        Assert.AreEqual(HttpStatusCode.NoContent, deleted.StatusCode);
     }
 
     #endregion

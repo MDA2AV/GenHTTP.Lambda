@@ -42,23 +42,40 @@ public sealed class ProfileTests
     #region Choosing it
 
     [TestMethod]
-    public async Task ACommunityInstallationIsAHomeOneUntilItsOperatorSaysOtherwise()
+    public async Task TheOperatorSaysWhomTheInstallationIsForAndItsPagesAndAgentsSpeakToThem()
     {
-        await using var fixture = await CommunityAsync();
+        // with terms, as the cloud's budget for the guide is measured
+        await using var fixture = await CommunityAsync(Rendered(enterprise: true), configure: o => o with { Terms = "Do no harm to the server or to others." });
 
+        // a community installation is a home one until its operator says otherwise
         Assert.AreEqual("home", await ProfileAsync(fixture));
 
         var settings = await SettingsAsync(fixture);
 
         Assert.AreEqual("home", settings.Profile);
         CollectionAssert.AreEqual(new[] { "home", "enterprise" }, settings.Profiles.ToArray(), "what its operator may choose");
-    }
 
-    [TestMethod]
-    public async Task TheOperatorSaysItIsAnOrganizations()
-    {
-        await using var fixture = await CommunityAsync();
+        foreach (var profile in (string[])["cloud", "office"])
+        {
+            using var response = await fixture.SendAsOperatorAsync(HttpMethod.Put, "/api/v1/admin/settings", new { profile });
 
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode, $"a profile its host does not offer is refused: {profile}");
+        }
+
+        Assert.AreEqual("home", await ProfileAsync(fixture), "nothing changed");
+
+        // at home, the apps are for whoever runs it and the people around them, and carry the line back
+        var home = await Guide.ReadAsync(fixture);
+
+        Assert.Contains("Who it is for: whoever runs it, their household and their friends.", home);
+        Assert.Contains(">Made with GenHTTP Lambda</a>", Guide.Section(home, "backlink"), "asked for at home, as on the cloud");
+
+        var homeBuild = await PageAsync(fixture, "/en/build");
+
+        Assert.Contains("<main>Ideas for a club</main>", homeBuild, "a home installation is rendered in the words every profile shares");
+        Assert.Contains("\"profile\":\"home\"", homeBuild, "the page tells the application which words it was rendered in");
+
+        // the operator says it is an organization's
         var saved = await ChangeAsync(fixture, new { profile = "enterprise" });
 
         Assert.AreEqual("enterprise", saved.Profile);
@@ -68,15 +85,41 @@ public sealed class ProfileTests
 
         Assert.IsTrue(logged.Any(l => l.Contains("Updated settings", StringComparison.Ordinal) && l.Contains("profile enterprise", StringComparison.Ordinal)),
                       "what was done is logged");
-    }
 
-    [TestMethod]
-    public async Task WhatAChangeLeavesOutStaysAsItIs()
-    {
-        await using var fixture = await CommunityAsync();
+        // and the guide says so, read as the agent asks, after the operator chose
+        var enterprise = await Guide.ReadAsync(fixture);
 
-        await ChangeAsync(fixture, new { profile = "enterprise" });
+        Assert.Contains("Who it is for: an organization and its people.", enterprise, "read as the agent asks, after the operator chose");
+        Assert.Contains("plain and businesslike", enterprise);
+        Assert.DoesNotContain("their household", enterprise);
+        Assert.AreEqual(Headings(home), Headings(enterprise), "a sentence of its introduction, not a section an operator's could collide with");
+        Assert.IsLessThan(28_000, Encoding.UTF8.GetByteCount(enterprise), "an organization's guide still fits into one tool result, the budget TheGuideFitsIntoOneToolResult holds the cloud's to");
 
+        // an organization's apps carry no link back
+        var backlink = Guide.Section(enterprise, "backlink");
+
+        Assert.Contains("asks for none", backlink);
+        Assert.Contains("take out one a page you change has", backlink, "what an earlier profile asked for goes with the next change");
+        Assert.DoesNotContain("<a href", backlink, "nothing to link to");
+
+        // its pages are rendered in its own words, and a page that says nothing of its own is the shared one
+        var build = await PageAsync(fixture, "/en/build");
+
+        Assert.Contains("<main>Ideas for work</main>", build);
+        Assert.DoesNotContain("Ideas for a club", build);
+        Assert.Contains("\"profile\":\"enterprise\"", build);
+        Assert.Contains("<main>Shared front</main>", await PageAsync(fixture, "/en"), "a page that says nothing of its own is the shared one");
+
+        // and under its name, once branded
+        using (var renamed = await fixture.SendAsOperatorAsync(HttpMethod.Put, "/api/v1/admin/branding", new { name = "Acme Apps" }))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, renamed.StatusCode);
+        }
+
+        Assert.Contains("<header>Acme Apps</header><main>Ideas for work</main>", await PageAsync(fixture, "/en/build"));
+        Assert.Contains("<header>Acme Apps</header><main>Shared front</main>", await PageAsync(fixture, "/en"));
+
+        // what a change leaves out stays as it is: a client that knows of one setting changes no other
         var switched = await ChangeAsync(fixture, new { optimizeDatabases = false });
 
         Assert.AreEqual("enterprise", switched.Profile, "a client that knows of one setting changes no other");
@@ -89,22 +132,7 @@ public sealed class ProfileTests
     }
 
     [TestMethod]
-    public async Task AProfileItsHostDoesNotOfferIsRefused()
-    {
-        await using var fixture = await CommunityAsync();
-
-        foreach (var profile in (string[])["cloud", "office"])
-        {
-            using var response = await fixture.SendAsOperatorAsync(HttpMethod.Put, "/api/v1/admin/settings", new { profile });
-
-            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode, profile);
-        }
-
-        Assert.AreEqual("home", await ProfileAsync(fixture), "nothing changed");
-    }
-
-    [TestMethod]
-    public async Task GenHTTPDevIsTheCloud()
+    public async Task GenHTTPDevIsTheCloudWhoseAppsAreForThePublic()
     {
         await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
 
@@ -115,18 +143,23 @@ public sealed class ProfileTests
         Assert.AreEqual("cloud", settings.Profile);
         Assert.IsEmpty(settings.Profiles, "its host decided, so there is nothing to choose");
 
-        using var refused = await fixture.SendAsOperatorAsync(HttpMethod.Put, "/api/v1/admin/settings", new { profile = "enterprise" });
+        using (var refused = await fixture.SendAsOperatorAsync(HttpMethod.Put, "/api/v1/admin/settings", new { profile = "enterprise" }))
+        {
+            Assert.AreEqual(HttpStatusCode.BadRequest, refused.StatusCode);
+        }
 
-        Assert.AreEqual(HttpStatusCode.BadRequest, refused.StatusCode);
+        using (var kept = await fixture.SendAsOperatorAsync(HttpMethod.Put, "/api/v1/admin/settings", new { profile = "cloud", optimizeDatabases = false }))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, kept.StatusCode, "what it is may be named, with the switches beside it");
+        }
 
-        using var kept = await fixture.SendAsOperatorAsync(HttpMethod.Put, "/api/v1/admin/settings", new { profile = "cloud", optimizeDatabases = false });
-
-        Assert.AreEqual(HttpStatusCode.OK, kept.StatusCode, "what it is may be named, with the switches beside it");
         Assert.AreEqual("cloud", await ProfileAsync(fixture));
+
+        Assert.Contains("Who it is for: the public.", await Guide.ReadAsync(fixture));
     }
 
     [TestMethod]
-    public async Task WhatWasChosenSurvivesARestart()
+    public async Task WhatWasChosenSurvivesARestartAndNothingOfItReachesTheCloud()
     {
         var directory = Path.Combine(Path.GetTempPath(), "genhttp-lambda-tests", Guid.NewGuid().ToString("n"));
 
@@ -137,23 +170,14 @@ public sealed class ProfileTests
 
         SqliteConnection.ClearAllPools();
 
-        await using var second = await CommunityAsync(directory: directory);
-
-        Assert.AreEqual("enterprise", await ProfileAsync(second));
-    }
-
-    [TestMethod]
-    public async Task ACopyOfACommunityInstallationsDataBringsNothingOfItToTheCloud()
-    {
-        var directory = Path.Combine(Path.GetTempPath(), "genhttp-lambda-tests", Guid.NewGuid().ToString("n"));
-
-        await using (var community = await CommunityAsync(directory: directory))
+        await using (var second = await CommunityAsync(directory: directory))
         {
-            await ChangeAsync(community, new { profile = "enterprise" });
+            Assert.AreEqual("enterprise", await ProfileAsync(second));
         }
 
         SqliteConnection.ClearAllPools();
 
+        // a copy of a community installation's data brings nothing of it to the cloud
         await using var cloud = await LambdaFixture.CreateAsync(o => LambdaFixture.WithPanel(o) with { DataDirectory = directory });
 
         Assert.AreEqual("cloud", await ProfileAsync(cloud));
@@ -161,112 +185,7 @@ public sealed class ProfileTests
 
     #endregion
 
-    #region What agents are told
-
-    [TestMethod]
-    public async Task TheGuideSaysWhomTheAppsBuiltHereAreFor()
-    {
-        await using var fixture = await CommunityAsync();
-
-        var home = await Guide.ReadAsync(fixture);
-
-        Assert.Contains("Who it is for: whoever runs it, their household and their friends.", home);
-
-        await ChangeAsync(fixture, new { profile = "enterprise" });
-
-        var enterprise = await Guide.ReadAsync(fixture);
-
-        Assert.Contains("Who it is for: an organization and its people.", enterprise, "read as the agent asks, after the operator chose");
-        Assert.Contains("plain and businesslike", enterprise);
-        Assert.DoesNotContain("their household", enterprise);
-
-        Assert.AreEqual(Headings(home), Headings(enterprise), "a sentence of its introduction, not a section an operator's could collide with");
-    }
-
-    [TestMethod]
-    public async Task AnOrganizationsAppsCarryNoLinkBack()
-    {
-        await using var fixture = await CommunityAsync();
-
-        Assert.Contains(">Made with GenHTTP Lambda</a>", Guide.Section(await Guide.ReadAsync(fixture), "backlink"), "asked for at home, as on the cloud");
-
-        await ChangeAsync(fixture, new { profile = "enterprise" });
-
-        var backlink = Guide.Section(await Guide.ReadAsync(fixture), "backlink");
-
-        Assert.Contains("asks for none", backlink);
-        Assert.Contains("take out one a page you change has", backlink, "what an earlier profile asked for goes with the next change");
-        Assert.DoesNotContain("<a href", backlink, "nothing to link to");
-    }
-
-    [TestMethod]
-    public async Task AnOrganizationsGuideStillFitsIntoOneToolResult()
-    {
-        // the longest sentence, on the community edition, with terms as the cloud's budget is measured
-        await using var fixture = await CommunityAsync(configure: o => o with { Terms = "Do no harm to the server or to others." });
-
-        await ChangeAsync(fixture, new { profile = "enterprise" });
-
-        var guide = await Guide.ReadAsync(fixture);
-
-        Assert.Contains("Who it is for: an organization and its people.", guide);
-        Assert.IsLessThan(28_000, Encoding.UTF8.GetByteCount(guide), "within the budget TheGuideFitsIntoOneToolResult holds the cloud's to");
-    }
-
-    [TestMethod]
-    public async Task OnTheCloudTheGuideSaysTheAppsAreForThePublic()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        Assert.Contains("Who it is for: the public.", await Guide.ReadAsync(fixture));
-    }
-
-    #endregion
-
     #region The pages as the build rendered them
-
-    [TestMethod]
-    public async Task AHomeInstallationIsRenderedInTheWordsEveryProfileShares()
-    {
-        await using var fixture = await CommunityAsync(Rendered(enterprise: true));
-
-        var build = await PageAsync(fixture, "/en/build");
-
-        Assert.Contains("<main>Ideas for a club</main>", build);
-        Assert.Contains("\"profile\":\"home\"", build, "the page tells the application which words it was rendered in");
-    }
-
-    [TestMethod]
-    public async Task AnEnterpriseInstallationIsRenderedInItsOwnWords()
-    {
-        await using var fixture = await CommunityAsync(Rendered(enterprise: true));
-
-        await ChangeAsync(fixture, new { profile = "enterprise" });
-
-        var build = await PageAsync(fixture, "/en/build");
-
-        Assert.Contains("<main>Ideas for work</main>", build);
-        Assert.DoesNotContain("Ideas for a club", build);
-        Assert.Contains("\"profile\":\"enterprise\"", build);
-
-        Assert.Contains("<main>Shared front</main>", await PageAsync(fixture, "/en"), "a page that says nothing of its own is the shared one");
-    }
-
-    [TestMethod]
-    public async Task ABrandedEnterpriseInstallationIsRenderedInItsOwnWordsUnderItsName()
-    {
-        await using var fixture = await CommunityAsync(Rendered(enterprise: true));
-
-        using (var renamed = await fixture.SendAsOperatorAsync(HttpMethod.Put, "/api/v1/admin/branding", new { name = "Acme Apps" }))
-        {
-            Assert.AreEqual(HttpStatusCode.OK, renamed.StatusCode);
-        }
-
-        await ChangeAsync(fixture, new { profile = "enterprise" });
-
-        Assert.Contains("<header>Acme Apps</header><main>Ideas for work</main>", await PageAsync(fixture, "/en/build"));
-        Assert.Contains("<header>Acme Apps</header><main>Shared front</main>", await PageAsync(fixture, "/en"));
-    }
 
     [TestMethod]
     public async Task AProfileTheBuildRenderedNothingForIsLeftToTheBrowser()

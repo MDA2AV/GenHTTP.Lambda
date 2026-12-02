@@ -36,133 +36,188 @@ public sealed class AgentWriterTests
     #region Tests
 
     [TestMethod]
-    public async Task WhatTheBuildAgentSavesIsMarkedWithTheModelAndEffortOfItsJob()
+    public async Task WhatTheBuildAgentWritesIsKnownToBeItsWorkAndNobodyElsesIs()
     {
         await using var agent = FakeAgent.Start();
         await using var fixture = await WithAgentAsync(agent);
 
-        var lambda = await fixture.CreateLambdaAsync("marked");
+        // what it saves is marked with the model and effort of its job
+        var marked = await fixture.CreateLambdaAsync("marked");
 
-        var ticket = await TicketAsync(fixture, agent, lambda.PrivateKey, "sonnet", "low");
+        var ticket = await TicketAsync(fixture, agent, marked.PrivateKey, "sonnet", "low");
 
-        await CallToolAsync(fixture, "write_code", new JsonObject
-        {
-            ["privateKey"] = lambda.PrivateKey,
-            ["files"] = Files(),
-            ["change"] = "says written"
-        }, ticket);
+        await CallToolAsync(fixture, "write_code", new JsonObject { ["privateKey"] = marked.PrivateKey, ["files"] = Files(), ["change"] = "says written" }, ticket);
 
-        var newest = (await VersionsAsync(fixture, lambda.PrivateKey))[0]!;
+        var newest = (await VersionsAsync(fixture, marked.PrivateKey))[0]!;
 
         Assert.AreEqual("agent", newest["origin"]!.GetValue<string>(), "it came through MCP, as any agent's does");
         Assert.AreEqual("build-agent", newest["writer"]!.GetValue<string>());
         Assert.AreEqual("sonnet", newest["model"]!.GetValue<string>(), "the model of the job, as the server issued it");
         Assert.AreEqual("low", newest["effort"]!.GetValue<string>());
 
-        Assert.IsFalse((await fixture.LogAsync(LogLevel.Trace)).Any(l => l.Text.Contains(ticket, StringComparison.Ordinal)),
-                       "no line logs the ticket");
+        Assert.IsFalse((await fixture.LogAsync(LogLevel.Trace)).Any(l => l.Text.Contains(ticket, StringComparison.Ordinal)), "no line logs the ticket");
 
-        var template = (await VersionsAsync(fixture, lambda.PrivateKey))[^1]!;
+        var template = (await VersionsAsync(fixture, marked.PrivateKey))[^1]!;
 
         Assert.IsNull(template["writer"], "what the lambda started as was nobody's work");
         Assert.IsNull(template["model"]);
-    }
 
-    [TestMethod]
-    public async Task ADraftOfTheBuildAgentPutOnlineByItsOwnerIsTheAgentsWork()
-    {
-        await using var agent = FakeAgent.Start();
-        await using var fixture = await WithAgentAsync(agent);
+        // only a hash of the ticket is kept, which cannot be presented as the ticket
+        await using (var database = await Databases(fixture).CreateDbContextAsync())
+        {
+            var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.ASCII.GetBytes(ticket)));
 
-        var lambda = await fixture.CreateLambdaAsync("drafted");
+            var kept = await database.AgentRuns.AsNoTracking().SingleAsync(r => r.Ticket == hash);
 
-        await fixture.DeployAsync(lambda.PrivateKey);
+            Assert.AreEqual("{\"effort\":\"low\",\"model\":\"sonnet\"}", kept.Options);
+            Assert.IsFalse(await database.AgentRuns.AnyAsync(r => r.Ticket == ticket));
+        }
 
-        var ticket = await TicketAsync(fixture, agent, lambda.PrivateKey, "opus", "max");
+        // and the public source of what it wrote says nothing of it
+        using (var published = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{marked.PrivateKey}/source", new SourceRequest("MIT", null)))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, published.StatusCode, await published.Content.ReadAsStringAsync());
+        }
 
-        var feature = (await CallToolAsync(fixture, "create_feature", new JsonObject { ["privateKey"] = lambda.PrivateKey, ["name"] = "Darker" }, ticket))["feature"]!["feature"]!.GetValue<string>();
+        using (var source = await fixture.GetAsync("/api/v1/sources/marked"))
+        {
+            var body = await source.Content.ReadAsStringAsync();
+
+            Assert.AreEqual(HttpStatusCode.OK, source.StatusCode, body);
+            Assert.DoesNotContain("sonnet", body, "the public source names no model");
+            Assert.DoesNotContain("build-agent", body);
+        }
+
+        // a draft of the build agent put online by its owner is the agent's work
+        var drafted = await fixture.CreateLambdaAsync("drafted");
+
+        await fixture.DeployAsync(drafted.PrivateKey);
+
+        ticket = await TicketAsync(fixture, agent, drafted.PrivateKey, "opus", "max");
+
+        var darker = await CreateFeatureAsync(fixture, drafted.PrivateKey, "Darker", ticket);
 
         await CallToolAsync(fixture, "write_code", new JsonObject
         {
-            ["privateKey"] = lambda.PrivateKey,
-            ["feature"] = feature,
-            ["files"] = Files(),
-            ["change"] = "makes it darker"
+            ["privateKey"] = drafted.PrivateKey, ["feature"] = darker, ["files"] = Files(), ["change"] = "makes it darker"
         }, ticket);
 
-        var draft = await FeatureAsync(fixture, lambda.PrivateKey, feature);
+        var draft = await FeatureAsync(fixture, drafted.PrivateKey, darker);
 
         Assert.AreEqual("build-agent", draft["writer"]!.GetValue<string>(), "the draft says who wrote what it holds");
         Assert.AreEqual("opus", draft["model"]!.GetValue<string>());
         Assert.AreEqual("max", draft["effort"]!.GetValue<string>());
 
         // the owner puts it online in the editor, through the API
-        using (var merged = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{feature}/merge", new MergeFeatureRequest()))
-        {
-            Assert.IsTrue(merged.IsSuccessStatusCode, await merged.Content.ReadAsStringAsync());
-        }
+        await MergeAsync(fixture, drafted.PrivateKey, darker);
 
-        var newest = (await VersionsAsync(fixture, lambda.PrivateKey))[0]!;
+        newest = (await VersionsAsync(fixture, drafted.PrivateKey))[0]!;
 
         Assert.AreEqual("api", newest["origin"]!.GetValue<string>(), "it came through the API");
         Assert.AreEqual("build-agent", newest["writer"]!.GetValue<string>(), "but the agent wrote it");
         Assert.AreEqual("opus", newest["model"]!.GetValue<string>());
         Assert.AreEqual("max", newest["effort"]!.GetValue<string>());
-    }
 
-    [TestMethod]
-    public async Task AnOwnerSavingIntoTheAgentsDraftMakesItTheirs()
-    {
-        await using var agent = FakeAgent.Start();
-        await using var fixture = await WithAgentAsync(agent);
+        // an owner saving into the agent's draft makes it theirs
+        var taken = await fixture.CreateLambdaAsync("taken-over");
 
-        var lambda = await fixture.CreateLambdaAsync("taken-over");
+        ticket = await TicketAsync(fixture, agent, taken.PrivateKey, "haiku", "medium");
 
-        var ticket = await TicketAsync(fixture, agent, lambda.PrivateKey, "haiku", "medium");
+        var shared = await CreateFeatureAsync(fixture, taken.PrivateKey, "Shared", ticket);
 
-        var feature = (await CallToolAsync(fixture, "create_feature", new JsonObject { ["privateKey"] = lambda.PrivateKey, ["name"] = "Shared" }, ticket))["feature"]!["feature"]!.GetValue<string>();
+        await CallToolAsync(fixture, "write_code", new JsonObject { ["privateKey"] = taken.PrivateKey, ["feature"] = shared, ["files"] = Files() }, ticket);
 
-        await CallToolAsync(fixture, "write_code", new JsonObject { ["privateKey"] = lambda.PrivateKey, ["feature"] = feature, ["files"] = Files() }, ticket);
-
-        // the owner changes what the agent wrote, in the editor
-        using (var saved = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{feature}/files", new FeatureFilesRequest(
+        using (var saved = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{taken.PrivateKey}/features/{shared}/files", new FeatureFilesRequest(
                    [new LambdaFile("lambda.cs", "return Inline.Create().Get(() => \"mine\");")])))
         {
             Assert.AreEqual(HttpStatusCode.OK, saved.StatusCode, await saved.Content.ReadAsStringAsync());
         }
 
-        Assert.IsNull((await FeatureAsync(fixture, lambda.PrivateKey, feature))["writer"], "the last save was the owner's");
+        Assert.IsNull((await FeatureAsync(fixture, taken.PrivateKey, shared))["writer"], "the last save was the owner's");
 
-        using (var merged = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{feature}/merge", new MergeFeatureRequest()))
-        {
-            Assert.IsTrue(merged.IsSuccessStatusCode, await merged.Content.ReadAsStringAsync());
-        }
+        await MergeAsync(fixture, taken.PrivateKey, shared);
 
-        var newest = (await VersionsAsync(fixture, lambda.PrivateKey))[0]!;
+        newest = (await VersionsAsync(fixture, taken.PrivateKey))[0]!;
 
         Assert.IsNull(newest["writer"], "so the version is the owner's");
         Assert.IsNull(newest["model"]);
-    }
 
-    [TestMethod]
-    public async Task AnAgentOfSomebodysOwnIsNoWriter()
-    {
-        await using var agent = FakeAgent.Start();
-        await using var fixture = await WithAgentAsync(agent);
+        // an agent of somebody's own is no writer: one that claims to be the
+        // build agent, and one that says nothing
+        var own = await fixture.CreateLambdaAsync("own-agent");
 
-        var lambda = await fixture.CreateLambdaAsync("own-agent");
-
-        // one that claims to be the build agent, and one that says nothing
-        foreach (var ticket in new[] { "0123456789abcdef0123456789abcdef", null })
+        foreach (var claimed in new[] { "0123456789abcdef0123456789abcdef", null })
         {
-            await CallToolAsync(fixture, "write_code", new JsonObject { ["privateKey"] = lambda.PrivateKey, ["files"] = Files() }, ticket);
+            await CallToolAsync(fixture, "write_code", new JsonObject { ["privateKey"] = own.PrivateKey, ["files"] = Files() }, claimed);
 
-            var newest = (await VersionsAsync(fixture, lambda.PrivateKey))[0]!;
+            newest = (await VersionsAsync(fixture, own.PrivateKey))[0]!;
 
             Assert.AreEqual("agent", newest["origin"]!.GetValue<string>());
             Assert.IsNull(newest["writer"], "only a ticket the server issued makes the build agent the writer");
             Assert.IsNull(newest["model"]);
             Assert.IsNull(newest["effort"]);
+        }
+    }
+
+    [TestMethod]
+    public async Task ATicketMarksWhileItsRunIsOnAndOneFromBeforeForADay()
+    {
+        await using var agent = FakeAgent.Start();
+        await using var fixture = await WithAgentAsync(agent);
+
+        // the ticket of a run that ended long ago marks nothing
+        var expired = await fixture.CreateLambdaAsync("expired");
+
+        var ticket = await TicketAsync(fixture, agent, expired.PrivateKey, "sonnet", "medium");
+
+        await using (var database = await Databases(fixture).CreateDbContextAsync())
+        {
+            await database.AgentRuns.ExecuteUpdateAsync(r => r.SetProperty(e => e.State, AgentRunState.Ended).SetProperty(e => e.Ended, DateTime.UtcNow.AddHours(-1)));
+        }
+
+        await CallToolAsync(fixture, "write_code", new JsonObject { ["privateKey"] = expired.PrivateKey, ["files"] = Files() }, ticket);
+
+        Assert.IsNull((await VersionsAsync(fixture, expired.PrivateKey))[0]!["writer"], "a run that is over is nobody's any more");
+
+        // what an installation upgraded while a job ran had issued it, from
+        // before runs were kept, still marks for a day
+        var upgraded = await fixture.CreateLambdaAsync("upgraded");
+
+        const string issued = "0123456789abcdef0123456789abcdef";
+
+        await using (var database = await Databases(fixture).CreateDbContextAsync())
+        {
+            database.AgentTickets.Add(new AgentTicketEntity
+            {
+                Hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.ASCII.GetBytes(issued))),
+                Model = AgentModel.Haiku,
+                Effort = AgentEffort.Max,
+                Expires = DateTime.UtcNow.AddHours(1)
+            });
+
+            await database.SaveChangesAsync();
+        }
+
+        await CallToolAsync(fixture, "write_code", new JsonObject { ["privateKey"] = upgraded.PrivateKey, ["files"] = Files() }, issued);
+
+        var marked = (await VersionsAsync(fixture, upgraded.PrivateKey))[0]!;
+
+        Assert.AreEqual("build-agent", marked["writer"]!.GetValue<string>());
+        Assert.AreEqual("haiku", marked["model"]!.GetValue<string>(), "as the model it was issued for");
+        Assert.AreEqual("max", marked["effort"]!.GetValue<string>());
+
+        await using (var database = await Databases(fixture).CreateDbContextAsync())
+        {
+            await database.AgentTickets.ExecuteUpdateAsync(t => t.SetProperty(e => e.Expires, DateTime.UtcNow.AddMinutes(-1)));
+        }
+
+        var job = fixture.Platform.Services.GetServices<IBackgroundJob>().OfType<AgentRetentionJob>().Single();
+
+        await job.ExecuteAsync(CancellationToken.None);
+
+        await using (var database = await Databases(fixture).CreateDbContextAsync())
+        {
+            Assert.IsFalse(await database.AgentTickets.AnyAsync(), "and the job takes it away once its day is over");
         }
     }
 
@@ -221,32 +276,6 @@ public sealed class AgentWriterTests
     }
 
     [TestMethod]
-    public async Task WhatThePublicSeesOfAVersionSaysNothingOfItsWriter()
-    {
-        await using var agent = FakeAgent.Start();
-        await using var fixture = await WithAgentAsync(agent);
-
-        var lambda = await fixture.CreateLambdaAsync("published");
-
-        var ticket = await TicketAsync(fixture, agent, lambda.PrivateKey, "sonnet", "low");
-
-        await CallToolAsync(fixture, "write_code", new JsonObject { ["privateKey"] = lambda.PrivateKey, ["files"] = Files(), ["change"] = "says written" }, ticket);
-
-        using (var published = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/source", new SourceRequest("MIT", null)))
-        {
-            Assert.AreEqual(HttpStatusCode.OK, published.StatusCode, await published.Content.ReadAsStringAsync());
-        }
-
-        using var source = await fixture.GetAsync("/api/v1/sources/published");
-
-        var body = await source.Content.ReadAsStringAsync();
-
-        Assert.AreEqual(HttpStatusCode.OK, source.StatusCode, body);
-        Assert.DoesNotContain("sonnet", body, "the public source names no model");
-        Assert.DoesNotContain("build-agent", body);
-    }
-
-    [TestMethod]
     public async Task ATicketOutlivesARestartOfTheServer()
     {
         var directory = Path.Combine(Path.GetTempPath(), "genhttp-lambda-tests", Guid.NewGuid().ToString("n"));
@@ -275,93 +304,6 @@ public sealed class AgentWriterTests
         Assert.AreEqual("build-agent", newest["writer"]!.GetValue<string>());
         Assert.AreEqual("haiku", newest["model"]!.GetValue<string>());
         Assert.AreEqual("high", newest["effort"]!.GetValue<string>());
-    }
-
-    [TestMethod]
-    public async Task OnlyAHashOfATicketIsKept()
-    {
-        await using var agent = FakeAgent.Start();
-        await using var fixture = await WithAgentAsync(agent);
-
-        var lambda = await fixture.CreateLambdaAsync("hashed");
-
-        var ticket = await TicketAsync(fixture, agent, lambda.PrivateKey, "opus", "low");
-
-        await using var database = await Databases(fixture).CreateDbContextAsync();
-
-        var kept = await database.AgentRuns.AsNoTracking().ToListAsync();
-
-        Assert.HasCount(1, kept);
-        Assert.AreEqual(Convert.ToHexStringLower(SHA256.HashData(Encoding.ASCII.GetBytes(ticket))), kept[0].Ticket,
-                        "what the records hold cannot be presented as the ticket");
-        Assert.AreEqual("{\"effort\":\"low\",\"model\":\"opus\"}", kept[0].Options);
-    }
-
-    [TestMethod]
-    public async Task ATicketOfARunThatEndedLongAgoMarksNothing()
-    {
-        await using var agent = FakeAgent.Start();
-        await using var fixture = await WithAgentAsync(agent);
-
-        var lambda = await fixture.CreateLambdaAsync("expired");
-
-        var ticket = await TicketAsync(fixture, agent, lambda.PrivateKey, "sonnet", "medium");
-
-        await using (var database = await Databases(fixture).CreateDbContextAsync())
-        {
-            await database.AgentRuns.ExecuteUpdateAsync(r => r.SetProperty(e => e.State, AgentRunState.Ended).SetProperty(e => e.Ended, DateTime.UtcNow.AddHours(-1)));
-        }
-
-        await CallToolAsync(fixture, "write_code", new JsonObject { ["privateKey"] = lambda.PrivateKey, ["files"] = Files() }, ticket);
-
-        Assert.IsNull((await VersionsAsync(fixture, lambda.PrivateKey))[0]!["writer"], "a run that is over is nobody's any more");
-    }
-
-    [TestMethod]
-    public async Task ATicketFromBeforeRunsWereKeptStillMarksForADayAndIsThenRemoved()
-    {
-        await using var agent = FakeAgent.Start();
-        await using var fixture = await WithAgentAsync(agent);
-
-        var lambda = await fixture.CreateLambdaAsync("upgraded");
-
-        // what an installation upgraded while a job ran had issued it
-        const string ticket = "0123456789abcdef0123456789abcdef";
-
-        await using (var database = await Databases(fixture).CreateDbContextAsync())
-        {
-            database.AgentTickets.Add(new AgentTicketEntity
-            {
-                Hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.ASCII.GetBytes(ticket))),
-                Model = AgentModel.Haiku,
-                Effort = AgentEffort.Max,
-                Expires = DateTime.UtcNow.AddHours(1)
-            });
-
-            await database.SaveChangesAsync();
-        }
-
-        await CallToolAsync(fixture, "write_code", new JsonObject { ["privateKey"] = lambda.PrivateKey, ["files"] = Files() }, ticket);
-
-        var marked = (await VersionsAsync(fixture, lambda.PrivateKey))[0]!;
-
-        Assert.AreEqual("build-agent", marked["writer"]!.GetValue<string>());
-        Assert.AreEqual("haiku", marked["model"]!.GetValue<string>(), "as the model it was issued for");
-        Assert.AreEqual("max", marked["effort"]!.GetValue<string>());
-
-        await using (var database = await Databases(fixture).CreateDbContextAsync())
-        {
-            await database.AgentTickets.ExecuteUpdateAsync(t => t.SetProperty(e => e.Expires, DateTime.UtcNow.AddMinutes(-1)));
-        }
-
-        var job = fixture.Platform.Services.GetServices<IBackgroundJob>().OfType<AgentRetentionJob>().Single();
-
-        await job.ExecuteAsync(CancellationToken.None);
-
-        await using (var database = await Databases(fixture).CreateDbContextAsync())
-        {
-            Assert.IsFalse(await database.AgentTickets.AnyAsync(), "and the job takes it away once its day is over");
-        }
     }
 
     #endregion
@@ -402,6 +344,16 @@ public sealed class AgentWriterTests
         Assert.AreEqual(32, ticket.Length);
 
         return ticket;
+    }
+
+    private static async Task<string> CreateFeatureAsync(LambdaFixture fixture, string privateKey, string name, string ticket)
+        => (await CallToolAsync(fixture, "create_feature", new JsonObject { ["privateKey"] = privateKey, ["name"] = name }, ticket))["feature"]!["feature"]!.GetValue<string>();
+
+    private static async Task MergeAsync(LambdaFixture fixture, string privateKey, string feature)
+    {
+        using var merged = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{privateKey}/features/{feature}/merge", new MergeFeatureRequest());
+
+        Assert.IsTrue(merged.IsSuccessStatusCode, await merged.Content.ReadAsStringAsync());
     }
 
     private static async Task<JsonArray> VersionsAsync(LambdaFixture fixture, string privateKey)
