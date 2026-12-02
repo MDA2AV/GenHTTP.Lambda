@@ -45,6 +45,10 @@ jobs:
       - name: Test the agent's page fetch
         run: node --test 'docker/agent/*.test.mjs'
 
+      # CLAUDE.md and the areas' files within their budgets, every area listed
+      - name: Check the steering files
+        run: node --test docs/steering.test.mjs
+
       # what each component serves, beside its project
       - name: Upload bundles
         uses: actions/upload-artifact@v4
