@@ -32,7 +32,7 @@
  *   protocol 1  a platform from before the agent was an integration of its
  *               own: it asks how a job is getting on (GET /build/{id}) every
  *               so often, and reads the steps and the result of it here.
- *   protocol 2  this release's: it hands over its own id for the run, the
+ *   protocol 2  since 0.12.0: it hands over its own id for the run, the
  *               limits, whom the run is for and the files it came with, and
  *               follows what happens as it happens (GET /build/{id}/events),
  *               as events of the integration contract - what the agent said,
@@ -40,7 +40,7 @@
  *               What the agent did on the platform the platform records
  *               itself, from the calls that carry the job's ticket.
  *
- * Both are answered, so a runner of this release goes on building for an
+ * Both are answered, so a runner since 0.12.0 goes on building for an
  * installation that was not upgraded yet.
  *
  * One runner may build for several installations on the same machine

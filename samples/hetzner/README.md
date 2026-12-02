@@ -26,8 +26,9 @@ Open <http://localhost:8080/build> and ask for an app, and the panel at
 **Build agent** section decides which models and efforts people may choose;
 its **Integrations** section says that the builds run at Hetzner.
 
-**Until a release has it**, build both images from this checkout, at its root,
-and name them in `.env` (`LAMBDA_IMAGE`, `LAMBDA_AGENT_IMAGE`):
+It needs the images of 0.13.0 or later, which `latest` is. To run images
+built from a checkout instead, build both at its root and name them in `.env`
+(`LAMBDA_IMAGE`, `LAMBDA_AGENT_IMAGE`):
 
 ```bash
 docker build -t genhttp-lambda:dev -f src/Hosts/GenHTTP.Lambda.Community/Dockerfile .
