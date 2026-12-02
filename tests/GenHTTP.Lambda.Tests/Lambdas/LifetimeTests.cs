@@ -15,94 +15,73 @@ namespace GenHTTP.Lambda.Tests.Lambdas;
 public sealed class LifetimeTests
 {
 
+    /// <summary>
+    /// A day of lifetime, and lambdas that say when they go - one never put
+    /// online, one taken offline by its owner, and one left to its day.
+    /// </summary>
     [TestMethod]
-    public async Task ALambdaKnowsWhenItWouldBeRemoved()
+    public async Task ALambdaSaysWhenItGoesOfflineAndIsRemovedAndGoesWhenItsDayIsUp()
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        await using var fixture = await LambdaFixture.CreateAsync(o => o with { DeploymentLifetime = TimeSpan.FromDays(1) });
 
-        var lambda = await fixture.CreateLambdaAsync();
+        var meta = fixture.Platform.Services.GetRequiredService<IMetaService>();
 
-        using var response = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}");
+        // a lambda knows when it would be removed - with nothing online yet
+        var kept = await fixture.CreateLambdaAsync();
 
-        var described = await response.GetContentAsync<LambdaResponse>();
+        var described = await DescribeAsync(fixture, kept.PrivateKey);
 
         Assert.IsNull(described.DeployedUntil, "nothing is online yet");
         Assert.AreEqual(described.Modified + fixture.Options.Retention, described.KeptUntil);
-    }
 
-    [TestMethod]
-    public async Task ADeploymentKnowsWhenItWouldGoOffline()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        // undeploying forgets the date
+        var stopped = await fixture.CreateLambdaAsync();
 
+        await fixture.DeployAsync(stopped.PrivateKey);
+
+        using (var undeployed = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{stopped.PrivateKey}/deployment/stop"))
+        {
+            var offline = await undeployed.GetContentAsync<LambdaResponse>();
+
+            Assert.IsNull(offline.DeployedAt);
+            Assert.IsNull(offline.DeployedUntil);
+        }
+
+        // a deployment knows when it would go offline - measured from when it
+        // was last wanted rather than from when it was put online, which for
+        // a lambda just deployed is the same moment
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey);
 
-        using var response = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}");
+        var online = await DescribeAsync(fixture, lambda.PrivateKey);
 
-        var described = await response.GetContentAsync<LambdaResponse>();
+        Assert.IsNotNull(online.DeployedAt);
+        Assert.AreEqual(online.Modified + fixture.Options.DeploymentLifetime, online.DeployedUntil);
 
-        Assert.IsNotNull(described.DeployedAt);
-        // measured from when it was last wanted rather than from when it was
-        // put online, which for a lambda just deployed is the same moment
-        Assert.AreEqual(described.Modified + fixture.Options.DeploymentLifetime, described.DeployedUntil);
-    }
-
-    [TestMethod]
-    public async Task UndeployingForgetsTheDate()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await fixture.CreateLambdaAsync();
+        // and deploying again starts the day over, as the editor promises
+        await Task.Delay(1100);
 
         await fixture.DeployAsync(lambda.PrivateKey);
 
-        using var undeployed = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/deployment/stop");
+        var again = await DescribeAsync(fixture, lambda.PrivateKey);
 
-        var described = await undeployed.GetContentAsync<LambdaResponse>();
+        Assert.IsNotNull(online.DeployedUntil);
+        Assert.IsNotNull(again.DeployedUntil);
+        Assert.IsGreaterThan(online.DeployedUntil.Value, again.DeployedUntil.Value, "the editor promises that deploying again extends it");
 
-        Assert.IsNull(described.DeployedAt);
-        Assert.IsNull(described.DeployedUntil);
-    }
+        // the lifetime runs from the deployment and not from the code: the
+        // code is older than two hours, so a lifetime measured from the code
+        // would take this offline
+        var early = await meta.RunMaintenanceAsync(DateTime.UtcNow.AddHours(2));
 
-    [TestMethod]
-    public async Task TheLifetimeRunsFromTheDeploymentAndNotFromTheCode()
-    {
-        // a day of lifetime, and a version written well before it was deployed
-        await using var fixture = await LambdaFixture.CreateAsync(o => o with { DeploymentLifetime = TimeSpan.FromDays(1) });
+        Assert.AreEqual(0, early.Undeployed, "a deployment two hours old is not stale");
+        Assert.IsNotNull((await meta.GetAsync(lambda.PrivateKey))?.ActiveVersion);
 
-        var meta = fixture.Platform.Services.GetRequiredService<IMetaService>();
+        // and once its day is up, it is taken offline
+        var late = await meta.RunMaintenanceAsync(DateTime.UtcNow.AddDays(2));
 
-        var lambda = await fixture.CreateLambdaAsync();
-
-        await fixture.DeployAsync(lambda.PrivateKey);
-
-        // maintenance run as if two hours had passed: the code is older than
-        // that, so a lifetime measured from the code would take this offline
-        var report = await meta.RunMaintenanceAsync(DateTime.UtcNow.AddHours(2));
-
-        Assert.AreEqual(0, report.Undeployed, "a deployment two hours old is not stale");
-
-        var still = await meta.GetAsync(lambda.PrivateKey);
-
-        Assert.IsNotNull(still?.ActiveVersion);
-    }
-
-    [TestMethod]
-    public async Task ADeploymentIsTakenOfflineOnceItsDayIsUp()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o with { DeploymentLifetime = TimeSpan.FromDays(1) });
-
-        var meta = fixture.Platform.Services.GetRequiredService<IMetaService>();
-
-        var lambda = await fixture.CreateLambdaAsync();
-
-        await fixture.DeployAsync(lambda.PrivateKey);
-
-        var report = await meta.RunMaintenanceAsync(DateTime.UtcNow.AddDays(2));
-
-        Assert.AreEqual(1, report.Undeployed);
+        Assert.AreEqual(1, late.Undeployed);
 
         var after = await meta.GetAsync(lambda.PrivateKey);
 
@@ -110,30 +89,11 @@ public sealed class LifetimeTests
         Assert.IsNull(after?.DeployedUntil, "and it no longer claims to be online until anything");
     }
 
-    [TestMethod]
-    public async Task DeployingAgainStartsTheDayOver()
+    private static async Task<LambdaResponse> DescribeAsync(LambdaFixture fixture, string privateKey)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        using var response = await fixture.GetAsync($"/api/v1/lambdas/{privateKey}");
 
-        var lambda = await fixture.CreateLambdaAsync();
-
-        await fixture.DeployAsync(lambda.PrivateKey);
-
-        using var first = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}");
-
-        var before = (await first.GetContentAsync<LambdaResponse>()).DeployedUntil;
-
-        await Task.Delay(1100);
-
-        await fixture.DeployAsync(lambda.PrivateKey);
-
-        using var second = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}");
-
-        var after = (await second.GetContentAsync<LambdaResponse>()).DeployedUntil;
-
-        Assert.IsNotNull(before);
-        Assert.IsNotNull(after);
-        Assert.IsGreaterThan(before.Value, after.Value, "the editor promises that deploying again extends it");
+        return await response.GetContentAsync<LambdaResponse>();
     }
 
 }

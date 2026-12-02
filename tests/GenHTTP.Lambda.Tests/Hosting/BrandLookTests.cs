@@ -45,13 +45,64 @@ public sealed class BrandLookTests
 
     private const string Pages = """{ "/": { "text": { "en": { "title": "Platform", "description": "What runs here." } } } }""";
 
+    /// <summary>
+    /// Every way an operator draws their installation, each from a look of
+    /// nothing - which is what going back makes of it in between. The log is
+    /// asked first, as it counts what was changed.
+    /// </summary>
+    [TestMethod]
+    public async Task TheOperatorDrawsTheInstallationInColorsAndFontsEveryPageCanBeReadIn()
+    {
+        await using var fixture = await CommunityAsync(options =>
+        {
+            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "editor"), "index.html"), Index);
+            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "admin"), "index.html"), Index);
+            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "site"), "prerender.json"), JsonSerializer.Serialize(new
+            {
+                pages = new Dictionary<string, string> { ["/en"] = "<header><svg></svg>GenHTTP λ</header>" },
+                showcase = new Dictionary<string, Dictionary<string, string>>(),
+                entry = new Dictionary<string, string>(),
+                branded = new { pages = new Dictionary<string, string> { ["/en"] = "<header>__LAMBDA_BRAND_NAME__</header>" }, showcase = new Dictionary<string, Dictionary<string, string>>() }
+            }));
+        });
+
+        foreach (var scenario in new Func<LambdaFixture, Task>[]
+                 {
+                     WhatTheOperatorChoseIsInTheLogAsync,
+                     ThePagesAreDrawnInTheOperatorsAccentAsync,
+                     AColorMakesNobodyAnotherInstallationAsync,
+                     TheEditorAndThePanelAreDrawnInItTooAsync,
+                     WhateverTheColorWhatIsWrittenInItCanBeReadAsync,
+                     WhatIsWrittenOnTheSecondAccentCanBeReadTooAsync,
+                     AColorIsDrawnAsItIsWhereverItCanBeAsync,
+                     TheMovingBackgroundIsInTheAccentAsync,
+                     TheLetterInPlaceOfALogoIsOnAPlateOfTheAccentAsync,
+                     AColorIsEnteredAsHexadecimalAsync,
+                     WorkingOutALookChangesNothingAsync,
+                     NamingItLeavesItsLookAsItIsAsync,
+                     ThePagesAreSetInTheOperatorsFontsAsync,
+                     AFontSaysForWhichLanguagesItHasTooFewLettersAsync,
+                     AFontIsMadeOfSharedFontsAsync,
+                     AFileTheFontIsMadeOfIsReplacedAndNotDeletedAsync,
+                     WithoutAnyOfItAPageIsSentAsItWasBuiltAsync,
+                     GoingBackTakesTheColorsAndTheFontsButNotTheirFilesAsync,
+                     OnlyTheOperatorChoosesAsync,
+                     TheOperatorsAgentChoosesTheLookAsync,
+                     AnAgentIsShownWhatItWouldBeAndARefusalChangesNothingAsync
+                 })
+        {
+            await scenario(fixture);
+
+            using var reset = await fixture.OperateAsync(HttpMethod.Delete, "branding");
+
+            Assert.AreEqual(HttpStatusCode.NoContent, reset.StatusCode);
+        }
+    }
+
     #region Its colours
 
-    [TestMethod]
-    public async Task ThePagesAreDrawnInTheOperatorsAccent()
+    private static async Task ThePagesAreDrawnInTheOperatorsAccentAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         var branding = await ColorAsync(fixture, Teal);
 
         Assert.AreEqual(Teal, branding.Colors.Accent);
@@ -69,17 +120,8 @@ public sealed class BrandLookTests
         Assert.AreEqual(Teal, (await BrandAsync(fixture)).Accent, "and the installation says which it is");
     }
 
-    [TestMethod]
-    public async Task AColorMakesNobodyAnotherInstallation()
+    private static async Task AColorMakesNobodyAnotherInstallationAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync(options => File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "site"), "prerender.json"), JsonSerializer.Serialize(new
-        {
-            pages = new Dictionary<string, string> { ["/en"] = "<header><svg></svg>GenHTTP λ</header>" },
-            showcase = new Dictionary<string, Dictionary<string, string>>(),
-            entry = new Dictionary<string, string>(),
-            branded = new { pages = new Dictionary<string, string> { ["/en"] = "<header>__LAMBDA_BRAND_NAME__</header>" }, showcase = new Dictionary<string, Dictionary<string, string>>() }
-        })));
-
         await ColorAsync(fixture, Teal);
 
         var markup = await PageAsync(fixture, "/en");
@@ -95,15 +137,8 @@ public sealed class BrandLookTests
         Assert.AreEqual(HttpStatusCode.NotFound, logo.StatusCode);
     }
 
-    [TestMethod]
-    public async Task TheEditorAndThePanelAreDrawnInItToo()
+    private static async Task TheEditorAndThePanelAreDrawnInItTooAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync(options =>
-        {
-            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "editor"), "index.html"), Index);
-            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "admin"), "index.html"), Index);
-        });
-
         await ColorAsync(fixture, Teal);
 
         foreach (var path in (string[])["/editor/create", "/admin/branding"])
@@ -115,20 +150,16 @@ public sealed class BrandLookTests
     /// <summary>
     /// Colours that are somebody's house, and the ones that make it hard.
     /// </summary>
-    [TestMethod]
-    [DataRow("#0f766e")]
-    [DataRow("#ffd600")]
-    [DataRow("#e2001a")]
-    [DataRow("#0b1f3a")]
-    [DataRow("#f57c00")]
-    [DataRow("#c6ff00")]
-    [DataRow("#808080")]
-    [DataRow("#ffffff")]
-    [DataRow("#000000")]
-    public async Task WhateverTheColorWhatIsWrittenInItCanBeRead(string accent)
+    private static async Task WhateverTheColorWhatIsWrittenInItCanBeReadAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
+        foreach (var accent in (string[])["#0f766e", "#ffd600", "#e2001a", "#0b1f3a", "#f57c00", "#c6ff00", "#808080", "#ffffff", "#000000"])
+        {
+            await WhateverTheColorWhatIsWrittenInItCanBeReadAsync(fixture, accent);
+        }
+    }
 
+    private static async Task WhateverTheColorWhatIsWrittenInItCanBeReadAsync(LambdaFixture fixture, string accent)
+    {
         var colors = (await PreviewAsync(fixture, accent)).Colors;
 
         var (light, dark) = (colors.Light.Accent!, colors.Dark.Accent!);
@@ -151,14 +182,17 @@ public sealed class BrandLookTests
         Assert.IsGreaterThanOrEqualTo(3.0, Contrast(dark.Fill, "#202124"), $"{accent}: the button on a dark page");
     }
 
-    [TestMethod]
-    [DataRow("#f59e0b")]
-    [DataRow("#0b1f3a")]
-    [DataRow("#c6ff00")]
-    [DataRow("#7b2fd1")]
-    public async Task WhatIsWrittenOnTheSecondAccentCanBeReadToo(string second)
+    private static async Task WhatIsWrittenOnTheSecondAccentCanBeReadTooAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
+        foreach (var second in (string[])["#f59e0b", "#0b1f3a", "#c6ff00", "#7b2fd1"])
+        {
+            await WhatIsWrittenOnTheSecondAccentCanBeReadTooAsync(fixture, second);
+        }
+    }
+
+    private static async Task WhatIsWrittenOnTheSecondAccentCanBeReadTooAsync(LambdaFixture fixture, string second)
+    {
+        using (await fixture.OperateAsync(HttpMethod.Delete, "branding")) { }
 
         var sheet = (await ColorAsync(fixture, null, second)).StyleSheet!;
 
@@ -175,11 +209,8 @@ public sealed class BrandLookTests
         Assert.IsGreaterThanOrEqualTo(4.5, Contrast(Hex(Value(themes[1], "second-400")!), "#202124"), "or on a dark one");
     }
 
-    [TestMethod]
-    public async Task AColorIsDrawnAsItIsWhereverItCanBe()
+    private static async Task AColorIsDrawnAsItIsWhereverItCanBeAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         var yellow = (await PreviewAsync(fixture, "#ffd600")).Colors;
 
         Assert.AreEqual("#ffd600", yellow.Light.Accent!.Fill, "a button of it has dark words on it rather than another colour");
@@ -192,11 +223,8 @@ public sealed class BrandLookTests
         Assert.AreEqual("#e2001a", red.Dark.Accent!.Fill);
     }
 
-    [TestMethod]
-    public async Task TheMovingBackgroundIsInTheAccent()
+    private static async Task TheMovingBackgroundIsInTheAccentAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await ColorAsync(fixture, Teal);
 
         var markup = await PageAsync(fixture, "/en");
@@ -220,11 +248,8 @@ public sealed class BrandLookTests
         Assert.AreEqual("245 158 11", Value(markup, "aurora-b"));
     }
 
-    [TestMethod]
-    public async Task TheLetterInPlaceOfALogoIsOnAPlateOfTheAccent()
+    private static async Task TheLetterInPlaceOfALogoIsOnAPlateOfTheAccentAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await fixture.OperateAsync<BrandingResponse>(HttpMethod.Put, "branding", new { name = "Acme Apps" });
 
         var before = (await BrandAsync(fixture)).Logo;
@@ -243,11 +268,8 @@ public sealed class BrandLookTests
         Assert.Contains("fill=\"#202124\">A</text>", drawing, "with what can be read on it");
     }
 
-    [TestMethod]
-    public async Task AColorIsEnteredAsHexadecimal()
+    private static async Task AColorIsEnteredAsHexadecimalAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         Assert.AreEqual("#11aa88", (await ColorAsync(fixture, " #1A8 ")).Colors.Accent, "in short as well");
         Assert.AreEqual(Teal, (await ColorAsync(fixture, "0F766E")).Colors.Accent, "and without the sign");
 
@@ -260,11 +282,8 @@ public sealed class BrandLookTests
         Assert.AreEqual(Teal, (await BrandAsync(fixture)).Accent, "nothing was changed");
     }
 
-    [TestMethod]
-    public async Task WorkingOutALookChangesNothing()
+    private static async Task WorkingOutALookChangesNothingAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await fixture.ShareAsync("Acme.woff2", new TestFont().Woff2());
 
         var preview = await PreviewAsync(fixture, "#e2001a", "#123456", "Acme.woff2");
@@ -280,11 +299,8 @@ public sealed class BrandLookTests
         Assert.Contains("none.woff2", await fixture.RefusedAsync(HttpMethod.Get, "branding/preview?text=none.woff2"));
     }
 
-    [TestMethod]
-    public async Task NamingItLeavesItsLookAsItIs()
+    private static async Task NamingItLeavesItsLookAsItIsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await fixture.ShareAsync("Acme.woff2", new TestFont().Woff2());
         await FontAsync(fixture, ["Acme.woff2"]);
         await ColorAsync(fixture, Teal);
@@ -304,11 +320,8 @@ public sealed class BrandLookTests
 
     #region Its fonts
 
-    [TestMethod]
-    public async Task ThePagesAreSetInTheOperatorsFonts()
+    private static async Task ThePagesAreSetInTheOperatorsFontsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await fixture.ShareAsync("Acme-Variable.woff2", new TestFont("Acme Sans", Axis: (100, 900)).Woff2());
         await fixture.ShareAsync("Acme-Italic.woff", new TestFont("Acme Sans", Italic: true).Woff());
         await fixture.ShareAsync("Display.ttf", new TestFont("Acme Display", 700).TrueType());
@@ -342,11 +355,8 @@ public sealed class BrandLookTests
         Assert.AreEqual("public, max-age=31536000, immutable", font.Headers.CacheControl?.ToString());
     }
 
-    [TestMethod]
-    public async Task AFontSaysForWhichLanguagesItHasTooFewLetters()
+    private static async Task AFontSaysForWhichLanguagesItHasTooFewLettersAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await fixture.ShareAsync("Acme-latin.woff2", new TestFont(Letters: TestFont.Latin).Woff2());
         await fixture.ShareAsync("Acme-latin-ext.woff2", new TestFont(Letters: TestFont.LatinExtended).Woff2());
         await fixture.ShareAsync("Icons.ttf", new TestFont(Letters: "AB").TrueType());
@@ -362,11 +372,8 @@ public sealed class BrandLookTests
         Assert.IsEmpty(whole.Fonts.HeadingLacks, "and one that is not there lacks nothing");
     }
 
-    [TestMethod]
-    public async Task AFontIsMadeOfSharedFonts()
+    private static async Task AFontIsMadeOfSharedFontsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await fixture.ShareAsync("notes.md", "Not a font.");
 
         for (var i = 0; i < 13; i++)
@@ -381,11 +388,8 @@ public sealed class BrandLookTests
         Assert.DoesNotContain("lambda-look", await PageAsync(fixture, "/en"), "nothing was changed");
     }
 
-    [TestMethod]
-    public async Task AFileTheFontIsMadeOfIsReplacedAndNotDeleted()
+    private static async Task AFileTheFontIsMadeOfIsReplacedAndNotDeletedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await fixture.ShareAsync("Acme.woff2", new TestFont(Weight: 400).Woff2());
 
         var before = (await FontAsync(fixture, ["Acme.woff2"], ["Acme.woff2"])).Fonts.Text[0].VersionedPath;
@@ -413,11 +417,8 @@ public sealed class BrandLookTests
 
     #region Going back
 
-    [TestMethod]
-    public async Task WithoutAnyOfItAPageIsSentAsItWasBuilt()
+    private static async Task WithoutAnyOfItAPageIsSentAsItWasBuiltAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync(options => File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "editor"), "index.html"), Index));
-
         Assert.AreEqual(Index, await PageAsync(fixture, "/editor/create"));
 
         await fixture.ShareAsync("Acme.woff2", new TestFont().Woff2());
@@ -432,11 +433,8 @@ public sealed class BrandLookTests
         Assert.AreEqual(Index, await PageAsync(fixture, "/editor/create"));
     }
 
-    [TestMethod]
-    public async Task GoingBackTakesTheColorsAndTheFontsButNotTheirFiles()
+    private static async Task GoingBackTakesTheColorsAndTheFontsButNotTheirFilesAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await fixture.ShareAsync("Acme.woff2", new TestFont().Woff2());
         await FontAsync(fixture, ["Acme.woff2"]);
         await ColorAsync(fixture, Teal, "#123456");
@@ -453,7 +451,7 @@ public sealed class BrandLookTests
     }
 
     [TestMethod]
-    public async Task WhatWasChosenSurvivesARestart()
+    public async Task WhatWasChosenSurvivesARestartAndNothingOfItReachesTheCloud()
     {
         var directory = Path.Combine(Path.GetTempPath(), "genhttp-lambda-tests", Guid.NewGuid().ToString("n"));
 
@@ -469,41 +467,14 @@ public sealed class BrandLookTests
 
         SqliteConnection.ClearAllPools();
 
-        await using var second = await CommunityAsync(directory: directory);
-
-        Assert.Contains(expected, await PageAsync(second, "/en"));
-    }
-
-    #endregion
-
-    #region Who may
-
-    [TestMethod]
-    public async Task OnlyTheOperatorChooses()
-    {
-        await using var fixture = await CommunityAsync();
-
-        foreach (var (token, status) in ((string?, HttpStatusCode)[])[(null, HttpStatusCode.Unauthorized), ("not-the-token", HttpStatusCode.Forbidden)])
+        await using (var second = await CommunityAsync(directory: directory))
         {
-            using var colors = await fixture.OperateAsync(HttpMethod.Put, "branding/colors", new StringContent("{\"accent\":\"#000000\"}"), token);
-            Assert.AreEqual(status, colors.StatusCode);
-        }
-
-        Assert.IsNull((await BrandAsync(fixture)).Accent);
-    }
-
-    [TestMethod]
-    public async Task GenHTTPDevIsDrawnAsItIs()
-    {
-        var directory = Path.Combine(Path.GetTempPath(), "genhttp-lambda-tests", Guid.NewGuid().ToString("n"));
-
-        await using (var community = await CommunityAsync(directory: directory))
-        {
-            await ColorAsync(community, Teal);
+            Assert.Contains(expected, await PageAsync(second, "/en"));
         }
 
         SqliteConnection.ClearAllPools();
 
+        // genhttp.dev is drawn as it is: a copy of a branded installation's data brings nothing of it along
         await using var cloud = await LambdaFixture.CreateAsync(o => LambdaFixture.WithPanel(o) with { DataDirectory = directory });
 
         Assert.IsNull((await BrandAsync(cloud)).Accent, "a copy of a branded installation's data brings nothing of it along");
@@ -515,13 +486,25 @@ public sealed class BrandLookTests
 
     #endregion
 
+    #region Who may
+
+    private static async Task OnlyTheOperatorChoosesAsync(LambdaFixture fixture)
+    {
+        foreach (var (token, status) in ((string?, HttpStatusCode)[])[(null, HttpStatusCode.Unauthorized), ("not-the-token", HttpStatusCode.Forbidden)])
+        {
+            using var colors = await fixture.OperateAsync(HttpMethod.Put, "branding/colors", new StringContent("{\"accent\":\"#000000\"}"), token);
+            Assert.AreEqual(status, colors.StatusCode);
+        }
+
+        Assert.IsNull((await BrandAsync(fixture)).Accent);
+    }
+
+    #endregion
+
     #region Agents
 
-    [TestMethod]
-    public async Task TheOperatorsAgentChoosesTheLook()
+    private static async Task TheOperatorsAgentChoosesTheLookAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await fixture.ShareAsync("Acme.woff2", new TestFont("Acme Sans", Axis: (100, 900)).Woff2());
         await fixture.ShareAsync("logo.svg", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\"/>");
 
@@ -558,11 +541,8 @@ public sealed class BrandLookTests
         Assert.AreEqual("Acme Apps", emptied["name"]!.GetValue<string>());
     }
 
-    [TestMethod]
-    public async Task AnAgentIsShownWhatItWouldBeAndARefusalChangesNothing()
+    private static async Task AnAgentIsShownWhatItWouldBeAndARefusalChangesNothingAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         var shown = await fixture.AnswerAsync("customize_installation", new JsonObject { ["name"] = "Acme Apps", ["accent"] = "#e2001a", ["preview"] = true });
 
         Assert.AreEqual("Acme Apps", shown["name"]!.GetValue<string>());
@@ -614,11 +594,8 @@ public sealed class BrandLookTests
         Assert.Contains($"url(\"https://apps.example.com{branding.Fonts.Text[0].VersionedPath}\")", markup, "the font is the platform's, which answers elsewhere");
     }
 
-    [TestMethod]
-    public async Task WhatTheOperatorChoseIsInTheLog()
+    private static async Task WhatTheOperatorChoseIsInTheLogAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await fixture.ShareAsync("Acme.woff2", new TestFont().Woff2());
         await FontAsync(fixture, ["Acme.woff2"]);
         await ColorAsync(fixture, Teal);

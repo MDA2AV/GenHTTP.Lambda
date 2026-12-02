@@ -61,10 +61,28 @@ public sealed class SourcePageTests
     };
 
     [TestMethod]
-    public async Task ThePageOfASourceIsNamedAfterTheLambdaInItsLanguage()
+    public async Task ThePageOfAPublishedSourceIsNamedListedAndFoundInEveryLanguage()
     {
         await using var fixture = await LambdaFixture.CreateAsync(Site());
 
+        await ThePageOfASourceIsNamedAfterTheLambdaInItsLanguageAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await AFileOfThePagesThatIsGoneIsNotFoundAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await APageBelowASourceIsItsPageTooAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ASourceThatIsNotPublishedIsNotFoundAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ASourceAskedForWithoutALanguageIsSentOnToOneAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheSitemapListsEveryPublishedSourceInEveryLanguageAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ACrawlerMayFetchWhatThePageOfASourceIsDrawnFromAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+    }
+
+    private static async Task ThePageOfASourceIsNamedAfterTheLambdaInItsLanguageAsync(LambdaFixture fixture)
+    {
         var lambda = await PublishAsync(fixture, "quiz", "# Quiz\n\nScores for the Tuesday pub quiz.\n");
 
         using var response = await fixture.GetAsync("/de/source/quiz", accept: "text/html");
@@ -87,21 +105,15 @@ public sealed class SourcePageTests
         Assert.AreEqual("no-cache", response.Headers.CacheControl?.ToString());
     }
 
-    [TestMethod]
-    public async Task AFileOfThePagesThatIsGoneIsNotFound()
+    private static async Task AFileOfThePagesThatIsGoneIsNotFoundAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await fixture.GetAsync("/source/assets/index-gone.js");
 
         Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode, "a stale asset is not sent on to a page of a source named assets");
     }
 
-    [TestMethod]
-    public async Task APageBelowASourceIsItsPageToo()
+    private static async Task APageBelowASourceIsItsPageTooAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         await PublishAsync(fixture, "quiz", null);
 
         using var response = await fixture.GetAsync("/en/source/quiz/files/Project.cs", accept: "text/html");
@@ -115,11 +127,8 @@ public sealed class SourcePageTests
         StringAssert.Contains(body, "<link rel=\"canonical\" href=\"https://genhttp.dev/en/source/quiz/files/Project.cs\" />");
     }
 
-    [TestMethod]
-    public async Task ASourceThatIsNotPublishedIsNotFound()
+    private static async Task ASourceThatIsNotPublishedIsNotFoundAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         await fixture.CreateLambdaAsync("hidden");
 
         using var response = await fixture.GetAsync("/en/source/hidden", accept: "text/html");
@@ -131,11 +140,8 @@ public sealed class SourcePageTests
         Assert.AreEqual(HttpStatusCode.NotFound, nobody.StatusCode);
     }
 
-    [TestMethod]
-    public async Task ASourceAskedForWithoutALanguageIsSentOnToOne()
+    private static async Task ASourceAskedForWithoutALanguageIsSentOnToOneAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         await PublishAsync(fixture, "quiz", null);
 
         using var request = fixture.Host.GetRequest("/source/quiz/docs?version=2");
@@ -153,11 +159,8 @@ public sealed class SourcePageTests
         Assert.AreEqual(HttpStatusCode.Found, listing.StatusCode, "the listing is a page of the build like any other");
     }
 
-    [TestMethod]
-    public async Task TheSitemapListsEveryPublishedSourceInEveryLanguage()
+    private static async Task TheSitemapListsEveryPublishedSourceInEveryLanguageAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         await PublishAsync(fixture, "quiz", null);
 
         await fixture.CreateLambdaAsync("hidden");
@@ -184,11 +187,8 @@ public sealed class SourcePageTests
         Assert.IsNotNull(quiz.Element(ns + "lastmod"), "when its newest version was saved");
     }
 
-    [TestMethod]
-    public async Task ACrawlerMayFetchWhatThePageOfASourceIsDrawnFrom()
+    private static async Task ACrawlerMayFetchWhatThePageOfASourceIsDrawnFromAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await fixture.GetAsync("/robots.txt");
 
         var rules = (await response.Content.ReadAsStringAsync()).Split('\n');

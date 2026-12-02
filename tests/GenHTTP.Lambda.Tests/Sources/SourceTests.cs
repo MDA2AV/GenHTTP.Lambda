@@ -25,11 +25,54 @@ public sealed class SourceTests
 
     #region Publishing
 
+    /// <summary>
+    /// One installation, emptied of lambdas between one thing and the next, since the listing of sources lists all of them - the demos last.
+    /// </summary>
     [TestMethod]
-    public async Task NothingIsPublishedUntilTheOwnerAsks()
+    public async Task AnOwnerPublishesTheSourceWhichAnybodyReadsStarsAndDownloadsButNeverItsData()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await NothingIsPublishedUntilTheOwnerAsksAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await APublishedSourceIsReadByAnybodyUnderItsLicenseAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheSourceNeverCarriesTheDataTheLambdaKeepsAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheLicenseNamesWhomTheOwnerNamedAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await OnlyALicenseOnOfferIsAcceptedAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await EveryLicenseOnOfferHasItsTextAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TakingItDownKeepsItsStarsForLaterAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await EveryVersionIsReadAndDownloadedAsItWasAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheHistorySaysWhatChangedAndNotWhatWasAskedAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await AFileIsNeverServedAsSomethingThatRunsAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheListingFindsSourcesByWhatTheyAreAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await WhatTheShowcaseSaysIsShownWhereThereIsOneAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ThePageLeadsToTheAppWhereItsVisitorsFindItAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await AStarIsGivenOnceWithATicketAndTakenBackAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await AStarForAnotherSourceNeedsItsOwnTicketAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheExportOfAPublishedLambdaCarriesItsLicenseAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await DeletingALambdaDeletesWhatItsSourceWasPackedIntoAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ADemoIsPublishedByTheInstallationAndByNobodyElseAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+    }
+
+    private static async Task NothingIsPublishedUntilTheOwnerAsksAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync("quiz");
 
         await fixture.DeployAsync(lambda.PrivateKey, Snippet);
@@ -49,11 +92,8 @@ public sealed class SourceTests
         Assert.AreEqual("MIT", own.Licenses[0].Id, "the default is offered first");
     }
 
-    [TestMethod]
-    public async Task APublishedSourceIsReadByAnybodyUnderItsLicense()
+    private static async Task APublishedSourceIsReadByAnybodyUnderItsLicenseAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("quiz");
 
         await SaveAsync(fixture, lambda.PrivateKey, "Adds the scoreboard", ("resources/index.html", "<h1>Quiz</h1>"), (LambdaSource.ProductDoc, Product));
@@ -102,11 +142,8 @@ public sealed class SourceTests
         Assert.DoesNotContain("Exported", program.Content!, "a published source is the same whenever it is read");
     }
 
-    [TestMethod]
-    public async Task TheSourceNeverCarriesTheDataTheLambdaKeeps()
+    private static async Task TheSourceNeverCarriesTheDataTheLambdaKeepsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("notes");
 
         const string record = "a record nobody should read";
@@ -180,11 +217,8 @@ public sealed class SourceTests
         Assert.IsTrue(tree.Files.Any(f => f.Path == "Platform/Database.cs"), "the code that opens a database is code, and comes along");
     }
 
-    [TestMethod]
-    public async Task TheLicenseNamesWhomTheOwnerNamed()
+    private static async Task TheLicenseNamesWhomTheOwnerNamedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("named");
 
         var published = await PublishAsync(fixture, lambda.PrivateKey, new SourceRequest(null, "  Jane Doe  "));
@@ -212,11 +246,8 @@ public sealed class SourceTests
         StringAssert.Contains(repacked.Content, "The authors of named");
     }
 
-    [TestMethod]
-    public async Task OnlyALicenseOnOfferIsAccepted()
+    private static async Task OnlyALicenseOnOfferIsAcceptedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         using var refused = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/source", new SourceRequest("WTFPL", null));
@@ -236,11 +267,8 @@ public sealed class SourceTests
         Assert.IsNull(own.Source, "a request that is wrong publishes nothing");
     }
 
-    [TestMethod]
-    public async Task EveryLicenseOnOfferHasItsText()
+    private static async Task EveryLicenseOnOfferHasItsTextAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("licensed");
 
         var own = await (await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}/source")).GetContentAsync<OwnSourceResponse>();
@@ -257,11 +285,8 @@ public sealed class SourceTests
         }
     }
 
-    [TestMethod]
-    public async Task TakingItDownKeepsItsStarsForLater()
+    private static async Task TakingItDownKeepsItsStarsForLaterAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("starred");
 
         await PublishAsync(fixture, lambda.PrivateKey, new SourceRequest(null, null));
@@ -291,11 +316,8 @@ public sealed class SourceTests
         Assert.AreEqual(1, again.Stars);
     }
 
-    [TestMethod]
-    public async Task ADemoIsPublishedByTheInstallationAndByNobodyElse()
+    private static async Task ADemoIsPublishedByTheInstallationAndByNobodyElseAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         await fixture.SeedDemosAsync();
 
         var listing = await (await fixture.GetAsync("/api/v1/sources/?take=48")).GetContentAsync<Page<SourceEntryResponse>>();
@@ -316,11 +338,8 @@ public sealed class SourceTests
 
     #region Reading
 
-    [TestMethod]
-    public async Task EveryVersionIsReadAndDownloadedAsItWas()
+    private static async Task EveryVersionIsReadAndDownloadedAsItWasAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("history");
 
         await SaveAsync(fixture, lambda.PrivateKey, "First", (LambdaSource.EntryName, "return Inline.Create().Get(() => \"one\");"));
@@ -345,11 +364,8 @@ public sealed class SourceTests
         Assert.AreEqual(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
-    [TestMethod]
-    public async Task TheHistorySaysWhatChangedAndNotWhatWasAsked()
+    private static async Task TheHistorySaysWhatChangedAndNotWhatWasAskedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("asked");
 
         using (var saved = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/versions",
@@ -370,11 +386,8 @@ public sealed class SourceTests
         Assert.DoesNotContain(lambda.PrivateKey, body, "and so does the editor key");
     }
 
-    [TestMethod]
-    public async Task AFileIsNeverServedAsSomethingThatRuns()
+    private static async Task AFileIsNeverServedAsSomethingThatRunsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("pages");
 
         await SaveAsync(fixture, lambda.PrivateKey, "Pages", ("resources/index.html", "<script>alert(1)</script>"));
@@ -390,11 +403,8 @@ public sealed class SourceTests
         Assert.AreEqual("<script>alert(1)</script>", await page.Content.ReadAsStringAsync());
     }
 
-    [TestMethod]
-    public async Task TheListingFindsSourcesByWhatTheyAre()
+    private static async Task TheListingFindsSourcesByWhatTheyAreAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var quiz = await fixture.CreateLambdaAsync("quiz");
         var poll = await fixture.CreateLambdaAsync("poll");
 
@@ -423,11 +433,8 @@ public sealed class SourceTests
         Assert.AreEqual(0, none.Total);
     }
 
-    [TestMethod]
-    public async Task WhatTheShowcaseSaysIsShownWhereThereIsOne()
+    private static async Task WhatTheShowcaseSaysIsShownWhereThereIsOneAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var shown = await fixture.CreateLambdaAsync("shown");
         var plain = await fixture.CreateLambdaAsync("plain");
 
@@ -462,11 +469,8 @@ public sealed class SourceTests
         Assert.IsNull(without.ImagePath);
     }
 
-    [TestMethod]
-    public async Task ThePageLeadsToTheAppWhereItsVisitorsFindIt()
+    private static async Task ThePageLeadsToTheAppWhereItsVisitorsFindItAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("shop");
 
         await fixture.DeployAsync(lambda.PrivateKey, Snippet);
@@ -499,11 +503,8 @@ public sealed class SourceTests
 
     #region Stars
 
-    [TestMethod]
-    public async Task AStarIsGivenOnceWithATicketAndTakenBack()
+    private static async Task AStarIsGivenOnceWithATicketAndTakenBackAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("stars");
 
         await PublishAsync(fixture, lambda.PrivateKey, new SourceRequest(null, null));
@@ -554,11 +555,8 @@ public sealed class SourceTests
         Assert.AreEqual(0, (await ProjectAsync(fixture, "stars")).Source.Stars, "kept in the database, not in the page");
     }
 
-    [TestMethod]
-    public async Task AStarForAnotherSourceNeedsItsOwnTicket()
+    private static async Task AStarForAnotherSourceNeedsItsOwnTicketAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var one = await fixture.CreateLambdaAsync("one");
         var two = await fixture.CreateLambdaAsync("two");
 
@@ -578,11 +576,8 @@ public sealed class SourceTests
 
     #region Owner
 
-    [TestMethod]
-    public async Task TheExportOfAPublishedLambdaCarriesItsLicense()
+    private static async Task TheExportOfAPublishedLambdaCarriesItsLicenseAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("carried");
 
         using (var before = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}/export"))
@@ -599,11 +594,8 @@ public sealed class SourceTests
         StringAssert.Contains(Encoding.UTF8.GetString(entries["carried/LICENSE"]), "Mozilla Public License");
     }
 
-    [TestMethod]
-    public async Task DeletingALambdaDeletesWhatItsSourceWasPackedInto()
+    private static async Task DeletingALambdaDeletesWhatItsSourceWasPackedIntoAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("temporary");
 
         await PublishAsync(fixture, lambda.PrivateKey, new SourceRequest(null, null));

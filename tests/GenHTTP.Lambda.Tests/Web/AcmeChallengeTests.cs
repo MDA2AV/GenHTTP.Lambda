@@ -22,24 +22,49 @@ public sealed class AcmeChallengeTests
 
     private const string Answer = "Xk3-q_9ZtR2vB7mNcW4yLpAe.thumbprint-of-the-account-key";
 
+    /// <summary>
+    /// On an installation that turns away every host it does not know - the
+    /// certificate of a domain is issued before its owner enters it.
+    /// </summary>
     [TestMethod]
-    public async Task AChallengeIsAnsweredForThePlatform()
+    public async Task AChallengeIsAnsweredForThePlatformAndEveryDomainAndNothingButAChallengeIsServed()
     {
-        await using var fixture = await CreateAsync(out var root);
+        await using var fixture = await CreateAsync(out var root, o => o with { PublicUrl = "https://genhttp.dev" });
+
+        // a missing challenge is not found - and not the application either
+        using (var missing = await fixture.GetAsync($"/.well-known/acme-challenge/{Token}", accept: "text/html"))
+        {
+            Assert.AreEqual(HttpStatusCode.NotFound, missing.StatusCode);
+            Assert.DoesNotContain(LambdaFixture.SpaMarkup, await missing.GetContentAsync());
+        }
+
+        // nothing but a token is served
+        await File.WriteAllTextAsync(Path.Combine(root, "secret"), "do not serve me");
+
+        foreach (var path in new[] { "/.well-known/acme-challenge/..%2F..%2Fsecret", "/.well-known/acme-challenge/../../secret", "/.well-known/acme-challenge/sub/token", "/.well-known/acme-challenge/" })
+        {
+            using var response = await fixture.GetAsync(path);
+
+            Assert.DoesNotContain("do not serve me", await response.GetContentAsync(), path);
+        }
 
         Write(root, Token, Answer);
 
-        using var response = await fixture.GetAsync($"/.well-known/acme-challenge/{Token}");
+        // for the platform
+        using (var platform = await fixture.GetAsync($"/.well-known/acme-challenge/{Token}"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, platform.StatusCode);
+            Assert.AreEqual(Answer, await platform.GetContentAsync());
+        }
 
-        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-        Assert.AreEqual(Answer, await response.GetContentAsync());
-    }
+        // for a domain nobody has yet
+        using (var unclaimed = await fixture.GetAsync($"/.well-known/acme-challenge/{Token}", host: "shop.example.com"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, unclaimed.StatusCode);
+            Assert.AreEqual(Answer, await unclaimed.GetContentAsync());
+        }
 
-    [TestMethod]
-    public async Task AChallengeIsAnsweredForALambdasDomainInsteadOfTheLambda()
-    {
-        await using var fixture = await CreateAsync(out var root);
-
+        // and for a lambda's domain instead of the lambda, which answers every path
         var lambda = await fixture.CreateLambdaAsync("shop");
 
         await fixture.DeployAsync(lambda.PrivateKey, "return Inline.Create().Get(\":anything\", (string anything) => \"the lambda\");");
@@ -48,53 +73,9 @@ public sealed class AcmeChallengeTests
 
         using (await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/domain", new DomainChangeRequest("shop.example.com"))) { }
 
-        Write(root, Token, Answer);
+        using var claimed = await fixture.GetAsync($"/.well-known/acme-challenge/{Token}", host: "shop.example.com");
 
-        using var response = await fixture.GetAsync($"/.well-known/acme-challenge/{Token}", host: "shop.example.com");
-
-        Assert.AreEqual(Answer, await response.GetContentAsync());
-    }
-
-    [TestMethod]
-    public async Task AChallengeIsAnsweredForADomainNobodyHasYet()
-    {
-        // the certificate is issued before the owner enters the domain, on an
-        // installation that turns away every host it does not know
-        await using var fixture = await CreateAsync(out var root, o => o with { PublicUrl = "https://genhttp.dev" });
-
-        Write(root, Token, Answer);
-
-        using var response = await fixture.GetAsync($"/.well-known/acme-challenge/{Token}", host: "shop.example.com");
-
-        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-        Assert.AreEqual(Answer, await response.GetContentAsync());
-    }
-
-    [TestMethod]
-    public async Task AMissingChallengeIsNotFound()
-    {
-        await using var fixture = await CreateAsync(out _);
-
-        using var response = await fixture.GetAsync($"/.well-known/acme-challenge/{Token}", accept: "text/html");
-
-        Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.DoesNotContain(LambdaFixture.SpaMarkup, await response.GetContentAsync());
-    }
-
-    [TestMethod]
-    [DataRow("/.well-known/acme-challenge/..%2F..%2Fsecret")]
-    [DataRow("/.well-known/acme-challenge/../../secret")]
-    [DataRow("/.well-known/acme-challenge/sub/token")]
-    [DataRow("/.well-known/acme-challenge/")]
-    public async Task NothingButATokenIsServed(string path)
-    {
-        await using var fixture = await CreateAsync(out var root);
-
-        await File.WriteAllTextAsync(Path.Combine(root, "secret"), "do not serve me");
-
-        using var response = await fixture.GetAsync(path);
-
-        Assert.DoesNotContain("do not serve me", await response.GetContentAsync());
+        Assert.AreEqual(Answer, await claimed.GetContentAsync());
     }
 
     [TestMethod]

@@ -102,30 +102,51 @@ public sealed class SitePrerenderTests
         };
     };
 
+    /// <summary>
+    /// One installation, emptied of lambdas between one thing and the next, since the showcase lists all of them.
+    /// </summary>
     [TestMethod]
-    public async Task APublicPageArrivesWithItsContent()
+    public async Task APublicPageArrivesWithItsContentInItsLanguageAndWhatTheShowcaseHolds()
     {
         await using var fixture = await LambdaFixture.CreateAsync(Site());
 
+        await APublicPageArrivesWithItsContentAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await APageArrivesWithTheContentOfItsLanguageAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await WhatTheBuildCouldNotKnowIsFilledInAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await AnEmptyShowcaseSaysSoAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheShowcaseArrivesWithWhatIsOnItAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await OneLambdaIsNotLambdasAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheShowcaseIsFilledInInItsLanguageAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await AnEntryIsShownAsItWasWrittenAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await APageThatIsNotPublicIsLeftEmptyAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheRenderedPagesAreSentAPageAtATimeAndNeverWholeAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+    }
+
+    private static async Task APublicPageArrivesWithItsContentAsync(LambdaFixture fixture)
+    {
         var body = await ReadAsync(fixture, "/en");
 
         StringAssert.Contains(body, "<div id=\"root\"><main><h1>Describe an app.</h1><code>claude mcp add genhttp https://genhttp.dev/mcp</code></main></div>");
     }
 
-    [TestMethod]
-    public async Task APageArrivesWithTheContentOfItsLanguage()
+    private static async Task APageArrivesWithTheContentOfItsLanguageAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         StringAssert.Contains(await ReadAsync(fixture, "/de"), "<div id=\"root\"><main><h1>Beschreibe eine App.</h1></main></div>");
         StringAssert.Contains(await ReadAsync(fixture, "/de/terms"), "<main>Etwa 36 Stunden online.</main>");
     }
 
-    [TestMethod]
-    public async Task WhatTheBuildCouldNotKnowIsFilledIn()
+    private static async Task WhatTheBuildCouldNotKnowIsFilledInAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         var body = await ReadAsync(fixture, "/en/terms/");
 
         // 36 hours are a day and a half, rounded up the way the browser does
@@ -143,21 +164,24 @@ public sealed class SitePrerenderTests
     }
 
     [TestMethod]
-    public async Task WithoutAPublicAddressThePageIsAnsweredWhereItWasAskedFor()
+    public async Task WithoutAPublicAddressAPageIsAnsweredWhereItWasAskedForAndNoHostWritesIntoIt()
     {
         await using var fixture = await LambdaFixture.CreateAsync(Site(publicUrl: null));
 
+        await WithoutAPublicAddressThePageIsAnsweredWhereItWasAskedForAsync(fixture);
+        await AHostThatIsNotOneCannotWriteIntoThePageAsync(fixture);
+    }
+
+    private static async Task WithoutAPublicAddressThePageIsAnsweredWhereItWasAskedForAsync(LambdaFixture fixture)
+    {
         var body = await ReadAsync(fixture, "/en", host: "lambda.example:8080");
 
         StringAssert.Contains(body, "claude mcp add genhttp http://lambda.example:8080/mcp");
         Assert.AreEqual("lambda.example:8080", Facts(body).GetProperty("host").GetString());
     }
 
-    [TestMethod]
-    public async Task AHostThatIsNotOneCannotWriteIntoThePage()
+    private static async Task AHostThatIsNotOneCannotWriteIntoThePageAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site(publicUrl: null));
-
         // a proxy passes on what it was told, and the address is read from there
         using var request = fixture.Host.GetRequest("/en");
 
@@ -171,22 +195,16 @@ public sealed class SitePrerenderTests
         Assert.DoesNotContain("<script>alert(1)</script>", body);
     }
 
-    [TestMethod]
-    public async Task AnEmptyShowcaseSaysSo()
+    private static async Task AnEmptyShowcaseSaysSoAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         var body = await ReadAsync(fixture, "/en/showcase");
 
         StringAssert.Contains(body, "<main>Nothing on show yet</main>");
         Assert.AreEqual(0, Facts(body).GetProperty("showcase").GetProperty("total").GetInt32());
     }
 
-    [TestMethod]
-    public async Task TheShowcaseArrivesWithWhatIsOnIt()
+    private static async Task TheShowcaseArrivesWithWhatIsOnItAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         await ShowAsync(fixture, "quiz", "Pub quiz", "Scores for the Tuesday quiz.");
         await ShowAsync(fixture, "poll", "Lunch poll", "Where we eat on Friday.");
 
@@ -210,11 +228,8 @@ public sealed class SitePrerenderTests
         Assert.AreEqual(2, entries.GetArrayLength(), "the browser takes over what it was sent rather than asking again");
     }
 
-    [TestMethod]
-    public async Task OneLambdaIsNotLambdas()
+    private static async Task OneLambdaIsNotLambdasAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         await ShowAsync(fixture, "quiz", "Pub quiz", "Scores.");
 
         var body = await ReadAsync(fixture, "/en/showcase");
@@ -223,11 +238,8 @@ public sealed class SitePrerenderTests
         StringAssert.Contains(body, "<h3>Pub quiz</h3>");
     }
 
-    [TestMethod]
-    public async Task TheShowcaseIsFilledInInItsLanguage()
+    private static async Task TheShowcaseIsFilledInInItsLanguageAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         await ShowAsync(fixture, "quiz", "Pub quiz", "Scores.");
         await ShowAsync(fixture, "poll", "Lunch poll", "Where we eat on Friday.");
 
@@ -242,11 +254,8 @@ public sealed class SitePrerenderTests
     /// What an owner writes is theirs, and shown as text: it cannot add markup,
     /// end the script carrying the facts, or pass for one of the placeholders.
     /// </summary>
-    [TestMethod]
-    public async Task AnEntryIsShownAsItWasWritten()
+    private static async Task AnEntryIsShownAsItWasWrittenAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         await ShowAsync(fixture, "quiz", "</script><script>alert(1)</script>", "Visit __LAMBDA_ORIGIN__ & win");
 
         var body = await ReadAsync(fixture, "/en/showcase");
@@ -260,11 +269,8 @@ public sealed class SitePrerenderTests
         Assert.AreEqual("</script><script>alert(1)</script>", entry.GetProperty("title").GetString());
     }
 
-    [TestMethod]
-    public async Task APageThatIsNotPublicIsLeftEmpty()
+    private static async Task APageThatIsNotPublicIsLeftEmptyAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await fixture.GetAsync("/editor/create", accept: "text/html");
 
         Assert.AreEqual(Index, await response.Content.ReadAsStringAsync());
@@ -282,11 +288,8 @@ public sealed class SitePrerenderTests
         Assert.DoesNotContain("site-facts", body);
     }
 
-    [TestMethod]
-    public async Task TheRenderedPagesAreSentAPageAtATimeAndNeverWhole()
+    private static async Task TheRenderedPagesAreSentAPageAtATimeAndNeverWholeAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         foreach (var file in (string[])["/prerender.json", "/pages.json"])
         {
             using var response = await fixture.GetAsync(file);

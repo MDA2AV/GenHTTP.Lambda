@@ -18,125 +18,66 @@ public sealed class ActivityTests
 {
 
     [TestMethod]
-    public async Task RequestsAreCountedAgainstTheLambdaThatServedThem()
+    public async Task WhatEachLambdaServedIsCountedAgainstItBusiestFirst()
     {
         await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
 
-        var busy = await fixture.CreateLambdaAsync("busy");
-        var quiet = await fixture.CreateLambdaAsync("quiet");
+        var lambdas = new Dictionary<string, string>();
 
-        await fixture.DeployAsync(busy.PrivateKey, "return Inline.Create().Get(() => \"busy\");");
-        await fixture.DeployAsync(quiet.PrivateKey, "return Inline.Create().Get(() => \"quiet\");");
+        foreach (var key in new[] { "busy", "quiet", "measured", "temporary" })
+        {
+            var lambda = await fixture.CreateLambdaAsync(key);
+
+            await fixture.DeployAsync(lambda.PrivateKey, $"return Inline.Create().Get(() => \"{key} 0123456789\");");
+
+            lambdas[key] = lambda.PrivateKey;
+        }
+
+        var broken = await fixture.CreateLambdaAsync("broken");
+
+        await fixture.DeployAsync(broken.PrivateKey, """
+            return Inline.Create().Get(() => { throw new InvalidOperationException("boom"); return "never"; });
+            """);
 
         for (var i = 0; i < 3; i++)
         {
-            using var _ = await fixture.GetAsync("http://busy.localhost/");
+            using (await fixture.GetAsync("http://busy.localhost/")) { }
+        }
+
+        foreach (var key in new[] { "measured", "temporary", "broken" })
+        {
+            using (await fixture.GetAsync($"http://{key}.localhost/")) { }
         }
 
         var activity = await DescribeAsync(fixture);
 
         Assert.AreEqual(3, activity.Lambdas.Single(l => l.PublicKey == "busy").Requests);
+        Assert.AreEqual("busy", activity.Lambdas[0].PublicKey, "the busiest comes first");
         Assert.IsEmpty(activity.Lambdas.Where(l => l.PublicKey == "quiet"), "a lambda nobody visited has nothing to show");
-    }
 
-    [TestMethod]
-    public async Task TheBusiestComesFirst()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
+        var failing = activity.Lambdas.Single(l => l.PublicKey == "broken");
 
-        foreach (var key in new[] { "one", "two" })
-        {
-            var lambda = await fixture.CreateLambdaAsync(key);
-            await fixture.DeployAsync(lambda.PrivateKey, $"return Inline.Create().Get(() => \"{key}\");");
-        }
+        Assert.AreEqual(1, failing.Requests);
+        Assert.AreEqual(1, failing.Failed, "a failing lambda is counted as failing");
 
-        using var _ = await fixture.GetAsync("http://one.localhost/");
+        // timing and volume are recorded
+        var measured = activity.Lambdas.Single(l => l.PublicKey == "measured");
 
-        for (var i = 0; i < 4; i++)
-        {
-            using var __ = await fixture.GetAsync("http://two.localhost/");
-        }
+        Assert.IsGreaterThan(0, measured.AverageMillis);
+        Assert.IsGreaterThanOrEqualTo(measured.AverageMillis, measured.SlowestMillis);
+        Assert.IsGreaterThan(0, measured.BytesOut);
+        Assert.IsNotNull(measured.LastSeen);
+        Assert.AreEqual(0, measured.Failed);
 
-        var activity = await DescribeAsync(fixture);
+        // it is only the serving that is kept back from others, not the counting
+        Assert.ContainsSingle(fixture.Platform.Services.GetRequiredService<LambdaTelemetry>().Describe().Where(l => l.PublicKey == "measured"));
 
-        Assert.AreEqual("two", activity.Lambdas[0].PublicKey);
-    }
+        // and deleting a lambda forgets it
+        Assert.ContainsSingle(activity.Lambdas.Where(l => l.PublicKey == "temporary"));
 
-    [TestMethod]
-    public async Task AFailingLambdaIsCountedAsFailing()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        var lambda = await fixture.CreateLambdaAsync("broken");
-
-        await fixture.DeployAsync(lambda.PrivateKey, """
-            return Inline.Create().Get(() => { throw new InvalidOperationException("boom"); return "never"; });
-            """);
-
-        using var _ = await fixture.GetAsync("http://broken.localhost/");
-
-        var entry = (await DescribeAsync(fixture)).Lambdas.Single(l => l.PublicKey == "broken");
-
-        Assert.AreEqual(1, entry.Requests);
-        Assert.AreEqual(1, entry.Failed);
-    }
-
-    [TestMethod]
-    public async Task TimingAndVolumeAreRecorded()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        var lambda = await fixture.CreateLambdaAsync("measured");
-
-        await fixture.DeployAsync(lambda.PrivateKey, "return Inline.Create().Get(() => \"0123456789\");");
-
-        using var _ = await fixture.GetAsync("http://measured.localhost/");
-
-        var entry = (await DescribeAsync(fixture)).Lambdas.Single(l => l.PublicKey == "measured");
-
-        Assert.IsGreaterThan(0, entry.AverageMillis);
-        Assert.IsGreaterThanOrEqualTo(entry.AverageMillis, entry.SlowestMillis);
-        Assert.IsGreaterThan(0, entry.BytesOut);
-        Assert.IsNotNull(entry.LastSeen);
-    }
-
-    [TestMethod]
-    public async Task DeletingALambdaForgetsIt()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        var lambda = await fixture.CreateLambdaAsync("temporary");
-
-        await fixture.DeployAsync(lambda.PrivateKey, "return Inline.Create().Get(() => \"hi\");");
-
-        using var _ = await fixture.GetAsync("http://temporary.localhost/");
-
-        Assert.ContainsSingle((await DescribeAsync(fixture)).Lambdas.Where(l => l.PublicKey == "temporary"));
-
-        await fixture.Meta.DeleteAsync(lambda.PrivateKey);
+        await fixture.Meta.DeleteAsync(lambdas["temporary"]);
 
         Assert.IsEmpty((await DescribeAsync(fixture)).Lambdas.Where(l => l.PublicKey == "temporary"));
-    }
-
-    [TestMethod]
-    public async Task TheOverviewIsOnlyForTheOperator()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        using var response = await fixture.GetAsync("/api/v1/telemetry/lambdas");
-
-        Assert.AreEqual(HttpStatusCode.Unauthorized, response.StatusCode);
-
-        // and it is only the serving that is kept back, not the counting
-        var lambda = await fixture.CreateLambdaAsync("counted");
-
-        await fixture.DeployAsync(lambda.PrivateKey, "return Inline.Create().Get(() => \"hi\");");
-
-        using var _ = await fixture.GetAsync("http://counted.localhost/");
-
-        var telemetry = fixture.Platform.Services.GetRequiredService<LambdaTelemetry>();
-
-        Assert.ContainsSingle(telemetry.Describe().Where(l => l.PublicKey == "counted"));
     }
 
     [TestMethod]

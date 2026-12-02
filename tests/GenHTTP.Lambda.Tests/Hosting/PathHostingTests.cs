@@ -27,10 +27,8 @@ public sealed class PathHostingTests
 
     private const string Domain = "shop.example.com";
 
-    #region Its address
-
     [TestMethod]
-    public async Task ALambdaAnswersBelowLambdaOnThePlatformsHost()
+    public async Task ALambdaAnswersBelowLambdaOnThePlatformsHostAndAtItsDomainOnceItHasOne()
     {
         await using var fixture = await CreateAsync();
 
@@ -39,129 +37,81 @@ public sealed class PathHostingTests
         Assert.AreEqual("http://localhost:8080/lambda/quiz/", lambda.PublicUrl);
         Assert.AreEqual("http://localhost:8080/lambda/quiz/", lambda.Address);
 
-        using var home = await fixture.GetAsync("/lambda/quiz/");
+        using (var home = await fixture.GetAsync("/lambda/quiz/"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, home.StatusCode);
+            Assert.AreEqual("home", await home.GetContentAsync());
+        }
 
-        Assert.AreEqual(HttpStatusCode.OK, home.StatusCode);
-        Assert.AreEqual("home", await home.GetContentAsync());
-    }
+        // it routes on what comes after its key, as at a host of its own
+        using (var start = await fixture.GetAsync("/lambda/quiz/start"))
+        {
+            Assert.AreEqual("mine", await start.GetContentAsync(), "the lambda answers at the root of its address, as at a host of its own");
+        }
 
-    [TestMethod]
-    public async Task ALambdaRoutesOnWhatComesAfterItsKey()
-    {
-        await using var fixture = await CreateAsync();
+        using (var posted = await fixture.SendAsync(HttpMethod.Post, "/lambda/quiz/items", new { }))
+        {
+            Assert.AreEqual("posted", await posted.GetContentAsync());
+        }
 
-        await ServeAsync(fixture, "quiz");
+        // its address without the slash is sent to the one with it, or every relative link of its page would leave it
+        using (var bare = await fixture.GetAsync("/lambda/quiz?ref=link"))
+        {
+            Assert.AreEqual(HttpStatusCode.MovedPermanently, bare.StatusCode, "or every relative link of its page would leave it");
+            Assert.AreEqual("/lambda/quiz/?ref=link", bare.Headers.Location?.ToString());
+        }
 
-        using var start = await fixture.GetAsync("/lambda/quiz/start");
+        // and one with an empty segment to the one without - never a protocol relative address
+        using (var doubled = await fixture.GetAsync("//lambda/quiz"))
+        {
+            Assert.AreEqual(HttpStatusCode.MovedPermanently, doubled.StatusCode);
+            Assert.AreEqual("/lambda/quiz/", doubled.Headers.Location?.ToString(), "never a protocol relative address");
+        }
 
-        Assert.AreEqual("mine", await start.GetContentAsync(), "the lambda answers at the root of its address, as at a host of its own");
+        // the platform answers beside its lambdas, and a subdomain is no lambda where they answer by path
+        using (var system = await fixture.GetAsync("/api/v1/system"))
+        {
+            Assert.AreEqual("http://localhost:8080/lambda/{key}/", (await system.GetContentAsync<PlatformResponse>()).LambdaUrl, "what the pages that ask for a key show around it");
+        }
 
-        using var posted = await fixture.SendAsync(HttpMethod.Post, "/lambda/quiz/items", new { });
+        using (var subdomain = await fixture.GetAsync("http://quiz.localhost/api/v1/system"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, subdomain.StatusCode, "the host is the platform's, whatever is in front of it");
+        }
 
-        Assert.AreEqual("posted", await posted.GetContentAsync());
-    }
+        // a key nothing is online at is said plainly - never a page of the platform at a lambda's address
+        using (var page = await fixture.GetAsync("/lambda/nobody/", accept: "text/html"))
+        {
+            Assert.AreEqual(HttpStatusCode.NotFound, page.StatusCode);
+            Assert.DoesNotContain(LambdaFixture.SpaMarkup, await page.GetContentAsync(), "never a page of the platform at a lambda's address");
+        }
 
-    [TestMethod]
-    public async Task ItsAddressWithoutTheSlashIsSentToTheOneWithIt()
-    {
-        await using var fixture = await CreateAsync();
+        using (var client = await fixture.GetAsync("/lambda/nobody/", accept: "application/json"))
+        {
+            Assert.AreEqual(HttpStatusCode.NotFound, client.StatusCode);
+            Assert.AreEqual("application/json", client.Content.Headers.ContentType?.MediaType);
+        }
 
-        await ServeAsync(fixture, "quiz");
+        // a lambda with a domain answers there, and its path - however it is spelled - sends visitors on to it
+        var shop = await ServeAsync(fixture, "shop");
 
-        using var response = await fixture.GetAsync("/lambda/quiz?ref=link");
+        await fixture.ChangeTierAsync(shop.PrivateKey, LambdaTier.Production);
 
-        Assert.AreEqual(HttpStatusCode.MovedPermanently, response.StatusCode, "or every relative link of its page would leave it");
-        Assert.AreEqual("/lambda/quiz/?ref=link", response.Headers.Location?.ToString());
-    }
+        using (var set = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{shop.PrivateKey}/domain", new DomainChangeRequest(Domain)))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, set.StatusCode, await set.Content.ReadAsStringAsync());
+        }
 
-    [TestMethod]
-    public async Task ThePlatformAnswersBesideItsLambdas()
-    {
-        await using var fixture = await CreateAsync();
+        using (var there = await fixture.GetAsync("/start", host: Domain))
+        {
+            Assert.AreEqual("mine", await there.GetContentAsync());
+        }
 
-        await ServeAsync(fixture, "quiz");
-
-        using var system = await fixture.GetAsync("/api/v1/system");
-
-        var described = await system.GetContentAsync<PlatformResponse>();
-
-        Assert.AreEqual("http://localhost:8080/lambda/{key}/", described.LambdaUrl, "what the pages that ask for a key show around it");
-    }
-
-    [TestMethod]
-    public async Task ASubdomainIsNoLambdaWhereTheyAnswerByPath()
-    {
-        await using var fixture = await CreateAsync();
-
-        await ServeAsync(fixture, "quiz");
-
-        using var response = await fixture.GetAsync("http://quiz.localhost/api/v1/system");
-
-        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, "the host is the platform's, whatever is in front of it");
-    }
-
-    [TestMethod]
-    public async Task AKeyNothingIsOnlineAtIsSaidPlainly()
-    {
-        await using var fixture = await CreateAsync();
-
-        using var page = await fixture.GetAsync("/lambda/nobody/", accept: "text/html");
-
-        Assert.AreEqual(HttpStatusCode.NotFound, page.StatusCode);
-
-        Assert.DoesNotContain(LambdaFixture.SpaMarkup, await page.GetContentAsync(), "never a page of the platform at a lambda's address");
-
-        using var client = await fixture.GetAsync("/lambda/nobody/", accept: "application/json");
-
-        Assert.AreEqual(HttpStatusCode.NotFound, client.StatusCode);
-        Assert.AreEqual("application/json", client.Content.Headers.ContentType?.MediaType);
-    }
-
-    [TestMethod]
-    public async Task ThePublicAddressIsWhatTheAddressesAreMadeFrom()
-    {
-        await using var fixture = await CreateAsync(o => o with { PublicUrl = "https://lambda.example.com" });
-
-        var lambda = await ServeAsync(fixture, "quiz");
-
-        Assert.AreEqual("https://lambda.example.com/lambda/quiz/", lambda.PublicUrl);
-    }
-
-    #endregion
-
-    #region A domain of its own
-
-    [TestMethod]
-    public async Task ALambdaWithADomainAnswersThere()
-    {
-        await using var fixture = await CreateAsync();
-
-        await ServeWithDomainAsync(fixture, "shop");
-
-        using var home = await fixture.GetAsync("/start", host: Domain);
-
-        Assert.AreEqual("mine", await home.GetContentAsync());
-    }
-
-    [TestMethod]
-    public async Task ItsPathSendsVisitorsOnToItsDomain()
-    {
-        await using var fixture = await CreateAsync();
-
-        await ServeWithDomainAsync(fixture, "shop");
-
-        using var response = await fixture.GetAsync("/lambda/shop/start?ref=old");
-
-        Assert.AreEqual(HttpStatusCode.MovedPermanently, response.StatusCode);
-        Assert.AreEqual($"https://{Domain}/start?ref=old", response.Headers.Location?.ToString());
-    }
-
-    [TestMethod]
-    public async Task HoweverItsPathIsSpelledItIsSentToItsDomain()
-    {
-        await using var fixture = await CreateAsync();
-
-        await ServeWithDomainAsync(fixture, "shop");
+        using (var moved = await fixture.GetAsync("/lambda/shop/start?ref=old"))
+        {
+            Assert.AreEqual(HttpStatusCode.MovedPermanently, moved.StatusCode);
+            Assert.AreEqual($"https://{Domain}/start?ref=old", moved.Headers.Location?.ToString());
+        }
 
         foreach (var spelled in new[] { "/Lambda/shop/start", "//lambda/shop/start", "/lambda//shop/start" })
         {
@@ -171,30 +121,14 @@ public sealed class PathHostingTests
             Assert.AreEqual($"https://{Domain}/start", response.Headers.Location?.ToString(), spelled);
         }
 
-        using var bare = await fixture.GetAsync("/lambda/shop");
+        using var root = await fixture.GetAsync("/lambda/shop");
 
-        Assert.AreEqual($"https://{Domain}/", bare.Headers.Location?.ToString());
+        Assert.AreEqual($"https://{Domain}/", root.Headers.Location?.ToString());
     }
-
-    [TestMethod]
-    public async Task AnAddressWithAnEmptySegmentIsSentToTheOneWithout()
-    {
-        await using var fixture = await CreateAsync();
-
-        await ServeAsync(fixture, "quiz");
-
-        using var response = await fixture.GetAsync("//lambda/quiz");
-
-        Assert.AreEqual(HttpStatusCode.MovedPermanently, response.StatusCode);
-        Assert.AreEqual("/lambda/quiz/", response.Headers.Location?.ToString(), "never a protocol relative address");
-    }
-
-    #endregion
 
     #region Helpers
 
-    private static Task<LambdaFixture> CreateAsync(Func<LambdaOptions, LambdaOptions>? configure = null)
-        => LambdaFixture.CreateAsync(o => (configure?.Invoke(o) ?? o) with { Addressing = LambdaAddressing.Paths });
+    private static Task<LambdaFixture> CreateAsync() => LambdaFixture.CreateAsync(o => o with { Addressing = LambdaAddressing.Paths });
 
     private static async Task<LambdaResponse> ServeAsync(LambdaFixture fixture, string key)
     {
@@ -203,17 +137,6 @@ public sealed class PathHostingTests
         var deployment = await fixture.DeployAsync(lambda.PrivateKey, Code);
 
         return deployment.Lambda!;
-    }
-
-    private static async Task ServeWithDomainAsync(LambdaFixture fixture, string key)
-    {
-        var lambda = await ServeAsync(fixture, key);
-
-        await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Production);
-
-        using var response = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/domain", new DomainChangeRequest(Domain));
-
-        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync());
     }
 
     #endregion

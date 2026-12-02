@@ -50,10 +50,29 @@ public sealed class CodeTests
     #region Kept with the version
 
     [TestMethod]
-    public async Task TheCodeIsKeptWithTheVersionAndItsCSharpIsCompiledInAnyFolder()
+    public async Task TheCodeIsKeptAsWrittenAtEveryDoorAndItsCSharpCompiledInAnyFolder()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await TheCodeIsKeptWithTheVersionAndItsCSharpIsCompiledInAnyFolderAsync(fixture);
+        await AFeatureCarriesItsFoldersIntoTheVersionItBecomesAsync(fixture);
+        await TheCodeTakesTheNamesAToolsFilesHaveAsync(fixture);
+        await AZipKeepsTheDotFilesOfTheCodeAndLeavesOutWhatItIgnoresAsync(fixture);
+        await AZipCanBeLaidOutAsACloneBothWaysAsync(fixture);
+        await AZipLaidOutAsACloneRefusesWhatALambdaCannotHoldAsync(fixture);
+        await AFeatureComesAndGoesLaidOutAsACloneAsync(fixture);
+        await AZipPutBackKeepsWhatTheLambdaHasWhateverAGitignoreSaysAsync(fixture);
+        await AnAgentIsHandedTheProgramFirstAndTheRestByNameWhereItRunsLongAsync(fixture);
+        await SavingEveryFileWithoutAFolderSaysSoAsync(fixture);
+        await MigrationsAtTheTopOfTheCodeAreToldToMoveAsync(fixture);
+        await TheExportCarriesTheCodeAndCompilesItsCSharpInAnyFolderAsync(fixture);
+        await AClonePushesTheFoldersOfTheCodeAsync(fixture);
+        await APushedFileOfTheProjectsOwnIsRefusedAsync(fixture);
+        await APublishedSourceSaysWhatEachFileIsAsync(fixture);
+    }
+
+    private static async Task TheCodeIsKeptWithTheVersionAndItsCSharpIsCompiledInAnyFolderAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync("built");
 
         await fixture.SaveAsync(lambda, "Builds the front end", [new LambdaFile(LambdaSource.EntryName, Greeting), .. Built.Skip(1)]);
@@ -106,11 +125,8 @@ public sealed class CodeTests
         Assert.IsTrue(refused.Diagnostics.Any(d => d.File == "tools/Tool.cs"), "the compiler names the file, folder and all");
     }
 
-    [TestMethod]
-    public async Task AFeatureCarriesItsFoldersIntoTheVersionItBecomes()
+    private static async Task AFeatureCarriesItsFoldersIntoTheVersionItBecomesAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("drafted");
 
         await fixture.SaveAsync(lambda, "Builds the front end", Built);
@@ -136,11 +152,8 @@ public sealed class CodeTests
 
     #region Names and room
 
-    [TestMethod]
-    public async Task TheCodeTakesTheNamesAToolsFilesHave()
+    private static async Task TheCodeTakesTheNamesAToolsFilesHaveAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         // what routers read off file names, the dot files of a project, and a README at the top
@@ -225,11 +238,8 @@ public sealed class CodeTests
 
     #region Zip
 
-    [TestMethod]
-    public async Task AZipKeepsTheDotFilesOfTheCodeAndLeavesOutWhatItIgnores()
+    private static async Task AZipKeepsTheDotFilesOfTheCodeAndLeavesOutWhatItIgnoresAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         // as a folder somebody built in is zipped, the folder included
@@ -316,11 +326,8 @@ public sealed class CodeTests
         }
     }
 
-    [TestMethod]
-    public async Task AZipCanBeLaidOutAsACloneBothWays()
+    private static async Task AZipCanBeLaidOutAsACloneBothWaysAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("laid");
 
         const string store = "public class Shelf { }\n";
@@ -375,11 +382,8 @@ public sealed class CodeTests
                        "and so do the platform's files");
     }
 
-    [TestMethod]
-    public async Task AZipLaidOutAsACloneRefusesWhatALambdaCannotHold()
+    private static async Task AZipLaidOutAsACloneRefusesWhatALambdaCannotHoldAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("strict");
 
         await fixture.SaveAsync(lambda, "Builds the front end", Built);
@@ -399,11 +403,8 @@ public sealed class CodeTests
         Assert.AreEqual(HttpStatusCode.BadRequest, unknown.StatusCode);
     }
 
-    [TestMethod]
-    public async Task AFeatureComesAndGoesLaidOutAsAClone()
+    private static async Task AFeatureComesAndGoesLaidOutAsACloneAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("drafty");
 
         await fixture.SaveAsync(lambda, "Builds the front end", Built);
@@ -427,11 +428,8 @@ public sealed class CodeTests
         Assert.AreEqual("<p>darker</p>", files.Single(f => f.Name == "frontend/index.html").Code);
     }
 
-    [TestMethod]
-    public async Task AZipPutBackKeepsWhatTheLambdaHasWhateverAGitignoreSays()
+    private static async Task AZipPutBackKeepsWhatTheLambdaHasWhateverAGitignoreSaysAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("kept");
 
         // a file saved on purpose where the .gitignore would leave it out, and
@@ -489,11 +487,8 @@ public sealed class CodeTests
 
     #region Agents
 
-    [TestMethod]
-    public async Task AnAgentIsHandedTheProgramFirstAndTheRestByNameWhereItRunsLong()
+    private static async Task AnAgentIsHandedTheProgramFirstAndTheRestByNameWhereItRunsLongAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         // a lock file larger than an answer carries
@@ -523,11 +518,8 @@ public sealed class CodeTests
         StringAssert.Contains(Guide.Section(await Guide.ReadAsync(fixture), "builtWithATool"), "never builds anything");
     }
 
-    [TestMethod]
-    public async Task SavingEveryFileWithoutAFolderSaysSo()
+    private static async Task SavingEveryFileWithoutAFolderSaysSoAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.SaveAsync(lambda, "Builds the front end", Built);
@@ -551,11 +543,8 @@ public sealed class CodeTests
         StringAssert.Contains(written["dropped"]!.GetValue<string>(), "frontend/, models/ - 5 files", "an agent that did not know the folders were there is told what it left out");
     }
 
-    [TestMethod]
-    public async Task MigrationsAtTheTopOfTheCodeAreToldToMove()
+    private static async Task MigrationsAtTheTopOfTheCodeAreToldToMoveAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         // where a lambda kept them before its resources were a folder of their own
@@ -582,11 +571,8 @@ public sealed class CodeTests
 
     #region Taken away
 
-    [TestMethod]
-    public async Task TheExportCarriesTheCodeAndCompilesItsCSharpInAnyFolder()
+    private static async Task TheExportCarriesTheCodeAndCompilesItsCSharpInAnyFolderAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("exported");
 
         // the snippet needs the C# of a folder, and a resource called .cs is no C#
@@ -618,11 +604,8 @@ public sealed class CodeTests
         Assert.IsTrue(File.Exists(Path.Combine(project, "bin", "Release", "net10.0", "resources", "index.html")), "and the resources are copied beside the program");
     }
 
-    [TestMethod]
-    public async Task AClonePushesTheFoldersOfTheCode()
+    private static async Task AClonePushesTheFoldersOfTheCodeAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         using var git = new GitClient();
 
         var lambda = await fixture.CreateLambdaAsync("cloned");
@@ -667,11 +650,8 @@ public sealed class CodeTests
         Assert.AreEqual(0, exit, $"the C# of the code is built, in any folder, and nothing among the resources:\n{output}");
     }
 
-    [TestMethod]
-    public async Task APushedFileOfTheProjectsOwnIsRefused()
+    private static async Task APushedFileOfTheProjectsOwnIsRefusedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         using var git = new GitClient();
 
         var lambda = await fixture.CreateLambdaAsync("strayed");
@@ -688,11 +668,8 @@ public sealed class CodeTests
         Assert.Contains("Platform/Extra.cs", refused.Said, "it says which file");
     }
 
-    [TestMethod]
-    public async Task APublishedSourceSaysWhatEachFileIs()
+    private static async Task APublishedSourceSaysWhatEachFileIsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("shared");
 
         await fixture.SaveAsync(lambda, "Builds the front end", [.. Built, new LambdaFile(LambdaSource.ProductDoc, "# Shop")]);

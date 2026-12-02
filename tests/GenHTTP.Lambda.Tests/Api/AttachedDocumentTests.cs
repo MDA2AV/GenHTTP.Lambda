@@ -29,17 +29,14 @@ namespace GenHTTP.Lambda.Tests.Api;
 public sealed class AttachedDocumentTests
 {
 
-    #region PDF
-
     [TestMethod]
-    public async Task APdfIsReadAsItsTextAndAScannedPageAsItsPicture()
+    public async Task WhatWasAttachedIsReadAsAPersonReadsIt()
     {
         var (fixture, agent) = await StartAsync();
         await using var _ = fixture;
 
-        var pdf = Pdf();
-
-        var menu = await AttachAsync(fixture, "menu.pdf", "application/pdf", pdf);
+        // a PDF is read as its text, and a scanned page as its picture
+        var menu = await AttachAsync(fixture, "menu.pdf", "application/pdf", Pdf());
 
         var (read, pictures) = await ReadAsync(fixture, agent, menu.Id);
 
@@ -55,31 +52,13 @@ public sealed class AttachedDocumentTests
         Assert.AreEqual(1, pictures.Count, "the scan, as a picture the model sees");
         Assert.AreEqual("image/png", pictures[0]!["mimeType"]!.GetValue<string>());
         Assert.AreEqual(2, read["pictures"]![0]!["page"]!.GetValue<int>());
-    }
 
-    [TestMethod]
-    public async Task AFileThatIsNoPdfIsSaidToBeUnreadableRatherThanFailing()
-    {
-        var (fixture, agent) = await StartAsync();
-        await using var _ = fixture;
-
+        // a file that is no PDF is said to be unreadable rather than failing
         var broken = await AttachAsync(fixture, "broken.pdf", "application/pdf", Encoding.ASCII.GetBytes("%PDF-1.7 nothing that follows makes sense"));
 
-        var (read, _) = await ReadAsync(fixture, agent, broken.Id);
+        Assert.Contains("could not be read", (await ReadAsync(fixture, agent, broken.Id)).Answer["note"]!.GetValue<string>());
 
-        Assert.Contains("could not be read", read["note"]!.GetValue<string>());
-    }
-
-    #endregion
-
-    #region Office
-
-    [TestMethod]
-    public async Task AWordDocumentIsReadAsParagraphsAndItsTablesAsRows()
-    {
-        var (fixture, agent) = await StartAsync();
-        await using var _ = fixture;
-
+        // a Word document as paragraphs, its tables as rows
         var document = Package(
             ("_rels/.rels", Relationships(("rId1", "officeDocument", "word/document.xml"))),
             ("word/document.xml", Word(
@@ -93,18 +72,10 @@ public sealed class AttachedDocumentTests
 
         Assert.AreEqual("application/vnd.openxmlformats-officedocument.wordprocessingml.document", hours.Type, "the extension says what it is");
 
-        var (read, _) = await ReadAsync(fixture, agent, hours.Id);
-
-        Assert.AreEqual("Opening hours\nMonday\tclosed\nTuesday\t9 - 18\nCall us", read["text"]!.GetValue<string>(),
+        Assert.AreEqual("Opening hours\nMonday\tclosed\nTuesday\t9 - 18\nCall us", (await ReadAsync(fixture, agent, hours.Id)).Answer["text"]!.GetValue<string>(),
                         "paragraphs as lines, cells with a tab between them, deleted text left out");
-    }
 
-    [TestMethod]
-    public async Task AnExcelWorkbookIsReadSheetBySheetWithItsCellsInTheirColumns()
-    {
-        var (fixture, agent) = await StartAsync();
-        await using var _ = fixture;
-
+        // an Excel workbook sheet by sheet, with its cells in their columns
         var workbook = Package(
             ("_rels/.rels", Relationships(("rId1", "officeDocument", "xl/workbook.xml"))),
             ("xl/workbook.xml", Spreadsheet("workbook", "<sheets><sheet name=\"Prices\" sheetId=\"1\" r:id=\"rId1\"/></sheets>")),
@@ -116,24 +87,18 @@ public sealed class AttachedDocumentTests
 
         var prices = await AttachAsync(fixture, "prices.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", workbook);
 
-        var (read, _) = await ReadAsync(fixture, agent, prices.Id);
+        var (sheets, _) = await ReadAsync(fixture, agent, prices.Id);
 
-        Assert.AreEqual(1, read["pages"]!.GetValue<int>(), "its sheets");
-        Assert.AreEqual("## Sheet: Prices\nCoffee\t\t3.5\nTea (large)\thot\t4.5", read["text"]!.GetValue<string>(),
+        Assert.AreEqual(1, sheets["pages"]!.GetValue<int>(), "its sheets");
+        Assert.AreEqual("## Sheet: Prices\nCoffee\t\t3.5\nTea (large)\thot\t4.5", sheets["text"]!.GetValue<string>(),
                         "an empty cell keeps the columns, a formula is read as its value");
-    }
 
-    [TestMethod]
-    public async Task ALongDocumentIsReadInParts()
-    {
-        var (fixture, agent) = await StartAsync();
-        await using var _ = fixture;
-
+        // and a long one in parts
         var paragraphs = Enumerable.Range(1, 1500).Select(i => $"<w:p><w:r><w:t>Paragraph {i:D4} of a long document, which goes on for a while.</w:t></w:r></w:p>");
 
-        var document = Package(("_rels/.rels", Relationships(("rId1", "officeDocument", "word/document.xml"))), ("word/document.xml", Word([.. paragraphs])));
+        var long_ = Package(("_rels/.rels", Relationships(("rId1", "officeDocument", "word/document.xml"))), ("word/document.xml", Word([.. paragraphs])));
 
-        var book = await AttachAsync(fixture, "book.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", document);
+        var book = await AttachAsync(fixture, "book.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", long_);
 
         var (first, _) = await ReadAsync(fixture, agent, book.Id);
 
@@ -151,8 +116,6 @@ public sealed class AttachedDocumentTests
 
         Assert.AreEqual(1500, whole.Split('\n').Length, "nothing lost or read twice between the parts");
     }
-
-    #endregion
 
     #region Helpers
 

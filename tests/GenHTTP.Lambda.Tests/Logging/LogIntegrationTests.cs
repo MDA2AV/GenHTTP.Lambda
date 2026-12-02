@@ -165,10 +165,18 @@ public sealed class LogIntegrationTests
     #region Who is told it went elsewhere
 
     [TestMethod]
-    public async Task TheOperatorIsToldThatTheLogIsKeptElsewhere()
+    public async Task WhereTheLogIsKeptElsewhereEveryDoorSaysWhereRatherThanShowingNothing()
     {
         await using var fixture = await LambdaFixture.CreateWithLogAsync(WriteOnlyLog.Create(), LambdaFixture.WithPanel);
 
+        await TheOperatorIsToldThatTheLogIsKeptElsewhereAsync(fixture);
+        await AnOwnerIsToldThatTheLogIsKeptElsewhereAsync(fixture);
+        await AnAgentIsToldToCallTheAddressInsteadAsync(fixture);
+        await TheOperatorsAgentIsToldWhereTheLogIsAsync(fixture);
+    }
+
+    private static async Task TheOperatorIsToldThatTheLogIsKeptElsewhereAsync(LambdaFixture fixture)
+    {
         using var response = await fixture.GetAsOperatorAsync("/api/v1/logs");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
@@ -193,11 +201,8 @@ public sealed class LogIntegrationTests
         Assert.AreEqual("https://logs.example.com", log.Details.Single().Value, "and where, under Integrations");
     }
 
-    [TestMethod]
-    public async Task AnOwnerIsToldThatTheLogIsKeptElsewhere()
+    private static async Task AnOwnerIsToldThatTheLogIsKeptElsewhereAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateWithLogAsync(WriteOnlyLog.Create());
-
         var lambda = await fixture.CreateLambdaAsync("owned");
 
         await fixture.DeployAsync(lambda.PrivateKey, """return Inline.Create().Get(() => "done");""");
@@ -238,11 +243,8 @@ public sealed class LogIntegrationTests
                       string.Join(" | ", page.Lines.Select(l => l.Text)));
     }
 
-    [TestMethod]
-    public async Task AnAgentIsToldToCallTheAddressInstead()
+    private static async Task AnAgentIsToldToCallTheAddressInsteadAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateWithLogAsync(WriteOnlyLog.Create());
-
         var lambda = await fixture.CreateLambdaAsync("agentic");
 
         var saved = await fixture.ToolAsync("write_code", new JsonObject
@@ -267,11 +269,8 @@ public sealed class LogIntegrationTests
         Assert.IsNotNull(read["traffic"], "and still told how it is used");
     }
 
-    [TestMethod]
-    public async Task TheOperatorsAgentIsToldWhereTheLogIs()
+    private static async Task TheOperatorsAgentIsToldWhereTheLogIsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateWithLogAsync(WriteOnlyLog.Create(), LambdaFixture.WithPanel);
-
         var read = await fixture.AnswerAsync("read_logs");
 
         Assert.IsFalse(read["readable"]!.GetValue<bool>());

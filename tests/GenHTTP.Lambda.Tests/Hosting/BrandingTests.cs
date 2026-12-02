@@ -59,13 +59,88 @@ public sealed class BrandingTests
         }
         """;
 
+    /// <summary>
+    /// Every way an operator names their installation and gives it a logo,
+    /// each from an installation that is named after nothing yet - which is
+    /// what going back makes of it in between.
+    /// </summary>
+    [TestMethod]
+    public async Task TheOperatorNamesTheInstallationAndItsPagesAgentsAndAppsSayItsName()
+    {
+        await using var fixture = await CommunityAsync(options =>
+        {
+            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "editor"), "index.html"), Index.Replace("Front", "Editor"));
+            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "admin"), "index.html"), Index.Replace("Front", "Administration"));
+            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "site"), "manifest.json"), """{ "name": "GenHTTP Lambda", "short_name": "GenHTTP λ", "display": "standalone", "icons": [] }""");
+            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "sources"), "index.html"), Index);
+            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "sources"), "pages.json"), """
+                {
+                  "/source": { "prerender": false, "text": { "en": { "title": "Open source", "description": "Read the code." } } },
+                  "/source/:key": { "text": { "en": { "title": "{name} - Source code", "description": "Source code of {name}, a web app built on {platform}." } } }
+                }
+                """);
+        });
+
+        foreach (var scenario in new Func<LambdaFixture, Task>[]
+                 {
+                     TheOperatorNamesTheInstallationAsync,
+                     ItsPagesAreNamedAfterItAsync,
+                     TheEditorAndThePanelAreNamedAfterItTooAsync,
+                     ANameIsOneShortLineAsync,
+                     ANameIsWrittenAsTextWhateverItSaysAsync,
+                     ALogoIsShownBesideTheNameAndAsTheIconOfTheTabAsync,
+                     AnSvgLogoIsDrawnAndNothingInItRunsAsync,
+                     ALogoHasToBeAPictureABrowserDrawsAsync,
+                     ANameWithoutALogoIsDrawnAsItsFirstLetterAsync,
+                     GoingBackShowsGenHTTPLambdaAgainAsync,
+                     TakingTheLogoAwayKeepsTheNameAsync,
+                     AnEmptyNameGivesBackThePlatformsNameAsync,
+                     OnlyTheOperatorBrandsTheInstallationAsync,
+                     TheOperatorsAgentNamesTheInstallationAndDrawsItsLogoAsync,
+                     AnAgentsRefusedLogoChangesNothingAsync,
+                     NoAgentOnThePublicEndpointIsShownTheToolAsync,
+                     ARepositoryNamesItAndARenameRefusesNoPushAsync,
+                     TheManifestNamesItAsync,
+                     ASearchEngineMayFetchItsIconAsync,
+                     ThePagesOfThePublishedSourcesAreNamedAfterItAsync
+                 })
+        {
+            await scenario(fixture);
+
+            using var reset = await SendAsync(fixture, HttpMethod.Delete, "/api/v1/admin/branding");
+
+            Assert.AreEqual(HttpStatusCode.NoContent, reset.StatusCode);
+        }
+    }
+
+    /// <summary>
+    /// A page whose own words name the platform, on a build that rendered no
+    /// branded pages.
+    /// </summary>
+    [TestMethod]
+    public async Task WhatAPageSaysOfItselfStaysAndABuildWithoutBrandedPagesLeavesThemToTheBrowser()
+    {
+        await using var fixture = await CommunityAsync(options =>
+        {
+            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "site"), "pages.json"),
+                              """{ "/": { "text": { "en": { "title": "Notes on GenHTTP Lambda", "description": "What runs here." } } } }""");
+
+            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "site"), "prerender.json"), JsonSerializer.Serialize(new
+            {
+                pages = new Dictionary<string, string> { ["/en"] = "<header>GenHTTP λ</header><main>Hello</main>" },
+                showcase = new Dictionary<string, Dictionary<string, string>>(),
+                entry = new Dictionary<string, string>()
+            }));
+        });
+
+        await WhatAPageSaysOfItselfIsNeverRenamedAsync(fixture);
+        await ABuildWithoutBrandedPagesLeavesThemToTheBrowserAsync(fixture);
+    }
+
     #region Naming it
 
-    [TestMethod]
-    public async Task TheOperatorNamesTheInstallation()
+    private static async Task TheOperatorNamesTheInstallationAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         using var renamed = await SendAsync(fixture, HttpMethod.Put, "/api/v1/admin/branding", Json(new { name = "  Acme Apps " }));
 
         Assert.AreEqual(HttpStatusCode.OK, renamed.StatusCode, await renamed.Content.ReadAsStringAsync());
@@ -84,11 +159,8 @@ public sealed class BrandingTests
         Assert.IsTrue(brand.Changeable);
     }
 
-    [TestMethod]
-    public async Task ItsPagesAreNamedAfterIt()
+    private static async Task ItsPagesAreNamedAfterItAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await RenameAsync(fixture, "Acme Apps");
 
         var markup = await PageAsync(fixture, "/en");
@@ -108,13 +180,8 @@ public sealed class BrandingTests
         Assert.Contains("<script id=\"lambda-brand\" type=\"application/json\">{\"name\":\"Acme Apps\",\"logo\":\"/api/v1/system/logo?v=", markup);
     }
 
-    [TestMethod]
-    public async Task WhatAPageSaysOfItselfIsNeverRenamed()
+    private static async Task WhatAPageSaysOfItselfIsNeverRenamedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync(options =>
-            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "site"), "pages.json"),
-                              """{ "/": { "text": { "en": { "title": "Notes on GenHTTP Lambda", "description": "What runs here." } } } }"""));
-
         await RenameAsync(fixture, "Acme Apps");
 
         var markup = await PageAsync(fixture, "/en");
@@ -123,15 +190,8 @@ public sealed class BrandingTests
         Assert.Contains("<meta property=\"og:title\" content=\"Notes on GenHTTP Lambda - Acme Apps\" />", markup);
     }
 
-    [TestMethod]
-    public async Task TheEditorAndThePanelAreNamedAfterItToo()
+    private static async Task TheEditorAndThePanelAreNamedAfterItTooAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync(options =>
-        {
-            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "editor"), "index.html"), Index.Replace("Front", "Editor"));
-            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "admin"), "index.html"), Index.Replace("Front", "Administration"));
-        });
-
         using (var before = await fixture.GetAsync("/editor/create", accept: "text/html"))
         {
             Assert.AreEqual(Index.Replace("Front", "Editor"), await before.GetContentAsync(), "unnamed, a page is sent as it was built");
@@ -155,11 +215,8 @@ public sealed class BrandingTests
         Assert.Contains("id=\"lambda-brand\"", page);
     }
 
-    [TestMethod]
-    public async Task ANameIsOneShortLine()
+    private static async Task ANameIsOneShortLineAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         foreach (var name in (string[]) [new string('a', 41), "Acme\nApps", "Acme‮spp"])
         {
             using var response = await SendAsync(fixture, HttpMethod.Put, "/api/v1/admin/branding", Json(new { name }));
@@ -170,11 +227,8 @@ public sealed class BrandingTests
         Assert.AreEqual("GenHTTP Lambda", (await BrandAsync(fixture)).Name, "nothing was changed");
     }
 
-    [TestMethod]
-    public async Task ANameIsWrittenAsTextWhateverItSays()
+    private static async Task ANameIsWrittenAsTextWhateverItSaysAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await RenameAsync(fixture, "<script>alert(1)</script> & \"Co\"");
 
         var markup = await PageAsync(fixture, "/en");
@@ -199,11 +253,8 @@ public sealed class BrandingTests
 
     #region Its logo
 
-    [TestMethod]
-    public async Task ALogoIsShownBesideTheNameAndAsTheIconOfTheTab()
+    private static async Task ALogoIsShownBesideTheNameAndAsTheIconOfTheTabAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await RenameAsync(fixture, "Acme Apps");
 
         using var uploaded = await SendAsync(fixture, HttpMethod.Put, "/api/v1/admin/branding/logo", Picture(Png, "application/octet-stream"));
@@ -244,11 +295,8 @@ public sealed class BrandingTests
         Assert.Contains("<meta name=\"twitter:card\" content=\"summary\" />", markup);
     }
 
-    [TestMethod]
-    public async Task AnSvgLogoIsDrawnAndNothingInItRuns()
+    private static async Task AnSvgLogoIsDrawnAndNothingInItRunsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         var drawing = Svg.Replace("</svg>", "<script>alert(1)</script></svg>");
 
         using var uploaded = await SendAsync(fixture, HttpMethod.Put, "/api/v1/admin/branding/logo", Picture(Encoding.UTF8.GetBytes(drawing), "image/svg+xml"));
@@ -270,11 +318,8 @@ public sealed class BrandingTests
         Assert.Contains("<meta name=\"twitter:card\" content=\"summary\" />", markup);
     }
 
-    [TestMethod]
-    public async Task ALogoHasToBeAPictureABrowserDraws()
+    private static async Task ALogoHasToBeAPictureABrowserDrawsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         var refused = new (byte[] Content, string Why)[]
         {
             ([], "empty"),
@@ -299,11 +344,8 @@ public sealed class BrandingTests
         Assert.IsNull((await BrandAsync(fixture)).Logo, "nothing was changed");
     }
 
-    [TestMethod]
-    public async Task ANameWithoutALogoIsDrawnAsItsFirstLetter()
+    private static async Task ANameWithoutALogoIsDrawnAsItsFirstLetterAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await RenameAsync(fixture, "émile's apps");
 
         var brand = await BrandAsync(fixture);
@@ -322,11 +364,8 @@ public sealed class BrandingTests
 
     #region Going back
 
-    [TestMethod]
-    public async Task GoingBackShowsGenHTTPLambdaAgain()
+    private static async Task GoingBackShowsGenHTTPLambdaAgainAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await RenameAsync(fixture, "Acme Apps");
 
         using (var uploaded = await SendAsync(fixture, HttpMethod.Put, "/api/v1/admin/branding/logo", Picture(Png, "image/png")))
@@ -354,11 +393,8 @@ public sealed class BrandingTests
         Assert.Contains("<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\" />", markup);
     }
 
-    [TestMethod]
-    public async Task TakingTheLogoAwayKeepsTheName()
+    private static async Task TakingTheLogoAwayKeepsTheNameAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await RenameAsync(fixture, "Acme Apps");
 
         using (await SendAsync(fixture, HttpMethod.Put, "/api/v1/admin/branding/logo", Picture(Png, "image/png")))
@@ -378,11 +414,8 @@ public sealed class BrandingTests
         Assert.AreEqual("image/svg+xml", logo.Content.Headers.ContentType?.MediaType, "its first letter again");
     }
 
-    [TestMethod]
-    public async Task AnEmptyNameGivesBackThePlatformsName()
+    private static async Task AnEmptyNameGivesBackThePlatformsNameAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         await RenameAsync(fixture, "Acme Apps");
         await RenameAsync(fixture, "   ");
 
@@ -396,11 +429,8 @@ public sealed class BrandingTests
 
     #region Who may
 
-    [TestMethod]
-    public async Task OnlyTheOperatorBrandsTheInstallation()
+    private static async Task OnlyTheOperatorBrandsTheInstallationAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         using var anonymous = await SendAsync(fixture, HttpMethod.Put, "/api/v1/admin/branding", Json(new { name = "Mine" }), token: null);
 
         Assert.AreEqual(HttpStatusCode.Unauthorized, anonymous.StatusCode);
@@ -416,41 +446,41 @@ public sealed class BrandingTests
     }
 
     [TestMethod]
-    public async Task WithoutAPanelThereIsNothingToBrandItWith()
+    public async Task WhereNobodyMayBrandItItIsGenHTTPLambda()
     {
-        await using var fixture = await LambdaFixture.CreateCommunityAsync();
+        // without a panel there is nothing to brand it with - though it could be branded, once the panel is switched on
+        await using (var fixture = await LambdaFixture.CreateCommunityAsync())
+        {
+            using var response = await SendAsync(fixture, HttpMethod.Put, "/api/v1/admin/branding", Json(new { name = "Mine" }));
 
-        using var response = await SendAsync(fixture, HttpMethod.Put, "/api/v1/admin/branding", Json(new { name = "Mine" }));
+            Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
 
-        Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
+            Assert.IsTrue((await BrandAsync(fixture)).Changeable, "it could be branded, once the panel is switched on");
+        }
 
-        Assert.IsTrue((await BrandAsync(fixture)).Changeable, "it could be branded, once the panel is switched on");
+        // and genhttp.dev is GenHTTP Lambda: the cloud's host does not let its operator brand it
+        await using (var cloud = await LambdaFixture.CreateAsync(o => LambdaFixture.WithPanel(o) with { PublicUrl = "https://genhttp.dev" }))
+        {
+            using var response = await SendAsync(cloud, HttpMethod.Put, "/api/v1/admin/branding", Json(new { name = "Something else" }));
+
+            Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode, "the cloud's host does not let its operator brand it");
+
+            var brand = await BrandAsync(cloud);
+
+            Assert.AreEqual("GenHTTP Lambda", brand.Name);
+            Assert.IsNull(brand.Logo);
+            Assert.IsFalse(brand.Changeable);
+
+            Assert.DoesNotContain("customize_installation", await ToolsAsync(cloud));
+        }
     }
 
     [TestMethod]
-    public async Task GenHTTPDevIsGenHTTPLambda()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(o => LambdaFixture.WithPanel(o) with { PublicUrl = "https://genhttp.dev" });
-
-        using var response = await SendAsync(fixture, HttpMethod.Put, "/api/v1/admin/branding", Json(new { name = "Something else" }));
-
-        Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode, "the cloud's host does not let its operator brand it");
-
-        var brand = await BrandAsync(fixture);
-
-        Assert.AreEqual("GenHTTP Lambda", brand.Name);
-        Assert.IsNull(brand.Logo);
-        Assert.IsFalse(brand.Changeable);
-
-        var tools = await ToolsAsync(fixture);
-
-        Assert.DoesNotContain("customize_installation", tools);
-    }
-
-    [TestMethod]
-    public async Task WhatWasSavedSurvivesARestart()
+    public async Task WhatWasSavedSurvivesARestartItsLogoAsAFileAndNothingOfItReachesTheCloud()
     {
         var directory = Path.Combine(Path.GetTempPath(), "genhttp-lambda-tests", Guid.NewGuid().ToString("n"));
+
+        var logoFile = Path.Combine(directory, "branding", "logo");
 
         await using (var first = await CommunityAsync(directory: directory))
         {
@@ -459,36 +489,22 @@ public sealed class BrandingTests
             using var uploaded = await SendAsync(first, HttpMethod.Put, "/api/v1/admin/branding/logo", Picture(Png, "image/png"));
 
             Assert.AreEqual(HttpStatusCode.OK, uploaded.StatusCode);
+
+            CollectionAssert.AreEqual(Png, File.ReadAllBytes(logoFile), "the logo is a file");
+            Assert.AreEqual(0L, LogoKept(first.Options), "no picture is kept in the database");
         }
 
         SqliteConnection.ClearAllPools();
 
-        await using var second = await CommunityAsync(directory: directory);
-
-        var brand = await BrandAsync(second);
-
-        Assert.AreEqual("Acme Apps", brand.Name);
-
-        using var logo = await second.GetAsync(brand.Logo!);
-
-        CollectionAssert.AreEqual(Png, await logo.Content.ReadAsByteArrayAsync());
-    }
-
-    [TestMethod]
-    public async Task TheLogoIsAFileAndOneKeptInTheDatabaseBeforeIsMovedOut()
-    {
-        var directory = Path.Combine(Path.GetTempPath(), "genhttp-lambda-tests", Guid.NewGuid().ToString("n"));
-
-        var logoFile = Path.Combine(directory, "branding", "logo");
-
-        await using (var first = await CommunityAsync(directory: directory))
+        await using (var second = await CommunityAsync(directory: directory))
         {
-            using var uploaded = await SendAsync(first, HttpMethod.Put, "/api/v1/admin/branding/logo", Picture(Png, "image/png"));
+            var brand = await BrandAsync(second);
 
-            Assert.AreEqual(HttpStatusCode.OK, uploaded.StatusCode);
+            Assert.AreEqual("Acme Apps", brand.Name, "what was saved survives a restart");
 
-            CollectionAssert.AreEqual(Png, File.ReadAllBytes(logoFile));
-            Assert.AreEqual(0L, LogoKept(first.Options), "no picture is kept in the database");
+            using var logo = await second.GetAsync(brand.Logo!);
+
+            CollectionAssert.AreEqual(Png, await logo.Content.ReadAsByteArrayAsync());
         }
 
         // as an installation from before kept it: in its row, no file
@@ -508,22 +524,29 @@ public sealed class BrandingTests
 
         SqliteConnection.ClearAllPools();
 
-        await using (var second = await CommunityAsync(directory: directory))
+        await using (var third = await CommunityAsync(directory: directory))
         {
-            Assert.AreEqual(0L, LogoKept(second.Options));
+            Assert.AreEqual(0L, LogoKept(third.Options), "one kept in the database before is moved out");
             CollectionAssert.AreEqual(Png, File.ReadAllBytes(logoFile));
 
-            using (var logo = await second.GetAsync((await BrandAsync(second)).Logo!))
+            using (var logo = await third.GetAsync((await BrandAsync(third)).Logo!))
             {
                 CollectionAssert.AreEqual(Png, await logo.Content.ReadAsByteArrayAsync());
             }
 
-            using var removed = await SendAsync(second, HttpMethod.Delete, "/api/v1/admin/branding/logo");
+            using var removed = await SendAsync(third, HttpMethod.Delete, "/api/v1/admin/branding/logo");
 
             Assert.IsTrue(removed.IsSuccessStatusCode);
         }
 
         Assert.IsFalse(File.Exists(logoFile), "taken away with the logo");
+
+        SqliteConnection.ClearAllPools();
+
+        // and a copy of a branded installation's data brings nothing of it to the cloud
+        await using var cloud = await LambdaFixture.CreateAsync(o => LambdaFixture.WithPanel(o) with { DataDirectory = directory });
+
+        Assert.AreEqual("GenHTTP Lambda", (await BrandAsync(cloud)).Name);
     }
 
     private static long LogoKept(LambdaOptions options)
@@ -539,32 +562,12 @@ public sealed class BrandingTests
         return (long)command.ExecuteScalar()!;
     }
 
-    [TestMethod]
-    public async Task ACopyOfABrandedInstallationsDataBringsNothingOfItToTheCloud()
-    {
-        var directory = Path.Combine(Path.GetTempPath(), "genhttp-lambda-tests", Guid.NewGuid().ToString("n"));
-
-        await using (var community = await CommunityAsync(directory: directory))
-        {
-            await RenameAsync(community, "Acme Apps");
-        }
-
-        SqliteConnection.ClearAllPools();
-
-        await using var cloud = await LambdaFixture.CreateAsync(o => LambdaFixture.WithPanel(o) with { DataDirectory = directory });
-
-        Assert.AreEqual("GenHTTP Lambda", (await BrandAsync(cloud)).Name);
-    }
-
     #endregion
 
     #region Agents
 
-    [TestMethod]
-    public async Task TheOperatorsAgentNamesTheInstallationAndDrawsItsLogo()
+    private static async Task TheOperatorsAgentNamesTheInstallationAndDrawsItsLogoAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         Assert.Contains("customize_installation", await ToolsAsync(fixture), "the operator's agents are shown the tool");
 
         using (var refused = await PostMcpAsync(fixture, Call(new JsonObject { ["name"] = "Mine" }), "not-the-token"))
@@ -599,11 +602,8 @@ public sealed class BrandingTests
         Assert.AreEqual("image/png", base64["result"]!["structuredContent"]!["logo"]!["type"]!.GetValue<string>());
     }
 
-    [TestMethod]
-    public async Task AnAgentsRefusedLogoChangesNothing()
+    private static async Task AnAgentsRefusedLogoChangesNothingAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         var answer = await CallAsync(fixture, new JsonObject
         {
             ["name"] = "Acme Apps",
@@ -616,11 +616,8 @@ public sealed class BrandingTests
         Assert.AreEqual("GenHTTP Lambda", (await BrandAsync(fixture)).Name, "the name it came with was not taken either");
     }
 
-    [TestMethod]
-    public async Task NoAgentOnThePublicEndpointIsShownTheTool()
+    private static async Task NoAgentOnThePublicEndpointIsShownTheToolAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         using var response = await PostMcpAsync(fixture, List(), token: null, path: "/mcp");
 
         var listed = await response.Content.ReadAsStringAsync();
@@ -653,11 +650,8 @@ public sealed class BrandingTests
         Assert.Contains(">Made with GenHTTP Lambda</a>", await BacklinkAsync(fixture), "and the platform where nobody named it");
     }
 
-    [TestMethod]
-    public async Task ARepositoryNamesItAndARenameRefusesNoPush()
+    private static async Task ARepositoryNamesItAndARenameRefusesNoPushAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         using var git = new GitClient();
 
         var lambda = await fixture.CreateLambdaAsync("named", "demo-crud");
@@ -691,12 +685,8 @@ public sealed class BrandingTests
         Assert.Contains("This app is a lambda on Acme Apps", git.Read("named", "Program.cs"));
     }
 
-    [TestMethod]
-    public async Task TheManifestNamesIt()
+    private static async Task TheManifestNamesItAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync(options =>
-            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "site"), "manifest.json"), """{ "name": "GenHTTP Lambda", "short_name": "GenHTTP λ", "display": "standalone", "icons": [] }"""));
-
         using (var built = await fixture.GetAsync("/manifest.json"))
         {
             Assert.Contains("GenHTTP λ", await built.GetContentAsync(), "unnamed, it is served as it was built");
@@ -714,11 +704,8 @@ public sealed class BrandingTests
         Assert.AreEqual((await BrandAsync(fixture)).Logo, manifest["icons"]![0]!["src"]!.GetValue<string>());
     }
 
-    [TestMethod]
-    public async Task ASearchEngineMayFetchItsIcon()
+    private static async Task ASearchEngineMayFetchItsIconAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync();
-
         using (var plain = await fixture.GetAsync("/robots.txt"))
         {
             Assert.DoesNotContain("/api/v1/system/logo", await plain.GetContentAsync());
@@ -735,20 +722,8 @@ public sealed class BrandingTests
         StringAssert.StartsWith(await llms.GetContentAsync(), "# Acme Apps");
     }
 
-    [TestMethod]
-    public async Task ThePagesOfThePublishedSourcesAreNamedAfterIt()
+    private static async Task ThePagesOfThePublishedSourcesAreNamedAfterItAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync(options =>
-        {
-            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "sources"), "index.html"), Index);
-            File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "sources"), "pages.json"), """
-                {
-                  "/source": { "prerender": false, "text": { "en": { "title": "Open source", "description": "Read the code." } } },
-                  "/source/:key": { "text": { "en": { "title": "{name} - Source code", "description": "Source code of {name}, a web app built on {platform}." } } }
-                }
-                """);
-        });
-
         await RenameAsync(fixture, "Acme & Co");
 
         var markup = await PageAsync(fixture, "/en/source");
@@ -822,16 +797,8 @@ public sealed class BrandingTests
         Assert.DoesNotContain("GenHTTP λ", markup);
     }
 
-    [TestMethod]
-    public async Task ABuildWithoutBrandedPagesLeavesThemToTheBrowser()
+    private static async Task ABuildWithoutBrandedPagesLeavesThemToTheBrowserAsync(LambdaFixture fixture)
     {
-        await using var fixture = await CommunityAsync(options => File.WriteAllText(Path.Combine(LambdaFixture.BundleOf(options, "site"), "prerender.json"), JsonSerializer.Serialize(new
-        {
-            pages = new Dictionary<string, string> { ["/en"] = "<header>GenHTTP λ</header><main>Hello</main>" },
-            showcase = new Dictionary<string, Dictionary<string, string>>(),
-            entry = new Dictionary<string, string>()
-        })));
-
         await RenameAsync(fixture, "Acme Apps");
 
         var markup = await PageAsync(fixture, "/en");

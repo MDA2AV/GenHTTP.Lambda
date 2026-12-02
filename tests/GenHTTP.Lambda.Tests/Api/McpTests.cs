@@ -19,8 +19,10 @@ namespace GenHTTP.Lambda.Tests.Api;
 public sealed class McpTests
 {
 
+    #region Connecting and the guide
+
     [TestMethod]
-    public async Task ItIntroducesItself()
+    public async Task AnAgentIsToldWhatItNeedsOnConnectingAndByEveryTool()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
@@ -33,20 +35,36 @@ public sealed class McpTests
 
         var result = answer["result"]!;
 
-        Assert.AreEqual("2025-06-18", result["protocolVersion"]!.GetValue<string>(),
-                        "a version it speaks is answered with the same version");
-
+        Assert.AreEqual("2025-06-18", result["protocolVersion"]!.GetValue<string>(), "a version it speaks is answered with the same version");
         Assert.IsNotNull(result["capabilities"]!["tools"], "it has tools, so it has to say so");
         Assert.IsNotNull(result["serverInfo"]!["name"]);
-        Assert.Contains("create_lambda", result["instructions"]!.GetValue<string>(),
-                        "the instructions have to say how to get from nothing to something online");
-    }
 
-    [TestMethod]
-    public async Task EveryToolSaysWhatItTakes()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        // said on connecting, before anything is built or the guide is read
+        var instructions = result["instructions"]!.GetValue<string>();
 
+        foreach (var (said, why) in new[]
+                 {
+                     ("create_lambda", "how to get from nothing to something online"),
+                     ("relative paths", "links are relative"),
+                     ("create_feature", "a lambda that exists is changed in a feature"),
+                     ("merge_feature", "and merged"),
+                     ("never in resources", "records and uploads go elsewhere"),
+                     ("meant to be found", "a public page is made findable"),
+                     ("beingFound", "and where the guide says how"),
+                     ("Never poll", "changes are pushed"),
+                     ("liveUpdates", "and where the guide says how"),
+                     ("await Database.GetConnectionAsync()", "records go in the database"),
+                     ("Evolve", "its schema by migrations"),
+                     ("Entity Framework Core", "records are read and written through it"),
+                     ("ToListAsync, SaveChangesAsync", "and awaited")
+                 })
+        {
+            Assert.Contains(said, instructions, why);
+        }
+
+        Assert.AreEqual(-32601, (await CallAsync(fixture, "does/not/exist", new JsonObject()))["error"]!["code"]!.GetValue<int>(), "an unknown method is a protocol error");
+
+        // every tool says what it takes and what it does to the platform
         var tools = (JsonArray)(await CallAsync(fixture, "tools/list", new JsonObject()))["result"]!["tools"]!;
 
         var named = tools.Select(t => t!["name"]!.GetValue<string>()).ToList();
@@ -62,19 +80,7 @@ public sealed class McpTests
         {
             Assert.IsNotEmpty(tool!["description"]!.GetValue<string>(), "a tool nobody can read is a tool nobody calls");
             Assert.AreEqual("object", tool["inputSchema"]!["type"]!.GetValue<string>());
-        }
-    }
-
-    [TestMethod]
-    public async Task EveryToolSaysWhatItDoesToThePlatform()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var tools = (JsonArray)(await CallAsync(fixture, "tools/list", new JsonObject()))["result"]!["tools"]!;
-
-        foreach (var tool in tools)
-        {
-            Assert.IsNotEmpty(tool!["title"]!.GetValue<string>());
+            Assert.IsNotEmpty(tool["title"]!.GetValue<string>());
             Assert.IsNotNull(tool["annotations"]?["readOnlyHint"], "without hints a client has to assume the worst of every tool");
         }
 
@@ -86,533 +92,41 @@ public sealed class McpTests
         CollectionAssert.AreEqual(new[] { "check_code", "list_demos", "list_files", "list_secrets", "platform_guide", "read_attachment", "read_database", "read_lambda", "read_logs" },
                                   reading, "these look and change nothing, so a client may call them without asking");
 
-        var delete = tools.Single(t => t!["name"]!.GetValue<string>() == "delete_file")!;
+        JsonNode Tool(string name) => tools.Single(t => t!["name"]!.GetValue<string>() == name)!;
 
-        Assert.IsTrue(delete["annotations"]!["destructiveHint"]!.GetValue<bool>());
-    }
+        string Describe(string name) => Tool(name)["description"]!.GetValue<string>();
 
-    [TestMethod]
-    public async Task ALargeLambdaIsReadByNameUntilAFileIsAskedFor()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        Assert.IsTrue(Tool("delete_file")["annotations"]!["destructiveHint"]!.GetValue<bool>());
 
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true }));
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        // more than one answer carries: every file in full used to overflow
-        // what a client accepts, and then the agent saw nothing at all
-        var large = "public static class Lore\n{\n    public const string Text = \"" + new string('a', 40_000) + "\";\n}\n";
-
-        await CallToolAsync(fixture, "write_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["files"] = new JsonArray(
-                new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Content.From(Resource.FromString(Lore.Text));" },
-                new JsonObject { ["name"] = "Lore.cs", ["code"] = large })
-        });
-
-        var listed = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey }));
-
-        Assert.IsTrue(listed["filesOmitted"]!.GetValue<bool>());
-        Assert.IsNotNull(listed["note"]);
-
-        var lore = ((JsonArray)listed["files"]!).Single(f => f!["name"]!.GetValue<string>() == "Lore.cs")!;
-
-        Assert.IsNull(lore["code"], "over the budget, the answer lists files rather than carrying them");
-        Assert.AreEqual(large.Length, lore["length"]!.GetValue<int>());
-
-        var one = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey, ["file"] = "Lore.cs" }));
-
-        var only = ((JsonArray)one["files"]!).Single()!;
-
-        Assert.AreEqual("Lore.cs", only["name"]!.GetValue<string>());
-        Assert.AreEqual(large, only["code"]!.GetValue<string>(), "a file asked for comes back in full, however large");
-    }
-
-    [TestMethod]
-    public async Task AnUnknownMethodIsAProtocolError()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var answer = await CallAsync(fixture, "does/not/exist", new JsonObject());
-
-        Assert.AreEqual(-32601, answer["error"]!["code"]!.GetValue<int>());
-    }
-
-    [TestMethod]
-    public async Task AToolThatRefusesSaysSoInItsResult()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        // a tool that fails must not fail the call: the model has to be able to
-        // read what went wrong and try again
-        var answer = await CallToolAsync(fixture, "deploy", new JsonObject { ["privateKey"] = "not-a-key" });
-
-        Assert.IsNull(answer["error"], "a tool going wrong is not the protocol going wrong");
-
-        var result = answer["result"]!;
-
-        Assert.IsTrue(result["isError"]!.GetValue<bool>());
-        Assert.IsNotEmpty(result["content"]![0]!["text"]!.GetValue<string>());
-    }
-
-    [TestMethod]
-    public async Task NothingIsCreatedWithoutTheTermsBeingAccepted()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var answer = await CallToolAsync(fixture, "create_lambda", new JsonObject());
-
-        Assert.IsTrue(answer["result"]!["isError"]!.GetValue<bool>());
-        Assert.AreEqual(0, (await fixture.Meta.CountAsync()).Lambdas, "and no lambda was made anyway");
-    }
-
-    [TestMethod]
-    public async Task AnAgentCanBuildForSomebodyWhoWritesNoCode()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject
-        {
-            ["acceptTerms"] = true,
-            ["publicKey"] = "for-the-owner",
-            ["view"] = "Simple"
-        }));
-
-        Assert.AreEqual("Simple", made["view"]!.GetValue<string>());
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        var read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey }));
-
-        Assert.AreEqual("Simple", read["view"]!.GetValue<string>(), "reading it says which view it opens in");
-
-        var full = Structured(await CallToolAsync(fixture, "update_lambda", new JsonObject { ["privateKey"] = privateKey, ["view"] = "full" }));
-
-        Assert.AreEqual("Full", full["view"]!.GetValue<string>());
-        Assert.AreEqual("Full", (await fixture.Meta.GetAsync(privateKey))!.View, "and it is kept");
-    }
-
-    [TestMethod]
-    public async Task AnAgentIsToldWhichViewsThereAre()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true }));
-
-        Assert.AreEqual("Full", made["view"]!.GetValue<string>(), "a lambda opens in the full view unless asked otherwise");
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        var tools = (JsonArray)(await CallAsync(fixture, "tools/list", new JsonObject()))["result"]!["tools"]!;
-
-        var views = tools.Single(t => t!["name"]!.GetValue<string>() == "update_lambda")!["inputSchema"]!["properties"]!["view"]!["enum"]!.AsArray()
-                         .Select(v => v!.GetValue<string>())
-                         .Order()
-                         .ToList();
+        var views = Tool("update_lambda")["inputSchema"]!["properties"]!["view"]!["enum"]!.AsArray().Select(v => v!.GetValue<string>()).Order().ToList();
 
         CollectionAssert.AreEqual(new[] { "Full", "Simple" }, views, "the tool names the views there are");
 
-        var refused = await CallToolAsync(fixture, "update_lambda", new JsonObject { ["privateKey"] = privateKey, ["view"] = "minimal" });
+        // said again where an agent picks the tool
+        Assert.Contains("database", Describe("write_code"));
+        Assert.Contains("'database'", Describe("enable_data"));
+        Assert.Contains("Read only", Describe("read_database"), "and nothing but the lambda writes to it");
+        Assert.Contains("upload_file", Describe("write_code"));
+        Assert.Contains("model", Describe("upload_file"));
+        Assert.Contains("front end", Describe("write_code"));
+        Assert.Contains("Not for the front end", Describe("upload_file"));
+        Assert.Contains("every version", Describe("list_files") + Describe("upload_file"));
 
-        Assert.IsTrue(refused["result"]!["isError"]!.GetValue<bool>());
-        Assert.Contains("view", Problem(refused), "the refusal says which argument does not fit");
-        Assert.AreEqual("Full", (await fixture.Meta.GetAsync(privateKey))!.View, "and nothing was changed");
+        var open = Tool("open_source");
 
-        var missing = await CallToolAsync(fixture, "update_lambda", new JsonObject { ["privateKey"] = privateKey });
+        Assert.Contains("never its data", open["description"]!.GetValue<string>());
+        Assert.IsFalse(open["annotations"]!["readOnlyHint"]!.GetValue<bool>());
 
-        Assert.IsTrue(missing["result"]!["isError"]!.GetValue<bool>(), "there is nothing to change without a view");
+        var license = open["inputSchema"]!["properties"]!["license"]!["description"]!.GetValue<string>();
 
-        var wrong = await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["view"] = "minimal" });
-
-        Assert.IsTrue(wrong["result"]!["isError"]!.GetValue<bool>());
-        Assert.AreEqual(1, (await fixture.Meta.CountAsync()).Lambdas, "and no lambda was made for it");
+        foreach (var offered in GenHTTP.Lambda.Services.Source.SourceLicenses.All)
+        {
+            Assert.Contains(offered.Id, license, "the tool names every license there is to choose from");
+        }
     }
 
     [TestMethod]
-    public async Task AnAgentCanGetFromNothingToSomethingOnline()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        // create
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject
-        {
-            ["acceptTerms"] = true,
-            ["publicKey"] = "agent-built"
-        }));
-
-        Assert.IsTrue(made["ok"]!.GetValue<bool>());
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        // write, in two files, to prove that reaches the compiler as two
-        var files = new JsonArray(
-            new JsonObject
-            {
-                ["name"] = "lambda.cs",
-                ["code"] = "return Inline.Create().Get(() => Greeter.Greet());"
-            },
-            new JsonObject
-            {
-                ["name"] = "Greeter.cs",
-                ["code"] = "static class Greeter { public static Greeting Greet() => new Greeting(\"built by an agent\"); }\n\npublic record Greeting(string Text);"
-            });
-
-        var checked_ = Structured(await CallToolAsync(fixture, "check_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["files"] = files.DeepClone()
-        }));
-
-        Assert.IsTrue(checked_["compiles"]!.GetValue<bool>(), checked_.ToJsonString());
-
-        var written = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["files"] = files.DeepClone()
-        }));
-
-        var deployed = Structured(await CallToolAsync(fixture, "deploy", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["version"] = written["version"]!.GetValue<int>()
-        }));
-
-        Assert.IsTrue(deployed["ok"]!.GetValue<bool>(), deployed.ToJsonString());
-
-        // and the thing it built actually answers, at a link that can be followed as it is
-        var address = new Uri(deployed["publicUrl"]!.GetValue<string>());
-
-        Assert.IsTrue(address.IsAbsoluteUri);
-
-        using var served = await fixture.GetAsync(address.ToString());
-
-        Assert.AreEqual(HttpStatusCode.OK, served.StatusCode);
-        Assert.Contains("built by an agent", await served.Content.ReadAsStringAsync());
-    }
-
-    [TestMethod]
-    public async Task AChangeSendsOnlyWhatChangesAndCanDeployAtOnce()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject
-        {
-            ["acceptTerms"] = true,
-            ["publicKey"] = "changed-by-agent"
-        }));
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        var written = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["deploy"] = true,
-            ["files"] = new JsonArray(
-                new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Content.From(Resource.FromString(Greeter.Text));" },
-                new JsonObject { ["name"] = "Greeter.cs", ["code"] = "static class Greeter { public const string Text = \"first\"; }" },
-                new JsonObject { ["name"] = "notes.txt", ["code"] = "to be removed" })
-        }));
-
-        Assert.IsTrue(written["ok"]!.GetValue<bool>(), written.ToJsonString());
-        Assert.IsNotNull(written["publicUrl"], "deploy: true answers the way deploy does");
-
-        var changed = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["deploy"] = true,
-            ["remove"] = new JsonArray("notes.txt"),
-            ["edits"] = new JsonArray(new JsonObject { ["file"] = "Greeter.cs", ["find"] = "\"first\"", ["replace"] = "\"second\"" })
-        }));
-
-        Assert.IsTrue(changed["ok"]!.GetValue<bool>(), changed.ToJsonString());
-
-        using var served = await fixture.GetAsync("http://changed-by-agent.localhost/");
-
-        Assert.AreEqual("second", await served.Content.ReadAsStringAsync());
-
-        var read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey }));
-
-        var names = ((JsonArray)read["files"]!).Select(f => f!["name"]!.GetValue<string>()).ToList();
-
-        CollectionAssert.AreEqual(new[] { "lambda.cs", "Greeter.cs" }, names, "the file not named stays, the removed one is gone");
-    }
-
-    [TestMethod]
-    public async Task AChangeCanBeCompiledWithoutGoingOnline()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["publicKey"] = "checked-first" }));
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        var online = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["deploy"] = true,
-            ["files"] = new JsonArray(new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Content.From(Resource.FromString(\"first\"));" })
-        }))["version"]!.GetValue<int>();
-
-        var broken = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["check"] = true,
-            ["edits"] = new JsonArray(new JsonObject { ["file"] = "lambda.cs", ["find"] = "\"first\"", ["replace"] = "\"second\" +" })
-        }));
-
-        Assert.IsTrue(broken["ok"]!.GetValue<bool>(), "the version is saved either way");
-        Assert.AreEqual(online + 1, broken["version"]!.GetValue<int>());
-        Assert.IsFalse(broken["compiles"]!.GetValue<bool>());
-        Assert.IsNotEmpty((JsonArray)broken["diagnostics"]!, "and says what is wrong without the files being sent again");
-
-        var fixedUp = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["check"] = true,
-            ["edits"] = new JsonArray(new JsonObject { ["file"] = "lambda.cs", ["find"] = "\"second\" +", ["replace"] = "\"second\"" })
-        }));
-
-        Assert.IsTrue(fixedUp["compiles"]!.GetValue<bool>(), fixedUp.ToJsonString());
-
-        using var served = await fixture.GetAsync("http://checked-first.localhost/");
-
-        Assert.AreEqual("first", await served.Content.ReadAsStringAsync(), "checking puts nothing online");
-    }
-
-    [TestMethod]
-    public async Task ADeploymentThatIsRefusedNamesTheVersionAndWhatIsStillOnline()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["publicKey"] = "still-online" }));
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        var online = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["deploy"] = true,
-            ["files"] = new JsonArray(new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Content.From(Resource.FromString(\"works\"));" })
-        }))["version"]!.GetValue<int>();
-
-        var refused = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["deploy"] = true,
-            ["edits"] = new JsonArray(new JsonObject { ["file"] = "lambda.cs", ["find"] = ");", ["replace"] = ")" })
-        }));
-
-        Assert.IsFalse(refused["ok"]!.GetValue<bool>());
-        Assert.AreEqual(online + 1, refused["version"]!.GetValue<int>(), "the version was saved, and which one it is matters");
-        Assert.AreEqual(online, refused["stillOnline"]!.GetValue<int>(), "and nothing went offline");
-        Assert.IsNotEmpty((JsonArray)refused["diagnostics"]!);
-    }
-
-    [TestMethod]
-    public async Task AnEditThatMatchesTwiceIsRefused()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true }));
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        await CallToolAsync(fixture, "write_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["files"] = new JsonArray(new JsonObject { ["name"] = "lambda.cs", ["code"] = "// a\n// a\nreturn Content.From(Resource.FromString(\"x\"));" })
-        });
-
-        var answer = await CallToolAsync(fixture, "change_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["edits"] = new JsonArray(new JsonObject { ["file"] = "lambda.cs", ["find"] = "// a", ["replace"] = "// b" })
-        });
-
-        Assert.IsTrue(answer["result"]!["isError"]!.GetValue<bool>());
-        Assert.Contains("more than once", Problem(answer));
-    }
-
-    [TestMethod]
-    public async Task AnAgentSaysWhyAndItIsKept()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true }));
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        var written = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["specification"] = "a page that says hello",
-            ["change"] = "Answers every request with hello",
-            ["files"] = new JsonArray(new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Inline.Create().Get(() => \"hello\");" })
-        }));
-
-        Assert.IsTrue(written["ok"]!.GetValue<bool>(), written.ToJsonString());
-
-        var versions = await fixture.Meta.GetVersionsAsync(privateKey);
-
-        Assert.AreEqual("a page that says hello", versions[0].Specification);
-        Assert.AreEqual("Answers every request with hello", versions[0].Change);
-        Assert.AreEqual("agent", versions[0].Origin, "what came through MCP says so");
-
-        // and the next agent to open it can read why
-        var read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey }));
-
-        Assert.AreEqual("Answers every request with hello", read["change"]!.GetValue<string>());
-        Assert.AreEqual("Answers every request with hello", read["history"]![0]!["change"]!.GetValue<string>());
-
-        Structured(await CallToolAsync(fixture, "deploy", new JsonObject { ["privateKey"] = privateKey }));
-
-        var history = await fixture.Meta.GetActivationsAsync(privateKey);
-
-        Assert.AreEqual("agent", history[0].Origin);
-    }
-
-    [TestMethod]
-    public async Task AnAgentCanReadHowItsLambdaIsDoing()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject
-        {
-            ["acceptTerms"] = true,
-            ["publicKey"] = "observed"
-        }));
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        Structured(await CallToolAsync(fixture, "write_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["files"] = new JsonArray(new JsonObject
-            {
-                ["name"] = "lambda.cs",
-                ["code"] = "return Inline.Create().Get(() => { throw new InvalidOperationException(\"it broke here\"); return \"never\"; });"
-            })
-        }));
-
-        Structured(await CallToolAsync(fixture, "deploy", new JsonObject { ["privateKey"] = privateKey }));
-
-        using (var _ = await fixture.GetAsync("http://observed.localhost/")) { }
-
-        var logs = Structured(await CallToolAsync(fixture, "read_logs", new JsonObject { ["privateKey"] = privateKey }));
-
-        Assert.IsTrue(logs["ok"]!.GetValue<bool>(), logs.ToJsonString());
-        Assert.AreEqual(1, logs["traffic"]!["lastHour"]!["serverErrors"]!.GetValue<int>());
-        Assert.Contains("it broke here", logs["lines"]!.ToJsonString(), "the exception is what an agent needs to see");
-        Assert.DoesNotContain("\"client\"", logs.ToJsonString());
-
-        var refused = await CallToolAsync(fixture, "read_logs", new JsonObject { ["privateKey"] = "not-a-key" });
-
-        Assert.IsTrue(refused["result"]!["isError"]!.GetValue<bool>());
-    }
-
-    [TestMethod]
-    public async Task AChangeKeepsItsNoteToo()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true }));
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        var changed = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["change"] = "Adds a readme",
-            ["files"] = new JsonArray(new JsonObject { ["name"] = "readme.txt", ["code"] = "hello" })
-        }));
-
-        Assert.IsTrue(changed["ok"]!.GetValue<bool>(), changed.ToJsonString());
-
-        var versions = await fixture.Meta.GetVersionsAsync(privateKey);
-
-        Assert.AreEqual("Adds a readme", versions[0].Change);
-        Assert.AreEqual("agent", versions[0].Origin);
-    }
-
-    [TestMethod]
-    public async Task CodeThatDoesNotCompileComesBackWithTheFileAndLine()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true }));
-
-        var result = Structured(await CallToolAsync(fixture, "check_code", new JsonObject
-        {
-            ["privateKey"] = made["privateKey"]!.GetValue<string>(),
-            ["files"] = new JsonArray(
-                new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Inline.Create().Get(() => Broken.Thing());" },
-                new JsonObject { ["name"] = "Broken.cs", ["code"] = "static class Broken\n{\n    public static string Thing() => nope;\n}" })
-        }));
-
-        Assert.IsFalse(result["compiles"]!.GetValue<bool>());
-
-        var complaint = ((JsonArray)result["diagnostics"]!).First(d => d!["file"]!.GetValue<string>() == "Broken.cs");
-
-        Assert.AreEqual(3, complaint!["line"]!.GetValue<int>(),
-                        "an agent fixing this needs to be told which file and which line");
-    }
-
-    [TestMethod]
-    public async Task AgentsAreToldToLinkRelatively()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var paths = Guide.Section(await Guide.ReadAsync(fixture), "paths");
-
-        // the preview of a feature answers below /features/ on the platform,
-        // where a path starting with / or the full address leaves it
-        Assert.Contains("Link relatively", paths);
-        Assert.Contains("/features/", paths);
-        Assert.Contains("http://{publicKey}.localhost:8080/", paths, "and where the lambda itself answers");
-
-        var initialized = await CallAsync(fixture, "initialize", new JsonObject());
-
-        Assert.Contains("relative paths", initialized["result"]!["instructions"]!.GetValue<string>(),
-                        "and the instructions every agent reads say it before the guide does");
-    }
-
-    [TestMethod]
-    public async Task TheGuideSaysTheThingsThatCatchPeopleOut()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var guide = await Guide.ReadAsync(fixture);
-
-        Assert.Contains("Workspace", guide);
-        Assert.Contains("anonymous", guide, "returning an anonymous type from a route is the first thing anybody hits");
-        Assert.Contains("Inline.Create", guide);
-
-        // any handler GenHTTP offers, which its documentation describes - not
-        // a few the guide happens to name
-        Assert.Contains("any IHandler or IHandlerBuilder", guide);
-        Assert.Contains("https://genhttp.org/documentation/content/", guide);
-        Assert.Contains("Webservices", Guide.Section(guide, "compiling"), "and it names the modules that are here");
-
-        // an agent shipping a front end has to be told it can put it in a
-        // folder, or it will flatten everything into the root and wonder why
-        Assert.Contains("Resources.App(\"web\") serves resources/web/", Guide.Section(guide, "resources"),
-                        "the guide has to say a folder can be served by naming it");
-
-        // an agent has no Data panel, so the guide has to name the tool that
-        // puts a file there - and say that the front end is not what goes there
-        Assert.Contains("upload_file", Guide.Section(guide, "workspace"), "the guide has to name the tool that puts a file in the workspace");
-
-        var lifecycle = Guide.Section(guide, "lifecycle");
-
-        Assert.Contains("the front end in resources/web/ served by Resources.App(\"web\")", lifecycle,
-                        "the front end is part of the program, and shipped with it");
-        Assert.Contains("never the front end in the workspace", lifecycle);
-    }
-
-    [TestMethod]
-    public async Task TheGuideFitsIntoOneToolResult()
+    public async Task TheGuideSaysWhatAnAgentNeedsInOneToolResult()
     {
         await using var fixture = await LambdaFixture.CreateAsync(o => o with { Terms = "Do no harm to the server or to others." });
 
@@ -636,212 +150,152 @@ public sealed class McpTests
         }
 
         Assert.Contains("Do no harm", Guide.Section(guide, "terms"), "and the installation's terms");
-    }
 
-    [TestMethod]
-    public async Task TheGuideSaysWhereThePlatformDiffersFromWhatAnAgentAssumes()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var guide = await Guide.ReadAsync(fixture);
-
-        // what an agent building a lambda had to find out with a lambda of
-        // its own that logged what it was sent (issue 140)
-        Assert.Contains("never its name", Guide.Section(guide, "lifecycle"), "a feature is named to the tools by its key");
-        Assert.Contains("No source generators run", Guide.Section(guide, "compiling"), "which a local build of a clone does run");
-
-        var requests = Guide.Section(guide, "requests");
-
-        Assert.Contains("a record or a Stream parameter alike", requests, "a body taken releases the headers before the method runs");
-        Assert.Contains("X-Forwarded-For", requests, "and what the sender writes is not where a request came from");
-        Assert.Contains("\"title\":\"NotFound\"", requests, "and how an error is answered");
-    }
-
-    [TestMethod]
-    public async Task TheGuideSaysHowVersionsFeaturesAndDataLive()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var guide = await Guide.ReadAsync(fixture);
-
-        // said before anything else about files, because it decides where
-        // every one of them goes and how a change is made
+        // how versions, features and data live - said before anything else about
+        // files, because it decides where every one of them goes and how a change is made
         Assert.IsLessThan(guide.IndexOf("\n## resources\n", StringComparison.Ordinal), guide.IndexOf("\n## lifecycle\n", StringComparison.Ordinal),
                           "the lifecycle comes before the details");
 
         var lifecycle = Guide.Section(guide, "lifecycle");
 
-        Assert.Contains("Never changes once saved", lifecycle);
-        Assert.Contains("keeps serving the version online", lifecycle, "a lambda in use is changed in a feature");
-        Assert.Contains("merge_feature", lifecycle);
-        Assert.Contains("a copy of its files and of the lambda's data", lifecycle);
-        Assert.Contains("update_feature", lifecycle, "and how to get a feature that fell behind merged");
-        Assert.Contains("Nothing merges or rebases for you", lifecycle);
-
-        Assert.Contains("shared by every version", lifecycle);
-        Assert.Contains("untouched by saves, deploys, rollbacks and merges", lifecycle);
-        Assert.Contains("enable_data switches on what you build needs", lifecycle, "an agent switches on what it builds needs");
-        Assert.Contains("only the owner does it", lifecycle, "and never switches anything off, which deletes it");
-
-        Assert.Contains("the whole front end", lifecycle);
-        Assert.Contains("accounts", lifecycle);
-        Assert.Contains("users upload", lifecycle);
-
-        Assert.Contains("No feature needed", lifecycle, "the flow without features stays");
-        Assert.Contains("create_feature", lifecycle);
-
-        var initialized = await CallAsync(fixture, "initialize", new JsonObject());
-
-        var instructions = initialized["result"]!["instructions"]!.GetValue<string>();
-
-        Assert.Contains("create_feature", instructions, "the instructions every agent reads say it before the guide does");
-        Assert.Contains("merge_feature", instructions);
-        Assert.Contains("never in resources", instructions);
-    }
-
-    [TestMethod]
-    public async Task APreviewThatLinksToTheLambdaByItsFullPathIsWarnedAbout()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["publicKey"] = "linked" }));
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        var feature = Structured(await CallToolAsync(fixture, "create_feature", new JsonObject { ["privateKey"] = privateKey, ["name"] = "Page" }))
-                      ["feature"]!["feature"]!.GetValue<string>();
-
-        var linked = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
+        foreach (var (said, why) in new[]
+                 {
+                     ("Never changes once saved", "a version"), ("keeps serving the version online", "a lambda in use is changed in a feature"),
+                     ("merge_feature", "and merged"), ("a copy of its files and of the lambda's data", "a feature"),
+                     ("update_feature", "and how to get a feature that fell behind merged"), ("Nothing merges or rebases for you", "the agent does"),
+                     ("shared by every version", "data"), ("untouched by saves, deploys, rollbacks and merges", "data"),
+                     ("enable_data switches on what you build needs", "an agent switches on what it builds needs"),
+                     ("only the owner does it", "and never switches anything off, which deletes it"),
+                     ("the whole front end", "resources"), ("accounts", "records"), ("users upload", "the workspace"),
+                     ("No feature needed", "the flow without features stays"), ("create_feature", "and with one"),
+                     ("never its name", "a feature is named to the tools by its key"),
+                     ("the front end in resources/web/ served by Resources.App(\"web\")", "the front end is part of the program, and shipped with it"),
+                     ("never the front end in the workspace", "the front end"),
+                     ("Records - entries, accounts, sessions, orders, votes, scores - in the database", "records"),
+                     ("large inputs that are not program - a model, a dataset, media - in the workspace", "large data")
+                 })
         {
-            ["privateKey"] = privateKey,
-            ["feature"] = feature,
-            ["deploy"] = true,
-            ["files"] = new JsonArray(
-                new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Layout.Create().Add(Resources.App(\"web\"));" },
-                new JsonObject { ["name"] = "resources/web/index.html", ["code"] = "<script>fetch('http://linked.localhost:8080/api/items', { method: 'POST' })</script>" })
-        }));
+            Assert.Contains(said, lifecycle, why);
+        }
 
-        Assert.IsTrue(linked["ok"]!.GetValue<bool>(), linked.ToJsonString());
-        Assert.Contains("live lambda", linked["warning"]!.GetValue<string>(), "from the preview, that is the real data");
+        // the things that catch people out
+        Assert.Contains("Workspace", guide);
+        Assert.Contains("anonymous", guide, "returning an anonymous type from a route is the first thing anybody hits");
+        Assert.Contains("Inline.Create", guide);
 
-        var relative = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["feature"] = feature,
-            ["deploy"] = true,
-            ["edits"] = new JsonArray(new JsonObject { ["file"] = "resources/web/index.html", ["find"] = "http://linked.localhost:8080/api/items", ["replace"] = "api/items" })
-        }));
+        // any handler GenHTTP offers, which its documentation describes - not
+        // a few the guide happens to name
+        Assert.Contains("any IHandler or IHandlerBuilder", guide);
+        Assert.Contains("https://genhttp.org/documentation/content/", guide);
 
-        Assert.IsNull(relative["warning"], "a relative path stays in the preview");
+        var compiling = Guide.Section(guide, "compiling");
 
-        var deleted = Structured(await CallToolAsync(fixture, "delete_feature", new JsonObject { ["privateKey"] = privateKey, ["feature"] = $" {feature.ToUpperInvariant()} " }));
+        Assert.Contains("Webservices", compiling, "and it names the modules that are here");
+        Assert.Contains("No source generators run", compiling, "which a local build of a clone does run");
+        Assert.Contains("plain forms are for older code", compiling);
 
-        Assert.AreEqual(feature, deleted["deleted"]!.GetValue<string>(), "said by the key it has, however it was written");
-    }
+        // an agent shipping a front end has to be told it can put it in a
+        // folder, or it will flatten everything into the root and wonder why
+        var resources = Guide.Section(guide, "resources");
 
-    [TestMethod]
-    public async Task APreviewPictureByItsFullAddressIsNotWarnedAbout()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        Assert.Contains("Resources.App(\"web\") serves resources/web/", resources, "the guide has to say a folder can be served by naming it");
+        Assert.Contains("belongs in the workspace", resources, "and the resources say where their large files belong");
 
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["publicKey"] = "shared" }));
+        // an agent has no Data panel, so the guide has to name the tool that puts a file there
+        Assert.Contains("upload_file", Guide.Section(guide, "workspace"), "the guide has to name the tool that puts a file in the workspace");
 
-        var privateKey = made["privateKey"]!.GetValue<string>();
+        // what an agent building a lambda had to find out with a lambda of
+        // its own that logged what it was sent (issue 140)
+        var requests = Guide.Section(guide, "requests");
 
-        var feature = Structured(await CallToolAsync(fixture, "create_feature", new JsonObject { ["privateKey"] = privateKey, ["name"] = "Preview" }))
-                      ["feature"]!["feature"]!.GetValue<string>();
+        Assert.Contains("a record or a Stream parameter alike", requests, "a body taken releases the headers before the method runs");
+        Assert.Contains("X-Forwarded-For", requests, "and what the sender writes is not where a request came from");
+        Assert.Contains("\"title\":\"NotFound\"", requests, "and how an error is answered");
 
-        // social networks do not resolve a relative og:image, and the page
-        // never follows it - so the agent told to write it is not told off
-        var named = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["feature"] = feature,
-            ["deploy"] = true,
-            ["files"] = new JsonArray(
-                new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Layout.Create().Add(Resources.App(\"web\"));" },
-                new JsonObject
-                {
-                    ["name"] = "resources/web/index.html",
-                    ["code"] = "<head><meta property=\"og:image\" content=\"http://shared.localhost:8080/preview.png\">"
-                             + "<link rel=\"canonical\" href=\"http://shared.localhost:8080/\"><link rel=\"icon\" href=\"icon.svg\"></head>"
-                })
-        }));
+        // the preview of a feature answers below /features/ on the platform,
+        // where a path starting with / or the full address leaves it
+        var paths = Guide.Section(guide, "paths");
 
-        Assert.IsTrue(named["ok"]!.GetValue<bool>(), named.ToJsonString());
-        Assert.IsNull(named["warning"], "naming the address is not linking there");
-
-        var linked = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["feature"] = feature,
-            ["deploy"] = true,
-            ["edits"] = new JsonArray(new JsonObject { ["file"] = "resources/web/index.html", ["find"] = "href=\"icon.svg\"", ["replace"] = "href=\"/lambda/shared/icon.svg\"" })
-        }));
-
-        Assert.Contains("live lambda", linked["warning"]!.GetValue<string>(), "an icon the page loads is a link like any other");
-    }
-
-    [TestMethod]
-    public async Task AgentsAreToldToMakeAPublicPageFindable()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var initialized = await CallAsync(fixture, "initialize", new JsonObject());
-
-        var instructions = initialized["result"]!["instructions"]!.GetValue<string>();
-
-        Assert.Contains("meant to be found", instructions, "said on connecting, before anything is built");
-        Assert.Contains("beingFound", instructions, "and where the guide says how");
-
-        var guide = await Guide.ReadAsync(fixture);
+        Assert.Contains("Link relatively", paths);
+        Assert.Contains("/features/", paths);
+        Assert.Contains("http://{publicKey}.localhost:8080/", paths, "and where the lambda itself answers");
+        Assert.Contains("(see beingFound)", paths, "the rule about relative paths names its exception");
 
         var found = Guide.Section(guide, "beingFound");
 
-        Assert.Contains("<title>", found);
-        Assert.Contains("<meta name=\"description\"", found);
-        Assert.Contains("rel=\"icon\"", found);
-        Assert.Contains("og:image", found);
+        foreach (var said in new[] { "<title>", "<meta name=\"description\"", "rel=\"icon\"", "og:image", "In proportion" })
+        {
+            Assert.Contains(said, found);
+        }
+
         Assert.Contains("domainUrl", found, "a social network does not resolve a relative picture");
         Assert.Contains("rel=\"canonical\"", found, "a lambda on a domain is listed under the domain");
-        Assert.Contains("In proportion", found);
 
-        Assert.Contains("(see beingFound)", Guide.Section(guide, "paths"), "the rule about relative paths names its exception");
-    }
-
-    [TestMethod]
-    public async Task AgentsAreToldToPushChangesRatherThanPoll()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var initialized = await CallAsync(fixture, "initialize", new JsonObject());
-
-        var instructions = initialized["result"]!["instructions"]!.GetValue<string>();
-
-        Assert.Contains("Never poll", instructions, "said on connecting, before anything is built");
-        Assert.Contains("liveUpdates", instructions, "and where the guide says how");
-
-        var live = Guide.Section(await Guide.ReadAsync(fixture), "liveUpdates");
+        var live = Guide.Section(guide, "liveUpdates");
 
         Assert.Contains("Never poll", live);
         Assert.Contains("server-sent events", live);
         Assert.Contains("demo-live", live, "a page that only listens is shown server-sent events");
         Assert.Contains("demo-game", live, "and one that talks back a websocket");
+
+        var database = Guide.Section(guide, "database");
+
+        Assert.Contains("new Evolve(connection", database);
+        Assert.Contains("await Database.GetConnectionAsync()", database);
+        Assert.Contains("options.UseDatabase(connection)", database, "the code names no database, so it runs on whichever keeps it");
+        Assert.DoesNotContain("UseSqlite", database);
+        Assert.DoesNotContain("SqliteConnection", database);
+        Assert.Contains("Awaited: ToListAsync, FindAsync, SaveChangesAsync", database, "named, as what to call");
+        Assert.Contains("EnsureCreated", database, "the schema is Evolve's");
+
+        // what each tier allows, and who decides it
+        var limits = Guide.Section(guide, "limits");
+
+        Assert.Contains("the operator assigns it", limits, "which tier a lambda is in, and who decides it");
+        Assert.Contains("a new lambda starts in the sandbox", limits);
+
+        string Tier(string name) => limits.Split('\n').Single(l => l.StartsWith($"- {name}", StringComparison.Ordinal));
+
+        var sandbox = Tier("The sandbox");
+        var production = Tier("Production");
+
+        Assert.Contains("A version: 32 MB - its code and its resources together", sandbox);
+        Assert.Contains("Its data: 512 MB - its database and its workspace together", sandbox);
+        Assert.Contains("Taken offline after 30 days without visits or edits", sandbox);
+
+        Assert.Contains("A version: 128 MB", production);
+        Assert.Contains("Its data: 4 GB", production);
+        Assert.Contains("A domain of its own", production);
+
+        Assert.DoesNotContain("characters", limits, "nothing counts the files of the code, nor the characters of the C#");
+
+        // and what a published source holds and never does
+        var source = Guide.Section(guide, "openSource");
+
+        Assert.Contains("Only when the user asks", source);
+        Assert.Contains("Never published: the data (the database", source);
+        Assert.Contains("Starting from one", source, "how an agent makes a lambda of a download");
+        Assert.Contains("becomes lambda.cs", source);
     }
 
     [TestMethod]
-    public async Task AgentsAreAskedForALinkBackThatTheUserMayRefuse()
+    public async Task AnAgentIsToldWhatTheInstallationCallsItselfAndItsTiers()
     {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o with { PublicUrl = "https://genhttp.dev" });
+        await using var fixture = await LambdaFixture.CreateAsync(o => o with
+        {
+            PublicUrl = "https://genhttp.dev",
+            Sandbox = o.Sandbox with { Label = "Free" },
+            Production = o.Production with { Label = "Premium" }
+        });
 
-        var initialized = await CallAsync(fixture, "initialize", new JsonObject());
-
-        var instructions = initialized["result"]!["instructions"]!.GetValue<string>();
+        var instructions = (await CallAsync(fixture, "initialize", new JsonObject()))["result"]!["instructions"]!.GetValue<string>();
 
         Assert.Contains("\"Made with\" line naming this platform", instructions, "asked on connecting, before anything is built - in words that hold whatever the installation is called");
         Assert.Contains("does not want it", instructions, "as a request the user may turn down");
 
-        var backlink = Guide.Section(await Guide.ReadAsync(fixture), "backlink");
+        var guide = await Guide.ReadAsync(fixture);
+
+        var backlink = Guide.Section(guide, "backlink");
 
         Assert.Contains("<a href=\"https://genhttp.dev/\" rel=\"nofollow\">Made with GenHTTP Lambda</a>", backlink,
                         "to the address the site is meant to be found at, not the one the agent called");
@@ -849,20 +303,389 @@ public sealed class McpTests
         Assert.Contains("A line that links without rel=\"nofollow\" is given it", backlink, "and a link written before the lambdas had hosts of their own is given it");
         Assert.Contains("not a rule", backlink);
         Assert.Contains("decisions.md", backlink, "a link the user took out stays out");
+
+        var limits = Guide.Section(guide, "limits");
+
+        Assert.Contains("the sandbox ('Free' here)", limits);
+        Assert.Contains("Production ('Premium' here)", limits);
+
+        var lambda = await fixture.CreateLambdaAsync();
+
+        var read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = lambda.PrivateKey }));
+
+        Assert.AreEqual("Sandbox", read["tier"]!.GetValue<string>(), "named by its purpose");
+        Assert.AreEqual("Free", read["tierLabel"]!.GetValue<string>(), "and told what it is called here");
+        Assert.AreEqual("Premium", read["limits"]!["above"]!["label"]!.GetValue<string>());
     }
 
+    #endregion
+
+    #region Writing code
+
     [TestMethod]
-    public async Task AnAgentChangesALambdaInAFeatureWithoutTouchingIt()
+    public async Task AnAgentGetsFromNothingToSomethingOnlineAndChangesItPieceByPiece()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject
-        {
-            ["acceptTerms"] = true,
-            ["publicKey"] = "in-a-feature"
-        }));
+        var refusedTerms = await CallToolAsync(fixture, "create_lambda", new JsonObject());
+
+        Assert.IsTrue(refusedTerms["result"]!["isError"]!.GetValue<bool>(), "nothing is created without the terms being accepted");
+        Assert.AreEqual(0, (await fixture.Meta.CountAsync()).Lambdas, "and no lambda was made anyway");
+
+        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["publicKey"] = "agent-built" }));
+
+        Assert.IsTrue(made["ok"]!.GetValue<bool>());
 
         var privateKey = made["privateKey"]!.GetValue<string>();
+
+        // checked, written and put online - in two files, to prove that reaches the compiler as two
+        var files = new JsonArray(
+            new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Inline.Create().Get(() => Greeter.Greet());" },
+            new JsonObject { ["name"] = "Greeter.cs", ["code"] = "static class Greeter { public static Greeting Greet() => new Greeting(\"built by an agent\"); }\n\npublic record Greeting(string Text);" });
+
+        var checked_ = Structured(await CallToolAsync(fixture, "check_code", new JsonObject { ["privateKey"] = privateKey, ["files"] = files.DeepClone() }));
+
+        Assert.IsTrue(checked_["compiles"]!.GetValue<bool>(), checked_.ToJsonString());
+
+        var written = Structured(await CallToolAsync(fixture, "write_code", new JsonObject { ["privateKey"] = privateKey, ["files"] = files.DeepClone() }));
+
+        var deployed = Structured(await CallToolAsync(fixture, "deploy", new JsonObject { ["privateKey"] = privateKey, ["version"] = written["version"]!.GetValue<int>() }));
+
+        Assert.IsTrue(deployed["ok"]!.GetValue<bool>(), deployed.ToJsonString());
+
+        // and the thing it built actually answers, at a link that can be followed as it is
+        var address = new Uri(deployed["publicUrl"]!.GetValue<string>());
+
+        Assert.IsTrue(address.IsAbsoluteUri);
+
+        using (var served = await fixture.GetAsync(address.ToString()))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, served.StatusCode);
+            Assert.Contains("built by an agent", await served.Content.ReadAsStringAsync());
+        }
+
+        // code that does not compile comes back with the file and the line
+        var broken = Structured(await CallToolAsync(fixture, "check_code", new JsonObject
+        {
+            ["privateKey"] = privateKey,
+            ["files"] = new JsonArray(
+                new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Inline.Create().Get(() => Broken.Thing());" },
+                new JsonObject { ["name"] = "Broken.cs", ["code"] = "static class Broken\n{\n    public static string Thing() => nope;\n}" })
+        }));
+
+        Assert.IsFalse(broken["compiles"]!.GetValue<bool>());
+
+        var complaint = ((JsonArray)broken["diagnostics"]!).First(d => d!["file"]!.GetValue<string>() == "Broken.cs");
+
+        Assert.AreEqual(3, complaint!["line"]!.GetValue<int>(), "an agent fixing this needs to be told which file and which line");
+
+        // a change sends only what changes, and can go online at once
+        var rewritten = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
+        {
+            ["privateKey"] = privateKey,
+            ["deploy"] = true,
+            ["files"] = new JsonArray(
+                new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Content.From(Resource.FromString(Greeter.Text));" },
+                new JsonObject { ["name"] = "Greeter.cs", ["code"] = "static class Greeter { public const string Text = \"first\"; }" },
+                new JsonObject { ["name"] = "notes.txt", ["code"] = "to be removed" })
+        }));
+
+        Assert.IsTrue(rewritten["ok"]!.GetValue<bool>(), rewritten.ToJsonString());
+        Assert.IsNotNull(rewritten["publicUrl"], "deploy: true answers the way deploy does");
+
+        var changed = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
+        {
+            ["privateKey"] = privateKey,
+            ["deploy"] = true,
+            ["remove"] = new JsonArray("notes.txt"),
+            ["edits"] = new JsonArray(new JsonObject { ["file"] = "Greeter.cs", ["find"] = "\"first\"", ["replace"] = "\"second\"" })
+        }));
+
+        Assert.IsTrue(changed["ok"]!.GetValue<bool>(), changed.ToJsonString());
+
+        Assert.AreEqual("second", await ServedAsync(fixture));
+
+        var read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey }));
+
+        CollectionAssert.AreEqual(new[] { "lambda.cs", "Greeter.cs" }, ((JsonArray)read["files"]!).Select(f => f!["name"]!.GetValue<string>()).ToList(),
+                                  "the file not named stays, the removed one is gone");
+
+        // a change can be compiled without going online: saved either way, and said what is wrong without the files being sent again
+        var online = changed["version"]!.GetValue<int>();
+
+        var unfinished = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
+        {
+            ["privateKey"] = privateKey,
+            ["check"] = true,
+            ["edits"] = new JsonArray(new JsonObject { ["file"] = "lambda.cs", ["find"] = "Greeter.Text", ["replace"] = "Greeter.Text +" })
+        }));
+
+        Assert.IsTrue(unfinished["ok"]!.GetValue<bool>(), "the version is saved either way");
+        Assert.AreEqual(online + 1, unfinished["version"]!.GetValue<int>());
+        Assert.IsFalse(unfinished["compiles"]!.GetValue<bool>());
+        Assert.IsNotEmpty((JsonArray)unfinished["diagnostics"]!, "and says what is wrong without the files being sent again");
+
+        var fixedUp = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
+        {
+            ["privateKey"] = privateKey,
+            ["check"] = true,
+            ["edits"] = new JsonArray(new JsonObject { ["file"] = "lambda.cs", ["find"] = "Greeter.Text +", ["replace"] = "Greeter.Text" })
+        }));
+
+        Assert.IsTrue(fixedUp["compiles"]!.GetValue<bool>(), fixedUp.ToJsonString());
+        Assert.AreEqual("second", await ServedAsync(fixture), "checking puts nothing online");
+
+        // a deployment that is refused names the version and what is still online
+        var refused = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
+        {
+            ["privateKey"] = privateKey,
+            ["deploy"] = true,
+            ["edits"] = new JsonArray(new JsonObject { ["file"] = "lambda.cs", ["find"] = ");", ["replace"] = ")" })
+        }));
+
+        Assert.IsFalse(refused["ok"]!.GetValue<bool>());
+        Assert.AreEqual(online + 3, refused["version"]!.GetValue<int>(), "the version was saved, and which one it is matters");
+        Assert.AreEqual(online, refused["stillOnline"]!.GetValue<int>(), "and nothing went offline");
+        Assert.IsNotEmpty((JsonArray)refused["diagnostics"]!);
+
+        // an edit that matches twice is refused
+        await CallToolAsync(fixture, "change_code", new JsonObject
+        {
+            ["privateKey"] = privateKey,
+            ["files"] = new JsonArray(new JsonObject { ["name"] = "twice.txt", ["code"] = "// a\n// a\n" })
+        });
+
+        var twice = await CallToolAsync(fixture, "change_code", new JsonObject
+        {
+            ["privateKey"] = privateKey,
+            ["edits"] = new JsonArray(new JsonObject { ["file"] = "twice.txt", ["find"] = "// a", ["replace"] = "// b" })
+        });
+
+        Assert.IsTrue(twice["result"]!["isError"]!.GetValue<bool>());
+        Assert.Contains("more than once", Problem(twice));
+
+        // an agent says why, and it is kept for the next agent to read
+        var explained = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
+        {
+            ["privateKey"] = privateKey,
+            ["specification"] = "a page that says hello",
+            ["change"] = "Answers every request with hello",
+            ["files"] = new JsonArray(new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Inline.Create().Get(() => \"hello\");" })
+        }));
+
+        Assert.IsTrue(explained["ok"]!.GetValue<bool>(), explained.ToJsonString());
+
+        var versions = await fixture.Meta.GetVersionsAsync(privateKey);
+
+        Assert.AreEqual("a page that says hello", versions[0].Specification);
+        Assert.AreEqual("Answers every request with hello", versions[0].Change);
+        Assert.AreEqual("agent", versions[0].Origin, "what came through MCP says so");
+
+        read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey }));
+
+        Assert.AreEqual("Answers every request with hello", read["change"]!.GetValue<string>());
+        Assert.AreEqual("Answers every request with hello", read["history"]![0]!["change"]!.GetValue<string>());
+
+        Structured(await CallToolAsync(fixture, "deploy", new JsonObject { ["privateKey"] = privateKey }));
+
+        Assert.AreEqual("agent", (await fixture.Meta.GetActivationsAsync(privateKey))[0].Origin);
+
+        // and a change keeps its note too
+        var noted = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
+        {
+            ["privateKey"] = privateKey,
+            ["change"] = "Adds a readme",
+            ["files"] = new JsonArray(new JsonObject { ["name"] = "readme.txt", ["code"] = "hello" })
+        }));
+
+        Assert.IsTrue(noted["ok"]!.GetValue<bool>(), noted.ToJsonString());
+
+        versions = await fixture.Meta.GetVersionsAsync(privateKey);
+
+        Assert.AreEqual("Adds a readme", versions[0].Change);
+        Assert.AreEqual("agent", versions[0].Origin);
+
+        // a tool that fails must not fail the call: the model has to be able to read what went wrong and try again
+        var failed = await CallToolAsync(fixture, "deploy", new JsonObject { ["privateKey"] = "not-a-key" });
+
+        Assert.IsNull(failed["error"], "a tool going wrong is not the protocol going wrong");
+        Assert.IsTrue(failed["result"]!["isError"]!.GetValue<bool>());
+        Assert.IsNotEmpty(failed["result"]!["content"]![0]!["text"]!.GetValue<string>());
+    }
+
+    [TestMethod]
+    public async Task AnAgentReadsALambdaItsLogsAndItsLimitsWithinWhatAnAnswerCarries()
+    {
+        await using var fixture = await LambdaFixture.CreateAsync();
+
+        var privateKey = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true }))["privateKey"]!.GetValue<string>();
+
+        // more than one answer carries: every file in full used to overflow
+        // what a client accepts, and then the agent saw nothing at all
+        var large = "public static class Lore\n{\n    public const string Text = \"" + new string('a', 40_000) + "\";\n}\n";
+
+        await CallToolAsync(fixture, "write_code", new JsonObject
+        {
+            ["privateKey"] = privateKey,
+            ["files"] = new JsonArray(
+                new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Content.From(Resource.FromString(Lore.Text));" },
+                new JsonObject { ["name"] = "Lore.cs", ["code"] = large })
+        });
+
+        var listed = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey }));
+
+        Assert.IsTrue(listed["filesOmitted"]!.GetValue<bool>());
+        Assert.IsNotNull(listed["note"]);
+
+        var lore = ((JsonArray)listed["files"]!).Single(f => f!["name"]!.GetValue<string>() == "Lore.cs")!;
+
+        Assert.IsNull(lore["code"], "over the budget, the answer lists files rather than carrying them");
+        Assert.AreEqual(large.Length, lore["length"]!.GetValue<int>());
+
+        var only = ((JsonArray)Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey, ["file"] = "Lore.cs" }))["files"]!).Single()!;
+
+        Assert.AreEqual("Lore.cs", only["name"]!.GetValue<string>());
+        Assert.AreEqual(large, only["code"]!.GetValue<string>(), "a file asked for comes back in full, however large");
+
+        // a file too large to send is left to the archive - well within what
+        // any lambda may ship, and more than an answer should carry however it is asked for
+        var lambda = await fixture.CreateLambdaAsync("observed");
+
+        var huge = new string('a', 1024 * 1024 + 1);
+
+        using (var saved = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/versions", new VersionRequest([
+                   new LambdaFile(LambdaSource.EntryName, "return Inline.Create().Get(() => { throw new InvalidOperationException(\"it broke here\"); return \"never\"; });"),
+                   new LambdaFile("large.txt", huge)
+               ])))
+        {
+            Assert.AreEqual(HttpStatusCode.Created, saved.StatusCode, await saved.Content.ReadAsStringAsync());
+        }
+
+        var read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = lambda.PrivateKey, ["file"] = "large.txt" }));
+
+        var file = ((JsonArray)read["files"]!).Single()!;
+
+        Assert.IsNull(file["code"], "a file this large is named rather than sent");
+        Assert.AreEqual(huge.Length, file["length"]!.GetValue<int>());
+        Assert.IsTrue(read["filesOmitted"]!.GetValue<bool>());
+        Assert.Contains("/zip", read["note"]!.GetValue<string>(), "and the agent is told where to get it");
+
+        // how its lambda is doing: the exception is what an agent needs to see
+        Structured(await CallToolAsync(fixture, "deploy", new JsonObject { ["privateKey"] = lambda.PrivateKey }));
+
+        using (await fixture.GetAsync("http://observed.localhost/")) { }
+
+        var logs = Structured(await CallToolAsync(fixture, "read_logs", new JsonObject { ["privateKey"] = lambda.PrivateKey }));
+
+        Assert.IsTrue(logs["ok"]!.GetValue<bool>(), logs.ToJsonString());
+        Assert.AreEqual(1, logs["traffic"]!["lastHour"]!["serverErrors"]!.GetValue<int>());
+        Assert.Contains("it broke here", logs["lines"]!.ToJsonString(), "the exception is what an agent needs to see");
+        Assert.DoesNotContain("\"client\"", logs.ToJsonString());
+
+        Assert.IsTrue((await CallToolAsync(fixture, "read_logs", new JsonObject { ["privateKey"] = "not-a-key" }))["result"]!["isError"]!.GetValue<bool>());
+
+        // what its tier allows, and what the tier above does
+        var sandbox = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = lambda.PrivateKey }))["limits"]!;
+
+        Assert.AreEqual(fixture.Limits.PolicyOf(LambdaTier.Sandbox).MaxVersionBytes, sandbox["buildBytes"]!.GetValue<long>());
+        Assert.AreEqual(fixture.Limits.PolicyOf(LambdaTier.Sandbox).MaxDataBytes, sandbox["dataBytes"]!.GetValue<long>());
+        Assert.IsTrue(sandbox["offlineWhenUnused"]!.GetValue<bool>());
+        Assert.IsFalse(sandbox["ownDomain"]!.GetValue<bool>());
+        Assert.AreEqual("Production", sandbox["above"]!["tier"]!.GetValue<string>(), "and what the tier above allows");
+        Assert.AreEqual(fixture.Limits.PolicyOf(LambdaTier.Production).MaxVersionBytes, sandbox["above"]!["buildBytes"]!.GetValue<long>());
+
+        await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Production);
+
+        var production = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = lambda.PrivateKey }))["limits"]!;
+
+        Assert.AreEqual(fixture.Limits.PolicyOf(LambdaTier.Production).MaxVersionBytes, production["buildBytes"]!.GetValue<long>());
+        Assert.AreEqual(fixture.Limits.PolicyOf(LambdaTier.Production).MaxDataBytes, production["dataBytes"]!.GetValue<long>());
+        Assert.IsFalse(production["offlineWhenUnused"]!.GetValue<bool>());
+        Assert.IsNull(production["above"], "nothing beyond production for an app");
+    }
+
+    [TestMethod]
+    public async Task AnAgentBuildsForSomebodyWhoWritesNoCodeAndPublishesTheSourceOnlyWhenAsked()
+    {
+        await using var fixture = await LambdaFixture.CreateAsync();
+
+        var plain = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["publicKey"] = "shared" }));
+
+        Assert.AreEqual("Full", plain["view"]!.GetValue<string>(), "a lambda opens in the full view unless asked otherwise");
+
+        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["publicKey"] = "for-the-owner", ["view"] = "Simple" }));
+
+        Assert.AreEqual("Simple", made["view"]!.GetValue<string>());
+
+        var privateKey = made["privateKey"]!.GetValue<string>();
+
+        Assert.AreEqual("Simple", Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey }))["view"]!.GetValue<string>(),
+                        "reading it says which view it opens in");
+
+        var full = Structured(await CallToolAsync(fixture, "update_lambda", new JsonObject { ["privateKey"] = privateKey, ["view"] = "full" }));
+
+        Assert.AreEqual("Full", full["view"]!.GetValue<string>());
+        Assert.AreEqual("Full", (await fixture.Meta.GetAsync(privateKey))!.View, "and it is kept");
+
+        // a view there is not is refused, and nothing is changed or made for it
+        var refused = await CallToolAsync(fixture, "update_lambda", new JsonObject { ["privateKey"] = privateKey, ["view"] = "minimal" });
+
+        Assert.IsTrue(refused["result"]!["isError"]!.GetValue<bool>());
+        Assert.Contains("view", Problem(refused), "the refusal says which argument does not fit");
+        Assert.AreEqual("Full", (await fixture.Meta.GetAsync(privateKey))!.View, "and nothing was changed");
+
+        Assert.IsTrue((await CallToolAsync(fixture, "update_lambda", new JsonObject { ["privateKey"] = privateKey }))["result"]!["isError"]!.GetValue<bool>(),
+                      "there is nothing to change without a view");
+
+        var wrong = await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["view"] = "minimal" });
+
+        Assert.IsTrue(wrong["result"]!["isError"]!.GetValue<bool>());
+        Assert.AreEqual(2, (await fixture.Meta.CountAsync()).Lambdas, "and no lambda was made for it");
+
+        // asked with only the key, it says how things are and changes nothing
+        var shared = plain["privateKey"]!.GetValue<string>();
+
+        var state = Structured(await CallToolAsync(fixture, "open_source", new JsonObject { ["privateKey"] = shared }));
+
+        Assert.IsFalse(state["published"]!.GetValue<bool>());
+        Assert.Contains("only if the user asked", state["note"]!.GetValue<string>());
+
+        using (var nothing = await fixture.GetAsync("/api/v1/sources/shared"))
+        {
+            Assert.AreEqual(HttpStatusCode.NotFound, nothing.StatusCode);
+        }
+
+        var published = Structured(await CallToolAsync(fixture, "open_source", new JsonObject { ["privateKey"] = shared, ["license"] = "apache-2.0", ["author"] = "Jane Doe" }));
+
+        Assert.IsTrue(published["published"]!.GetValue<bool>());
+        Assert.AreEqual("Apache-2.0", published["license"]!.GetValue<string>(), "the identifier however it was capitalised");
+        Assert.AreEqual("Jane Doe", published["holder"]!.GetValue<string>());
+        Assert.EndsWith("/source/shared", published["url"]!.GetValue<string>());
+        Assert.Contains("never write keys", published["note"]!.GetValue<string>(), StringComparison.OrdinalIgnoreCase);
+
+        // and from then on, whoever reads the lambda is told its files are public
+        var read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = shared }));
+
+        Assert.AreEqual("Apache-2.0", read["openSource"]!["license"]!.GetValue<string>());
+        Assert.Contains("public", read["openSource"]!["note"]!.GetValue<string>());
+
+        Assert.IsTrue((await CallToolAsync(fixture, "open_source", new JsonObject { ["privateKey"] = shared, ["license"] = "proprietary" }))["result"]!["isError"]!.GetValue<bool>());
+
+        Assert.IsFalse(Structured(await CallToolAsync(fixture, "open_source", new JsonObject { ["privateKey"] = shared, ["remove"] = true }))["published"]!.GetValue<bool>());
+
+        Assert.IsNull(Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = shared }))["openSource"]);
+    }
+
+    #endregion
+
+    #region Features
+
+    [TestMethod]
+    public async Task AnAgentChangesALambdaInAFeatureAndMergesItOnceItIsBasedOnTheNewest()
+    {
+        await using var fixture = await LambdaFixture.CreateAsync();
+
+        var privateKey = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["publicKey"] = "in-a-feature" }))["privateKey"]!.GetValue<string>();
 
         var deployed = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
         {
@@ -912,9 +735,7 @@ public sealed class McpTests
 
             Assert.AreEqual(attempt, await preview.GetContentAsync());
 
-            using var live = await fixture.GetAsync("http://in-a-feature.localhost/");
-
-            Assert.AreEqual("live", await live.GetContentAsync(), "the lambda goes on serving its visitors");
+            Assert.AreEqual("live", await ServedAsync(fixture, "in-a-feature"), "the lambda goes on serving its visitors");
         }
 
         var logs = Structured(await CallToolAsync(fixture, "read_logs", new JsonObject { ["privateKey"] = privateKey, ["feature"] = feature }));
@@ -929,20 +750,12 @@ public sealed class McpTests
         Assert.AreEqual(2, read["latestVersion"]!.GetValue<int>(), "however often a feature is changed, no version is made");
         Assert.AreEqual(feature, ((JsonArray)read["features"]!).Single()!["feature"]!.GetValue<string>());
 
-        var merged = Structured(await CallToolAsync(fixture, "merge_feature", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["feature"] = feature,
-            ["deploy"] = true
-        }));
+        var merged = Structured(await CallToolAsync(fixture, "merge_feature", new JsonObject { ["privateKey"] = privateKey, ["feature"] = feature, ["deploy"] = true }));
 
         Assert.IsTrue(merged["ok"]!.GetValue<bool>(), merged.ToJsonString());
         Assert.AreEqual(3, merged["version"]!.GetValue<int>());
 
-        using (var live = await fixture.GetAsync("http://in-a-feature.localhost/"))
-        {
-            Assert.AreEqual("LIVE!", await live.GetContentAsync());
-        }
+        Assert.AreEqual("LIVE!", await ServedAsync(fixture, "in-a-feature"));
 
         using (var gone = await fixture.GetAsync(previewUrl.AbsolutePath))
         {
@@ -954,34 +767,15 @@ public sealed class McpTests
         Assert.IsEmpty((JsonArray)after["features"]!);
         Assert.AreEqual("Greets louder", after["change"]!.GetValue<string>(), "the version keeps what the feature said about itself");
         Assert.AreEqual("Make the greeting louder", after["specification"]!.GetValue<string>());
-    }
 
-    [TestMethod]
-    public async Task AFeatureBehindTheNewestVersionIsMergedOnlyOnceItsBaseMoves()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true }));
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        Structured(await CallToolAsync(fixture, "write_code", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["files"] = new JsonArray(new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Content.From(Resource.FromString(\"two\"));" })
-        }));
-
-        var feature = Structured(await CallToolAsync(fixture, "create_feature", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["name"] = "Something"
-        }))["feature"]!["feature"]!.GetValue<string>();
+        // a feature behind the newest version is merged only once its base moves
+        var behind = await CreateFeatureAsync(fixture, privateKey, "Something");
 
         Structured(await CallToolAsync(fixture, "change_code", new JsonObject
         {
             ["privateKey"] = privateKey,
-            ["feature"] = feature,
-            ["edits"] = new JsonArray(new JsonObject { ["file"] = "lambda.cs", ["find"] = "two", ["replace"] = "two, with something" })
+            ["feature"] = behind,
+            ["edits"] = new JsonArray(new JsonObject { ["file"] = "lambda.cs", ["find"] = "LIVE!", ["replace"] = "LIVE!, with something" })
         }));
 
         // somebody else saves a version meanwhile
@@ -991,92 +785,101 @@ public sealed class McpTests
             ["files"] = new JsonArray(new JsonObject { ["name"] = "Other.cs", ["code"] = "static class Other { }" })
         }));
 
-        var refused = await CallToolAsync(fixture, "merge_feature", new JsonObject { ["privateKey"] = privateKey, ["feature"] = feature });
+        var refused = await CallToolAsync(fixture, "merge_feature", new JsonObject { ["privateKey"] = privateKey, ["feature"] = behind });
 
         Assert.IsTrue(refused["result"]!["isError"]!.GetValue<bool>());
 
         var problem = Problem(refused);
 
-        Assert.Contains("version 3", problem);
+        Assert.Contains("version 4", problem);
         Assert.Contains("update_feature", problem, "the refusal says how to get there");
 
-        var read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey, ["feature"] = feature }));
+        read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey, ["feature"] = behind }));
 
         Assert.IsFalse(read["feature"]!["mergeable"]!.GetValue<bool>());
-        Assert.AreEqual(3, ((JsonArray)read["feature"]!["newerVersions"]!).Single()!["version"]!.GetValue<int>(), "and which versions it has to take in");
-        Assert.Contains("two, with something", ((JsonArray)read["files"]!)[0]!["code"]!.GetValue<string>(), "the files are the feature's");
+        Assert.AreEqual(4, ((JsonArray)read["feature"]!["newerVersions"]!).Single()!["version"]!.GetValue<int>(), "and which versions it has to take in");
+        Assert.Contains("LIVE!, with something", ((JsonArray)read["files"]!)[0]!["code"]!.GetValue<string>(), "the files are the feature's");
 
         // brought in by hand, and said so
         Structured(await CallToolAsync(fixture, "change_code", new JsonObject
         {
             ["privateKey"] = privateKey,
-            ["feature"] = feature,
+            ["feature"] = behind,
             ["files"] = new JsonArray(new JsonObject { ["name"] = "Other.cs", ["code"] = "static class Other { }" })
         }));
 
-        var moved = Structured(await CallToolAsync(fixture, "update_feature", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["feature"] = feature,
-            ["base"] = 3
-        }));
+        var moved = Structured(await CallToolAsync(fixture, "update_feature", new JsonObject { ["privateKey"] = privateKey, ["feature"] = behind, ["base"] = 4 }));
 
         Assert.IsTrue(moved["feature"]!["mergeable"]!.GetValue<bool>());
 
-        var merged = Structured(await CallToolAsync(fixture, "merge_feature", new JsonObject { ["privateKey"] = privateKey, ["feature"] = feature }));
+        merged = Structured(await CallToolAsync(fixture, "merge_feature", new JsonObject { ["privateKey"] = privateKey, ["feature"] = behind }));
 
         Assert.IsTrue(merged["ok"]!.GetValue<bool>(), merged.ToJsonString());
-        Assert.AreEqual(4, merged["version"]!.GetValue<int>());
+        Assert.AreEqual(5, merged["version"]!.GetValue<int>());
         Assert.IsNull(merged["online"], "merged without deploy, nothing went online");
         Assert.IsNull(merged["onlineUntil"]);
-    }
 
-    [TestMethod]
-    public async Task ALambdaInProductionIsSaidToGoOnlineThoughItHasNoDeadline()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        // a feature that does not compile is not merged, and stays to be fixed
+        var broken = await CreateFeatureAsync(fixture, privateKey, "Broken");
 
+        var checkedOnly = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
+        {
+            ["privateKey"] = privateKey,
+            ["feature"] = broken,
+            ["check"] = true,
+            ["files"] = new JsonArray(new JsonObject { ["name"] = "lambda.cs", ["code"] = "return this is not csharp;" })
+        }));
+
+        Assert.IsFalse(checkedOnly["compiles"]!.GetValue<bool>());
+
+        var notMerged = await CallToolAsync(fixture, "merge_feature", new JsonObject { ["privateKey"] = privateKey, ["feature"] = broken });
+
+        Assert.IsTrue(notMerged["result"]!["isError"]!.GetValue<bool>());
+        Assert.IsNotEmpty((JsonArray)Structured(notMerged)["diagnostics"]!);
+
+        read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey }));
+
+        Assert.HasCount(1, (JsonArray)read["features"]!, "the feature stays, to be fixed");
+        Assert.AreEqual(5, read["latestVersion"]!.GetValue<int>(), "and no version was made of it");
+
+        // in production, a lambda is said to go online though it has no deadline
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Production);
 
-        var deployed = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
+        var kept = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
         {
             ["privateKey"] = lambda.PrivateKey,
             ["deploy"] = true,
             ["files"] = new JsonArray(new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Content.From(Resource.FromString(\"one\"));" })
         }));
 
-        Assert.IsTrue(deployed["ok"]!.GetValue<bool>(), deployed.ToJsonString());
-        Assert.IsTrue(deployed["online"]!.GetValue<bool>(), "its tier keeps it online, and it did go online");
-        Assert.IsNull(deployed["onlineUntil"], "with no deadline to name");
+        Assert.IsTrue(kept["ok"]!.GetValue<bool>(), kept.ToJsonString());
+        Assert.IsTrue(kept["online"]!.GetValue<bool>(), "its tier keeps it online, and it did go online");
+        Assert.IsNull(kept["onlineUntil"], "with no deadline to name");
 
-        var created = Structured(await CallToolAsync(fixture, "create_feature", new JsonObject { ["privateKey"] = lambda.PrivateKey, ["name"] = "Two" }));
-
-        var feature = created["feature"]!["feature"]!.GetValue<string>();
+        var two = await CreateFeatureAsync(fixture, lambda.PrivateKey, "Two");
 
         Structured(await CallToolAsync(fixture, "change_code", new JsonObject
         {
             ["privateKey"] = lambda.PrivateKey,
-            ["feature"] = feature,
+            ["feature"] = two,
             ["files"] = new JsonArray(new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Content.From(Resource.FromString(\"two\"));" })
         }));
 
-        var merged = Structured(await CallToolAsync(fixture, "merge_feature", new JsonObject { ["privateKey"] = lambda.PrivateKey, ["feature"] = feature, ["deploy"] = true }));
+        var online = Structured(await CallToolAsync(fixture, "merge_feature", new JsonObject { ["privateKey"] = lambda.PrivateKey, ["feature"] = two, ["deploy"] = true }));
 
-        Assert.IsTrue(merged["ok"]!.GetValue<bool>(), merged.ToJsonString());
-        Assert.IsTrue(merged["online"]!.GetValue<bool>(), "a merge put online says so as well");
-        Assert.AreEqual(merged["version"]!.GetValue<int>(), (await fixture.Meta.GetAsync(lambda.PrivateKey))?.ActiveVersion);
+        Assert.IsTrue(online["ok"]!.GetValue<bool>(), online.ToJsonString());
+        Assert.IsTrue(online["online"]!.GetValue<bool>(), "a merge put online says so as well");
+        Assert.AreEqual(online["version"]!.GetValue<int>(), (await fixture.Meta.GetAsync(lambda.PrivateKey))?.ActiveVersion);
     }
 
     [TestMethod]
-    public async Task AFeatureTriesItselfOutOnACopyOfTheData()
+    public async Task AFeatureTriesItselfOutOnACopyOfTheDataAtAPreviewThatLinksRelatively()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["publicKey"] = "copied-data" }));
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
+        var privateKey = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["publicKey"] = "copied-data" }))["privateKey"]!.GetValue<string>();
 
         Structured(await CallToolAsync(fixture, "write_code", new JsonObject
         {
@@ -1091,9 +894,7 @@ public sealed class McpTests
 
         Structured(await CallToolAsync(fixture, "upload_file", new JsonObject { ["privateKey"] = privateKey, ["path"] = "note.txt", ["content"] = "real" }));
 
-        var created = Structured(await CallToolAsync(fixture, "create_feature", new JsonObject { ["privateKey"] = privateKey, ["name"] = "Wiping" }));
-
-        var feature = created["feature"]!["feature"]!.GetValue<string>();
+        var feature = await CreateFeatureAsync(fixture, privateKey, "Wiping");
 
         Structured(await CallToolAsync(fixture, "deploy", new JsonObject { ["privateKey"] = privateKey, ["feature"] = feature }));
 
@@ -1102,12 +903,9 @@ public sealed class McpTests
             Assert.AreEqual("real", await copy.GetContentAsync(), "the feature starts with a copy of what the lambda keeps");
         }
 
-        using (var _ = await fixture.SendAsync(HttpMethod.Post, $"/features/{feature}/wipe")) { }
+        using (await fixture.SendAsync(HttpMethod.Post, $"/features/{feature}/wipe")) { }
 
-        using (var live = await fixture.GetAsync("http://copied-data.localhost/"))
-        {
-            Assert.AreEqual("real", await live.GetContentAsync(), "and whatever it does to the copy, the lambda's own is as it was");
-        }
+        Assert.AreEqual("real", await ServedAsync(fixture, "copied-data"), "and whatever it does to the copy, the lambda's own is as it was");
 
         var listed = Structured(await CallToolAsync(fixture, "list_files", new JsonObject { ["privateKey"] = privateKey, ["feature"] = feature }));
 
@@ -1123,131 +921,106 @@ public sealed class McpTests
 
         Assert.Contains("copy", uploaded["note"]!.GetValue<string>());
 
-        var real = Structured(await CallToolAsync(fixture, "list_files", new JsonObject { ["privateKey"] = privateKey }));
-
-        Assert.HasCount(1, (JsonArray)real["files"]!, "nothing put into the copy reaches the lambda's data");
+        Assert.HasCount(1, (JsonArray)Structured(await CallToolAsync(fixture, "list_files", new JsonObject { ["privateKey"] = privateKey }))["files"]!,
+                        "nothing put into the copy reaches the lambda's data");
 
         Structured(await CallToolAsync(fixture, "delete_feature", new JsonObject { ["privateKey"] = privateKey, ["feature"] = feature }));
 
-        var read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey }));
+        Assert.IsEmpty((JsonArray)Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey }))["features"]!);
 
-        Assert.IsEmpty((JsonArray)read["features"]!);
-    }
+        // a preview that links to the lambda by its full path is warned about: from the preview, that is the real data
+        var page = await CreateFeatureAsync(fixture, privateKey, "Page");
 
-    [TestMethod]
-    public async Task AFeatureThatDoesNotCompileIsNotMerged()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true }));
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        var feature = Structured(await CallToolAsync(fixture, "create_feature", new JsonObject
+        var linked = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
         {
             ["privateKey"] = privateKey,
-            ["name"] = "Broken"
-        }))["feature"]!["feature"]!.GetValue<string>();
+            ["feature"] = page,
+            ["deploy"] = true,
+            ["files"] = new JsonArray(
+                new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Layout.Create().Add(Resources.App(\"web\"));" },
+                new JsonObject { ["name"] = "resources/web/index.html", ["code"] = "<script>fetch('http://copied-data.localhost:8080/api/items', { method: 'POST' })</script>" })
+        }));
 
-        var checkedOnly = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
+        Assert.IsTrue(linked["ok"]!.GetValue<bool>(), linked.ToJsonString());
+        Assert.Contains("live lambda", linked["warning"]!.GetValue<string>(), "from the preview, that is the real data");
+
+        var relative = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
         {
             ["privateKey"] = privateKey,
-            ["feature"] = feature,
-            ["check"] = true,
-            ["files"] = new JsonArray(new JsonObject { ["name"] = "lambda.cs", ["code"] = "return this is not csharp;" })
+            ["feature"] = page,
+            ["deploy"] = true,
+            ["edits"] = new JsonArray(new JsonObject { ["file"] = "resources/web/index.html", ["find"] = "http://copied-data.localhost:8080/api/items", ["replace"] = "api/items" })
         }));
 
-        Assert.IsFalse(checkedOnly["compiles"]!.GetValue<bool>());
+        Assert.IsNull(relative["warning"], "a relative path stays in the preview");
 
-        var refused = await CallToolAsync(fixture, "merge_feature", new JsonObject { ["privateKey"] = privateKey, ["feature"] = feature });
-
-        Assert.IsTrue(refused["result"]!["isError"]!.GetValue<bool>());
-        Assert.IsNotEmpty((JsonArray)Structured(refused)["diagnostics"]!);
-
-        var read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey }));
-
-        Assert.HasCount(1, (JsonArray)read["features"]!, "the feature stays, to be fixed");
-        Assert.AreEqual(1, read["latestVersion"]!.GetValue<int>(), "and no version was made of it");
-    }
-
-    [TestMethod]
-    public async Task AnAgentIsToldWhenTheWorkspaceIsOff()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await fixture.CreateLambdaAsync();
-
-        using (var _ = await fixture.SendAsync(HttpMethod.Delete, $"/api/v1/lambdas/{lambda.PrivateKey}/data/workspace")) { }
-
-        var listed = Structured(await CallToolAsync(fixture, "list_files", new JsonObject { ["privateKey"] = lambda.PrivateKey }));
-
-        Assert.IsFalse(listed["enabled"]!.GetValue<bool>());
-        Assert.Contains("ask the user", listed["note"]!.GetValue<string>());
-
-        var refused = await CallToolAsync(fixture, "upload_file", new JsonObject
+        // social networks do not resolve a relative og:image, and the page
+        // never follows it - so the agent told to write it is not told off
+        var named = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
         {
-            ["privateKey"] = lambda.PrivateKey,
-            ["path"] = "a.txt",
-            ["content"] = "a"
-        });
-
-        Assert.IsTrue(refused["result"]!["isError"]!.GetValue<bool>());
-        Assert.Contains("switched off", Problem(refused));
-    }
-
-    [TestMethod]
-    public async Task AnAgentIsToldWhenWhatItUploadsIsNotBase64()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await fixture.CreateLambdaAsync();
-
-        var refused = await CallToolAsync(fixture, "upload_file", new JsonObject
-        {
-            ["privateKey"] = lambda.PrivateKey,
-            ["path"] = "picture.png",
-            ["content"] = "not base64 at all",
-            ["encoding"] = "base64"
-        });
-
-        Assert.IsTrue(refused["result"]!["isError"]!.GetValue<bool>(), "an answer to read and act on, not a fault");
-        Assert.Contains("base64", Problem(refused));
-
-        var listed = Structured(await CallToolAsync(fixture, "list_files", new JsonObject { ["privateKey"] = lambda.PrivateKey }));
-
-        Assert.IsEmpty((JsonArray)listed["files"]!, "and nothing was written from it");
-    }
-
-    [TestMethod]
-    public async Task AFileUploadedByAnAgentIsServedAtOnce()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject
-        {
-            ["acceptTerms"] = true,
-            ["publicKey"] = "uploaded-by-agent"
+            ["privateKey"] = privateKey,
+            ["feature"] = page,
+            ["deploy"] = true,
+            ["files"] = new JsonArray(new JsonObject
+            {
+                ["name"] = "resources/web/index.html",
+                ["code"] = "<head><meta property=\"og:image\" content=\"http://copied-data.localhost:8080/preview.png\">"
+                         + "<link rel=\"canonical\" href=\"http://copied-data.localhost:8080/\"><link rel=\"icon\" href=\"icon.svg\"></head>"
+            })
         }));
 
-        var privateKey = made["privateKey"]!.GetValue<string>();
+        Assert.IsTrue(named["ok"]!.GetValue<bool>(), named.ToJsonString());
+        Assert.IsNull(named["warning"], "naming the address is not linking there");
+
+        var icon = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
+        {
+            ["privateKey"] = privateKey,
+            ["feature"] = page,
+            ["deploy"] = true,
+            ["edits"] = new JsonArray(new JsonObject { ["file"] = "resources/web/index.html", ["find"] = "href=\"icon.svg\"", ["replace"] = "href=\"/lambda/copied-data/icon.svg\"" })
+        }));
+
+        Assert.Contains("live lambda", icon["warning"]!.GetValue<string>(), "an icon the page loads is a link like any other");
+
+        var deleted = Structured(await CallToolAsync(fixture, "delete_feature", new JsonObject { ["privateKey"] = privateKey, ["feature"] = $" {page.ToUpperInvariant()} " }));
+
+        Assert.AreEqual(page, deleted["deleted"]!.GetValue<string>(), "said by the key it has, however it was written");
+    }
+
+    #endregion
+
+    #region The workspace, the demos, the browser
+
+    [TestMethod]
+    public async Task AnAgentPutsFilesIntoTheWorkspaceWhereTheyAreServedAtOnce()
+    {
+        await using var fixture = await LambdaFixture.CreateAsync();
+
+        var privateKey = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["publicKey"] = "uploaded-by-agent" }))["privateKey"]!.GetValue<string>();
 
         // one deploy, and never another for a change to the front end
         Structured(await CallToolAsync(fixture, "write_code", new JsonObject
         {
             ["privateKey"] = privateKey,
-            ["files"] = new JsonArray(new JsonObject
-            {
-                ["name"] = "lambda.cs",
-                ["code"] = "return Layout.Create().Add(Workspace.App());"
-            })
+            ["files"] = new JsonArray(new JsonObject { ["name"] = "lambda.cs", ["code"] = "return Layout.Create().Add(Workspace.App());" })
         }));
 
-        var deployed = Structured(await CallToolAsync(fixture, "deploy", new JsonObject
-        {
-            ["privateKey"] = privateKey
-        }));
+        var deployed = Structured(await CallToolAsync(fixture, "deploy", new JsonObject { ["privateKey"] = privateKey }));
 
         Assert.IsTrue(deployed["ok"]!.GetValue<bool>(), deployed.ToJsonString());
+
+        // what is not base64 is said to be, as an answer to read and act on, and nothing is written from it
+        var notBase64 = await CallToolAsync(fixture, "upload_file", new JsonObject
+        {
+            ["privateKey"] = privateKey,
+            ["path"] = "picture.png",
+            ["content"] = "not base64 at all",
+            ["encoding"] = "base64"
+        });
+
+        Assert.IsTrue(notBase64["result"]!["isError"]!.GetValue<bool>(), "an answer to read and act on, not a fault");
+        Assert.Contains("base64", Problem(notBase64));
+        Assert.IsEmpty((JsonArray)Structured(await CallToolAsync(fixture, "list_files", new JsonObject { ["privateKey"] = privateKey }))["files"]!, "and nothing was written from it");
 
         var written = Structured(await CallToolAsync(fixture, "upload_file", new JsonObject
         {
@@ -1259,10 +1032,11 @@ public sealed class McpTests
         Assert.IsTrue(written["ok"]!.GetValue<bool>(), written.ToJsonString());
 
         // no second deploy
-        using var served = await fixture.GetAsync("http://uploaded-by-agent.localhost/");
-
-        Assert.AreEqual(HttpStatusCode.OK, served.StatusCode);
-        Assert.Contains("uploaded, not deployed", await served.GetContentAsync());
+        using (var served = await fixture.GetAsync("http://uploaded-by-agent.localhost/"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, served.StatusCode);
+            Assert.Contains("uploaded, not deployed", await served.GetContentAsync());
+        }
 
         // and an image, which is the only way one gets in at all
         var gif = Convert.FromBase64String("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
@@ -1275,41 +1049,46 @@ public sealed class McpTests
             ["encoding"] = "base64"
         }));
 
-        using var image = await fixture.GetAsync("http://uploaded-by-agent.localhost/dot.gif");
-
-        Assert.AreEqual(HttpStatusCode.OK, image.StatusCode);
-        CollectionAssert.AreEqual(gif, await image.Content.ReadAsByteArrayAsync(),
-                                  "a base64 upload has to arrive as the bytes it stood for");
-
-        var listed = Structured(await CallToolAsync(fixture, "list_files", new JsonObject
+        using (var image = await fixture.GetAsync("http://uploaded-by-agent.localhost/dot.gif"))
         {
-            ["privateKey"] = privateKey
-        }));
+            Assert.AreEqual(HttpStatusCode.OK, image.StatusCode);
+            CollectionAssert.AreEqual(gif, await image.Content.ReadAsByteArrayAsync(), "a base64 upload has to arrive as the bytes it stood for");
+        }
 
-        var names = ((JsonArray)listed["files"]!).Select(f => f!["path"]!.GetValue<string>()).ToList();
+        var names = ((JsonArray)Structured(await CallToolAsync(fixture, "list_files", new JsonObject { ["privateKey"] = privateKey }))["files"]!)
+                    .Select(f => f!["path"]!.GetValue<string>()).ToList();
 
         Assert.Contains("index.html", names);
         Assert.Contains("dot.gif", names);
 
-        Structured(await CallToolAsync(fixture, "delete_file", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["path"] = "dot.gif"
-        }));
+        Structured(await CallToolAsync(fixture, "delete_file", new JsonObject { ["privateKey"] = privateKey, ["path"] = "dot.gif" }));
 
         /*
          * It answers 200 after being deleted, because the application answers
          * every address that names no file with its shell. What says it has
          * gone is that the answer is the page rather than the image.
          */
-        using var gone = await fixture.GetAsync("http://uploaded-by-agent.localhost/dot.gif");
+        using (var gone = await fixture.GetAsync("http://uploaded-by-agent.localhost/dot.gif"))
+        {
+            Assert.AreEqual("text/html", gone.Content.Headers.ContentType?.MediaType, "and it can be taken away again");
+        }
 
-        Assert.AreEqual("text/html", gone.Content.Headers.ContentType?.MediaType,
-                        "and it can be taken away again");
+        // an agent is told when the workspace is off, and asks the user rather than writes
+        using (await fixture.SendAsync(HttpMethod.Delete, $"/api/v1/lambdas/{privateKey}/data/workspace")) { }
+
+        var off = Structured(await CallToolAsync(fixture, "list_files", new JsonObject { ["privateKey"] = privateKey }));
+
+        Assert.IsFalse(off["enabled"]!.GetValue<bool>());
+        Assert.Contains("ask the user", off["note"]!.GetValue<string>());
+
+        var refused = await CallToolAsync(fixture, "upload_file", new JsonObject { ["privateKey"] = privateKey, ["path"] = "a.txt", ["content"] = "a" });
+
+        Assert.IsTrue(refused["result"]!["isError"]!.GetValue<bool>());
+        Assert.Contains("switched off", Problem(refused));
     }
 
     [TestMethod]
-    public async Task ADemoIsReadWithTheToolsAnAgentUsesOnItsOwnLambda()
+    public async Task ADemoIsReadWithTheToolsAnAgentUsesOnItsOwnLambdaAndChangedByNone()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
@@ -1329,17 +1108,7 @@ public sealed class McpTests
         Assert.Contains("resources/web/index.html", names, "and the front end in its folder");
         Assert.AreEqual("Demo", read["tier"]!.GetValue<string>());
 
-        var files = Structured(await CallToolAsync(fixture, "list_files", new JsonObject { ["privateKey"] = key }));
-
-        Assert.IsNotNull(files["files"], "what it stores at runtime is readable too");
-    }
-
-    [TestMethod]
-    public async Task ADemoCannotBeChangedByAnAgent()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        await fixture.SeedDemosAsync();
+        Assert.IsNotNull(Structured(await CallToolAsync(fixture, "list_files", new JsonObject { ["privateKey"] = key }))["files"], "what it stores at runtime is readable too");
 
         var write = await CallToolAsync(fixture, "change_code", new JsonObject
         {
@@ -1351,28 +1120,15 @@ public sealed class McpTests
         Assert.IsTrue(write["result"]!["isError"]!.GetValue<bool>());
         Assert.Contains("create_lambda", Problem(write), "the refusal says what to do instead");
 
-        var upload = await CallToolAsync(fixture, "upload_file", new JsonObject
-        {
-            ["privateKey"] = "demo-crud",
-            ["path"] = "tasks.json",
-            ["content"] = "[]"
-        });
+        var upload = await CallToolAsync(fixture, "upload_file", new JsonObject { ["privateKey"] = "demo-crud", ["path"] = "tasks.json", ["content"] = "[]" });
 
         Assert.IsTrue(upload["result"]!["isError"]!.GetValue<bool>(), "nor can what it stores be replaced");
 
-        var feature = await CallToolAsync(fixture, "create_feature", new JsonObject
-        {
-            ["privateKey"] = "demo-crud",
-            ["name"] = "Mine now"
-        });
+        var feature = await CallToolAsync(fixture, "create_feature", new JsonObject { ["privateKey"] = "demo-crud", ["name"] = "Mine now" });
 
         Assert.IsTrue(feature["result"]!["isError"]!.GetValue<bool>(), "nor can a feature be started on it");
 
-        var copy = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject
-        {
-            ["template"] = "demo-crud",
-            ["acceptTerms"] = true
-        }));
+        var copy = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["template"] = "demo-crud", ["acceptTerms"] = true }));
 
         var own = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = copy["privateKey"]!.GetValue<string>() }));
 
@@ -1405,256 +1161,20 @@ public sealed class McpTests
         Assert.AreEqual(HttpStatusCode.Forbidden, await FromAsync("http://console.example"), "nor is the host's page over plain HTTP, which the platform never serves");
     }
 
-    [TestMethod]
-    public async Task AFileTooLargeToSendIsLeftToTheArchive()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await fixture.CreateLambdaAsync();
-
-        // well within what any lambda may ship, and more than an answer should
-        // carry however it is asked for
-        var large = new string('a', 1024 * 1024 + 1);
-
-        using (var saved = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/versions", new VersionRequest([
-                   new LambdaFile(LambdaSource.EntryName, "return Resources.Files();"),
-                   new LambdaFile("large.txt", large)
-               ])))
-        {
-            Assert.AreEqual(HttpStatusCode.Created, saved.StatusCode, await saved.Content.ReadAsStringAsync());
-        }
-
-        var read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = lambda.PrivateKey, ["file"] = "large.txt" }));
-
-        var file = ((JsonArray)read["files"]!).Single()!;
-
-        Assert.IsNull(file["code"], "a file this large is named rather than sent");
-        Assert.AreEqual(large.Length, file["length"]!.GetValue<int>());
-        Assert.IsTrue(read["filesOmitted"]!.GetValue<bool>());
-        Assert.Contains("/zip", read["note"]!.GetValue<string>(), "and the agent is told where to get it");
-    }
-
-    [TestMethod]
-    public async Task ReadingALambdaSaysWhatItsTierAllows()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await fixture.CreateLambdaAsync();
-
-        var sandbox = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = lambda.PrivateKey }))["limits"]!;
-
-        Assert.AreEqual(fixture.Limits.PolicyOf(LambdaTier.Sandbox).MaxVersionBytes, sandbox["buildBytes"]!.GetValue<long>());
-        Assert.AreEqual(fixture.Limits.PolicyOf(LambdaTier.Sandbox).MaxDataBytes, sandbox["dataBytes"]!.GetValue<long>());
-        Assert.IsTrue(sandbox["offlineWhenUnused"]!.GetValue<bool>());
-        Assert.IsFalse(sandbox["ownDomain"]!.GetValue<bool>());
-        Assert.AreEqual("Production", sandbox["above"]!["tier"]!.GetValue<string>(), "and what the tier above allows");
-        Assert.AreEqual(fixture.Limits.PolicyOf(LambdaTier.Production).MaxVersionBytes, sandbox["above"]!["buildBytes"]!.GetValue<long>());
-
-        await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Production);
-
-        var production = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = lambda.PrivateKey }))["limits"]!;
-
-        Assert.AreEqual(fixture.Limits.PolicyOf(LambdaTier.Production).MaxVersionBytes, production["buildBytes"]!.GetValue<long>());
-        Assert.AreEqual(fixture.Limits.PolicyOf(LambdaTier.Production).MaxDataBytes, production["dataBytes"]!.GetValue<long>());
-        Assert.IsFalse(production["offlineWhenUnused"]!.GetValue<bool>());
-        Assert.IsNull(production["above"], "nothing beyond production for an app");
-    }
-
-    [TestMethod]
-    public async Task TheGuideCallsTheTiersWhatTheInstallationCallsThem()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o with
-        {
-            Sandbox = o.Sandbox with { Label = "Free" },
-            Production = o.Production with { Label = "Premium" }
-        });
-
-        var limits = Guide.Section(await Guide.ReadAsync(fixture), "limits");
-
-        Assert.Contains("the sandbox ('Free' here)", limits);
-        Assert.Contains("Production ('Premium' here)", limits);
-
-        var lambda = await fixture.CreateLambdaAsync();
-
-        var read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = lambda.PrivateKey }));
-
-        Assert.AreEqual("Sandbox", read["tier"]!.GetValue<string>(), "named by its purpose");
-        Assert.AreEqual("Free", read["tierLabel"]!.GetValue<string>(), "and told what it is called here");
-        Assert.AreEqual("Premium", read["limits"]!["above"]!["label"]!.GetValue<string>());
-    }
-
-    [TestMethod]
-    public async Task TheGuideExplainsWhatEachTierAllows()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var limits = Guide.Section(await Guide.ReadAsync(fixture), "limits");
-
-        Assert.Contains("the operator assigns it", limits, "which tier a lambda is in, and who decides it");
-        Assert.Contains("a new lambda starts in the sandbox", limits);
-
-        string Tier(string name) => limits.Split('\n').Single(l => l.StartsWith($"- {name}", StringComparison.Ordinal));
-
-        var sandbox = Tier("The sandbox");
-        var production = Tier("Production");
-
-        Assert.Contains("A version: 32 MB - its code and its resources together", sandbox);
-        Assert.Contains("Its data: 512 MB - its database and its workspace together", sandbox);
-        Assert.Contains("Taken offline after 30 days without visits or edits", sandbox);
-
-        Assert.Contains("A version: 128 MB", production);
-        Assert.Contains("Its data: 4 GB", production);
-        Assert.Contains("A domain of its own", production);
-
-        Assert.DoesNotContain("characters", limits, "nothing counts the files of the code, nor the characters of the C#");
-    }
-
-    [TestMethod]
-    public async Task AgentsAreToldToKeepRecordsInTheDatabase()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        // said where an agent decides it: on connecting, in the guide, and
-        // where it picks the tool that saves the code
-        var initialized = await CallAsync(fixture, "initialize", new JsonObject());
-
-        var instructions = initialized["result"]!["instructions"]!.GetValue<string>();
-
-        Assert.Contains("await Database.GetConnectionAsync()", instructions);
-        Assert.Contains("Evolve", instructions);
-        Assert.Contains("Entity Framework Core", instructions, "records are read and written through it");
-        Assert.Contains("ToListAsync, SaveChangesAsync", instructions, "and awaited");
-
-        var guide = await Guide.ReadAsync(fixture);
-
-        Assert.Contains("Records - entries, accounts, sessions, orders, votes, scores - in the database", Guide.Section(guide, "lifecycle"));
-
-        var database = Guide.Section(guide, "database");
-
-        Assert.Contains("new Evolve(connection", database);
-        Assert.Contains("await Database.GetConnectionAsync()", database);
-        Assert.Contains("options.UseDatabase(connection)", database, "the code names no database, so it runs on whichever keeps it");
-        Assert.DoesNotContain("UseSqlite", database);
-        Assert.DoesNotContain("SqliteConnection", database);
-        Assert.Contains("Awaited: ToListAsync, FindAsync, SaveChangesAsync", database, "named, as what to call");
-        Assert.Contains("plain forms are for older code", Guide.Section(guide, "compiling"));
-        Assert.Contains("EnsureCreated", database, "the schema is Evolve's");
-
-        var tools = (JsonArray)(await CallAsync(fixture, "tools/list", new JsonObject()))["result"]!["tools"]!;
-
-        string Describe(string name) => tools.Single(t => t!["name"]!.GetValue<string>() == name)!["description"]!.GetValue<string>();
-
-        Assert.Contains("database", Describe("write_code"));
-        Assert.Contains("'database'", Describe("enable_data"));
-        Assert.Contains("Read only", Describe("read_database"), "and nothing but the lambda writes to it");
-    }
-
-    [TestMethod]
-    public async Task AgentsAreToldToKeepLargeDataInTheWorkspace()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        // an agent decides where a model goes while it reads the guide and
-        // while it picks a tool, so both have to say it
-        var guide = await Guide.ReadAsync(fixture);
-
-        Assert.Contains("large inputs that are not program - a model, a dataset, media - in the workspace", Guide.Section(guide, "lifecycle"));
-        Assert.Contains("upload_file", Guide.Section(guide, "workspace"));
-        Assert.Contains("belongs in the workspace", Guide.Section(guide, "resources"), "and the resources say where their large files belong");
-
-        var tools = (JsonArray)(await CallAsync(fixture, "tools/list", new JsonObject()))["result"]!["tools"]!;
-
-        string Describe(string name) => tools.Single(t => t!["name"]!.GetValue<string>() == name)!["description"]!.GetValue<string>();
-
-        Assert.Contains("upload_file", Describe("write_code"));
-        Assert.Contains("model", Describe("upload_file"));
-
-        // and while it picks one, which way round the program and its data go
-        Assert.Contains("front end", Describe("write_code"));
-        Assert.Contains("Not for the front end", Describe("upload_file"));
-        Assert.Contains("every version", Describe("list_files") + Describe("upload_file"));
-    }
-
-    [TestMethod]
-    public async Task AnAgentPublishesASourceOnlyWhenItIsAsked()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["publicKey"] = "shared" }));
-
-        var privateKey = made["privateKey"]!.GetValue<string>();
-
-        // asked with only the key, it says how things are and changes nothing
-        var state = Structured(await CallToolAsync(fixture, "open_source", new JsonObject { ["privateKey"] = privateKey }));
-
-        Assert.IsFalse(state["published"]!.GetValue<bool>());
-        Assert.Contains("only if the user asked", state["note"]!.GetValue<string>());
-
-        using (var nothing = await fixture.GetAsync("/api/v1/sources/shared"))
-        {
-            Assert.AreEqual(HttpStatusCode.NotFound, nothing.StatusCode);
-        }
-
-        var published = Structured(await CallToolAsync(fixture, "open_source", new JsonObject
-        {
-            ["privateKey"] = privateKey,
-            ["license"] = "apache-2.0",
-            ["author"] = "Jane Doe"
-        }));
-
-        Assert.IsTrue(published["published"]!.GetValue<bool>());
-        Assert.AreEqual("Apache-2.0", published["license"]!.GetValue<string>(), "the identifier however it was capitalised");
-        Assert.AreEqual("Jane Doe", published["holder"]!.GetValue<string>());
-        Assert.EndsWith("/source/shared", published["url"]!.GetValue<string>());
-        Assert.Contains("never write keys", published["note"]!.GetValue<string>(), StringComparison.OrdinalIgnoreCase);
-
-        // and from then on, whoever reads the lambda is told its files are public
-        var read = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey }));
-
-        Assert.AreEqual("Apache-2.0", read["openSource"]!["license"]!.GetValue<string>());
-        Assert.Contains("public", read["openSource"]!["note"]!.GetValue<string>());
-
-        var wrong = await CallToolAsync(fixture, "open_source", new JsonObject { ["privateKey"] = privateKey, ["license"] = "proprietary" });
-
-        Assert.IsTrue(wrong["result"]!["isError"]!.GetValue<bool>());
-
-        var removed = Structured(await CallToolAsync(fixture, "open_source", new JsonObject { ["privateKey"] = privateKey, ["remove"] = true }));
-
-        Assert.IsFalse(removed["published"]!.GetValue<bool>());
-
-        var after = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey }));
-
-        Assert.IsNull(after["openSource"]);
-    }
-
-    [TestMethod]
-    public async Task TheGuideSaysWhatAPublishedSourceHoldsAndWhatItNeverDoes()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var open = Guide.Section(await Guide.ReadAsync(fixture), "openSource");
-
-        Assert.Contains("Only when the user asks", open);
-        Assert.Contains("Never published: the data (the database", open);
-        Assert.Contains("Starting from one", open, "how an agent makes a lambda of a download");
-        Assert.Contains("becomes lambda.cs", open);
-
-        var tools = (JsonArray)(await CallAsync(fixture, "tools/list", new JsonObject()))["result"]!["tools"]!;
-
-        var tool = tools.Single(t => t!["name"]!.GetValue<string>() == "open_source")!;
-
-        Assert.Contains("never its data", tool["description"]!.GetValue<string>());
-
-        var license = tool["inputSchema"]!["properties"]!["license"]!["description"]!.GetValue<string>();
-
-        foreach (var offered in GenHTTP.Lambda.Services.Source.SourceLicenses.All)
-        {
-            Assert.Contains(offered.Id, license, "the tool names every license there is to choose from");
-        }
-        Assert.IsFalse(tool["annotations"]!["readOnlyHint"]!.GetValue<bool>());
-    }
+    #endregion
 
     #region Plumbing
+
+    private static async Task<string> ServedAsync(LambdaFixture fixture, string publicKey = "agent-built")
+    {
+        using var served = await fixture.GetAsync($"http://{publicKey}.localhost/");
+
+        return await served.Content.ReadAsStringAsync();
+    }
+
+    private static async Task<string> CreateFeatureAsync(LambdaFixture fixture, string privateKey, string name)
+        => Structured(await CallToolAsync(fixture, "create_feature", new JsonObject { ["privateKey"] = privateKey, ["name"] = name }))["feature"]!["feature"]!.GetValue<string>();
+
 
     private static JsonObject Structured(JsonObject answer) => (JsonObject)answer["result"]!["structuredContent"]!;
 

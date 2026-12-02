@@ -28,11 +28,50 @@ public sealed class ShowcaseTests
 
     private static readonly byte[] Gif = "GIF89a-and-then-some"u8.ToArray();
 
+    /// <summary>
+    /// One installation, emptied of lambdas between one thing and the next, since the showcase lists all of them.
+    /// </summary>
     [TestMethod]
-    public async Task AnOnlineLambdaIsListedWithItsPicture()
+    public async Task WhatAnOwnerPutsIntoTheShowcaseIsListedWhileItIsOnlineBusiestFirst()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await AnOnlineLambdaIsListedWithItsPictureAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await AnOfflineLambdaIsNotListedAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ALambdaWithoutAnEntryHasNoneAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await AChangeKeepsThePictureAndMovesItsAddressAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ANewEntryNeedsAPictureAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await OnlyPicturesAreAcceptedAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ATitleHasALimitAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await AnUnknownKeyCannotShowcaseAnythingAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await RemovingTakesItOffThePageAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ADeletedLambdaTakesItsEntryWithItAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ThePictureIsAFileAndNotARecordAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ThePictureGoesWithItsEntryAndWithItsLambdaAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await TheBusierLambdaComesFirstAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await ItIsPagedAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await AnAgentNamesThePictureRatherThanSendingItAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+        await APictureAsLargeAsTheLimitIsTakenAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
+    }
+
+    private static async Task AnOnlineLambdaIsListedWithItsPictureAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync("quiz");
 
         await fixture.DeployAsync(lambda.PrivateKey);
@@ -56,11 +95,8 @@ public sealed class ShowcaseTests
         CollectionAssert.AreEqual(Png, await image.Content.ReadAsByteArrayAsync());
     }
 
-    [TestMethod]
-    public async Task AnOfflineLambdaIsNotListed()
+    private static async Task AnOfflineLambdaIsNotListedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await PutAsync(fixture, lambda.PrivateKey, new ShowcaseRequest("Draft", "Not online yet.", Convert.ToBase64String(Png)));
@@ -73,11 +109,8 @@ public sealed class ShowcaseTests
         Assert.IsFalse(own.Showcase.Online);
     }
 
-    [TestMethod]
-    public async Task ALambdaWithoutAnEntryHasNone()
+    private static async Task ALambdaWithoutAnEntryHasNoneAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var own = await (await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}/showcase")).GetContentAsync<OwnShowcaseResponse>();
@@ -86,11 +119,8 @@ public sealed class ShowcaseTests
         Assert.IsGreaterThan(0, own.Limits.ImageBytes);
     }
 
-    [TestMethod]
-    public async Task AChangeKeepsThePictureAndMovesItsAddress()
+    private static async Task AChangeKeepsThePictureAndMovesItsAddressAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var first = await PutAsync(fixture, lambda.PrivateKey, new ShowcaseRequest("One", "First words.", Convert.ToBase64String(Gif)));
@@ -102,11 +132,8 @@ public sealed class ShowcaseTests
         Assert.AreNotEqual(first.ImagePath, second.ImagePath, "the picture is cached for good, so a change has to be a new address");
     }
 
-    [TestMethod]
-    public async Task ANewEntryNeedsAPicture()
+    private static async Task ANewEntryNeedsAPictureAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         using var response = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/showcase",
@@ -115,11 +142,8 @@ public sealed class ShowcaseTests
         Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    [TestMethod]
-    public async Task OnlyPicturesAreAccepted()
+    private static async Task OnlyPicturesAreAcceptedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var script = Convert.ToBase64String("<script>alert(1)</script>"u8.ToArray());
@@ -130,11 +154,8 @@ public sealed class ShowcaseTests
         Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode, "the picture is served from this origin, so what it is must not be taken on trust");
     }
 
-    [TestMethod]
-    public async Task ATitleHasALimit()
+    private static async Task ATitleHasALimitAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         using var response = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/showcase",
@@ -143,22 +164,16 @@ public sealed class ShowcaseTests
         Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    [TestMethod]
-    public async Task AnUnknownKeyCannotShowcaseAnything()
+    private static async Task AnUnknownKeyCannotShowcaseAnythingAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         using var response = await fixture.SendAsync(HttpMethod.Put, "/api/v1/lambdas/not-a-key/showcase",
                                                      new ShowcaseRequest("Title", "Description.", Convert.ToBase64String(Png)));
 
         Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    [TestMethod]
-    public async Task RemovingTakesItOffThePage()
+    private static async Task RemovingTakesItOffThePageAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey);
@@ -171,11 +186,8 @@ public sealed class ShowcaseTests
         Assert.AreEqual(0, (await ListAsync(fixture)).Total);
     }
 
-    [TestMethod]
-    public async Task ADeletedLambdaTakesItsEntryWithIt()
+    private static async Task ADeletedLambdaTakesItsEntryWithItAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("gone");
 
         await PutAsync(fixture, lambda.PrivateKey, new ShowcaseRequest("Title", "Description.", Convert.ToBase64String(Png)));
@@ -189,11 +201,8 @@ public sealed class ShowcaseTests
         Assert.AreEqual(HttpStatusCode.NotFound, image.StatusCode);
     }
 
-    [TestMethod]
-    public async Task ThePictureIsAFileAndNotARecord()
+    private static async Task ThePictureIsAFileAndNotARecordAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("framed");
 
         await PutAsync(fixture, lambda.PrivateKey, new ShowcaseRequest("Title", "Description.", Convert.ToBase64String(Png)));
@@ -264,11 +273,8 @@ public sealed class ShowcaseTests
         CollectionAssert.AreEqual(Png, await image.Content.ReadAsByteArrayAsync());
     }
 
-    [TestMethod]
-    public async Task ThePictureGoesWithItsEntryAndWithItsLambda()
+    private static async Task ThePictureGoesWithItsEntryAndWithItsLambdaAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var removed = await fixture.CreateLambdaAsync("removed");
         var deleted = await fixture.CreateLambdaAsync("deleted");
 
@@ -292,11 +298,8 @@ public sealed class ShowcaseTests
         Assert.IsFalse(File.Exists(deletedFile), "deleted with its lambda");
     }
 
-    [TestMethod]
-    public async Task TheBusierLambdaComesFirst()
+    private static async Task TheBusierLambdaComesFirstAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var quiet = await fixture.CreateLambdaAsync("quiet");
         var busy = await fixture.CreateLambdaAsync("busy");
 
@@ -320,11 +323,8 @@ public sealed class ShowcaseTests
         Assert.AreEqual("busy", listing.Entries[0].PublicKey);
     }
 
-    [TestMethod]
-    public async Task ItIsPaged()
+    private static async Task ItIsPagedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         for (var i = 0; i < 3; i++)
         {
             var lambda = await fixture.CreateLambdaAsync();
@@ -344,11 +344,8 @@ public sealed class ShowcaseTests
         Assert.IsNull(second.Next);
     }
 
-    [TestMethod]
-    public async Task AnAgentNamesThePictureRatherThanSendingIt()
+    private static async Task AnAgentNamesThePictureRatherThanSendingItAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         // as base64 in a tool call the picture was too large for the agents
         // that tried, so the tool takes it by reference: a file the user
         // attached, or a resource of the version
@@ -376,11 +373,8 @@ public sealed class ShowcaseTests
         Assert.Contains("Pictured", await listed.Content.ReadAsStringAsync(), "listed with a picture of its own resources");
     }
 
-    [TestMethod]
-    public async Task APictureAsLargeAsTheLimitIsTaken()
+    private static async Task APictureAsLargeAsTheLimitIsTakenAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey);

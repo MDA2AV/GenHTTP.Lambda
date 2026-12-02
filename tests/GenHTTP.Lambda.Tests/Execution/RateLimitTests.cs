@@ -17,9 +17,18 @@ public sealed class RateLimitTests
 {
 
     [TestMethod]
-    public async Task AClientIsCutOffAtItsAllowance()
+    public async Task AVisitorIsCutOffAtTheirAllowanceUntilTheNextSecondButTheEditorNever()
     {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o with { RateLimit = 3 });
+        await using var fixture = await LambdaFixture.CreateAsync(o => o with { RateLimit = 1 });
+
+        // the cap is on the lambda routes; the editor talking to its own API
+        // is not a visitor and must not be throttled out of its own session
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            using var response = await fixture.GetAsync("/api/v1/demos");
+
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, "the API is not subject to it");
+        }
 
         var lambda = await fixture.CreateLambdaAsync("busy");
 
@@ -32,59 +41,23 @@ public sealed class RateLimitTests
             using var response = await fixture.GetAsync("http://busy.localhost/");
 
             codes.Add(response.StatusCode);
+
+            if (response.StatusCode == HttpStatusCode.TooManyRequests)
+            {
+                Assert.AreEqual("1", response.Headers.GetValues("Retry-After").Single(),
+                                "a client told to come back in a minute for a one second window waits fifty nine too long");
+            }
         }
 
-        Assert.AreEqual(3, codes.Count(c => c == HttpStatusCode.OK),
-                        "exactly the allowance gets through");
-
-        Assert.AreEqual(2, codes.Count(c => c == HttpStatusCode.TooManyRequests),
-                        "and everything past it is refused rather than queued");
-    }
-
-    [TestMethod]
-    public async Task TheAllowanceComesBackTheNextSecond()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o with { RateLimit = 1 });
-
-        var lambda = await fixture.CreateLambdaAsync("patient");
-
-        await fixture.DeployAsync(lambda.PrivateKey);
-
-        using (var first = await fixture.GetAsync("http://patient.localhost/"))
-        {
-            Assert.AreEqual(HttpStatusCode.OK, first.StatusCode);
-        }
-
-        using (var second = await fixture.GetAsync("http://patient.localhost/"))
-        {
-            Assert.AreEqual(HttpStatusCode.TooManyRequests, second.StatusCode);
-
-            Assert.AreEqual("1", second.Headers.GetValues("Retry-After").Single(),
-                            "a client told to come back in a minute for a one second window waits fifty nine too long");
-        }
+        Assert.AreEqual(1, codes.Count(c => c == HttpStatusCode.OK), "exactly the allowance gets through");
+        Assert.AreEqual(4, codes.Count(c => c == HttpStatusCode.TooManyRequests), "and everything past it is refused rather than queued");
 
         // the window is a second, which is short enough to simply wait out
         await Task.Delay(TimeSpan.FromSeconds(1.2));
 
-        using (var later = await fixture.GetAsync("http://patient.localhost/"))
-        {
-            Assert.AreEqual(HttpStatusCode.OK, later.StatusCode);
-        }
-    }
+        using var later = await fixture.GetAsync("http://busy.localhost/");
 
-    [TestMethod]
-    public async Task TheApiIsNotSubjectToIt()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o with { RateLimit = 1 });
-
-        // the cap is on the lambda routes; the editor talking to its own API
-        // is not a visitor and must not be throttled out of its own session
-        for (var attempt = 0; attempt < 4; attempt++)
-        {
-            using var response = await fixture.GetAsync("/api/v1/demos");
-
-            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-        }
+        Assert.AreEqual(HttpStatusCode.OK, later.StatusCode, "the allowance comes back the next second");
     }
 
 }

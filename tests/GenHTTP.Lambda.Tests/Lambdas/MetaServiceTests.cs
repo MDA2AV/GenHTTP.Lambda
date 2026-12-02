@@ -12,10 +12,22 @@ public sealed class MetaServiceTests
 {
 
     [TestMethod]
-    public async Task NewLambdasStartWithTheExample()
+    public async Task ALambdaIsCreatedSavedPutOnlineAndOfflineMovedAndDeletedByItsService()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await NewLambdasStartWithTheExampleAsync(fixture);
+        await KeysAreClaimedExactlyOnceAsync(fixture);
+        await SavingCreatesANewVersionAsync(fixture);
+        await EmptyCodeIsRejectedAsync(fixture);
+        await DeployingAndRetiringSwitchTheLambdaOnAndOffAsync(fixture);
+        await CodeThatDoesNotBuildStaysOfflineAsync(fixture);
+        await LambdasCanMoveToAnotherKeyAsync(fixture);
+        await DeletingRemovesEverythingAsync(fixture);
+    }
+
+    private static async Task NewLambdasStartWithTheExampleAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.Meta.CreateAsync(null);
 
         Assert.AreEqual("Sandbox", lambda.Tier);
@@ -27,11 +39,8 @@ public sealed class MetaServiceTests
         Assert.Contains(lambda.PublicKey, seeded.Files.Single(f => f.Name == LambdaSource.EntryName).ReadText(), "the example mentions the URL of the lambda");
     }
 
-    [TestMethod]
-    public async Task KeysAreClaimedExactlyOnce()
+    private static async Task KeysAreClaimedExactlyOnceAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         await fixture.Meta.CreateAsync("taken");
 
         var availability = await fixture.Meta.DescribeKeyAsync("taken");
@@ -44,11 +53,8 @@ public sealed class MetaServiceTests
         Assert.AreEqual(LambdaError.Conflict, conflict.Error);
     }
 
-    [TestMethod]
-    public async Task SavingCreatesANewVersion()
+    private static async Task SavingCreatesANewVersionAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.Meta.CreateAsync(null);
 
         var saved = await fixture.Meta.SaveAsync(lambda.PrivateKey, LambdaFixture.Snippet("return Content.From(Resource.FromString(\"second\"));"));
@@ -65,11 +71,8 @@ public sealed class MetaServiceTests
         Assert.Contains("second", content.Files.Single().ReadText());
     }
 
-    [TestMethod]
-    public async Task EmptyCodeIsRejected()
+    private static async Task EmptyCodeIsRejectedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.Meta.CreateAsync(null);
 
         var error = await Assert.ThrowsExactlyAsync<LambdaException>(async () => await fixture.Meta.SaveAsync(lambda.PrivateKey, LambdaFixture.Snippet("   ")));
@@ -77,11 +80,8 @@ public sealed class MetaServiceTests
         Assert.AreEqual(LambdaError.Invalid, error.Error);
     }
 
-    [TestMethod]
-    public async Task DeployingAndRetiringSwitchTheLambdaOnAndOff()
+    private static async Task DeployingAndRetiringSwitchTheLambdaOnAndOffAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.Meta.CreateAsync(null);
 
         var deployment = await fixture.Meta.DeployAsync(lambda.PrivateKey, null);
@@ -102,11 +102,8 @@ public sealed class MetaServiceTests
         Assert.IsFalse(status.Deployed);
     }
 
-    [TestMethod]
-    public async Task CodeThatDoesNotBuildStaysOffline()
+    private static async Task CodeThatDoesNotBuildStaysOfflineAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.Meta.CreateAsync(null);
 
         await fixture.Meta.SaveAsync(lambda.PrivateKey, LambdaFixture.Snippet("return this is not csharp;"));
@@ -118,11 +115,8 @@ public sealed class MetaServiceTests
         Assert.IsNull(deployment.Lambda?.ActiveVersion, "the broken version did not go online");
     }
 
-    [TestMethod]
-    public async Task LambdasCanMoveToAnotherKey()
+    private static async Task LambdasCanMoveToAnotherKeyAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.Meta.CreateAsync("before");
 
         var moved = await fixture.Meta.ChangeKeyAsync(lambda.PrivateKey, "after");
@@ -137,11 +131,8 @@ public sealed class MetaServiceTests
         Assert.AreEqual(LambdaError.Conflict, conflict.Error);
     }
 
-    [TestMethod]
-    public async Task DeletingRemovesEverything()
+    private static async Task DeletingRemovesEverythingAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.Meta.CreateAsync(null);
 
         await fixture.Meta.DeleteAsync(lambda.PrivateKey);

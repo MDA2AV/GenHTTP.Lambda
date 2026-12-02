@@ -16,12 +16,29 @@ public sealed class PushTests
     #region Versions
 
     [TestMethod]
-    public async Task ACommitPushedToMainIsTheNextVersion()
+    public async Task EveryCommitPushedToMainIsTheNextVersionAndWhatIsNoPartOfTheLambdaIsRefused()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
         using var git = new GitClient();
 
+        await ACommitPushedToMainIsTheNextVersionAsync(fixture, git);
+        await ACommitThatLeavesProjectCsAloneLeavesTheCodeAsItWasAsync(fixture, git);
+        await EveryCommitOfAPushIsAVersionAsync(fixture, git);
+        await APushOfSeveralMegabytesIsKeptWholeAsync(fixture, git);
+        await APushWithDeployPutsTheNewestVersionOnlineAsync(fixture, git);
+        await APushWithoutDeploySaysWhatIsOnlineAsync(fixture, git);
+        await APushThatDoesNotCompileIsRefusedWithWhereInProjectCsAsync(fixture, git);
+        await AChangeToAFileOfThePlatformIsRefusedAsync(fixture, git);
+        await MainIsNeverRewrittenAsync(fixture, git);
+        await AMergeCommitHasNoPlaceOnMainAsync(fixture, git);
+        await APushBehindAVersionSavedElsewhereIsRefusedAsync(fixture, git);
+        await TagsAreTheVersionsAndCannotBePushedAsync(fixture, git);
+        await ADemoIsReadOnlyThroughGitTooAsync(fixture, git);
+    }
+
+    private static async Task ACommitPushedToMainIsTheNextVersionAsync(LambdaFixture fixture, GitClient git)
+    {
         var lambda = await fixture.CreateLambdaAsync("pushed", "demo-crud");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "pushed");
@@ -55,13 +72,8 @@ public sealed class PushTests
                         "the commit pushed is the version's commit");
     }
 
-    [TestMethod]
-    public async Task ACommitThatLeavesProjectCsAloneLeavesTheCodeAsItWas()
+    private static async Task ACommitThatLeavesProjectCsAloneLeavesTheCodeAsItWasAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("untouched");
 
         // written in a way putting it into the class and back would not keep
@@ -86,13 +98,8 @@ public sealed class PushTests
         Assert.AreEqual("hello", files.Single(f => f.Name == "resources/readme.txt").Code);
     }
 
-    [TestMethod]
-    public async Task EveryCommitOfAPushIsAVersion()
+    private static async Task EveryCommitOfAPushIsAVersionAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("several");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "several");
@@ -120,13 +127,8 @@ public sealed class PushTests
     /// file and reads the pushed files from it only while the push is
     /// applied - so this one is read from there, and must be all there.
     /// </remarks>
-    [TestMethod]
-    public async Task APushOfSeveralMegabytesIsKeptWhole()
+    private static async Task APushOfSeveralMegabytesIsKeptWholeAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("large");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "large");
@@ -149,13 +151,8 @@ public sealed class PushTests
         Assert.AreEqual(content, git.Read("again", "resources/large.txt"), "a new clone gets the file as it was pushed");
     }
 
-    [TestMethod]
-    public async Task APushWithDeployPutsTheNewestVersionOnline()
+    private static async Task APushWithDeployPutsTheNewestVersionOnlineAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("deployed");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "deployed");
@@ -171,13 +168,8 @@ public sealed class PushTests
         Assert.AreEqual("pushed and online", await fixture.CallAsync("http://deployed.localhost/"));
     }
 
-    [TestMethod]
-    public async Task APushWithoutDeploySaysWhatIsOnline()
+    private static async Task APushWithoutDeploySaysWhatIsOnlineAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("offline");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "offline");
@@ -197,13 +189,8 @@ public sealed class PushTests
 
     #region Refused
 
-    [TestMethod]
-    public async Task APushThatDoesNotCompileIsRefusedWithWhereInProjectCs()
+    private static async Task APushThatDoesNotCompileIsRefusedWithWhereInProjectCsAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("broken", "demo-crud");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "broken");
@@ -224,13 +211,8 @@ public sealed class PushTests
         Assert.HasCount(1, await fixture.VersionsAsync(lambda), "no version is made of it");
     }
 
-    [TestMethod]
-    public async Task AChangeToAFileOfThePlatformIsRefused()
+    private static async Task AChangeToAFileOfThePlatformIsRefusedAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("platform");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "platform");
@@ -269,13 +251,8 @@ public sealed class PushTests
         Assert.AreEqual("# Mine", (await fixture.VersionAsync(lambda, 2)).Files.Single(f => f.Name == "README.md").Code);
     }
 
-    [TestMethod]
-    public async Task MainIsNeverRewritten()
+    private static async Task MainIsNeverRewrittenAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("rewritten");
 
         await fixture.SaveAsync(lambda, "Says two", new LambdaFile(LambdaSource.EntryName, Repository.Says("two")));
@@ -298,13 +275,8 @@ public sealed class PushTests
         Assert.AreNotEqual(0, deleted.ExitCode);
     }
 
-    [TestMethod]
-    public async Task AMergeCommitHasNoPlaceOnMain()
+    private static async Task AMergeCommitHasNoPlaceOnMainAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("merged");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "merged");
@@ -325,13 +297,8 @@ public sealed class PushTests
         Assert.Contains("merge commit", pushed.Said);
     }
 
-    [TestMethod]
-    public async Task APushBehindAVersionSavedElsewhereIsRefused()
+    private static async Task APushBehindAVersionSavedElsewhereIsRefusedAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("behind");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "behind");
@@ -354,13 +321,8 @@ public sealed class PushTests
         Assert.AreEqual("Saved in the editor", versions[1].Change);
     }
 
-    [TestMethod]
-    public async Task TagsAreTheVersionsAndCannotBePushed()
+    private static async Task TagsAreTheVersionsAndCannotBePushedAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        using var git = new GitClient();
-
         var lambda = await fixture.CreateLambdaAsync("tagged");
 
         await git.CloneAsync(fixture.EditorUrl(lambda), "tagged");
@@ -373,14 +335,9 @@ public sealed class PushTests
         Assert.Contains("Tags are the versions", pushed.Said);
     }
 
-    [TestMethod]
-    public async Task ADemoIsReadOnlyThroughGitToo()
+    private static async Task ADemoIsReadOnlyThroughGitTooAsync(LambdaFixture fixture, GitClient git)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         await fixture.SeedDemosAsync();
-
-        using var git = new GitClient();
 
         await git.CloneAsync(fixture.Host.GetUrl("/editor/demo-crud/demo-crud.git"), "demo");
 

@@ -18,10 +18,19 @@ public sealed class OperationLogTests
 {
 
     [TestMethod]
-    public async Task WhatIsDoneThroughTheApiIsLoggedByThePublicKey()
+    public async Task WhatIsDoneAtEveryDoorIsLoggedByThePublicKeyWithNothingSecret()
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        await using var agent = FakeAgent.Start();
 
+        await using var fixture = await LambdaFixture.CreateAsync(o => o with { AgentUrl = agent.Url, AgentToken = "a secret" });
+
+        await ThroughTheApiAsync(fixture);
+        await ThroughMcpAsync(fixture);
+        await AskedToBeBuiltAsync(fixture);
+    }
+
+    private static async Task ThroughTheApiAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync("logged-lambda");
 
         await fixture.DeployAsync(lambda.PrivateKey, "return Content.From(Resource.FromString(\"hello\"));");
@@ -50,11 +59,8 @@ public sealed class OperationLogTests
         await AssertNothingSecretAsync(fixture, lambda.PrivateKey, "a-value-nobody-reads");
     }
 
-    [TestMethod]
-    public async Task WhatAnAgentDoesThroughMcpIsLogged()
+    private static async Task ThroughMcpAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["publicKey"] = "agent-made" }));
 
         var privateKey = made["privateKey"]!.GetValue<string>();
@@ -97,13 +103,11 @@ public sealed class OperationLogTests
         Assert.IsFalse((await SaidAsync(fixture)).Any(l => l.Contains(feature, StringComparison.Ordinal)), "a feature is named by its name, never by its key");
     }
 
-    [TestMethod]
-    public async Task WhatSomebodyAsksToHaveBuiltIsLoggedInFull()
+    /// <summary>
+    /// What somebody asks to have built is logged in full.
+    /// </summary>
+    private static async Task AskedToBeBuiltAsync(LambdaFixture fixture)
     {
-        await using var agent = FakeAgent.Start();
-
-        await using var fixture = await LambdaFixture.CreateAsync(o => o with { AgentUrl = agent.Url, AgentToken = "a secret" });
-
         const string prompt = "A pub quiz with twenty questions about the history of the city, and a leaderboard for the teams";
 
         using var build = await fixture.SendAsync(HttpMethod.Post, "/api/v1/builds", new BuildRequest(prompt));

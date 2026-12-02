@@ -76,7 +76,16 @@ public sealed class LayoutMigrationTests
         }
         finally
         {
-            Directory.Delete(directory, true);
+            // the assemblies it compiled stay loaded in the process, which
+            // Windows does not let anybody delete - as LambdaFixture leaves them
+            try
+            {
+                Directory.Delete(directory, true);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // the temp folder of the machine is cleaned up by the system
+            }
         }
     }
 

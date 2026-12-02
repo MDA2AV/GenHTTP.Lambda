@@ -77,20 +77,14 @@ public sealed class SemanticsTests
     }
 
     [TestMethod]
-    public async Task TheEndpointNeedsTheEditorKey()
+    public async Task TheEndpointAnswersTheEditorWithTheEditorKey()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
-        using var response = await fixture.SendAsync(HttpMethod.Post, "/api/v1/lambdas/nosuchkey/code/semantics",
-            LambdaFixture.Code("var x = 1;"));
-
-        Assert.AreEqual(System.Net.HttpStatusCode.NotFound, response.StatusCode);
-    }
-
-    [TestMethod]
-    public async Task TheEndpointAnswersTheEditor()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        using (var unknown = await fixture.SendAsync(HttpMethod.Post, "/api/v1/lambdas/nosuchkey/code/semantics", LambdaFixture.Code("var x = 1;")))
+        {
+            Assert.AreEqual(System.Net.HttpStatusCode.NotFound, unknown.StatusCode, "the endpoint needs the editor key");
+        }
 
         var lambda = await fixture.CreateLambdaAsync();
 

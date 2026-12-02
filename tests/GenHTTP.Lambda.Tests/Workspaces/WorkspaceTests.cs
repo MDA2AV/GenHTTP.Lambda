@@ -20,10 +20,28 @@ public sealed class WorkspaceTests
 {
 
     [TestMethod]
-    public async Task AFreshWorkspaceIsEmptyButKnowsItsQuota()
+    public async Task FilesAreKeptInTheWorkspaceAndReachedByTheirOwnLambdaAlone()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await AFreshWorkspaceIsEmptyButKnowsItsQuotaAsync(fixture);
+        await AFileSurvivesTheRoundTripAsync(fixture);
+        await TheListingReportsSizeAndDateAsync(fixture);
+        await FilesCanBeRemovedAsync(fixture);
+        await ContentThatIsNotBase64IsRefusedAsync(fixture);
+        await AnUploadThatBreaksOffIsNotKeptAsync(fixture);
+        await ALargeFileTravelsAsItIsAsync(fixture);
+        await NothingEscapesTheWorkspaceAsync(fixture);
+        await AnotherLambdaCannotBeReadAsync(fixture);
+        await AnUnknownKeyIsRefusedAsync(fixture);
+        await WhatALambdaWritesShowsUpInTheListingAsync(fixture);
+        await AFolderCanBeMadeBeforeThereIsAnythingToPutInItAsync(fixture);
+        await AFileInAFolderIsAddressedByItsEncodedPathAsync(fixture);
+        await AFolderGoesWithWhateverIsInItAsync(fixture);
+    }
+
+    private static async Task AFreshWorkspaceIsEmptyButKnowsItsQuotaAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync();
 
         var listing = await ListAsync(fixture, lambda.PrivateKey);
@@ -33,11 +51,8 @@ public sealed class WorkspaceTests
         Assert.AreEqual(fixture.Limits.WorkspaceOf(Data.Entities.LambdaTier.Sandbox).Quota, listing.QuotaBytes);
     }
 
-    [TestMethod]
-    public async Task AFileSurvivesTheRoundTrip()
+    private static async Task AFileSurvivesTheRoundTripAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var content = "hello from the editor"u8.ToArray();
@@ -54,11 +69,8 @@ public sealed class WorkspaceTests
         CollectionAssert.AreEqual(content, Convert.FromBase64String(file.Content));
     }
 
-    [TestMethod]
-    public async Task TheListingReportsSizeAndDate()
+    private static async Task TheListingReportsSizeAndDateAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await WriteAsync(fixture, lambda.PrivateKey, "a/deep/file.bin", new byte[1234]);
@@ -73,11 +85,8 @@ public sealed class WorkspaceTests
         Assert.IsGreaterThan(DateTime.UtcNow.AddMinutes(-5), entry.Modified);
     }
 
-    [TestMethod]
-    public async Task FilesCanBeRemoved()
+    private static async Task FilesCanBeRemovedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await WriteAsync(fixture, lambda.PrivateKey, "gone.txt", "bye"u8.ToArray());
@@ -90,10 +99,17 @@ public sealed class WorkspaceTests
     }
 
     [TestMethod]
-    public async Task AFileTooLargeIsRefused()
+    public async Task AWorkspaceIsHeldToItsQuotaFileByFileAndFolderByFolder()
     {
         await using var fixture = await LambdaFixture.CreateAsync(o => o.WithSizes(data: 4 * WorkspaceLimits.Block));
 
+        await AFileTooLargeIsRefusedAsync(fixture);
+        await OneFileMayTakeTheWholeQuotaAsync(fixture);
+        await EmptyFilesAndFoldersAreNotFreeAsync(fixture);
+    }
+
+    private static async Task AFileTooLargeIsRefusedAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync();
 
         using var response = await Put(fixture, lambda.PrivateKey, "deep/er/big.bin", new byte[4 * WorkspaceLimits.Block]);
@@ -106,11 +122,8 @@ public sealed class WorkspaceTests
         Assert.IsEmpty(listing.Folders, "nor the folders made for it");
     }
 
-    [TestMethod]
-    public async Task ContentThatIsNotBase64IsRefused()
+    private static async Task ContentThatIsNotBase64IsRefusedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         using var response = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/files/note.txt",
@@ -122,11 +135,8 @@ public sealed class WorkspaceTests
         Assert.IsEmpty((await ListAsync(fixture, lambda.PrivateKey)).Files, "nothing is written from it");
     }
 
-    [TestMethod]
-    public async Task OneFileMayTakeTheWholeQuota()
+    private static async Task OneFileMayTakeTheWholeQuotaAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o.WithSizes(data: 4 * WorkspaceLimits.Block));
-
         var lambda = await fixture.CreateLambdaAsync();
 
         // there is no limit on the size of a file, only on the room they take
@@ -135,11 +145,8 @@ public sealed class WorkspaceTests
         Assert.AreEqual(4 * WorkspaceLimits.Block, (await ListAsync(fixture, lambda.PrivateKey)).UsedBytes);
     }
 
-    [TestMethod]
-    public async Task EmptyFilesAndFoldersAreNotFree()
+    private static async Task EmptyFilesAndFoldersAreNotFreeAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o.WithSizes(data: 4 * WorkspaceLimits.Block));
-
         var lambda = await fixture.CreateLambdaAsync();
 
         // however many files there are is up to the room they take - and an
@@ -159,11 +166,8 @@ public sealed class WorkspaceTests
         Assert.AreEqual(HttpStatusCode.BadRequest, refused.StatusCode, "and a fourth empty file does not fit");
     }
 
-    [TestMethod]
-    public async Task AnUploadThatBreaksOffIsNotKept()
+    private static async Task AnUploadThatBreaksOffIsNotKeptAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
@@ -181,11 +185,8 @@ public sealed class WorkspaceTests
         Assert.IsEmpty(listing.Folders);
     }
 
-    [TestMethod]
-    public async Task ALargeFileTravelsAsItIs()
+    private static async Task ALargeFileTravelsAsItIsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         // past what is sent as base64, which only the streamed route carries
@@ -218,14 +219,15 @@ public sealed class WorkspaceTests
         CollectionAssert.AreEqual(content, await read.Content.ReadAsByteArrayAsync());
     }
 
-    [TestMethod]
-    [DataRow("../escaped.txt")]
-    [DataRow("../../etc/passwd")]
-    [DataRow("a/../../outside.txt")]
-    public async Task NothingEscapesTheWorkspace(string path)
+    private static async Task NothingEscapesTheWorkspaceAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        await NothingEscapesTheWorkspaceAsync(fixture, "../escaped.txt");
+        await NothingEscapesTheWorkspaceAsync(fixture, "../../etc/passwd");
+        await NothingEscapesTheWorkspaceAsync(fixture, "a/../../outside.txt");
+    }
 
+    private static async Task NothingEscapesTheWorkspaceAsync(LambdaFixture fixture, string path)
+    {
         var lambda = await fixture.CreateLambdaAsync();
 
         using var response = await Put(fixture, lambda.PrivateKey, path, "nope"u8.ToArray());
@@ -233,11 +235,8 @@ public sealed class WorkspaceTests
         Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode, $"'{path}' should not resolve");
     }
 
-    [TestMethod]
-    public async Task AnotherLambdaCannotBeRead()
+    private static async Task AnotherLambdaCannotBeReadAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var mine = await fixture.CreateLambdaAsync();
         var theirs = await fixture.CreateLambdaAsync();
 
@@ -249,21 +248,15 @@ public sealed class WorkspaceTests
         Assert.IsEmpty(listing.Files);
     }
 
-    [TestMethod]
-    public async Task AnUnknownKeyIsRefused()
+    private static async Task AnUnknownKeyIsRefusedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         using var response = await fixture.GetAsync("/api/v1/lambdas/nosuchkeyatall/files");
 
         Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    [TestMethod]
-    public async Task WhatALambdaWritesShowsUpInTheListing()
+    private static async Task WhatALambdaWritesShowsUpInTheListingAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("writer");
 
         await fixture.DeployAsync(lambda.PrivateKey, """
@@ -308,11 +301,8 @@ public sealed class WorkspaceTests
     #endregion
 
 
-    [TestMethod]
-    public async Task AFolderCanBeMadeBeforeThereIsAnythingToPutInIt()
+    private static async Task AFolderCanBeMadeBeforeThereIsAnythingToPutInItAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         using var made = await fixture.SendAsync(HttpMethod.Put,
@@ -333,11 +323,8 @@ public sealed class WorkspaceTests
         Assert.IsTrue(gone.IsSuccessStatusCode, $"removing a folder answered {(int)gone.StatusCode}");
     }
 
-    [TestMethod]
-    public async Task AFileInAFolderIsAddressedByItsEncodedPath()
+    private static async Task AFileInAFolderIsAddressedByItsEncodedPathAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         using var written = await fixture.SendAsync(HttpMethod.Put,
@@ -354,11 +341,8 @@ public sealed class WorkspaceTests
         Assert.AreEqual("hello", Encoding.UTF8.GetString(Convert.FromBase64String(file.Content)));
     }
 
-    [TestMethod]
-    public async Task AFolderGoesWithWhateverIsInIt()
+    private static async Task AFolderGoesWithWhateverIsInItAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         using var written = await fixture.SendAsync(HttpMethod.Put,

@@ -312,11 +312,20 @@ public sealed class ApiDocumentationTests
     private static readonly HashSet<string> NeverSent = ["LambdaFile.IsCompiled", "LambdaFile.IsCode", "LambdaFile.IsResource", "LambdaFile.Bytes"];
 
     /// <summary>
+    /// The document as it is served, read once for every rule here: each rule
+    /// says what is missing on its own, and none of them needs a server of
+    /// its own to read the same document.
+    /// </summary>
+    private static readonly Lazy<Task<string>> Served = new(ServeAsync);
+
+    private static async Task<JsonDocument> ReadAsync() => JsonDocument.Parse(await Served.Value);
+
+    /// <summary>
     /// The document of an installation with a panel, which describes the
     /// operator's endpoints as well - those that brand it among them, which
     /// only a host that lets its operator brand it has.
     /// </summary>
-    private static async Task<JsonDocument> ReadAsync()
+    private static async Task<string> ServeAsync()
     {
         await using var fixture = await LambdaFixture.CreateAsync(o => LambdaFixture.WithPanel(o) with { Branding = true });
 
@@ -324,7 +333,7 @@ public sealed class ApiDocumentationTests
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
 
-        return JsonDocument.Parse(await response.GetContentAsync());
+        return await response.GetContentAsync();
     }
 
     /// <summary>

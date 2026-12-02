@@ -23,10 +23,23 @@ public sealed class DataTests
         """;
 
     [TestMethod]
-    public async Task TheWorkspaceIsOnUntilTheOwnerSaysOtherwise()
+    public async Task EveryKindOfDataIsSwitchedOnBeforeUseSharedByEveryVersionAndDeletedWhenSwitchedOff()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await TheWorkspaceIsOnUntilTheOwnerSaysOtherwiseAsync(fixture);
+        await DataIsSharedByEveryVersionAndLeftAloneByDeployingAsync(fixture);
+        await SwitchingTheWorkspaceOffDeletesWhatItHeldAsync(fixture);
+        await ALambdaWhoseWorkspaceIsOffIsToldSoAndWorksAgainOnceItIsOnAsync(fixture);
+        await CodeThatUsesTheWorkspaceWhileItIsBuiltDoesNotDeployWithoutOneAsync(fixture);
+        await SwitchingIsIdempotentAsync(fixture);
+        await AKindThereIsNotIsNotFoundAsync(fixture);
+        await TheDataOfADemoIsReadAndNotSwitchedAsync(fixture);
+        await AKeyThatNamesNothingIsNotFoundAsync(fixture);
+    }
+
+    private static async Task TheWorkspaceIsOnUntilTheOwnerSaysOtherwiseAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync();
 
         var stores = await ListAsync(fixture, lambda.PrivateKey);
@@ -40,11 +53,8 @@ public sealed class DataTests
         Assert.AreEqual(fixture.Limits.WorkspaceOf(Data.Entities.LambdaTier.Sandbox).Quota, workspace.QuotaBytes);
     }
 
-    [TestMethod]
-    public async Task DataIsSharedByEveryVersionAndLeftAloneByDeploying()
+    private static async Task DataIsSharedByEveryVersionAndLeftAloneByDeployingAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey, Keeper);
@@ -69,11 +79,8 @@ public sealed class DataTests
         Assert.AreEqual(WorkspaceLimits.Block, workspace.UsedBytes);
     }
 
-    [TestMethod]
-    public async Task SwitchingTheWorkspaceOffDeletesWhatItHeld()
+    private static async Task SwitchingTheWorkspaceOffDeletesWhatItHeldAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await PutFileAsync(fixture, lambda.PrivateKey, "uploads/a.txt", "a");
@@ -102,11 +109,8 @@ public sealed class DataTests
         Assert.Contains("switched off", await refused.Content.ReadAsStringAsync());
     }
 
-    [TestMethod]
-    public async Task ALambdaWhoseWorkspaceIsOffIsToldSoAndWorksAgainOnceItIsOn()
+    private static async Task ALambdaWhoseWorkspaceIsOffIsToldSoAndWorksAgainOnceItIsOnAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey, Keeper);
@@ -152,11 +156,8 @@ public sealed class DataTests
         }
     }
 
-    [TestMethod]
-    public async Task CodeThatUsesTheWorkspaceWhileItIsBuiltDoesNotDeployWithoutOne()
+    private static async Task CodeThatUsesTheWorkspaceWhileItIsBuiltDoesNotDeployWithoutOneAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         using (var _ = await fixture.SendAsync(HttpMethod.Delete, $"/api/v1/lambdas/{lambda.PrivateKey}/data/workspace")) { }
@@ -171,11 +172,8 @@ public sealed class DataTests
                       string.Join(" | ", version.Deployment.Diagnostics.Select(d => d.Message)));
     }
 
-    [TestMethod]
-    public async Task SwitchingIsIdempotent()
+    private static async Task SwitchingIsIdempotentAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         for (var i = 0; i < 2; i++)
@@ -197,11 +195,8 @@ public sealed class DataTests
         Assert.IsFalse((await one.GetContentAsync<DataStoreResponse>()).Enabled);
     }
 
-    [TestMethod]
-    public async Task AKindThereIsNotIsNotFound()
+    private static async Task AKindThereIsNotIsNotFoundAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         using var response = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}/data/mainframe");
@@ -210,11 +205,8 @@ public sealed class DataTests
         Assert.Contains("workspace", await response.Content.ReadAsStringAsync(), "and it says which kinds there are");
     }
 
-    [TestMethod]
-    public async Task TheDataOfADemoIsReadAndNotSwitched()
+    private static async Task TheDataOfADemoIsReadAndNotSwitchedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("data-of-a-demo");
 
         await fixture.MakeDemoAsync(lambda.PublicKey);
@@ -226,11 +218,8 @@ public sealed class DataTests
         Assert.AreEqual(HttpStatusCode.Forbidden, off.StatusCode);
     }
 
-    [TestMethod]
-    public async Task AKeyThatNamesNothingIsNotFound()
+    private static async Task AKeyThatNamesNothingIsNotFoundAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         using var response = await fixture.GetAsync("/api/v1/lambdas/nobody-has-this-key/data");
 
         Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);

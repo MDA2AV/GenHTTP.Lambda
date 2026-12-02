@@ -40,10 +40,26 @@ public sealed class DocumentationTests
     #region Kept with the version
 
     [TestMethod]
-    public async Task DocumentationAndTestsAreKeptWithTheirVersion()
+    public async Task TheDocumentationAndTestsAreFilesOfTheVersionWhichOwnersReadAndAgentsWrite()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await DocumentationAndTestsAreKeptWithTheirVersionAsync(fixture);
+        await DocumentationAndTestsAreNeitherCompiledNorServedAsync(fixture);
+        await TheDocumentationAndTheTestsAreFilesLikeAnyOtherAsync(fixture);
+        await AVersionCanBeReadForItsDocumentationAloneAsync(fixture);
+        await TheSummarySaysWhatTheAppIsForAsync(fixture);
+        await AFeatureCarriesItsDocumentationIntoTheVersionItBecomesAsync(fixture);
+        await TheZipOfAVersionHoldsItsDocumentationAndTestsAsync(fixture);
+        await ASecretTheDocumentationMentionsIsNotOneTheCodeReadsAsync(fixture);
+        await AnAgentIsHandedTheDocumentationBeforeTheFilesAsync(fixture);
+        await AnAgentIsToldWhatIsNotWrittenYetAsync(fixture);
+        await AnAgentIsToldToWriteAndKeepTheDocumentationAsync(fixture);
+        await ADocumentNamingTheLiveAddressIsNotALinkThatLeaksAsync(fixture);
+    }
+
+    private static async Task DocumentationAndTestsAreKeptWithTheirVersionAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync();
 
         var documented = await SaveAsync(fixture, lambda.PrivateKey, Documented(Snippet));
@@ -67,11 +83,8 @@ public sealed class DocumentationTests
                         "a version never changes, so rolling back brings back the documentation that was true of it");
     }
 
-    [TestMethod]
-    public async Task DocumentationAndTestsAreNeitherCompiledNorServed()
+    private static async Task DocumentationAndTestsAreNeitherCompiledNorServedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await SaveAsync(fixture, lambda.PrivateKey, new VersionRequest(
@@ -103,11 +116,8 @@ public sealed class DocumentationTests
         Assert.AreEqual(1, storage.ResourceFiles, "and not resources");
     }
 
-    [TestMethod]
-    public async Task TheDocumentationAndTheTestsAreFilesLikeAnyOther()
+    private static async Task TheDocumentationAndTheTestsAreFilesLikeAnyOtherAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         // what a folder of the code may hold: a hidden page, a page as base64,
@@ -148,11 +158,8 @@ public sealed class DocumentationTests
         StringAssert.Contains(await refused.Content.ReadAsStringAsync(), "The code and the resources of a version must not exceed 1 KB together");
     }
 
-    [TestMethod]
-    public async Task AVersionCanBeReadForItsDocumentationAlone()
+    private static async Task AVersionCanBeReadForItsDocumentationAloneAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var version = await SaveAsync(fixture, lambda.PrivateKey, Documented(Snippet, new LambdaFile("resources/web/big.gif", Convert.ToBase64String(new byte[4096]), "base64")));
@@ -168,11 +175,8 @@ public sealed class DocumentationTests
         }
     }
 
-    [TestMethod]
-    public async Task TheSummarySaysWhatTheAppIsFor()
+    private static async Task TheSummarySaysWhatTheAppIsForAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await SaveAsync(fixture, lambda.PrivateKey, new VersionRequest([new(LambdaSource.EntryName, Snippet), new(LambdaSource.ProductDoc, Product)]));
@@ -193,11 +197,8 @@ public sealed class DocumentationTests
 
     #region Features and archives
 
-    [TestMethod]
-    public async Task AFeatureCarriesItsDocumentationIntoTheVersionItBecomes()
+    private static async Task AFeatureCarriesItsDocumentationIntoTheVersionItBecomesAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await SaveAsync(fixture, lambda.PrivateKey, Documented(Snippet));
@@ -229,11 +230,8 @@ public sealed class DocumentationTests
         Assert.AreEqual(Product, File(read, LambdaSource.ProductDoc));
     }
 
-    [TestMethod]
-    public async Task TheZipOfAVersionHoldsItsDocumentationAndTests()
+    private static async Task TheZipOfAVersionHoldsItsDocumentationAndTestsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         // zipped as a folder, with what an operating system and a repository leave behind
@@ -271,11 +269,8 @@ public sealed class DocumentationTests
 
     #region Secrets
 
-    [TestMethod]
-    public async Task ASecretTheDocumentationMentionsIsNotOneTheCodeReads()
+    private static async Task ASecretTheDocumentationMentionsIsNotOneTheCodeReadsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await SaveAsync(fixture, lambda.PrivateKey, new VersionRequest(
@@ -296,11 +291,8 @@ public sealed class DocumentationTests
 
     #region Agents
 
-    [TestMethod]
-    public async Task AnAgentIsHandedTheDocumentationBeforeTheFiles()
+    private static async Task AnAgentIsHandedTheDocumentationBeforeTheFilesAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await SaveAsync(fixture, lambda.PrivateKey, Documented(Snippet));
@@ -331,11 +323,8 @@ public sealed class DocumentationTests
         Assert.AreEqual("console.log('ok');", script["files"]![0]!["code"]!.GetValue<string>(), "a test is read like any file");
     }
 
-    [TestMethod]
-    public async Task AnAgentIsToldWhatIsNotWrittenYet()
+    private static async Task AnAgentIsToldWhatIsNotWrittenYetAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var bare = Structured(await CallToolAsync(fixture, "write_code", new JsonObject
@@ -371,11 +360,8 @@ public sealed class DocumentationTests
         Assert.IsNull(complete["documentation"], "and once everything is written, nothing is said");
     }
 
-    [TestMethod]
-    public async Task AnAgentIsToldToWriteAndKeepTheDocumentation()
+    private static async Task AnAgentIsToldToWriteAndKeepTheDocumentationAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var instructions = (await CallAsync(fixture, "initialize", new JsonObject()))["result"]!["instructions"]!.GetValue<string>();
 
         foreach (var page in (string[])["docs/product.md", "docs/decisions.md", "tests/README.md"])
@@ -403,11 +389,8 @@ public sealed class DocumentationTests
         StringAssert.Contains(Describe("merge_feature"), "docs/ and tests/");
     }
 
-    [TestMethod]
-    public async Task ADocumentNamingTheLiveAddressIsNotALinkThatLeaks()
+    private static async Task ADocumentNamingTheLiveAddressIsNotALinkThatLeaksAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("guests");
 
         await SaveAsync(fixture, lambda.PrivateKey, new VersionRequest(

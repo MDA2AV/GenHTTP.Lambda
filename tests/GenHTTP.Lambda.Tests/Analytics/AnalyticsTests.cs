@@ -38,10 +38,11 @@ public sealed class AnalyticsTests
     #region Switching
 
     [TestMethod]
-    public async Task NothingIsCountedUntilTheOwnerSwitchesAnalyticsOn()
+    public async Task AnOwnerOrTheirAgentSwitchesAnalyticsOnAndSwitchingThemOffForgetsWhatWasCounted()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        // nothing is counted until the owner switches analytics on
         var lambda = await OnlineAsync(fixture, "quiet");
 
         await VisitAsync(fixture, "http://quiet.localhost/");
@@ -64,28 +65,15 @@ public sealed class AnalyticsTests
 
         Assert.IsTrue(after.Enabled);
         Assert.AreEqual(1, after.Totals!.Hits, "the visit before it was switched on is not counted");
-    }
 
-    [TestMethod]
-    public async Task SwitchingAnalyticsOffDeletesWhatWasCounted()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await OnlineAsync(fixture, "forgetful");
-
-        await EnableAsync(fixture, lambda.PrivateKey);
-
-        await VisitAsync(fixture, "http://forgetful.localhost/");
-
-        await FlushAsync(fixture);
-
+        // switching it off deletes what was counted
         using (var off = await fixture.SendAsync(HttpMethod.Delete, $"/api/v1/lambdas/{lambda.PrivateKey}/analytics"))
         {
             Assert.AreEqual(HttpStatusCode.NoContent, off.StatusCode);
         }
 
         // queued while it was on, written after it was switched off
-        await VisitAsync(fixture, "http://forgetful.localhost/");
+        await VisitAsync(fixture, "http://quiet.localhost/");
 
         await FlushAsync(fixture);
 
@@ -95,18 +83,42 @@ public sealed class AnalyticsTests
 
         Assert.AreEqual(0, again.Totals!.Hits, "switched on again, it starts from nothing");
         Assert.IsNull(again.Earliest);
-    }
 
-    [TestMethod]
-    public async Task ADemosVisitorsAreNotCounted()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        // an agent reads what the owner is shown, and switches it on when the user asks for it
+        var asked = await OnlineAsync(fixture, "asked");
 
-        var lambda = await OnlineAsync(fixture, "showpiece");
+        Assert.IsFalse((await CallAsync(fixture, new JsonObject { ["privateKey"] = asked.PrivateKey }))["enabled"]!.GetValue<bool>());
+
+        var on = await CallAsync(fixture, new JsonObject { ["privateKey"] = asked.PrivateKey, ["enable"] = true });
+
+        Assert.IsTrue(on["analytics"]!["enabled"]!.GetValue<bool>(), "switched on when the user asked for it");
+
+        await VisitAsync(fixture, "http://asked.localhost/", Chrome, destination: "document");
+
+        await FlushAsync(fixture);
+
+        var read = await CallAsync(fixture, new JsonObject { ["privateKey"] = asked.PrivateKey, ["days"] = 3 });
+
+        Assert.AreEqual(3, read["analytics"]!["days"]!.GetValue<int>());
+        Assert.AreEqual(1, read["analytics"]!["totals"]!["views"]!.GetValue<long>());
+
+        // deleting a lambda deletes its analytics
+        var id = (await fixture.Meta.GetIdAsync(asked.PrivateKey))!.Value;
+
+        var store = fixture.Platform.Services.GetRequiredService<AnalyticsStore>();
+
+        Assert.IsNotNull(await store.EarliestAsync(id));
+
+        await fixture.Meta.DeleteAsync(asked.PrivateKey);
+
+        Assert.IsNull(await store.EarliestAsync(id));
+
+        // and a demo's visitors are not counted
+        var demo = await OnlineAsync(fixture, "showpiece");
 
         await fixture.MakeDemoAsync("showpiece");
 
-        using var refused = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/analytics");
+        using var refused = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{demo.PrivateKey}/analytics");
 
         Assert.AreEqual(HttpStatusCode.Forbidden, refused.StatusCode);
     }
@@ -116,53 +128,193 @@ public sealed class AnalyticsTests
     #region Counting
 
     [TestMethod]
-    public async Task AVisitIsCountedByPageReferrerCountryAndDevice()
+    public async Task AVisitIsCountedByWhatWasOpenedWhoOpenedItAndWhereTheyCameFrom()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
         Place(fixture, "CH");
 
-        var lambda = await OnlineAsync(fixture, "shop");
+        // by page, referrer, country and device
+        var shop = await OnlineAsync(fixture, "shop");
 
-        await EnableAsync(fixture, lambda.PrivateKey);
+        await EnableAsync(fixture, shop.PrivateKey);
 
         await VisitAsync(fixture, "http://shop.localhost/", Chrome, referrer: "https://www.google.com/", destination: "document");
         await VisitAsync(fixture, "http://shop.localhost/menu", IPhone, referrer: "https://news.example.org/today?id=4", destination: "document");
         await VisitAsync(fixture, "http://shop.localhost/menu", Googlebot);
 
+        // only opening a page is a view: not what that page goes on to load, with the page as its referrer
+        var loader = await OnlineAsync(fixture, "loader");
+
+        await EnableAsync(fixture, loader.PrivateKey);
+
+        await VisitAsync(fixture, "http://loader.localhost/", Chrome, destination: "document");
+        await VisitAsync(fixture, "http://loader.localhost/app.js", Chrome, referrer: "http://loader.localhost/", destination: "script");
+        await VisitAsync(fixture, "http://loader.localhost/api/items", Chrome, referrer: "http://loader.localhost/", destination: "empty");
+
+        // an icon answered with the page is no page: a browser fetching the
+        // icons of a site sends no Sec-Fetch-Dest, and the website answers
+        // every path with its page - while a dot alone does not make a file
+        var iconless = await OnlineAsync(fixture, "iconless");
+
+        await EnableAsync(fixture, iconless.PrivateKey);
+
+        await VisitAsync(fixture, "http://iconless.localhost/favicon.ico", IPhone);
+        await VisitAsync(fixture, "http://iconless.localhost/apple-touch-icon-152x152-precomposed.png", IPhone);
+        await VisitAsync(fixture, "http://iconless.localhost/release/1.2", Googlebot);
+
+        // a visitor is somebody who opened a page - not programs that call
+        // themselves a browser and open nothing: a script fetched on its own,
+        // an app calling the API
+        var visited = await OnlineAsync(fixture, "visited");
+
+        await EnableAsync(fixture, visited.PrivateKey);
+
+        await VisitAsync(fixture, "http://visited.localhost/app.js", Chrome, destination: "script");
+        await VisitAsync(fixture, "http://visited.localhost/api/items", Firefox, destination: "empty");
+        await VisitAsync(fixture, "http://visited.localhost/", IPhone, destination: "document");
+
+        // pages programs opened are counted apart from people's: a crawler,
+        // and a program that names no browser, both fetching HTML
+        var crawled = await OnlineAsync(fixture, "crawled");
+
+        await EnableAsync(fixture, crawled.PrivateKey);
+
+        await VisitAsync(fixture, "http://crawled.localhost/", Chrome, destination: "document");
+        await VisitAsync(fixture, "http://crawled.localhost/menu", IPhone, destination: "document");
+        await VisitAsync(fixture, "http://crawled.localhost/menu", Googlebot);
+        await VisitAsync(fixture, "http://crawled.localhost/menu", "curl/8.9.1");
+
+        // a preview of a feature is not counted: somebody trying a change is not a visitor
+        var drafty = await OnlineAsync(fixture, "drafty");
+
+        await EnableAsync(fixture, drafty.PrivateKey);
+
+        using (var created = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{drafty.PrivateKey}/features", new CreateFeatureRequest("Try", null, null)))
+        {
+            var feature = await created.GetContentAsync<FeatureResponse>();
+
+            using (await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{drafty.PrivateKey}/features/{feature.Key}/preview/start")) { }
+
+            using var preview = await fixture.GetAsync(feature.PreviewPath);
+
+            Assert.AreEqual(HttpStatusCode.OK, preview.StatusCode);
+        }
+
         await FlushAsync(fixture);
 
-        var shown = await ReadAsync(fixture, lambda.PrivateKey);
+        var shown = await ReadAsync(fixture, shop.PrivateKey);
 
         Assert.AreEqual(3, shown.Totals!.Hits);
         Assert.AreEqual(3, shown.Totals.Views, "a browser navigating and a crawler fetching HTML both opened a page");
-
         Assert.AreEqual(2, Views(shown.Pages, "/menu"));
         Assert.AreEqual(1, Views(shown.Pages, "/"));
-
         Assert.AreEqual(1, Views(shown.Referrers, "google.com"), "the host, without its www");
         Assert.AreEqual(1, Views(shown.Referrers, "news.example.org"), "never the rest of the address");
         Assert.HasCount(2, shown.Referrers!);
-
         Assert.AreEqual(3, Views(shown.Countries, "CH"));
-
         Assert.AreEqual(1, Views(shown.Devices, "desktop"));
         Assert.AreEqual(1, Views(shown.Devices, "mobile"));
         Assert.AreEqual(1, Views(shown.Devices, "bot"));
-
         Assert.AreEqual(1, Views(shown.Browsers, "Chrome"));
         Assert.AreEqual(1, Views(shown.Browsers, "Safari"));
         Assert.AreEqual(1, Views(shown.Systems, "iOS"));
         Assert.IsNull(shown.Browsers!.FirstOrDefault(b => b.Value == "bot"), "a bot is no browser of a person");
-
         Assert.AreEqual(1, Views(shown.Crawlers, "unconfirmed"), "Google publishes its addresses, and none are known here");
-
         Assert.AreEqual(2, shown.Totals.Visitors, "the crawler opened a page, but is nobody");
 
         var today = shown.Daily!.Last();
 
         Assert.AreEqual(DateOnly.FromDateTime(DateTime.UtcNow), today.Date);
         Assert.AreEqual(3, today.Totals.Views);
+
+        var loaded = await ReadAsync(fixture, loader.PrivateKey);
+
+        Assert.AreEqual(3, loaded.Totals!.Hits);
+        Assert.AreEqual(1, loaded.Totals.Views);
+        Assert.AreEqual(1, loaded.Totals.Visitors, "one visitor, however much their page loaded");
+        Assert.AreEqual(1, loaded.Pages!.Single(p => p.Value == "/app.js").Hits, "what was loaded is requested, not viewed");
+        Assert.AreEqual(0, Views(loaded.Pages, "/app.js"));
+        Assert.IsEmpty(loaded.Referrers!, "the lambda referring to itself is nobody coming from elsewhere");
+
+        var icons = await ReadAsync(fixture, iconless.PrivateKey);
+
+        Assert.AreEqual(3, icons.Totals!.Hits);
+        Assert.AreEqual(1, icons.Totals.Views);
+        Assert.AreEqual(0, icons.Totals.Visitors, "nobody opened a page");
+        Assert.AreEqual(0, Views(icons.Pages, "/favicon.ico"));
+        Assert.AreEqual(1, Views(icons.Pages, "/release/1.2"));
+
+        var people = await ReadAsync(fixture, visited.PrivateKey);
+
+        Assert.AreEqual(3, people.Totals!.Hits);
+        Assert.AreEqual(1, people.Totals.Views);
+        Assert.AreEqual(1, people.Totals.Visitors, "only the one who opened a page");
+
+        var bots = await ReadAsync(fixture, crawled.PrivateKey);
+
+        Assert.AreEqual(4, bots.Totals!.Views, "every page opened");
+        Assert.AreEqual(2, bots.Totals.BotViews, "of which programs opened two");
+        Assert.AreEqual(2, bots.Daily!.Last().Totals.BotViews);
+
+        var menu = bots.Pages!.Single(p => p.Value == "/menu");
+
+        Assert.AreEqual(3, menu.Views);
+        Assert.AreEqual(2, menu.BotViews, "people opened the menu once");
+        Assert.AreEqual(2, bots.Countries!.Single(c => c.Value == "CH").BotViews);
+        Assert.AreEqual(2, bots.Devices!.Where(d => d.Value is "bot" or "other").Sum(d => d.BotViews), "what is no person's device is a program's");
+        Assert.AreEqual(0, bots.Devices!.Single(d => d.Value == "desktop").BotViews);
+        Assert.IsTrue(bots.Browsers!.All(b => b.BotViews == 0), "browsers are people's only");
+
+        Assert.AreEqual(0, (await ReadAsync(fixture, drafty.PrivateKey)).Totals!.Hits, "somebody trying a change is not a visitor");
+
+        // a scanner cannot fill a day with paths - over more than one writing, as a day is
+        var scanned = await OnlineAsync(fixture, "scanned");
+
+        await EnableAsync(fixture, scanned.PrivateKey);
+
+        var most = AnalyticsDimensions.MostOf(AnalyticsDimension.Pages)!.Value;
+
+        for (var i = 0; i < most + 10; i++)
+        {
+            await VisitAsync(fixture, $"http://scanned.localhost/probe-{i}");
+
+            if (i == most / 2)
+            {
+                await FlushAsync(fixture);
+            }
+        }
+
+        await FlushAsync(fixture);
+
+        var id = (await fixture.Meta.GetIdAsync(scanned.PrivateKey))!.Value;
+
+        var day = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        var pages = (await fixture.Platform.Services.GetRequiredService<AnalyticsStore>().ReadAsync(id, day, day, int.MaxValue)).Breakdowns[AnalyticsDimension.Pages];
+
+        Assert.HasCount(most + 1, pages, "as many paths as a day has room for, and the rest together");
+        Assert.AreEqual(10, pages.Single(p => p.Value == AnalyticsDimensions.Other).Hits);
+
+        // a crawler is counted as Google's where it came from Google - the
+        // test host's own address, both families, as Google's
+        var indexed = await OnlineAsync(fixture, "indexed");
+
+        await EnableAsync(fixture, indexed.PrivateKey);
+
+        fixture.Platform.Services.GetRequiredService<CrawlerRanges>().Load("Google", [
+            new MemoryStream("""{"prefixes": [{"ipv4Prefix": "127.0.0.0/8"}, {"ipv6Prefix": "::1/128"}]}"""u8.ToArray())
+        ]);
+
+        await VisitAsync(fixture, "http://indexed.localhost/", Googlebot);
+
+        await FlushAsync(fixture);
+
+        var google = await ReadAsync(fixture, indexed.PrivateKey);
+
+        Assert.AreEqual(1, Views(google.Crawlers, "Google"));
+        Assert.Contains("Google", google.ConfirmedCrawlers, "the page marks whose crawlers are confirmed");
+        Assert.AreEqual(0, google.Totals!.Visitors);
     }
 
     [TestMethod]
@@ -186,327 +338,54 @@ public sealed class AnalyticsTests
         Assert.AreEqual(1, Views(shown.Referrers, "localhost"), "the showcase sent a visitor, the lambda's own page did not");
     }
 
-    [TestMethod]
-    public async Task ACrawlerIsCountedAsGooglesWhereItCameFromGoogle()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await OnlineAsync(fixture, "indexed");
-
-        await EnableAsync(fixture, lambda.PrivateKey);
-
-        // the test host's own address, both families, as Google's
-        fixture.Platform.Services.GetRequiredService<CrawlerRanges>().Load("Google", [
-            new MemoryStream("""{"prefixes": [{"ipv4Prefix": "127.0.0.0/8"}, {"ipv6Prefix": "::1/128"}]}"""u8.ToArray())
-        ]);
-
-        await VisitAsync(fixture, "http://indexed.localhost/", Googlebot);
-
-        await FlushAsync(fixture);
-
-        var shown = await ReadAsync(fixture, lambda.PrivateKey);
-
-        Assert.AreEqual(1, Views(shown.Crawlers, "Google"));
-        Assert.Contains("Google", shown.ConfirmedCrawlers, "the page marks whose crawlers are confirmed");
-        Assert.AreEqual(0, shown.Totals!.Visitors);
-    }
-
-    [TestMethod]
-    public async Task OnlyOpeningAPageIsAView()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await OnlineAsync(fixture, "loader");
-
-        await EnableAsync(fixture, lambda.PrivateKey);
-
-        await VisitAsync(fixture, "http://loader.localhost/", Chrome, destination: "document");
-
-        // what that page goes on to load, with the page as its referrer
-        await VisitAsync(fixture, "http://loader.localhost/app.js", Chrome, referrer: "http://loader.localhost/", destination: "script");
-        await VisitAsync(fixture, "http://loader.localhost/api/items", Chrome, referrer: "http://loader.localhost/", destination: "empty");
-
-        await FlushAsync(fixture);
-
-        var shown = await ReadAsync(fixture, lambda.PrivateKey);
-
-        Assert.AreEqual(3, shown.Totals!.Hits);
-        Assert.AreEqual(1, shown.Totals.Views);
-        Assert.AreEqual(1, shown.Totals.Visitors, "one visitor, however much their page loaded");
-
-        Assert.AreEqual(1, shown.Pages!.Single(p => p.Value == "/app.js").Hits, "what was loaded is requested, not viewed");
-        Assert.AreEqual(0, Views(shown.Pages, "/app.js"));
-        Assert.IsEmpty(shown.Referrers!, "the lambda referring to itself is nobody coming from elsewhere");
-    }
-
-    [TestMethod]
-    public async Task AnIconAnsweredWithThePageIsNoPage()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await OnlineAsync(fixture, "iconless");
-
-        await EnableAsync(fixture, lambda.PrivateKey);
-
-        // a browser fetching the icons of a site sends no Sec-Fetch-Dest, and
-        // the website answers every path with its page
-        await VisitAsync(fixture, "http://iconless.localhost/favicon.ico", IPhone);
-        await VisitAsync(fixture, "http://iconless.localhost/apple-touch-icon-152x152-precomposed.png", IPhone);
-
-        // while a dot alone does not make a file
-        await VisitAsync(fixture, "http://iconless.localhost/release/1.2", Googlebot);
-
-        await FlushAsync(fixture);
-
-        var shown = await ReadAsync(fixture, lambda.PrivateKey);
-
-        Assert.AreEqual(3, shown.Totals!.Hits);
-        Assert.AreEqual(1, shown.Totals.Views);
-        Assert.AreEqual(0, shown.Totals.Visitors, "nobody opened a page");
-
-        Assert.AreEqual(0, Views(shown.Pages, "/favicon.ico"));
-        Assert.AreEqual(1, Views(shown.Pages, "/release/1.2"));
-    }
-
-    [TestMethod]
-    public async Task AVisitorIsSomebodyWhoOpenedAPage()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await OnlineAsync(fixture, "visited");
-
-        await EnableAsync(fixture, lambda.PrivateKey);
-
-        // programs that call themselves a browser and open nothing: a script
-        // fetched on its own, an app calling the API
-        await VisitAsync(fixture, "http://visited.localhost/app.js", Chrome, destination: "script");
-        await VisitAsync(fixture, "http://visited.localhost/api/items", Firefox, destination: "empty");
-
-        await VisitAsync(fixture, "http://visited.localhost/", IPhone, destination: "document");
-
-        await FlushAsync(fixture);
-
-        var shown = await ReadAsync(fixture, lambda.PrivateKey);
-
-        Assert.AreEqual(3, shown.Totals!.Hits);
-        Assert.AreEqual(1, shown.Totals.Views);
-        Assert.AreEqual(1, shown.Totals.Visitors, "only the one who opened a page");
-    }
-
-    [TestMethod]
-    public async Task PagesProgramsOpenedAreCountedApartFromPeoples()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        Place(fixture, "CH");
-
-        var lambda = await OnlineAsync(fixture, "crawled");
-
-        await EnableAsync(fixture, lambda.PrivateKey);
-
-        await VisitAsync(fixture, "http://crawled.localhost/", Chrome, destination: "document");
-        await VisitAsync(fixture, "http://crawled.localhost/menu", IPhone, destination: "document");
-
-        // a crawler, and a program that names no browser, both fetching HTML
-        await VisitAsync(fixture, "http://crawled.localhost/menu", Googlebot);
-        await VisitAsync(fixture, "http://crawled.localhost/menu", "curl/8.9.1");
-
-        await FlushAsync(fixture);
-
-        var shown = await ReadAsync(fixture, lambda.PrivateKey);
-
-        Assert.AreEqual(4, shown.Totals!.Views, "every page opened");
-        Assert.AreEqual(2, shown.Totals.BotViews, "of which programs opened two");
-        Assert.AreEqual(2, shown.Daily!.Last().Totals.BotViews);
-
-        var menu = shown.Pages!.Single(p => p.Value == "/menu");
-
-        Assert.AreEqual(3, menu.Views);
-        Assert.AreEqual(2, menu.BotViews, "people opened the menu once");
-
-        Assert.AreEqual(2, shown.Countries!.Single(c => c.Value == "CH").BotViews);
-
-        Assert.AreEqual(2, shown.Devices!.Where(d => d.Value is "bot" or "other").Sum(d => d.BotViews), "what is no person's device is a program's");
-        Assert.AreEqual(0, shown.Devices!.Single(d => d.Value == "desktop").BotViews);
-
-        Assert.IsTrue(shown.Browsers!.All(b => b.BotViews == 0), "browsers are people's only");
-    }
-
-    [TestMethod]
-    public async Task AScannerCannotFillADayWithPaths()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await OnlineAsync(fixture, "scanned");
-
-        await EnableAsync(fixture, lambda.PrivateKey);
-
-        var most = AnalyticsDimensions.MostOf(AnalyticsDimension.Pages)!.Value;
-
-        for (var i = 0; i < most + 10; i++)
-        {
-            await VisitAsync(fixture, $"http://scanned.localhost/probe-{i}");
-
-            // over more than one writing, as a day is
-            if (i == most / 2)
-            {
-                await FlushAsync(fixture);
-            }
-        }
-
-        await FlushAsync(fixture);
-
-        using var response = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}/analytics");
-
-        var store = fixture.Platform.Services.GetRequiredService<AnalyticsStore>();
-
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
-
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
-
-        var pages = (await store.ReadAsync(id, today, today, int.MaxValue)).Breakdowns[AnalyticsDimension.Pages];
-
-        Assert.HasCount(most + 1, pages, "as many paths as a day has room for, and the rest together");
-        Assert.AreEqual(10, pages.Single(p => p.Value == AnalyticsDimensions.Other).Hits);
-    }
-
-    [TestMethod]
-    public async Task APreviewOfAFeatureIsNotCounted()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await OnlineAsync(fixture, "drafty");
-
-        await EnableAsync(fixture, lambda.PrivateKey);
-
-        using (var created = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/features", new CreateFeatureRequest("Try", null, null)))
-        {
-            var feature = await created.GetContentAsync<FeatureResponse>();
-
-            using (await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{feature.Key}/preview/start")) { }
-
-            using var preview = await fixture.GetAsync(feature.PreviewPath);
-
-            Assert.AreEqual(HttpStatusCode.OK, preview.StatusCode);
-        }
-
-        await FlushAsync(fixture);
-
-        Assert.AreEqual(0, (await ReadAsync(fixture, lambda.PrivateKey)).Totals!.Hits, "somebody trying a change is not a visitor");
-    }
-
     #endregion
 
     #region What is shown and kept
 
     [TestMethod]
-    public async Task AFreeLambdaShowsAWeekAndKeepsTheYearForPremium()
+    public async Task AYearIsKeptAndShownAsTheTierAllows()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
-        var lambda = await OnlineAsync(fixture, "growing");
-
-        await EnableAsync(fixture, lambda.PrivateKey);
-
-        await VisitAsync(fixture, "http://growing.localhost/");
-
-        await FlushAsync(fixture);
-
         var analytics = fixture.Platform.Services.GetRequiredService<IAnalyticsService>();
 
+        var growing = await OnlineAsync(fixture, "growing");
+        var aging = await OnlineAsync(fixture, "aging");
+
+        await fixture.ChangeTierAsync(aging.PrivateKey, LambdaTier.Production);
+
+        await EnableAsync(fixture, growing.PrivateKey);
+        await EnableAsync(fixture, aging.PrivateKey);
+
+        await VisitAsync(fixture, "http://growing.localhost/");
+        await VisitAsync(fixture, "http://aging.localhost/");
+
+        await analytics.FlushAsync();
+
+        // a free lambda shows a week, and keeps the year for when it is in production
         var later = DateTime.UtcNow.AddDays(30);
 
-        var free = await analytics.GetAsync(lambda.PrivateKey, 365, later);
+        var free = await analytics.GetAsync(growing.PrivateKey, 365, later);
 
         Assert.AreEqual(7, free.Shown, "asked for a year, a free lambda shows a week");
         Assert.AreEqual(0, free.Report!.Totals.Hits, "and the visit is older than that");
         Assert.AreEqual(DateOnly.FromDateTime(DateTime.UtcNow), free.Earliest, "but it is kept, and said to be");
         Assert.IsNull(free.Previous, "nor is the week before compared, which a free lambda does not show");
 
-        await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Production);
+        await fixture.ChangeTierAsync(growing.PrivateKey, LambdaTier.Production);
 
-        var premium = await analytics.GetAsync(lambda.PrivateKey, 60, later);
+        var premium = await analytics.GetAsync(growing.PrivateKey, 60, later);
 
         Assert.AreEqual(60, premium.Shown);
         Assert.AreEqual(1, premium.Report!.Totals.Hits, "premium shows what was counted before it was premium");
         Assert.IsNotNull(premium.Previous);
-    }
 
-    [TestMethod]
-    public async Task AYearIsKeptAndNoMore()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await OnlineAsync(fixture, "aging");
-
-        await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Production);
-
-        await EnableAsync(fixture, lambda.PrivateKey);
-
-        await VisitAsync(fixture, "http://aging.localhost/");
-
-        var analytics = fixture.Platform.Services.GetRequiredService<IAnalyticsService>();
-
-        await analytics.FlushAsync();
-
-        Assert.IsNotNull((await analytics.GetAsync(lambda.PrivateKey, now: DateTime.UtcNow.AddDays(AnalyticsStore.Kept - 1))).Earliest, "a year later it is still there");
+        // and a year is kept, no more
+        Assert.IsNotNull((await analytics.GetAsync(aging.PrivateKey, now: DateTime.UtcNow.AddDays(AnalyticsStore.Kept - 1))).Earliest, "a year later it is still there");
 
         await analytics.FlushAsync(DateTime.UtcNow.AddDays(AnalyticsStore.Kept + 1));
 
-        Assert.IsNull((await analytics.GetAsync(lambda.PrivateKey)).Earliest, "a day past the year it is gone");
-    }
-
-    [TestMethod]
-    public async Task DeletingALambdaDeletesItsAnalytics()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await OnlineAsync(fixture, "leaving");
-
-        await EnableAsync(fixture, lambda.PrivateKey);
-
-        await VisitAsync(fixture, "http://leaving.localhost/");
-
-        await FlushAsync(fixture);
-
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
-
-        var store = fixture.Platform.Services.GetRequiredService<AnalyticsStore>();
-
-        Assert.IsNotNull(await store.EarliestAsync(id));
-
-        await fixture.Meta.DeleteAsync(lambda.PrivateKey);
-
-        Assert.IsNull(await store.EarliestAsync(id));
-    }
-
-    #endregion
-
-    #region Agents
-
-    [TestMethod]
-    public async Task AnAgentReadsWhatTheOwnerIsShown()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await OnlineAsync(fixture, "asked");
-
-        var off = await CallAsync(fixture, new JsonObject { ["privateKey"] = lambda.PrivateKey });
-
-        Assert.IsFalse(off["enabled"]!.GetValue<bool>());
-
-        var on = await CallAsync(fixture, new JsonObject { ["privateKey"] = lambda.PrivateKey, ["enable"] = true });
-
-        Assert.IsTrue(on["analytics"]!["enabled"]!.GetValue<bool>(), "switched on when the user asked for it");
-
-        await VisitAsync(fixture, "http://asked.localhost/", Chrome, destination: "document");
-
-        await FlushAsync(fixture);
-
-        var read = await CallAsync(fixture, new JsonObject { ["privateKey"] = lambda.PrivateKey, ["days"] = 3 });
-
-        Assert.AreEqual(3, read["analytics"]!["days"]!.GetValue<int>());
-        Assert.AreEqual(1, read["analytics"]!["totals"]!["views"]!.GetValue<long>());
+        Assert.IsNull((await analytics.GetAsync(aging.PrivateKey)).Earliest, "a day past the year it is gone");
     }
 
     #endregion

@@ -38,10 +38,22 @@ public sealed class StoreTests
     private const string Serving = "return Resources.Files();";
 
     [TestMethod]
-    public async Task AVersionIsAManifestAndWhatItHoldsIsKeptOnce()
+    public async Task WhatAVersionHoldsIsKeptOnceReadOnlyWhereNeededAndCollectedOnceNothingNamesIt()
     {
         await using var fixture = await LambdaFixture.CreateAsync(o => o.WithSizes(build: 16 * 1024 * 1024));
 
+        await AVersionIsAManifestAndWhatItHoldsIsKeptOnceAsync(fixture);
+        await AResourceIsReadOnlyByWhatServesOrShipsItAsync(fixture);
+        await AFeatureAndItsPreviewHoldWhatTheirVersionHoldsWithoutACopyAsync(fixture);
+        await AnArchiveSentBackAsItWasAddsNothingToTheStoreAsync(fixture);
+        await APushThatChangesTheCodeReadsNoResourceAsync(fixture);
+        await WhatNoVersionOrFeatureHoldsIsCollectedAsync(fixture);
+        await WhatWasJustKeptIsNotCollectedBeforeItIsNamedAsync(fixture);
+        await ADemoKeptBeforeIsNotSavedAgainAsync(fixture);
+    }
+
+    private static async Task AVersionIsAManifestAndWhatItHoldsIsKeptOnceAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync("keeper");
 
         await fixture.SaveAsync(lambda, "Ships a picture", Shipping());
@@ -81,11 +93,8 @@ public sealed class StoreTests
         Assert.IsNull(row.Chars, "and that it is no text");
     }
 
-    [TestMethod]
-    public async Task AResourceIsReadOnlyByWhatServesOrShipsIt()
+    private static async Task AResourceIsReadOnlyByWhatServesOrShipsItAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o.WithSizes(build: 16 * 1024 * 1024));
-
         var reads = fixture.Platform.Services.GetRequiredService<ContentReads>();
 
         var lambda = await fixture.CreateLambdaAsync("light");
@@ -134,11 +143,8 @@ public sealed class StoreTests
         CollectionAssert.AreEqual(Large, await served.Content.ReadAsByteArrayAsync());
     }
 
-    [TestMethod]
-    public async Task AFeatureAndItsPreviewHoldWhatTheirVersionHoldsWithoutACopy()
+    private static async Task AFeatureAndItsPreviewHoldWhatTheirVersionHoldsWithoutACopyAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o.WithSizes(build: 16 * 1024 * 1024));
-
         var lambda = await fixture.CreateLambdaAsync("brancher");
 
         await fixture.SaveAsync(lambda, "Ships a picture", Shipping());
@@ -168,11 +174,8 @@ public sealed class StoreTests
         CollectionAssert.AreEqual(Large, await previewed.Content.ReadAsByteArrayAsync(), "and the preview serves it");
     }
 
-    [TestMethod]
-    public async Task WhatNoVersionOrFeatureHoldsIsCollected()
+    private static async Task WhatNoVersionOrFeatureHoldsIsCollectedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var storage = fixture.Platform.Services.GetRequiredService<IStorageService>();
 
         var lambda = await fixture.CreateLambdaAsync("tidy");
@@ -215,11 +218,8 @@ public sealed class StoreTests
                         "what is said about the content goes with it");
     }
 
-    [TestMethod]
-    public async Task WhatWasJustKeptIsNotCollectedBeforeItIsNamed()
+    private static async Task WhatWasJustKeptIsNotCollectedBeforeItIsNamedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var storage = fixture.Platform.Services.GetRequiredService<IStorageService>();
 
         var lambda = await fixture.CreateLambdaAsync("early");
@@ -234,11 +234,8 @@ public sealed class StoreTests
         Assert.IsTrue(Holds(fixture, id, "<p>on its way</p>"), "content a manifest is about to name is not taken from under it");
     }
 
-    [TestMethod]
-    public async Task AnArchiveSentBackAsItWasAddsNothingToTheStore()
+    private static async Task AnArchiveSentBackAsItWasAddsNothingToTheStoreAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o.WithSizes(build: 16 * 1024 * 1024));
-
         var lambda = await fixture.CreateLambdaAsync("returning");
 
         await fixture.SaveAsync(lambda, "Ships a picture", Shipping());
@@ -276,11 +273,8 @@ public sealed class StoreTests
         CollectionAssert.AreEqual(Large, read.Files.Single(f => f.Name == "resources/picture.bin").Bytes);
     }
 
-    [TestMethod]
-    public async Task APushThatChangesTheCodeReadsNoResource()
+    private static async Task APushThatChangesTheCodeReadsNoResourceAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o.WithSizes(build: 16 * 1024 * 1024));
-
         using var git = new GitClient();
 
         var reads = fixture.Platform.Services.GetRequiredService<ContentReads>();
@@ -310,11 +304,8 @@ public sealed class StoreTests
         Assert.Contains("Files(\"\")", read.Files.Single(f => f.Name == LambdaSource.EntryName).Code);
     }
 
-    [TestMethod]
-    public async Task ADemoKeptBeforeIsNotSavedAgain()
+    private static async Task ADemoKeptBeforeIsNotSavedAgainAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         await fixture.SeedDemosAsync();
 
         var demo = DemoCatalog.All.First();

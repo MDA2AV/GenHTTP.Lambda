@@ -539,6 +539,17 @@ not the request. A new endpoint or tool gets its line in the same change
   the real application (`LambdaFixture`), act as a user or agent through the
   API, MCP or a deployed lambda, assert what they would see. Name tests after
   the behaviour (`AFeatureStartsAsACopyOfTheNewestVersion`).
+- **A test is a use case, not an aspect (owner)**: starting a host is what a
+  test costs, so one test takes a function of the platform through as a
+  person or agent would - made, used, refused, changed, removed - asserting
+  along the way, each assertion with a message saying what broke. Several
+  stories one installation can tell are scenarios of one test (private
+  methods it calls in turn); where the platform lists or counts everything
+  (the showcase, the panel's census, sources), `DeleteEveryLambdaAsync`
+  between them. A test of its own only for a configuration of its own or
+  state that cannot be shared: a restart, a sweep, a simulated clock, the
+  whole log. Rows of data are a loop in one test, never a `DataRow` per host.
+  What needs no host (a parser, a classifier) stays a plain unit test.
 - **No mocks.** A fake only for what is outside our process: `FakeAgent` for
   the build agent's runner, `YieldingIntegrations` for infrastructure on
   another machine (yielding before every call, so awaiting and the plain

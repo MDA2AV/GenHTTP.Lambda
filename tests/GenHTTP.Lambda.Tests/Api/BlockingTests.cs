@@ -36,9 +36,11 @@ public sealed class BlockingTests
     #region Blocking a lambda
 
     [TestMethod]
-    public async Task ABlockedLambdaGoesOfflineAndRefusesEveryChange()
+    public async Task ABlockedLambdaIsOfflineAndFrozenAtEveryDoorUntilTheOperatorDecides()
     {
         await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
+
+        using var git = new GitClient();
 
         var lambda = await fixture.CreateLambdaAsync("phish");
 
@@ -46,15 +48,32 @@ public sealed class BlockingTests
 
         Assert.AreEqual("live", await ServedAsync(fixture, "http://phish.localhost/"));
 
-        var detail = await BlockAsync(fixture, "phish", new BlockRequest("Asks for bank passwords"));
+        // a draft runs the same code at an address of its own
+        using var created = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/features", new CreateFeatureRequest("Draft"));
+
+        var feature = await created.GetContentAsync<FeatureResponse>();
+
+        using (var previewed = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{feature.Key}/preview/start"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, previewed.StatusCode, await previewed.Content.ReadAsStringAsync());
+        }
+
+        Assert.AreEqual("live", await ServedAsync(fixture, feature.PreviewPath));
+
+        await git.CloneAsync(fixture.EditorUrl(lambda), "phish");
+
+        var detail = await BlockAsync(fixture, "phish", new BlockRequest("  Asks for bank passwords  "));
 
         Assert.IsNull(detail.Lambda.ActiveVersion, "blocking takes it offline");
         Assert.IsNotNull(detail.Lambda.Blocked);
         Assert.AreEqual("Asks for bank passwords", detail.Block?.Reason);
+        Assert.IsNull(detail.Lambda.KeptUntil, "removed by itself, its key would be free again for whoever it was blocked for");
 
-        using (var served = await fixture.GetAsync("http://phish.localhost/"))
+        foreach (var address in new[] { "http://phish.localhost/", feature.PreviewPath })
         {
-            Assert.AreNotEqual(HttpStatusCode.OK, served.StatusCode, "nobody is served what it was blocked for");
+            using var served = await fixture.GetAsync(address);
+
+            Assert.AreNotEqual(HttpStatusCode.OK, served.StatusCode, $"nobody is served what it was blocked for: {address}");
         }
 
         var at = $"/api/v1/lambdas/{lambda.PrivateKey}";
@@ -70,6 +89,7 @@ public sealed class BlockingTests
             (HttpMethod.Put, $"{at}/files/page.html", new FileRequest("PGgxPkhpPC9oMT4=")),
             (HttpMethod.Put, $"{at}/source", new SourceRequest("MIT", null)),
             (HttpMethod.Put, $"{at}/analytics", null),
+            (HttpMethod.Put, $"{at}/connectivity", new ConnectivityRequest("anything")),
             (HttpMethod.Delete, at, null)
         };
 
@@ -83,28 +103,10 @@ public sealed class BlockingTests
 
             Assert.AreEqual("Blocked", error.Error, $"{method} {path}");
             Assert.Contains("blocked by the operator", error.Message, $"{method} {path}");
+            Assert.DoesNotContain("bank passwords", error.Message, "build logs may be read by others");
         }
 
-        // what it has can still be read, and taken away
-        using var read = await fixture.GetAsync(at);
-
-        Assert.AreEqual(HttpStatusCode.OK, read.StatusCode);
-        Assert.IsNotNull((await read.GetContentAsync<LambdaResponse>()).Blocked);
-
-        using var export = await fixture.GetAsync($"{at}/export");
-
-        Assert.AreEqual(HttpStatusCode.OK, export.StatusCode);
-    }
-
-    [TestMethod]
-    public async Task AnAgentIsToldTheLambdaIsBlocked()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        var lambda = await fixture.CreateLambdaAsync("phish");
-
-        await BlockAsync(fixture, "phish", new BlockRequest());
-
+        // an agent is told, so it stops rather than goes on trying
         var answer = await CallToolAsync(fixture, "write_code", new JsonObject
         {
             ["privateKey"] = lambda.PrivateKey,
@@ -118,40 +120,96 @@ public sealed class BlockingTests
 
         Assert.Contains("blocked by the operator", said);
         Assert.Contains("Trying again will not help", said, "so an agent stops rather than goes on trying");
+
+        // and so is a push
+        git.Write("phish", "resources/page.html", "<h1>Again</h1>");
+
+        await git.CommitAsync("phish", "Puts it back");
+
+        var pushed = await git.TryAsync("phish", "push");
+
+        Assert.IsFalse(pushed.Success, pushed.ToString());
+        Assert.Contains("blocked by the operator", pushed.Said);
+
+        using (var allowed = await AsOperatorAsync(fixture, HttpMethod.Put, "/api/v1/admin/lambdas/phish/connectivity", new ConnectivityDecision(true)))
+        {
+            Assert.AreEqual(HttpStatusCode.Forbidden, allowed.StatusCode, "nothing about a blocked lambda changes but its block");
+        }
+
+        // what it has can still be read, and taken away
+        var owner = await OwnerSeesAsync(fixture, lambda.PrivateKey);
+
+        Assert.IsNotNull(owner.Blocked);
+        Assert.AreEqual("Asks for bank passwords", owner.BlockReason, "the owner is told why, in the operator's words as they wrote them");
+
+        using (var export = await fixture.GetAsync($"{at}/export"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, export.StatusCode);
+        }
+
+        await git.CloneAsync(fixture.EditorUrl(lambda), "again");
+
+        // kept until the operator decides, however long it goes unused
+        await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow.AddYears(1));
+
+        Assert.IsNotNull(await fixture.Meta.GetAsync(lambda.PrivateKey));
+
+        using (var removed = await AsOperatorAsync(fixture, HttpMethod.Delete, "/api/v1/admin/lambdas/phish"))
+        {
+            Assert.AreEqual(HttpStatusCode.NoContent, removed.StatusCode, "the operator may delete it");
+        }
+
+        Assert.IsNull(await fixture.Meta.GetAsync(lambda.PrivateKey));
+
+        // a demo cannot be blocked
+        await fixture.CreateLambdaAsync("almost-a-demo");
+
+        await fixture.MakeDemoAsync("almost-a-demo");
+
+        using (var demo = await AsOperatorAsync(fixture, HttpMethod.Post, "/api/v1/admin/lambdas/almost-a-demo/block", new BlockRequest()))
+        {
+            Assert.AreEqual(HttpStatusCode.Forbidden, demo.StatusCode);
+        }
+
+        // nor any address of the installation's own networks - loopback here, as the build agent's network would be
+        var agents = await fixture.CreateLambdaAsync("by-the-agent");
+
+        await fixture.DeployAsync(agents.PrivateKey, Live);
+
+        var mine = await DetailAsync(fixture, "by-the-agent");
+
+        Assert.IsEmpty(mine.EditorAddresses!, "nor recorded");
+        Assert.IsNull(mine.You);
+
+        using var own = await AsOperatorAsync(fixture, HttpMethod.Post, "/api/v1/admin/lambdas/by-the-agent/block", new BlockRequest("Spam", ["10.1.2.3"]));
+
+        Assert.AreEqual(HttpStatusCode.BadRequest, own.StatusCode);
+        Assert.Contains("never blocked", (await own.GetContentAsync<ErrorResponse>()).Message);
+
+        Assert.IsNull((await DetailAsync(fixture, "by-the-agent")).Lambda.Blocked, "nothing is blocked when an address is refused");
     }
 
     [TestMethod]
-    public async Task TheOwnerIsToldWhyTheLambdaWasBlocked()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        var lambda = await fixture.CreateLambdaAsync("phish");
-        var quiet = await fixture.CreateLambdaAsync("quiet");
-
-        await BlockAsync(fixture, "phish", new BlockRequest("  Asks for bank passwords  "));
-        await BlockAsync(fixture, "quiet", new BlockRequest());
-
-        var blocked = await OwnerSeesAsync(fixture, lambda.PrivateKey);
-
-        Assert.AreEqual("Asks for bank passwords", blocked.BlockReason, "the operator's words, as they wrote them");
-        Assert.IsNull((await OwnerSeesAsync(fixture, quiet.PrivateKey)).BlockReason, "no reason given, none shown");
-
-        using var lifted = await AsOperatorAsync(fixture, HttpMethod.Delete, "/api/v1/admin/lambdas/phish/block");
-
-        Assert.AreEqual(HttpStatusCode.OK, lifted.StatusCode);
-        Assert.IsNull((await OwnerSeesAsync(fixture, lambda.PrivateKey)).BlockReason, "it goes with the block");
-    }
-
-    [TestMethod]
-    public async Task LiftingTheBlockLetsTheOwnerChangeItAgainButLeavesItOffline()
+    public async Task LiftingTheBlockGivesEverythingBackButTheLambdaBeingOnline()
     {
         await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
 
         var lambda = await fixture.CreateLambdaAsync("mistake");
+        var quiet = await fixture.CreateLambdaAsync("quiet");
 
         await fixture.DeployAsync(lambda.PrivateKey, Live);
 
+        await fixture.PublishAsync(lambda);
+
         await BlockAsync(fixture, "mistake", new BlockRequest("Looked like phishing"));
+        await BlockAsync(fixture, "quiet", new BlockRequest());
+
+        Assert.IsNull((await OwnerSeesAsync(fixture, quiet.PrivateKey)).BlockReason, "no reason given, none shown");
+
+        using (var hidden = await fixture.GetAsync("/api/v1/sources/mistake"))
+        {
+            Assert.AreEqual(HttpStatusCode.NotFound, hidden.StatusCode, "its published source is not found while it is blocked");
+        }
 
         using (var lifted = await AsOperatorAsync(fixture, HttpMethod.Delete, "/api/v1/admin/lambdas/mistake/block"))
         {
@@ -164,192 +222,16 @@ public sealed class BlockingTests
             Assert.IsNull(detail.Lambda.ActiveVersion, "lifting the block does not put it back online");
         }
 
+        Assert.IsNull((await OwnerSeesAsync(fixture, lambda.PrivateKey)).BlockReason, "the reason goes with the block");
+
+        using (var back = await fixture.GetAsync("/api/v1/sources/mistake"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, back.StatusCode, "the publication was kept");
+        }
+
         await fixture.DeployAsync(lambda.PrivateKey);
 
-        Assert.AreEqual("live", await ServedAsync(fixture, "http://mistake.localhost/"));
-    }
-
-    [TestMethod]
-    public async Task OnlyTheOperatorCanDeleteABlockedLambda()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        var lambda = await fixture.CreateLambdaAsync("phish");
-
-        await BlockAsync(fixture, "phish", new BlockRequest());
-
-        using (var owner = await fixture.SendAsync(HttpMethod.Delete, $"/api/v1/lambdas/{lambda.PrivateKey}"))
-        {
-            Assert.AreEqual(HttpStatusCode.Forbidden, owner.StatusCode);
-        }
-
-        using (var removed = await AsOperatorAsync(fixture, HttpMethod.Delete, "/api/v1/admin/lambdas/phish"))
-        {
-            Assert.AreEqual(HttpStatusCode.NoContent, removed.StatusCode);
-        }
-
-        Assert.IsNull(await fixture.Meta.GetAsync(lambda.PrivateKey));
-    }
-
-    [TestMethod]
-    public async Task ThePreviewsOfItsFeaturesGoOfflineWithIt()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        var lambda = await fixture.CreateLambdaAsync("phish");
-
-        await fixture.DeployAsync(lambda.PrivateKey, Live);
-
-        using var created = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/features", new CreateFeatureRequest("Draft"));
-
-        var feature = await created.GetContentAsync<FeatureResponse>();
-
-        using (var previewed = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{feature.Key}/preview/start"))
-        {
-            Assert.AreEqual(HttpStatusCode.OK, previewed.StatusCode, await previewed.Content.ReadAsStringAsync());
-        }
-
-        Assert.AreEqual("live", await ServedAsync(fixture, feature.PreviewPath));
-
-        await BlockAsync(fixture, "phish", new BlockRequest());
-
-        using var gone = await fixture.GetAsync(feature.PreviewPath);
-
-        Assert.AreNotEqual(HttpStatusCode.OK, gone.StatusCode, "a draft runs the same code at an address of its own");
-    }
-
-    [TestMethod]
-    public async Task ABlockedLambdaIsNotRemovedForGoingUnused()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        var lambda = await fixture.CreateLambdaAsync("phish");
-
-        var detail = await BlockAsync(fixture, "phish", new BlockRequest());
-
-        Assert.IsNull(detail.Lambda.KeptUntil, "removed by itself, its key would be free again for whoever it was blocked for");
-
-        await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow.AddYears(1));
-
-        Assert.IsNotNull(await fixture.Meta.GetAsync(lambda.PrivateKey));
-    }
-
-    [TestMethod]
-    public async Task ADemoCannotBeBlocked()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        await fixture.CreateLambdaAsync("almost-a-demo");
-
-        await fixture.MakeDemoAsync("almost-a-demo");
-
-        using var refused = await AsOperatorAsync(fixture, HttpMethod.Post, "/api/v1/admin/lambdas/almost-a-demo/block", new BlockRequest());
-
-        Assert.AreEqual(HttpStatusCode.Forbidden, refused.StatusCode);
-    }
-
-    [TestMethod]
-    public async Task APushToABlockedLambdaIsRefused()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        using var git = new GitClient();
-
-        var lambda = await fixture.CreateLambdaAsync("phish");
-
-        await git.CloneAsync(fixture.EditorUrl(lambda), "phish");
-
-        await BlockAsync(fixture, "phish", new BlockRequest());
-
-        git.Write("phish", "resources/page.html", "<h1>Again</h1>");
-
-        await git.CommitAsync("phish", "Puts it back");
-
-        var pushed = await git.TryAsync("phish", "push");
-
-        Assert.IsFalse(pushed.Success, pushed.ToString());
-        Assert.Contains("blocked by the operator", pushed.Said);
-
-        // what it has can still be taken away
-        await git.CloneAsync(fixture.EditorUrl(lambda), "again");
-    }
-
-    [TestMethod]
-    public async Task ThePublishedSourceOfABlockedLambdaIsNotFoundUntilTheBlockIsLifted()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        var lambda = await fixture.CreateLambdaAsync("opened");
-
-        await fixture.PublishAsync(lambda);
-
-        await BlockAsync(fixture, "opened", new BlockRequest());
-
-        using (var hidden = await fixture.GetAsync("/api/v1/sources/opened"))
-        {
-            Assert.AreEqual(HttpStatusCode.NotFound, hidden.StatusCode);
-        }
-
-        using (var _ = await AsOperatorAsync(fixture, HttpMethod.Delete, "/api/v1/admin/lambdas/opened/block")) { }
-
-        using var back = await fixture.GetAsync("/api/v1/sources/opened");
-
-        Assert.AreEqual(HttpStatusCode.OK, back.StatusCode, "the publication was kept");
-    }
-
-    #endregion
-
-    #region The addresses it was changed from
-
-    [TestMethod]
-    public async Task TheAddressesALambdaWasChangedFromAreListed()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(Reachable);
-
-        var lambda = await fixture.CreateLambdaAsync("made-here");
-
-        await fixture.DeployAsync(lambda.PrivateKey, Live);
-
-        var detail = await DetailAsync(fixture, "made-here");
-
-        var editor = detail.EditorAddresses?.SingleOrDefault();
-
-        Assert.IsNotNull(editor, "created, saved and put online from one address");
-        Assert.IsFalse(editor.Blocked);
-        Assert.AreEqual(detail.You, editor.Range, "the fixture's own address, which the panel marks");
-
-        // the operator's own doings in the panel are not where it came from
-        await BlockAsync(fixture, "made-here", new BlockRequest());
-
-        Assert.HasCount(1, (await DetailAsync(fixture, "made-here")).EditorAddresses!);
-
-        // and they go with the lambda
-        using var removed = await AsOperatorAsync(fixture, HttpMethod.Delete, "/api/v1/admin/lambdas/made-here");
-
-        Assert.AreEqual(HttpStatusCode.NoContent, removed.StatusCode);
-    }
-
-    [TestMethod]
-    public async Task NoAddressOfTheInstallationsOwnNetworksIsRecordedOrBlocked()
-    {
-        // loopback, as the build agent's network would be
-        await using var fixture = await LambdaFixture.CreateAsync(LambdaFixture.WithPanel);
-
-        var lambda = await fixture.CreateLambdaAsync("by-the-agent");
-
-        await fixture.DeployAsync(lambda.PrivateKey, Live);
-
-        var detail = await DetailAsync(fixture, "by-the-agent");
-
-        Assert.IsEmpty(detail.EditorAddresses!);
-        Assert.IsNull(detail.You);
-
-        using var refused = await AsOperatorAsync(fixture, HttpMethod.Post, "/api/v1/admin/lambdas/by-the-agent/block", new BlockRequest("Spam", ["10.1.2.3"]));
-
-        Assert.AreEqual(HttpStatusCode.BadRequest, refused.StatusCode);
-        Assert.Contains("never blocked", (await refused.GetContentAsync<ErrorResponse>()).Message);
-
-        Assert.IsNull((await DetailAsync(fixture, "by-the-agent")).Lambda.Blocked, "nothing is blocked when an address is refused");
+        Assert.AreEqual("live", await ServedAsync(fixture, "http://mistake.localhost/"), "the owner may change it and put it online again");
     }
 
     #endregion
@@ -357,7 +239,7 @@ public sealed class BlockingTests
     #region Blocking addresses
 
     [TestMethod]
-    public async Task ABlockedAddressIsRefusedEverywhereButThePanel()
+    public async Task TheAddressesALambdaWasChangedFromAreListedAndRefusedEverywhereButThePanel()
     {
         await using var fixture = await LambdaFixture.CreateAsync(Reachable);
 
@@ -365,9 +247,17 @@ public sealed class BlockingTests
 
         await fixture.DeployAsync(lambda.PrivateKey, Live);
 
-        var editors = (await DetailAsync(fixture, "phish")).EditorAddresses!.Select(e => e.Address).ToList();
+        var detail = await DetailAsync(fixture, "phish");
 
-        await BlockAsync(fixture, "phish", new BlockRequest("Phishing", editors));
+        var editor = detail.EditorAddresses?.SingleOrDefault();
+
+        Assert.IsNotNull(editor, "created, saved and put online from one address");
+        Assert.IsFalse(editor.Blocked);
+        Assert.AreEqual(detail.You, editor.Range, "the fixture's own address, which the panel marks");
+
+        await BlockAsync(fixture, "phish", new BlockRequest("Phishing", [.. detail.EditorAddresses!.Select(e => e.Address)]));
+
+        Assert.HasCount(1, (await DetailAsync(fixture, "phish")).EditorAddresses!, "the operator's own doings in the panel are not where it came from");
 
         foreach (var address in new[] { "/", "/api/v1/demos", "http://phish.localhost/", "/editor/" + lambda.PrivateKey })
         {
@@ -376,10 +266,15 @@ public sealed class BlockingTests
             Assert.AreEqual(HttpStatusCode.Forbidden, refused.StatusCode, address);
         }
 
-        // the operator who blocked their own address can still get to the panel
+        // the operator who blocked their own address can still get to the panel - and is still asked for the token there
         using (var panel = await fixture.GetAsync("/admin/blocks"))
         {
             Assert.AreEqual(HttpStatusCode.OK, panel.StatusCode);
+        }
+
+        using (var anonymous = await fixture.GetAsync("/api/v1/admin/blocks"))
+        {
+            Assert.AreEqual(HttpStatusCode.Unauthorized, anonymous.StatusCode, "let through to the panel's door, not past it");
         }
 
         var listing = await BlocksAsync(fixture);
@@ -397,33 +292,25 @@ public sealed class BlockingTests
             Assert.AreEqual(HttpStatusCode.NoContent, lifted.StatusCode);
         }
 
-        using var again = await fixture.GetAsync("/api/v1/demos");
+        using (var again = await fixture.GetAsync("/api/v1/demos"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, again.StatusCode);
+        }
 
-        Assert.AreEqual(HttpStatusCode.OK, again.StatusCode);
+        // and the addresses go with the lambda
+        using var removed = await AsOperatorAsync(fixture, HttpMethod.Delete, "/api/v1/admin/lambdas/phish");
+
+        Assert.AreEqual(HttpStatusCode.NoContent, removed.StatusCode);
     }
 
     [TestMethod]
-    public async Task TheTokenIsStillAskedForFromABlockedAddress()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(Reachable);
-
-        var you = (await BlocksAsync(fixture)).You!;
-
-        await Blocks(fixture).BlockAsync([you], "Myself, by mistake", null);
-
-        using var anonymous = await fixture.GetAsync("/api/v1/admin/blocks");
-
-        Assert.AreEqual(HttpStatusCode.Unauthorized, anonymous.StatusCode, "let through to the panel's door, not past it");
-    }
-
-    [TestMethod]
-    public async Task AnIPv6AddressIsBlockedWithItsNetwork()
+    public async Task AnAddressIsBlockedWithItsNetworkForTwoWeeksFromItsLastBlock()
     {
         await using var fixture = await LambdaFixture.CreateAsync(Reachable);
 
         var blocks = Blocks(fixture);
 
-        var made = await blocks.BlockAsync(["2001:db8:1:2::5", "203.0.113.7"], "Spam", null);
+        var made = await blocks.BlockAsync(["2001:db8:1:2::5", "203.0.113.7"], "Spam", "one");
 
         CollectionAssert.AreEquivalent(new[] { "2001:db8:1:2::/64", "203.0.113.7" }, made.Select(b => b.Address).ToArray());
 
@@ -434,33 +321,9 @@ public sealed class BlockingTests
         // an IPv4 client on a dual stack socket is the same client
         Assert.IsTrue(blocks.Covers(IPAddress.Parse("::ffff:203.0.113.7")));
         Assert.IsFalse(blocks.Covers(IPAddress.Parse("203.0.113.8")));
-    }
 
-    [TestMethod]
-    public async Task BlocksAreLetGoOfAfterTwoWeeks()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(Reachable);
-
-        var blocks = Blocks(fixture);
-
-        await blocks.BlockAsync(["203.0.113.7"], "Spam", null);
-
-        Assert.AreEqual(0, await blocks.ExpireAsync(DateTime.UtcNow.AddDays(13)));
-        Assert.HasCount(1, (await BlocksAsync(fixture)).Blocks);
-
-        Assert.AreEqual(1, await blocks.ExpireAsync(DateTime.UtcNow.AddDays(15)));
-        Assert.IsEmpty((await BlocksAsync(fixture)).Blocks);
-        Assert.IsFalse(blocks.Covers(IPAddress.Parse("203.0.113.7")));
-    }
-
-    [TestMethod]
-    public async Task BlockingAnAddressAgainStartsItsTimeAgain()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(Reachable);
-
-        var blocks = Blocks(fixture);
-
-        var first = (await blocks.BlockAsync(["203.0.113.7"], "Spam", "one")).Single();
+        // blocking an address again starts its time again
+        var first = made.Single(b => b.Address == "203.0.113.7");
 
         var second = (await blocks.BlockAsync(["203.0.113.7"], "Phishing", "two")).Single();
 
@@ -468,6 +331,14 @@ public sealed class BlockingTests
         Assert.IsGreaterThanOrEqualTo(first.Created, second.Created);
         Assert.AreEqual("Phishing", second.Reason);
         Assert.AreEqual("two", second.PublicKey);
+
+        // and blocks are let go of after two weeks: addresses change hands
+        Assert.AreEqual(0, await blocks.ExpireAsync(DateTime.UtcNow.AddDays(13)));
+        Assert.HasCount(2, (await BlocksAsync(fixture)).Blocks);
+
+        Assert.AreEqual(2, await blocks.ExpireAsync(DateTime.UtcNow.AddDays(15)));
+        Assert.IsEmpty((await BlocksAsync(fixture)).Blocks);
+        Assert.IsFalse(blocks.Covers(IPAddress.Parse("203.0.113.7")));
     }
 
     #endregion

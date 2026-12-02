@@ -16,31 +16,12 @@ namespace GenHTTP.Lambda.Tests.Lambdas;
 public sealed class InactivityTests
 {
 
+    /// <summary>
+    /// A month of lifetime, a quarter of retention, and a lambda for each
+    /// reason one is kept or taken offline - swept together, as they are.
+    /// </summary>
     [TestMethod]
-    public async Task ADeploymentIsNotTakenDownJustForBeingOld()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o with
-        {
-            DeploymentLifetime = TimeSpan.FromDays(30),
-            Retention = TimeSpan.FromDays(30)
-        });
-
-        var lambda = await fixture.CreateLambdaAsync("popular");
-
-        await fixture.DeployAsync(lambda.PrivateKey);
-
-        // deployed a fortnight ago, and visited five minutes ago
-        await Touch(fixture, "popular", deployed: DateTime.UtcNow.AddDays(-14),
-                    modified: DateTime.UtcNow.AddDays(-14), lastSeen: DateTime.UtcNow.AddMinutes(-5));
-
-        var report = await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow);
-
-        Assert.AreEqual(0, report.Undeployed, "being used is what keeps it up, not being recent");
-        Assert.AreEqual(0, report.Deleted);
-    }
-
-    [TestMethod]
-    public async Task OneNobodyHasVisitedForAMonthGoesOffline()
+    public async Task TheSweepTakesOfflineWhatNobodyVisitedOrEditedAndLeavesTheRest()
     {
         await using var fixture = await LambdaFixture.CreateAsync(o => o with
         {
@@ -48,85 +29,52 @@ public sealed class InactivityTests
             Retention = TimeSpan.FromDays(90)
         });
 
-        var lambda = await fixture.CreateLambdaAsync("forgotten");
+        foreach (var key in new[] { "popular", "forgotten", "tended", "an-example", "visited" })
+        {
+            var lambda = await fixture.CreateLambdaAsync(key);
 
-        await fixture.DeployAsync(lambda.PrivateKey);
+            await fixture.DeployAsync(lambda.PrivateKey);
+        }
 
+        // deployed a fortnight ago, and visited five minutes ago
+        await Touch(fixture, "popular", deployed: DateTime.UtcNow.AddDays(-14), modified: DateTime.UtcNow.AddDays(-14), lastSeen: DateTime.UtcNow.AddMinutes(-5));
+
+        // nobody has visited it for a month and a half
         var old = DateTime.UtcNow.AddDays(-45);
 
         await Touch(fixture, "forgotten", deployed: old, modified: old, lastSeen: old);
 
-        var report = await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow);
-
-        Assert.AreEqual(1, report.Undeployed);
-        Assert.AreEqual(0, report.Deleted, "offline, but still there to be deployed again");
-    }
-
-    [TestMethod]
-    public async Task BeingEditedCountsAsMuchAsBeingVisited()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o with
-        {
-            DeploymentLifetime = TimeSpan.FromDays(30),
-            Retention = TimeSpan.FromDays(90)
-        });
-
-        var lambda = await fixture.CreateLambdaAsync("tended");
-
-        await fixture.DeployAsync(lambda.PrivateKey);
-
         // nobody has ever called it, but its author was here yesterday
-        await Touch(fixture, "tended", deployed: DateTime.UtcNow.AddDays(-60),
-                    modified: DateTime.UtcNow.AddDays(-1), lastSeen: null);
+        await Touch(fixture, "tended", deployed: DateTime.UtcNow.AddDays(-60), modified: DateTime.UtcNow.AddDays(-1), lastSeen: null);
 
-        var report = await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow);
+        // a demo, untouched for more than a year
+        var ancient = DateTime.UtcNow.AddDays(-400);
 
-        Assert.AreEqual(0, report.Undeployed);
-    }
+        await Touch(fixture, "an-example", deployed: ancient, modified: ancient, lastSeen: ancient, demo: true);
 
-    [TestMethod]
-    public async Task DemosAreTheInstallationsOwnAndAreLeftAlone()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o with
+        // and one visited just now, whose visit is counted in memory until the sweep
+        using (var response = await fixture.GetAsync("http://visited.localhost/"))
         {
-            DeploymentLifetime = TimeSpan.FromDays(30),
-            Retention = TimeSpan.FromDays(30)
-        });
-
-        var lambda = await fixture.CreateLambdaAsync("an-example");
-
-        await fixture.DeployAsync(lambda.PrivateKey);
-
-        var old = DateTime.UtcNow.AddDays(-400);
-
-        await Touch(fixture, "an-example", deployed: old, modified: old, lastSeen: old, demo: true);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        }
 
         var report = await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow);
 
-        Assert.AreEqual(0, report.Undeployed);
-        Assert.AreEqual(0, report.Deleted);
-    }
-
-    [TestMethod]
-    public async Task TrafficIsWrittenDownSoItSurvivesARestart()
-    {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        var lambda = await fixture.CreateLambdaAsync("visited");
-
-        await fixture.DeployAsync(lambda.PrivateKey);
-
-        using var response = await fixture.GetAsync($"http://{lambda.PublicKey}.localhost/");
-
-        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-
-        await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow);
+        Assert.AreEqual(1, report.Undeployed, "the one nobody visited for a month");
+        Assert.AreEqual(0, report.Deleted, "offline, but still there to be deployed again");
 
         await using var database = await Databases(fixture).CreateDbContextAsync();
 
-        var row = await database.Lambdas.SingleAsync(l => l.PublicKey == "visited");
+        var online = await database.Lambdas.Where(l => l.ActiveVersion != null).Select(l => l.PublicKey).ToListAsync();
 
-        Assert.IsNotNull(row.LastSeen, "the counters are in memory; this is where they land");
+        Assert.Contains("popular", online, "being used is what keeps it up, not being recent");
+        Assert.DoesNotContain("forgotten", online);
+        Assert.Contains("tended", online, "being edited counts as much as being visited");
+        Assert.Contains("an-example", online, "demos are the installation's own and are left alone");
+
+        var visited = await database.Lambdas.SingleAsync(l => l.PublicKey == "visited");
+
+        Assert.IsNotNull(visited.LastSeen, "the counters are in memory; this is where they land");
     }
 
     private static IDbContextFactory<LambdaDbContext> Databases(LambdaFixture fixture)

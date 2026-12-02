@@ -27,11 +27,36 @@ public sealed class ControlCenterTests
 
     #region Version notes
 
+    /// <summary>
+    /// Everything the control center shows, on one installation - the sweep last, as it runs over all of it.
+    /// </summary>
     [TestMethod]
-    public async Task AVersionKeepsWhyItWasWritten()
+    public async Task TheOwnerReadsWhyEachVersionWasWrittenWhatWasOnlineWhenAndHowItIsDoing()
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
+        await using var fixture = await LambdaFixture.CreateAsync(o => o with { AdminToken = Token, DeploymentLifetime = TimeSpan.FromDays(30), Retention = TimeSpan.FromDays(90) });
 
+        await AVersionKeepsWhyItWasWrittenAsync(fixture);
+        await NotesAreOptionalAsync(fixture);
+        await ALongNoteIsCutRatherThanRefusedAsync(fixture);
+        await EveryDeploymentIsRememberedAsync(fixture);
+        await TakingItOfflineEndsTheDeploymentAsync(fixture);
+        await TheOperatorTakingItOfflineSaysSoAsync(fixture);
+        await TheHistoryGoesWithTheLambdaAsync(fixture);
+        await TrafficIsCountedPerPathAsync(fixture);
+        await ALambdaNobodyCalledHasEmptyTrafficAsync(fixture);
+        await TheOwnerReadsTheirOwnLogAsync(fixture);
+        await AKeyThatChangedHandsDoesNotBringItsLogAlongAsync(fixture);
+        await TheLogCanBeFollowedAsync(fixture);
+        await TheSummarySaysWhatIsGoingOnAsync(fixture);
+        await TheSummaryShowsWhatWentWrongAsync(fixture);
+        await NothingIsAnsweredWithoutTheKeyAsync(fixture);
+        await WatchingDoesNotFillTheLogAsync(fixture);
+        await ALambdaFromBeforeTheNotesStillWorksAsync(fixture);
+        await TheSweepSaysItWasTheSweepAsync(fixture);
+    }
+
+    private static async Task AVersionKeepsWhyItWasWrittenAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync();
 
         using var saved = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/versions",
@@ -64,11 +89,8 @@ public sealed class ControlCenterTests
         Assert.AreEqual("Says hi instead of the example", content.Change);
     }
 
-    [TestMethod]
-    public async Task NotesAreOptional()
+    private static async Task NotesAreOptionalAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         using var saved = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/versions",
@@ -80,11 +102,8 @@ public sealed class ControlCenterTests
         Assert.IsNull(created.Change);
     }
 
-    [TestMethod]
-    public async Task ALongNoteIsCutRatherThanRefused()
+    private static async Task ALongNoteIsCutRatherThanRefusedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         using var saved = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/versions",
@@ -103,11 +122,8 @@ public sealed class ControlCenterTests
 
     #region Deployment history
 
-    [TestMethod]
-    public async Task EveryDeploymentIsRemembered()
+    private static async Task EveryDeploymentIsRememberedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey);
@@ -126,11 +142,8 @@ public sealed class ControlCenterTests
         Assert.AreEqual("replaced", history[1].EndedBy);
     }
 
-    [TestMethod]
-    public async Task TakingItOfflineEndsTheDeployment()
+    private static async Task TakingItOfflineEndsTheDeploymentAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey);
@@ -145,11 +158,8 @@ public sealed class ControlCenterTests
         Assert.AreEqual("stopped", history[0].EndedBy);
     }
 
-    [TestMethod]
-    public async Task TheOperatorTakingItOfflineSaysSo()
+    private static async Task TheOperatorTakingItOfflineSaysSoAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o with { AdminToken = Token });
-
         var lambda = await fixture.CreateLambdaAsync("watched");
 
         await fixture.DeployAsync(lambda.PrivateKey);
@@ -167,15 +177,8 @@ public sealed class ControlCenterTests
         Assert.AreEqual("admin", history[0].EndedBy);
     }
 
-    [TestMethod]
-    public async Task TheSweepSaysItWasTheSweep()
+    private static async Task TheSweepSaysItWasTheSweepAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(o => o with
-        {
-            DeploymentLifetime = TimeSpan.FromDays(30),
-            Retention = TimeSpan.FromDays(90)
-        });
-
         var lambda = await fixture.CreateLambdaAsync("abandoned");
 
         await fixture.DeployAsync(lambda.PrivateKey);
@@ -204,14 +207,13 @@ public sealed class ControlCenterTests
         Assert.AreEqual("expired", history[0].EndedBy);
     }
 
-    [TestMethod]
-    public async Task TheHistoryGoesWithTheLambda()
+    private static async Task TheHistoryGoesWithTheLambdaAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey);
+
+        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
 
         using var removed = await fixture.SendAsync(HttpMethod.Delete, $"/api/v1/lambdas/{lambda.PrivateKey}");
 
@@ -219,18 +221,15 @@ public sealed class ControlCenterTests
 
         await using var database = await databases.CreateDbContextAsync();
 
-        Assert.AreEqual(0, await database.Activations.CountAsync());
+        Assert.AreEqual(0, await database.Activations.CountAsync(a => a.LambdaId == id));
     }
 
     #endregion
 
     #region Traffic
 
-    [TestMethod]
-    public async Task TrafficIsCountedPerPath()
+    private static async Task TrafficIsCountedPerPathAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("counted");
 
         await fixture.DeployAsync(lambda.PrivateKey, """
@@ -269,11 +268,8 @@ public sealed class ControlCenterTests
         Assert.AreEqual(1, traffic.Paths.Single(p => p.Path == "/broken").Failed);
     }
 
-    [TestMethod]
-    public async Task ALambdaNobodyCalledHasEmptyTraffic()
+    private static async Task ALambdaNobodyCalledHasEmptyTrafficAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         using var response = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}/traffic");
@@ -305,11 +301,8 @@ public sealed class ControlCenterTests
 
     #region Logs
 
-    [TestMethod]
-    public async Task TheOwnerReadsTheirOwnLog()
+    private static async Task TheOwnerReadsTheirOwnLogAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var mine = await fixture.CreateLambdaAsync("mine");
         var theirs = await fixture.CreateLambdaAsync("theirs");
 
@@ -339,11 +332,8 @@ public sealed class ControlCenterTests
         Assert.DoesNotContain("\"client\"", body, "the address of a visitor is not the owner's to read");
     }
 
-    [TestMethod]
-    public async Task AKeyThatChangedHandsDoesNotBringItsLogAlong()
+    private static async Task AKeyThatChangedHandsDoesNotBringItsLogAlongAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var first = await fixture.CreateLambdaAsync("reused");
 
         await fixture.DeployAsync(first.PrivateKey, """
@@ -364,11 +354,8 @@ public sealed class ControlCenterTests
                        "the lines belong to the lambda that wrote them, not to whoever holds the name now");
     }
 
-    [TestMethod]
-    public async Task TheLogCanBeFollowed()
+    private static async Task TheLogCanBeFollowedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("followed");
 
         await fixture.DeployAsync(lambda.PrivateKey, "return Inline.Create().Get(() => \"ok\");");
@@ -390,11 +377,8 @@ public sealed class ControlCenterTests
 
     #region Summary
 
-    [TestMethod]
-    public async Task TheSummarySaysWhatIsGoingOn()
+    private static async Task TheSummarySaysWhatIsGoingOnAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("summed");
 
         await fixture.DeployAsync(lambda.PrivateKey, [
@@ -429,11 +413,8 @@ public sealed class ControlCenterTests
         Assert.AreEqual(fixture.Options.Sandbox.DataBytes, summary.Limits.DataBytes);
     }
 
-    [TestMethod]
-    public async Task TheSummaryShowsWhatWentWrong()
+    private static async Task TheSummaryShowsWhatWentWrongAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("failing");
 
         await fixture.DeployAsync(lambda.PrivateKey, """
@@ -457,11 +438,8 @@ public sealed class ControlCenterTests
         Assert.IsFalse(summary.RecentProblems.Any(p => p.Text.Contains("favicon")));
     }
 
-    [TestMethod]
-    public async Task NothingIsAnsweredWithoutTheKey()
+    private static async Task NothingIsAnsweredWithoutTheKeyAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         await fixture.CreateLambdaAsync("guarded");
 
         foreach (var path in (string[])["summary", "traffic", "logs", "deployment/history"])
@@ -477,11 +455,8 @@ public sealed class ControlCenterTests
         Assert.AreEqual(HttpStatusCode.NotFound, byPublic.StatusCode);
     }
 
-    [TestMethod]
-    public async Task WatchingDoesNotFillTheLog()
+    private static async Task WatchingDoesNotFillTheLogAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         for (var i = 0; i < 3; i++)
@@ -503,11 +478,8 @@ public sealed class ControlCenterTests
     /// history: every new column empty, no activation rows. It has to be
     /// read, shown, changed and rolled back like any other.
     /// </summary>
-    [TestMethod]
-    public async Task ALambdaFromBeforeTheNotesStillWorks()
+    private static async Task ALambdaFromBeforeTheNotesStillWorksAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("from-before");
 
         await fixture.DeployAsync(lambda.PrivateKey, "return Content.From(Resource.FromString(\"old\"));");

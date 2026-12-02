@@ -65,10 +65,34 @@ public sealed class SiteMetaTests
     };
 
     [TestMethod]
-    public async Task APublicPageIsNamedInItsLanguageBeforeItIsSent()
+    public async Task EveryPageOfTheSiteIsNamedDescribedAndPreviewedInItsLanguageAndFoundByAgents()
     {
         await using var fixture = await LambdaFixture.CreateAsync(Site());
 
+        await APublicPageIsNamedInItsLanguageBeforeItIsSentAsync(fixture);
+        await EveryLanguageOfAPageNamesAllOfThemAsync(fixture);
+        await ATrailingSlashIsTheSamePageAsync(fixture);
+        await TheFrontPageIsCanonicalAtItsLanguageAsync(fixture);
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture);
+        await TheFrontPageWithoutALanguageIsSentOnAsync(fixture);
+        await TheQueryGoesAlongAsync(fixture);
+        await TheFeaturesLeadToTheFrontPageAsync(fixture);
+        await AnythingElseIsTheIndexPageUntouchedAsync(fixture);
+        await APageIsPreviewedWithItsOwnPictureAsync(fixture);
+        await APageIsPreviewedWithThePictureDrawnInItsLanguageAsync(fixture);
+        await APageWithoutAPictureIsPreviewedWithTheSitesAsync(fixture);
+        await OnlyTheFrontPageDescribesTheSiteAsync(fixture);
+        await RobotsKeepOutOfThePrivatePartsAndPointAtTheSitemapAsync(fixture);
+        await LlmsTextIsMarkdownWithATitleAndLinksAsync(fixture);
+        await TheAiCatalogNamesTheMcpServerAndTheApiAsync(fixture);
+        await AnAddressThatIsNoPageIsNotFoundAsync(fixture);
+        await APersonAskingForNoPageSeesTheApplicationSayItIsNotFoundAsync(fixture);
+        await TheEditorAndTheAdministrationAreTheApplicationAsync(fixture);
+        await TheSitemapListsEveryPageInEveryLanguageAsync(fixture);
+    }
+
+    private static async Task APublicPageIsNamedInItsLanguageBeforeItIsSentAsync(LambdaFixture fixture)
+    {
         using var response = await fixture.GetAsync("/de/docs", accept: "text/html");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
@@ -94,13 +118,14 @@ public sealed class SiteMetaTests
     /// address without a language for whoever matches none - the way a search
     /// engine expects a set of translations to be described.
     /// </summary>
-    [TestMethod]
-    [DataRow("/en/docs")]
-    [DataRow("/de/docs")]
-    public async Task EveryLanguageOfAPageNamesAllOfThem(string path)
+    private static async Task EveryLanguageOfAPageNamesAllOfThemAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
+        await EveryLanguageOfAPageNamesAllOfThemAsync(fixture, "/en/docs");
+        await EveryLanguageOfAPageNamesAllOfThemAsync(fixture, "/de/docs");
+    }
 
+    private static async Task EveryLanguageOfAPageNamesAllOfThemAsync(LambdaFixture fixture, string path)
+    {
         using var response = await fixture.GetAsync(path, accept: "text/html");
 
         var body = await response.Content.ReadAsStringAsync();
@@ -163,23 +188,21 @@ public sealed class SiteMetaTests
         StringAssert.Contains(xml, "hreflang=\"pt\" href=\"https://genhttp.dev/pt/docs\"");
     }
 
-    [TestMethod]
-    public async Task ATrailingSlashIsTheSamePage()
+    private static async Task ATrailingSlashIsTheSamePageAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await fixture.GetAsync("/de/docs/", accept: "text/html");
 
         StringAssert.Contains(await response.Content.ReadAsStringAsync(), "<link rel=\"canonical\" href=\"https://genhttp.dev/de/docs\" />");
     }
 
-    [TestMethod]
-    [DataRow("/en")]
-    [DataRow("/en/")]
-    public async Task TheFrontPageIsCanonicalAtItsLanguage(string path)
+    private static async Task TheFrontPageIsCanonicalAtItsLanguageAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
+        await TheFrontPageIsCanonicalAtItsLanguageAsync(fixture, "/en");
+        await TheFrontPageIsCanonicalAtItsLanguageAsync(fixture, "/en/");
+    }
 
+    private static async Task TheFrontPageIsCanonicalAtItsLanguageAsync(LambdaFixture fixture, string path)
+    {
         using var response = await fixture.GetAsync(path, accept: "text/html");
 
         var body = await response.Content.ReadAsStringAsync();
@@ -194,25 +217,26 @@ public sealed class SiteMetaTests
     /// chose here before, or the best one their browser accepts - and to the
     /// default for a crawler, which asks in none.
     /// </summary>
-    [TestMethod]
-    [DataRow("de-CH,de;q=0.9,en;q=0.8", null, "/de/docs")]
-    [DataRow("zh, fr;q=0, en;q=0.5", null, "/en/docs")]
-    [DataRow("ja-JP,ja;q=0.9,en;q=0.8", null, "/ja/docs")]
-    [DataRow("in-ID", null, "/id/docs")]
-    [DataRow("pt-PT,pt;q=0.9,en;q=0.5", null, "/pt-pt/docs")]
-    [DataRow("pt-AO", null, "/pt-pt/docs")]
-    [DataRow("pt", null, "/pt/docs")]
-    [DataRow("en", "lang=pt-pt", "/pt-pt/docs")]
-    [DataRow("it;q=0.4, de;q=0.7", null, "/de/docs")]
-    [DataRow("PT-br", null, "/pt/docs")]
-    [DataRow("*", null, "/en/docs")]
-    [DataRow(null, null, "/en/docs")]
-    [DataRow("de", "lang=es", "/es/docs")]
-    [DataRow("de", "theme=dark; lang=xx", "/de/docs")]
-    public async Task APageWithoutALanguageIsSentOnToThePreferredOne(string? accepted, string? cookie, string expected)
+    private static async Task APageWithoutALanguageIsSentOnToThePreferredOneAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture, "de-CH,de;q=0.9,en;q=0.8", null, "/de/docs");
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture, "zh, fr;q=0, en;q=0.5", null, "/en/docs");
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture, "ja-JP,ja;q=0.9,en;q=0.8", null, "/ja/docs");
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture, "in-ID", null, "/id/docs");
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture, "pt-PT,pt;q=0.9,en;q=0.5", null, "/pt-pt/docs");
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture, "pt-AO", null, "/pt-pt/docs");
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture, "pt", null, "/pt/docs");
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture, "en", "lang=pt-pt", "/pt-pt/docs");
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture, "it;q=0.4, de;q=0.7", null, "/de/docs");
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture, "PT-br", null, "/pt/docs");
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture, "*", null, "/en/docs");
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture, null, null, "/en/docs");
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture, "de", "lang=es", "/es/docs");
+        await APageWithoutALanguageIsSentOnToThePreferredOneAsync(fixture, "de", "theme=dark; lang=xx", "/de/docs");
+    }
 
+    private static async Task APageWithoutALanguageIsSentOnToThePreferredOneAsync(LambdaFixture fixture, string? accepted, string? cookie, string expected)
+    {
         using var response = await RequestAsync(fixture, "/docs", accepted, cookie);
 
         Assert.AreEqual(HttpStatusCode.Found, response.StatusCode);
@@ -222,22 +246,16 @@ public sealed class SiteMetaTests
                                     "a cache would hand one visitor's language to the next");
     }
 
-    [TestMethod]
-    public async Task TheFrontPageWithoutALanguageIsSentOn()
+    private static async Task TheFrontPageWithoutALanguageIsSentOnAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await RequestAsync(fixture, "/", "fr-FR,fr;q=0.9");
 
         Assert.AreEqual(HttpStatusCode.Found, response.StatusCode);
         Assert.AreEqual("/fr", response.Headers.Location?.OriginalString);
     }
 
-    [TestMethod]
-    public async Task TheQueryGoesAlong()
+    private static async Task TheQueryGoesAlongAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await RequestAsync(fixture, "/docs/?utm_source=mail&q=a%20b", "de");
 
         Assert.AreEqual("/de/docs?utm_source=mail&q=a%20b", response.Headers.Location?.OriginalString);
@@ -248,14 +266,15 @@ public sealed class SiteMetaTests
     /// its front page: a link to them, in a language or in none, leads there
     /// for good, so a search engine moves what it knew of the page along.
     /// </summary>
-    [TestMethod]
-    [DataRow("/de/platform", "/de")]
-    [DataRow("/pt-pt/platform/", "/pt-pt")]
-    [DataRow("/platform?utm_source=mail", "/?utm_source=mail")]
-    public async Task TheFeaturesLeadToTheFrontPage(string path, string location)
+    private static async Task TheFeaturesLeadToTheFrontPageAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
+        await TheFeaturesLeadToTheFrontPageAsync(fixture, "/de/platform", "/de");
+        await TheFeaturesLeadToTheFrontPageAsync(fixture, "/pt-pt/platform/", "/pt-pt");
+        await TheFeaturesLeadToTheFrontPageAsync(fixture, "/platform?utm_source=mail", "/?utm_source=mail");
+    }
 
+    private static async Task TheFeaturesLeadToTheFrontPageAsync(LambdaFixture fixture, string path, string location)
+    {
         using var response = await RequestAsync(fixture, path, "de");
 
         Assert.AreEqual(HttpStatusCode.MovedPermanently, response.StatusCode);
@@ -278,16 +297,17 @@ public sealed class SiteMetaTests
     /// written in are left alone: the client marks them as not to be indexed.
     /// All but the editor are not found as well.
     /// </summary>
-    [TestMethod]
-    [DataRow("/editor/create", HttpStatusCode.OK)]
-    [DataRow("/examples/guestbook", HttpStatusCode.NotFound)]
-    [DataRow("/nowhere", HttpStatusCode.NotFound)]
-    [DataRow("/de/nowhere", HttpStatusCode.NotFound)]
-    [DataRow("/sv/docs", HttpStatusCode.NotFound)]
-    public async Task AnythingElseIsTheIndexPageUntouched(string path, HttpStatusCode status)
+    private static async Task AnythingElseIsTheIndexPageUntouchedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
+        await AnythingElseIsTheIndexPageUntouchedAsync(fixture, "/editor/create", HttpStatusCode.OK);
+        await AnythingElseIsTheIndexPageUntouchedAsync(fixture, "/examples/guestbook", HttpStatusCode.NotFound);
+        await AnythingElseIsTheIndexPageUntouchedAsync(fixture, "/nowhere", HttpStatusCode.NotFound);
+        await AnythingElseIsTheIndexPageUntouchedAsync(fixture, "/de/nowhere", HttpStatusCode.NotFound);
+        await AnythingElseIsTheIndexPageUntouchedAsync(fixture, "/sv/docs", HttpStatusCode.NotFound);
+    }
 
+    private static async Task AnythingElseIsTheIndexPageUntouchedAsync(LambdaFixture fixture, string path, HttpStatusCode status)
+    {
         using var response = await fixture.GetAsync(path, accept: "text/html");
 
         Assert.AreEqual(status, response.StatusCode);
@@ -295,10 +315,17 @@ public sealed class SiteMetaTests
     }
 
     [TestMethod]
-    public async Task WithoutAPublicAddressNothingClaimsToBeCanonical()
+    public async Task WithoutAPublicAddressAPictureIsNamedByItsPathAndThereIsNoAiCatalog()
     {
         await using var fixture = await LambdaFixture.CreateAsync(Site(publicUrl: null));
 
+        await WithoutAPublicAddressNothingClaimsToBeCanonicalAsync(fixture);
+        await WithoutAPublicAddressThePictureIsNamedByItsPathAsync(fixture);
+        await WithoutAPublicAddressThereIsNoAiCatalogAsync(fixture);
+    }
+
+    private static async Task WithoutAPublicAddressNothingClaimsToBeCanonicalAsync(LambdaFixture fixture)
+    {
         using var page = await fixture.GetAsync("/en/docs", accept: "text/html");
 
         var body = await page.Content.ReadAsStringAsync();
@@ -317,11 +344,8 @@ public sealed class SiteMetaTests
         Assert.DoesNotContain("Sitemap:", await robots.Content.ReadAsStringAsync());
     }
 
-    [TestMethod]
-    public async Task APageIsPreviewedWithItsOwnPicture()
+    private static async Task APageIsPreviewedWithItsOwnPictureAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await fixture.GetAsync("/en/docs", accept: "text/html");
 
         var body = await response.Content.ReadAsStringAsync();
@@ -332,11 +356,8 @@ public sealed class SiteMetaTests
         StringAssert.Contains(body, "<meta property=\"og:image:type\" content=\"image/png\" />");
     }
 
-    [TestMethod]
-    public async Task APageIsPreviewedWithThePictureDrawnInItsLanguage()
+    private static async Task APageIsPreviewedWithThePictureDrawnInItsLanguageAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await fixture.GetAsync("/de/docs", accept: "text/html");
 
         var body = await response.Content.ReadAsStringAsync();
@@ -346,22 +367,16 @@ public sealed class SiteMetaTests
         StringAssert.Contains(body, "<meta property=\"og:image:type\" content=\"image/jpeg\" />");
     }
 
-    [TestMethod]
-    public async Task APageWithoutAPictureIsPreviewedWithTheSites()
+    private static async Task APageWithoutAPictureIsPreviewedWithTheSitesAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await fixture.GetAsync("/en", accept: "text/html");
 
         StringAssert.Contains(await response.Content.ReadAsStringAsync(),
                               "<meta property=\"og:image\" content=\"https://genhttp.dev/social/default.png\" />");
     }
 
-    [TestMethod]
-    public async Task WithoutAPublicAddressThePictureIsNamedByItsPath()
+    private static async Task WithoutAPublicAddressThePictureIsNamedByItsPathAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site(publicUrl: null));
-
         using var response = await fixture.GetAsync("/en/docs", accept: "text/html");
 
         StringAssert.Contains(await response.Content.ReadAsStringAsync(),
@@ -396,21 +411,15 @@ public sealed class SiteMetaTests
         Assert.AreEqual("https://genhttp.dev/de", application.GetProperty("url").GetString());
     }
 
-    [TestMethod]
-    public async Task OnlyTheFrontPageDescribesTheSite()
+    private static async Task OnlyTheFrontPageDescribesTheSiteAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await fixture.GetAsync("/en/docs", accept: "text/html");
 
         Assert.DoesNotContain("application/ld+json", await response.Content.ReadAsStringAsync());
     }
 
-    [TestMethod]
-    public async Task RobotsKeepOutOfThePrivatePartsAndPointAtTheSitemap()
+    private static async Task RobotsKeepOutOfThePrivatePartsAndPointAtTheSitemapAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await fixture.GetAsync("/robots.txt");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
@@ -424,11 +433,8 @@ public sealed class SiteMetaTests
         StringAssert.Contains(body, "Sitemap: https://genhttp.dev/sitemap.xml");
     }
 
-    [TestMethod]
-    public async Task LlmsTextIsMarkdownWithATitleAndLinks()
+    private static async Task LlmsTextIsMarkdownWithATitleAndLinksAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await fixture.GetAsync("/llms.txt");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
@@ -443,11 +449,8 @@ public sealed class SiteMetaTests
         StringAssert.Contains(body, "(https://genhttp.dev/api/v1/openapi.json)");
     }
 
-    [TestMethod]
-    public async Task TheAiCatalogNamesTheMcpServerAndTheApi()
+    private static async Task TheAiCatalogNamesTheMcpServerAndTheApiAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await fixture.GetAsync("/.well-known/ai-catalog.json");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
@@ -470,62 +473,55 @@ public sealed class SiteMetaTests
         Assert.AreEqual("https://genhttp.dev/api/v1/openapi.json", entries[1].GetProperty("url").GetString());
     }
 
-    [TestMethod]
-    [DataRow("/nothing.txt")]
-    [DataRow("/.well-known/security.txt")]
-    [DataRow("/de/nothing")]
-    [DataRow("/nothing/at/all")]
-    public async Task AnAddressThatIsNoPageIsNotFound(string path)
+    private static async Task AnAddressThatIsNoPageIsNotFoundAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
+        await AnAddressThatIsNoPageIsNotFoundAsync(fixture, "/nothing.txt");
+        await AnAddressThatIsNoPageIsNotFoundAsync(fixture, "/.well-known/security.txt");
+        await AnAddressThatIsNoPageIsNotFoundAsync(fixture, "/de/nothing");
+        await AnAddressThatIsNoPageIsNotFoundAsync(fixture, "/nothing/at/all");
+    }
 
+    private static async Task AnAddressThatIsNoPageIsNotFoundAsync(LambdaFixture fixture, string path)
+    {
         using var response = await fixture.GetAsync(path);
 
         Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
         Assert.DoesNotContain("<div id=\"app\">", await response.Content.ReadAsStringAsync());
     }
 
-    [TestMethod]
-    public async Task APersonAskingForNoPageSeesTheApplicationSayItIsNotFound()
+    private static async Task APersonAskingForNoPageSeesTheApplicationSayItIsNotFoundAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await fixture.GetAsync("/de/nothing", accept: "text/html");
 
         Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
         StringAssert.Contains(await response.Content.ReadAsStringAsync(), "<div id=\"app\">");
     }
 
-    [TestMethod]
-    [DataRow("/editor/create")]
-    [DataRow("/editor/some-key/logs")]
-    [DataRow("/admin")]
-    [DataRow("/admin/lambdas")]
-    public async Task TheEditorAndTheAdministrationAreTheApplication(string path)
+    private static async Task TheEditorAndTheAdministrationAreTheApplicationAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
+        await TheEditorAndTheAdministrationAreTheApplicationAsync(fixture, "/editor/create");
+        await TheEditorAndTheAdministrationAreTheApplicationAsync(fixture, "/editor/some-key/logs");
+        await TheEditorAndTheAdministrationAreTheApplicationAsync(fixture, "/admin");
+        await TheEditorAndTheAdministrationAreTheApplicationAsync(fixture, "/admin/lambdas");
+    }
 
+    private static async Task TheEditorAndTheAdministrationAreTheApplicationAsync(LambdaFixture fixture, string path)
+    {
         using var response = await fixture.GetAsync(path, accept: "text/html");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
         StringAssert.Contains(await response.Content.ReadAsStringAsync(), "<div id=\"app\">");
     }
 
-    [TestMethod]
-    public async Task WithoutAPublicAddressThereIsNoAiCatalog()
+    private static async Task WithoutAPublicAddressThereIsNoAiCatalogAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site(publicUrl: null));
-
         using var response = await fixture.GetAsync("/.well-known/ai-catalog.json");
 
         Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    [TestMethod]
-    public async Task TheSitemapListsEveryPageInEveryLanguage()
+    private static async Task TheSitemapListsEveryPageInEveryLanguageAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync(Site());
-
         using var response = await fixture.GetAsync("/sitemap.xml");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);

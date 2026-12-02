@@ -25,10 +25,39 @@ public sealed class FeatureTests
     #region Starting one
 
     [TestMethod]
-    public async Task AFeatureStartsAsACopyOfTheNewestVersion()
+    public async Task AFeatureIsWorkedOnInPlaceTriedAtItsPreviewOnACopyOfTheDataAndMergedOnceRight()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await AFeatureStartsAsACopyOfTheNewestVersionAsync(fixture);
+        await AFeatureCanStartFromAnOlderVersionAsync(fixture);
+        await AFeatureNeedsANameAsync(fixture);
+        await ADemoHasNoFeaturesAsync(fixture);
+        await SavingAFeatureChangesNeitherTheLambdaNorItsVersionsAsync(fixture);
+        await SomeFilesOfAFeatureCanBeChangedAsync(fixture);
+        await AFeatureCanBeRenamedAndDescribedAsync(fixture);
+        await AFeatureSaysWhetherItsPreviewServesTheLatestSaveAsync(fixture);
+        await ThePreviewAnswersAtItsOwnAddressAndIsNotIndexedAsync(fixture);
+        await ThePreviewServesWhatWasDeployedUntilItIsDeployedAgainAsync(fixture);
+        await APreviewThatDoesNotBuildKeepsServingWhatItDidAsync(fixture);
+        await APreviewIsKeptOutOfTheLambdasFiguresAndLogAsync(fixture);
+        await AnAddressNobodyHandedOutIsNotFoundAsync(fixture);
+        await AFeatureWorksOnACopyOfTheDataAsync(fixture);
+        await SwitchingTheWorkspaceOffEmptiesTheCopiesTooAsync(fixture);
+        await MergingMakesTheFeatureTheNextVersionAndLeavesTheDataAloneAsync(fixture);
+        await MergingWithoutDeployingLeavesWhatIsOnlineAsync(fixture);
+        await OnlyAFeatureBasedOnTheNewestVersionIsMergedAsync(fixture);
+        await AFeatureIsNotMergedWhileItDoesNotCompileOrChangesNothingAsync(fixture);
+        await ADeletedFeatureTakesItsPreviewAndDataWithItAsync(fixture);
+        await DeletingALambdaTakesItsFeaturesAlongAsync(fixture);
+        await ASaveMadeFromAnEarlierSaveIsRefusedAsync(fixture);
+        await AnotherLambdasKeyReachesNoneOfAFeatureAsync(fixture);
+        await TheCopyOfTheDataIsAllThatIsReachedAsync(fixture);
+        await APreviewGoesOnWhileTheLambdaGoesOfflineAsync(fixture);
+    }
+
+    private static async Task AFeatureStartsAsACopyOfTheNewestVersionAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync();
 
         await SaveAsync(fixture, lambda.PrivateKey, Says("two"));
@@ -55,11 +84,8 @@ public sealed class FeatureTests
         Assert.AreEqual(feature.Key, (await listed.GetContentAsync<List<FeatureResponse>>()).Single().Key);
     }
 
-    [TestMethod]
-    public async Task AFeatureCanStartFromAnOlderVersion()
+    private static async Task AFeatureCanStartFromAnOlderVersionAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await SaveAsync(fixture, lambda.PrivateKey, Says("two"));
@@ -74,11 +100,8 @@ public sealed class FeatureTests
         Assert.AreEqual(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
-    [TestMethod]
-    public async Task AFeatureNeedsAName()
+    private static async Task AFeatureNeedsANameAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         foreach (var name in (string?[])[null, "   ", new string('x', FeatureService.MaxName + 1), "two\nlines"])
@@ -110,11 +133,8 @@ public sealed class FeatureTests
         await CreateAsync(fixture, lambda.PrivateKey, "Three");
     }
 
-    [TestMethod]
-    public async Task ADemoHasNoFeatures()
+    private static async Task ADemoHasNoFeaturesAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync("feature-of-a-demo");
 
         await fixture.MakeDemoAsync(lambda.PublicKey);
@@ -128,11 +148,8 @@ public sealed class FeatureTests
 
     #region Working on it
 
-    [TestMethod]
-    public async Task SavingAFeatureChangesNeitherTheLambdaNorItsVersions()
+    private static async Task SavingAFeatureChangesNeitherTheLambdaNorItsVersionsAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey, SaysCode("live"));
@@ -161,11 +178,8 @@ public sealed class FeatureTests
         Assert.AreEqual("Says something else", content.Feature.Change);
     }
 
-    [TestMethod]
-    public async Task SomeFilesOfAFeatureCanBeChanged()
+    private static async Task SomeFilesOfAFeatureCanBeChangedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await SaveAsync(fixture, lambda.PrivateKey, new VersionRequest([
@@ -204,11 +218,8 @@ public sealed class FeatureTests
         Assert.AreEqual(HttpStatusCode.BadRequest, put.StatusCode, "refused when saved, rather than when it is merged");
     }
 
-    [TestMethod]
-    public async Task AFeatureCanBeRenamedAndDescribed()
+    private static async Task AFeatureCanBeRenamedAndDescribedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var feature = await CreateAsync(fixture, lambda.PrivateKey, "Draft", "Wanted");
@@ -231,11 +242,8 @@ public sealed class FeatureTests
         Assert.AreEqual("Adds a leaderboard", emptied.Change);
     }
 
-    [TestMethod]
-    public async Task AFeatureSaysWhetherItsPreviewServesTheLatestSave()
+    private static async Task AFeatureSaysWhetherItsPreviewServesTheLatestSaveAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var feature = await CreateAsync(fixture, lambda.PrivateKey, "Current");
@@ -273,11 +281,8 @@ public sealed class FeatureTests
 
     #region Its preview
 
-    [TestMethod]
-    public async Task ThePreviewAnswersAtItsOwnAddressAndIsNotIndexed()
+    private static async Task ThePreviewAnswersAtItsOwnAddressAndIsNotIndexedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey, SaysCode("live"));
@@ -323,11 +328,8 @@ public sealed class FeatureTests
         }
     }
 
-    [TestMethod]
-    public async Task ThePreviewServesWhatWasDeployedUntilItIsDeployedAgain()
+    private static async Task ThePreviewServesWhatWasDeployedUntilItIsDeployedAgainAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var feature = await CreateAsync(fixture, lambda.PrivateKey, "Preview");
@@ -350,11 +352,8 @@ public sealed class FeatureTests
         Assert.AreEqual("saved since", await ServedAsync(fixture, feature.PreviewPath));
     }
 
-    [TestMethod]
-    public async Task APreviewThatDoesNotBuildKeepsServingWhatItDid()
+    private static async Task APreviewThatDoesNotBuildKeepsServingWhatItDidAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var feature = await CreateAsync(fixture, lambda.PrivateKey, "Page");
@@ -381,11 +380,8 @@ public sealed class FeatureTests
                         "the resources are written out before the code compiles, and are put back when it does not");
     }
 
-    [TestMethod]
-    public async Task APreviewIsKeptOutOfTheLambdasFiguresAndLog()
+    private static async Task APreviewIsKeptOutOfTheLambdasFiguresAndLogAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey, "return Inline.Create().Get(() => { Console.WriteLine(\"printed by the lambda\"); return \"live\"; });");
@@ -427,11 +423,8 @@ public sealed class FeatureTests
         }
     }
 
-    [TestMethod]
-    public async Task AnAddressNobodyHandedOutIsNotFound()
+    private static async Task AnAddressNobodyHandedOutIsNotFoundAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         foreach (var path in (string[])["/features/", "/features/nothing-like-a-key/", $"/features/{new string('a', 32)}/"])
         {
             using var response = await fixture.GetAsync(path);
@@ -444,11 +437,8 @@ public sealed class FeatureTests
 
     #region Its data
 
-    [TestMethod]
-    public async Task AFeatureWorksOnACopyOfTheData()
+    private static async Task AFeatureWorksOnACopyOfTheDataAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey, Keeper);
@@ -503,11 +493,8 @@ public sealed class FeatureTests
         Assert.AreEqual("real", await ServedAsync(fixture, $"{feature.PreviewPath}read"));
     }
 
-    [TestMethod]
-    public async Task SwitchingTheWorkspaceOffEmptiesTheCopiesToo()
+    private static async Task SwitchingTheWorkspaceOffEmptiesTheCopiesTooAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await PutFileAsync(fixture, $"/api/v1/lambdas/{lambda.PrivateKey}/files/note.txt", "real");
@@ -528,11 +515,8 @@ public sealed class FeatureTests
 
     #region Merging
 
-    [TestMethod]
-    public async Task MergingMakesTheFeatureTheNextVersionAndLeavesTheDataAlone()
+    private static async Task MergingMakesTheFeatureTheNextVersionAndLeavesTheDataAloneAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey, Keeper);
@@ -579,11 +563,8 @@ public sealed class FeatureTests
         Assert.IsFalse(Directory.Exists(directory) && Directory.EnumerateFileSystemEntries(directory).Any(), "its files and its copy of the data are gone");
     }
 
-    [TestMethod]
-    public async Task MergingWithoutDeployingLeavesWhatIsOnline()
+    private static async Task MergingWithoutDeployingLeavesWhatIsOnlineAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey, SaysCode("live"));
@@ -603,11 +584,8 @@ public sealed class FeatureTests
         Assert.AreEqual("live", await ServedAsync(fixture, $"http://{lambda.PublicKey}.localhost/"));
     }
 
-    [TestMethod]
-    public async Task OnlyAFeatureBasedOnTheNewestVersionIsMerged()
+    private static async Task OnlyAFeatureBasedOnTheNewestVersionIsMergedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var first = await CreateAsync(fixture, lambda.PrivateKey, "First");
@@ -658,11 +636,8 @@ public sealed class FeatureTests
         }
     }
 
-    [TestMethod]
-    public async Task AFeatureIsNotMergedWhileItDoesNotCompileOrChangesNothing()
+    private static async Task AFeatureIsNotMergedWhileItDoesNotCompileOrChangesNothingAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var feature = await CreateAsync(fixture, lambda.PrivateKey, "Nothing yet");
@@ -698,11 +673,8 @@ public sealed class FeatureTests
 
     #region Ending
 
-    [TestMethod]
-    public async Task ADeletedFeatureTakesItsPreviewAndDataWithIt()
+    private static async Task ADeletedFeatureTakesItsPreviewAndDataWithItAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey, SaysCode("live"));
@@ -732,11 +704,8 @@ public sealed class FeatureTests
         Assert.IsFalse(Directory.Exists(directory) && Directory.EnumerateFileSystemEntries(directory).Any(), "its files and its copy of the data are gone");
     }
 
-    [TestMethod]
-    public async Task DeletingALambdaTakesItsFeaturesAlong()
+    private static async Task DeletingALambdaTakesItsFeaturesAlongAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var feature = await CreateAsync(fixture, lambda.PrivateKey, "Doomed");
@@ -753,11 +722,20 @@ public sealed class FeatureTests
         Assert.IsFalse(Directory.Exists(Path.Combine(fixture.Options.FeatureDirectory, id.ToString())));
     }
 
+    /// <summary>
+    /// The sweeps run over the whole installation, so they are counted on one of their own.
+    /// </summary>
     [TestMethod]
-    public async Task APreviewNobodyWorksOnGoesOffline()
+    public async Task APreviewNobodyWorksOnAndWhatNoFeatureOwnsAreSweptAway()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
+        await APreviewNobodyWorksOnGoesOfflineAsync(fixture);
+        await WhatNoFeatureOwnsAnyMoreIsSweptAwayAsync(fixture);
+    }
+
+    private static async Task APreviewNobodyWorksOnGoesOfflineAsync(LambdaFixture fixture)
+    {
         var lambda = await fixture.CreateLambdaAsync();
 
         var feature = await CreateAsync(fixture, lambda.PrivateKey, "Forgotten");
@@ -779,11 +757,8 @@ public sealed class FeatureTests
         Assert.AreEqual(HttpStatusCode.OK, kept.StatusCode, "the feature itself stays; only its preview goes");
     }
 
-    [TestMethod]
-    public async Task WhatNoFeatureOwnsAnyMoreIsSweptAway()
+    private static async Task WhatNoFeatureOwnsAnyMoreIsSweptAwayAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var feature = await CreateAsync(fixture, lambda.PrivateKey, "Kept");
@@ -810,11 +785,8 @@ public sealed class FeatureTests
 
     #region Keeping things apart
 
-    [TestMethod]
-    public async Task ASaveMadeFromAnEarlierSaveIsRefused()
+    private static async Task ASaveMadeFromAnEarlierSaveIsRefusedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var feature = await CreateAsync(fixture, lambda.PrivateKey, "Shared");
@@ -837,11 +809,8 @@ public sealed class FeatureTests
         Assert.Contains("first", (await read.GetContentAsync<FeatureContentResponse>()).Files.Single().Code, "the first save is not lost");
     }
 
-    [TestMethod]
-    public async Task AnotherLambdasKeyReachesNoneOfAFeature()
+    private static async Task AnotherLambdasKeyReachesNoneOfAFeatureAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var owner = await fixture.CreateLambdaAsync();
         var other = await fixture.CreateLambdaAsync();
 
@@ -874,11 +843,8 @@ public sealed class FeatureTests
         Assert.AreEqual("Mine", kept.Feature.Name);
     }
 
-    [TestMethod]
-    public async Task TheCopyOfTheDataIsAllThatIsReached()
+    private static async Task TheCopyOfTheDataIsAllThatIsReachedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         var feature = await CreateAsync(fixture, lambda.PrivateKey, "Walls");
@@ -900,11 +866,8 @@ public sealed class FeatureTests
         Assert.AreEqual(HttpStatusCode.OK, content.StatusCode, "its files are as they were");
     }
 
-    [TestMethod]
-    public async Task APreviewGoesOnWhileTheLambdaGoesOffline()
+    private static async Task APreviewGoesOnWhileTheLambdaGoesOfflineAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
         var lambda = await fixture.CreateLambdaAsync();
 
         await fixture.DeployAsync(lambda.PrivateKey, SaysCode("live"));

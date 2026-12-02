@@ -20,13 +20,29 @@ namespace GenHTTP.Lambda.Tests.Catalog;
 public sealed class DemoBehaviourTests
 {
 
+    /// <summary>
+    /// Every demo is seeded once, which compiles all of them, and then taken
+    /// at its word one after the other - the task list's steps in an order
+    /// where none of them depends on what another left behind.
+    /// </summary>
     [TestMethod]
-    public async Task TasksCanBeListedAddedChangedAndRemoved()
+    public async Task EveryDemoDoesWhatItPromisesItsVisitors()
     {
         await using var fixture = await LambdaFixture.CreateAsync();
 
         await fixture.SeedDemosAsync();
 
+        await TasksCanBeListedAddedChangedAndRemovedAsync(fixture);
+        await AnAgentKeepsTheSameTasksWithToolsOfItsOwnAsync(fixture);
+        await TheTaskListKeepsTheNewestTwoHundredAsync(fixture);
+        await MembersRegisterSignInAndOutAsync(fixture);
+        await FilesCanBeUploadedServedAndRemovedByTheirUploaderAsync(fixture);
+        await VotesAreCountedAndStreamedAsync(fixture);
+        await TheHouseTakesItsTurnAtTicTacToeAsync(fixture);
+    }
+
+    private static async Task TasksCanBeListedAddedChangedAndRemovedAsync(LambdaFixture fixture)
+    {
         using var created = await fixture.SendAsync(HttpMethod.Post, "http://demo-crud.localhost/tasks/",
                                                     new { title = "Buy milk", notes = "", done = false }, "application/json");
 
@@ -73,13 +89,8 @@ public sealed class DemoBehaviourTests
         Assert.AreEqual("Adds a task", routes["post"]!["summary"]!.GetValue<string>(), "and says what each route does");
     }
 
-    [TestMethod]
-    public async Task AnAgentKeepsTheSameTasksWithToolsOfItsOwn()
+    private static async Task AnAgentKeepsTheSameTasksWithToolsOfItsOwnAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        await fixture.SeedDemosAsync();
-
         var added = await ToolAsync("add_task", new JsonObject { ["title"] = "Water the plants" });
 
         var id = added["structuredContent"]!["id"]!.GetValue<string>();
@@ -123,13 +134,8 @@ public sealed class DemoBehaviourTests
         }
     }
 
-    [TestMethod]
-    public async Task TheTaskListKeepsTheNewestTwoHundred()
+    private static async Task TheTaskListKeepsTheNewestTwoHundredAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        await fixture.SeedDemosAsync();
-
         // the three it starts with - stamped a second apart, the last two in
         // the future - and two hundred more
         var written = await ListAsync();
@@ -157,13 +163,8 @@ public sealed class DemoBehaviourTests
         static string Id(JsonNode? task) => task!["id"]!.GetValue<string>();
     }
 
-    [TestMethod]
-    public async Task MembersRegisterSignInAndOut()
+    private static async Task MembersRegisterSignInAndOutAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        await fixture.SeedDemosAsync();
-
         using var anonymous = await fixture.GetAsync("http://demo-registration.localhost/api/me", "application/json");
 
         Assert.AreEqual(HttpStatusCode.Unauthorized, anonymous.StatusCode, "no session, no members area");
@@ -240,13 +241,8 @@ public sealed class DemoBehaviourTests
         Assert.AreEqual(HttpStatusCode.OK, members.StatusCode);
     }
 
-    [TestMethod]
-    public async Task FilesCanBeUploadedServedAndRemovedByTheirUploader()
+    private static async Task FilesCanBeUploadedServedAndRemovedByTheirUploaderAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        await fixture.SeedDemosAsync();
-
         using var uploaded = await Upload(fixture, "notes.txt", "hello there");
 
         Assert.AreEqual(HttpStatusCode.Created, uploaded.StatusCode);
@@ -284,13 +280,8 @@ public sealed class DemoBehaviourTests
         Assert.HasCount(0, JsonNode.Parse(await listed.Content.ReadAsStringAsync())!.AsArray());
     }
 
-    [TestMethod]
-    public async Task VotesAreCountedAndStreamed()
+    private static async Task VotesAreCountedAndStreamedAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        await fixture.SeedDemosAsync();
-
         using var vote = await fixture.SendAsync(HttpMethod.Post, "http://demo-live.localhost/api/votes", new { option = "tabs" });
 
         Assert.AreEqual(HttpStatusCode.NoContent, vote.StatusCode);
@@ -346,13 +337,8 @@ public sealed class DemoBehaviourTests
         Assert.Fail("the number of watchers did not arrive as an event of its own");
     }
 
-    [TestMethod]
-    public async Task TheHouseTakesItsTurnAtTicTacToe()
+    private static async Task TheHouseTakesItsTurnAtTicTacToeAsync(LambdaFixture fixture)
     {
-        await using var fixture = await LambdaFixture.CreateAsync();
-
-        await fixture.SeedDemosAsync();
-
         using var socket = new ClientWebSocket();
 
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
