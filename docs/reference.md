@@ -3781,7 +3781,9 @@ prices - of a model it does not know it guesses, and the run then says its
 tokens and no cost. The web search is a tool of the API's server: it is on
 where the builds talk to Anthropic, and at another API only with
 `AGENT_SEARCH=true`. The proxy decides what the builds reach, so its
-`PROXY_ALLOW` names the API's host too.The section shows what the runner says of itself, from its health, asked in
+`PROXY_ALLOW` names the API's host too. `samples/hetzner` is such a
+configuration, for Hetzner's Inference API - an experiment, with what works
+there and what does not in its README.The section shows what the runner says of itself, from its health, asked in
 the background at most once a minute: where it listens, whether it answers,
 this installation's runs working and waiting, how many run at once - and as
 facts, label and value: who runs the models and where (`provider`), what its
