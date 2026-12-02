@@ -1,0 +1,157 @@
+# GenHTTP Lambda, community edition, with the build agent running on
+# Hetzner's Inference API instead of Anthropic's - experimental. The server on
+# http://localhost:8080, with everything it keeps in the volume lambda-data.
+#
+#   cp .env.example .env    # then put your Hetzner token into it
+#   docker compose up -d
+#
+# The same images and the same Claude Code as samples/community: only the
+# agent's configuration differs. README.md says what works and what does not.
+
+name: genhttp-lambda-hetzner
+
+services:
+
+  lambda:
+    image: ${LAMBDA_IMAGE:-genhttp/lambda:latest}
+    ports:
+      - "8080:8080"
+    environment:
+      # where people and agents reach the installation - the addresses of the
+      # apps are made from it; until it is set, they read http://localhost:8080
+      LAMBDA_PUBLIC_URL: ${LAMBDA_PUBLIC_URL:-}
+      # the password of the panel at /admin - change it in .env before anybody
+      # else can reach the server
+      LAMBDA_ADMIN_TOKEN: ${LAMBDA_ADMIN_TOKEN:-secure-password}
+      # the build agent reaches the server by this name
+      LAMBDA_MCP_ORIGINS: lambda
+      LAMBDA_AGENT_URL: http://agent:8401
+      LAMBDA_AGENT_TOKEN: ${LAMBDA_AGENT_TOKEN:?set LAMBDA_AGENT_TOKEN in .env - openssl rand -hex 32}
+      # the daily usage report (see Telemetry in the README); false sends none
+      LAMBDA_USAGE_REPORTS: ${LAMBDA_USAGE_REPORTS:-true}
+    volumes:
+      - lambda-data:/data
+    networks:
+      - default
+      - agent-net
+      - build-net
+    restart: unless-stopped
+
+  # Runs a build: starts a container for it, which talks to the server over
+  # MCP and to Hetzner's API through the proxy below, and nothing else.
+  agent:
+    image: ${LAMBDA_AGENT_IMAGE:-genhttp/lambda-agent:latest}
+    environment:
+      AGENT_PORT: 8401
+      AGENT_TOKEN: ${LAMBDA_AGENT_TOKEN:?set LAMBDA_AGENT_TOKEN in .env - openssl rand -hex 32}
+      AGENT_BUILD_IMAGE: ${LAMBDA_AGENT_IMAGE:-genhttp/lambda-agent:latest}
+      AGENT_BUILD_NETWORK: genhttp-hetzner-build-net
+      AGENT_MCP_URL: http://lambda:8080/mcp
+      AGENT_PUBLIC_ORIGIN: ${LAMBDA_PUBLIC_URL:-http://localhost:8080}
+      AGENT_CONCURRENCY: ${LAMBDA_AGENT_CONCURRENCY:-1}
+
+      # --- Hetzner ------------------------------------------------------------
+      # the API, and your token for it - sent as a bearer token, to Hetzner
+      # only
+      ANTHROPIC_BASE_URL: https://inference.hetzner.com
+      ANTHROPIC_AUTH_TOKEN: ${HETZNER_INFERENCE_TOKEN:?set HETZNER_INFERENCE_TOKEN in .env}
+      # whom the panel's privacy statement names
+      AGENT_PROVIDER: Hetzner
+      # the models people may choose, the first the default: what each is
+      # called at Hetzner, what the pages call it, the window the conversation
+      # is kept in before it is summed up (the GLMs take a million tokens; a
+      # build rarely needs more than this, and every step pays for all of it),
+      # whether it sees pictures, and its prices in euros per million tokens
+      AGENT_MODELS: |
+        {
+          "glm": {
+            "id": "zai-org/GLM-5.3", "label": "GLM 5.3",
+            "context": 200000, "pictures": false,
+            "prices": { "input": 0.63, "cached": 0.158, "output": 2.52 }
+          },
+          "glm-flash": {
+            "id": "zai-org/GLM-5.3-Flash", "label": "GLM 5.3 Flash",
+            "context": 200000,
+            "prices": { "input": 0.10, "cached": 0.025, "output": 0.40 }
+          },
+          "kolibri": {
+            "id": "Aleph-Alpha/Kolibri-1", "label": "Kolibri 1",
+            "context": 262144, "pictures": false,
+            "prices": { "input": 0.07, "cached": 0.018, "output": 0.28 }
+          }
+        }
+      # the efforts all three take; Hetzner makes the CLI's medium and xhigh
+      # max on the GLMs, so they are not offered
+      AGENT_EFFORTS: low,high,max
+      AGENT_EFFORT: high
+      AGENT_CURRENCY: EUR
+      # the web search is a tool of Anthropic's server, which Hetzner has not
+      AGENT_SEARCH: "false"
+      # what Claude Code sends that Hetzner does not take: system messages in
+      # the middle of a conversation, tools changing during one, and
+      # Anthropic's context management
+      CLAUDE_CODE_MODEL_CAPABILITIES: -mid_conv_system,-mid_conv_tool_change,-context_management
+      # nothing to Anthropic - no telemetry, no update checks
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+      # a few tries while the API is over its rate, rather than ten: the limit
+      # of a month answers alike, and no try gets past it
+      CLAUDE_CODE_MAX_RETRIES: "4"
+      # ------------------------------------------------------------------------
+
+      HTTPS_PROXY: http://egress-proxy:3128
+      HTTP_PROXY: http://egress-proxy:3128
+      NO_PROXY: lambda,localhost,127.0.0.1
+      # reading web pages (GET and HEAD, public addresses) and handing files
+      # back - LAMBDA_AGENT_FETCH=false in .env leaves both off
+      AGENT_FETCH: ${LAMBDA_AGENT_FETCH:-true}
+      AGENT_FETCH_URL: http://egress-proxy:3129/mcp
+      AGENT_WEB: ${LAMBDA_AGENT_WEB:-any}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    # the group that owns the docker socket on this machine:
+    # getent group docker | cut -d: -f3
+    group_add:
+      - "${DOCKER_GID:-999}"
+    networks:
+      - agent-net
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    restart: unless-stopped
+
+  # The only way out for a build: tunnels to Hetzner's API and nowhere else,
+  # and the pages it reads, fetched by the proxy itself - GET and HEAD, public
+  # addresses only, never your network's.
+  egress-proxy:
+    image: ${LAMBDA_AGENT_IMAGE:-genhttp/lambda-agent:latest}
+    command: ["node", "/app/proxy.mjs"]
+    environment:
+      PROXY_PORT: 3128
+      PROXY_ALLOW: inference.hetzner.com
+      PROXY_FETCH: ${LAMBDA_AGENT_FETCH:-true}
+      PROXY_FETCH_PORT: 3129
+    networks:
+      - build-net
+      - default
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  # the server and the agent, and nothing else
+  agent-net:
+    internal: true
+  # the builds, the server and the proxy; named, because the agent names it
+  # when it starts a build
+  build-net:
+    name: genhttp-hetzner-build-net
+    internal: true
+
+volumes:
+  lambda-data:

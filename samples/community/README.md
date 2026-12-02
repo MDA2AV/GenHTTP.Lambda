@@ -45,6 +45,10 @@ as before 0.12.0, or with `off` none. It searches the web as well, with
 Anthropic's web search, unless `LAMBDA_AGENT_SEARCH=false`. Which models and efforts people may choose, and what a run
 may take, is set in the panel, under **Build agent**.
 
+On other models than Anthropic's - Hetzner's, for now, as an experiment -
+[samples/hetzner](../hetzner/README.md) has the same installation with the
+agent configured for them.
+
 One build runs at a time and the others wait; `LAMBDA_AGENT_CONCURRENCY` in
 `.env` lets more run at once, each taking up to 2 GB and one and a half cores
 while it runs. Several installations on one machine can share one build agent:
