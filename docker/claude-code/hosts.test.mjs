@@ -1,7 +1,7 @@
 /*
  * Which installations a runner builds for, and which of them asks: read from
  * the environment, without starting anything.
- * CI runs it with node --test 'docker/agent/*.test.mjs'.
+ * CI runs it with node --test 'docker/claude-code/*.test.mjs'.
  */
 
 import { test } from 'node:test';

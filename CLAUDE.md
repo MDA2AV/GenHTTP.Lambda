@@ -33,7 +33,7 @@ reading it.
   **(owner)**.
 
 - [**The build agent**](docs/steering/agent.md) - a run and what it shows:
-  `Services/Agents`, `IAgentProvider`, `docker/agent`, the options, the Change
+  `Services/Agents`, `IAgentProvider`, `docker/claude-code`, the options, the Change
   section, a new MCP tool. Above all: just another client; what only the owner
   does is refused to a run at every door; outcomes from the records, never the
   agent's word.
@@ -210,10 +210,12 @@ needs is given to its builder, not read from the environment.
   `Program.cs` - are in the reference (How it is put together).
 
 - **The folders below `src/` are the roles (owner)**, and the solution's
-  folders are the same: `Platform/` (Core), `Integrations/` (the contracts and
-  every integration), `Interfaces/` (API, MCP), `Applications/` (editor, panel,
-  sources), `Serving/` (Execution, Web, Server), `Hosts/` (cloud, community),
-  and `Kit/`. A new project joins the folder of its role - an integration
+  folders are the same: `Platform/` (Core), `Integrations/` (the contracts, and
+  every integration in a folder of its kind: `Agents/`, `Databases/`, and
+  `Local/` for the files and the log on the machine's own disk), `Interfaces/`
+  (API, MCP), `Applications/` (editor, panel, sources), `Serving/` (Execution,
+  Web, Server), `Hosts/` (cloud, community), and `Kit/`. A new project joins
+  the folder of its role - an integration the folder of its kind below
   `Integrations/`, a door for programs or agents `Interfaces/`, a component
   with pages people use `Applications/`, a host `Hosts/` - and keeps its
   `GenHTTP.Lambda.*` name. Moving one moves every path that names it

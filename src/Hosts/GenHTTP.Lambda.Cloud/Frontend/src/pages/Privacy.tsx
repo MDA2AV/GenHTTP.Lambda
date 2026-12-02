@@ -12,7 +12,7 @@ const ANTHROPIC_PRIVACY = 'https://www.anthropic.com/legal/privacy';
  *
  * It describes the code, so it has to change with it: the request log
  * (Services/Diagnostics/CallerConcern.cs), the build agent and what it logs
- * (docker/agent/builder.mjs), the cookie and the browser storage (i18n,
+ * (docker/claude-code/builder.mjs), the cookie and the browser storage (i18n,
  * theme.ts, features.ts, admin.ts), and the size of the logs in the compose
  * files. How long a lambda is kept is read from the installation, the same
  * way the terms read it.

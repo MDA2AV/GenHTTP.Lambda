@@ -1,8 +1,8 @@
 # The build agent
 
-Read whole before changing anything a run of the build agent does or shows: `Services/Agents`, `IAgentProvider`, the Claude Code runner (`GenHTTP.Lambda.Integrations.ClaudeCode`, `docker/agent`), the options under the box, the Change section, the steps of a run - and a new MCP tool, which gets a step. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
+Read whole before changing anything a run of the build agent does or shows: `Services/Agents`, `IAgentProvider`, the Claude Code runner (`GenHTTP.Lambda.Integrations.ClaudeCode`, `docker/claude-code`), the options under the box, the Change section, the steps of a run - and a new MCP tool, which gets a step. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
 
-`docker/agent/AGENTS.md` is the brief of the build agent inside its throwaway
+`docker/claude-code/AGENTS.md` is the brief of the build agent inside its throwaway
 container, not a steering file for this repository. Do not merge the two.
 
 ## Steps
@@ -60,7 +60,7 @@ from those records. These rules hold for any agent; the runner's own follow.
   event kind into the contract as an addition: a later agent sends what an
   earlier platform does not know, and it is skipped.
 
-**Its purpose** (`PURPOSE` in `docker/agent/builder.mjs` for Claude Code, kept
+**Its purpose** (`PURPOSE` in `docker/claude-code/builder.mjs` for Claude Code, kept
 apart from the brief because the brief carries text typed by anybody): it
 builds or changes a lambda through the platform's tools and - for the owner of
 the one it was handed - answers questions, changes settings, researches on the
@@ -107,15 +107,29 @@ agent builds and changes apps at all.
   allowance spent.
 
 **Claude Code through the runner** (`GenHTTP.Lambda.Integrations.ClaudeCode`,
-`docker/agent`): Opus at high effort by default, Sonnet and Haiku beside it,
+`docker/claude-code`): Opus at high effort by default, Sonnet and Haiku beside it,
 Fable behind the password. It speaks two protocols - the runner of this
 release streams events and takes files, questions and limits; one from before
 is polled - so an installation and its runner are upgraded one after the other.
 
 - **Token or API key (owner)**: `CLAUDE_CODE_OAUTH_TOKEN` or
-  `ANTHROPIC_API_KEY` on the runner; exactly one goes into a build, the other
-  set empty. With both the token wins and the runner says so at start.
-- **Web pages: GET and HEAD, made by the proxy (owner)** (`docker/agent/fetch.mjs`,
+  `ANTHROPIC_API_KEY` on the runner; exactly one goes into a build, the others
+  set empty. With both the token wins and the runner says so at start. At
+  another API (`ANTHROPIC_BASE_URL`) only its `ANTHROPIC_AUTH_TOKEN` goes
+  in: Anthropic's credentials never go to anybody else.
+- **What the builds run on is the runner's configuration, never a job's**
+  (`docker/claude-code/provider.mjs`): the API's address, its credential, the
+  models (`AGENT_MODELS`, short names to identifiers, labels, windows,
+  prices), the efforts, the CLI's settings (`CLAUDE_CODE_*`, `ANTHROPIC_*`,
+  handed to every build). A job names a short name and an effort the runner
+  offers - never an identifier, an address or a setting: a runner may be
+  shared, and an address a job named would carry its credential away.
+  Another provider is configuration of the same image and the same
+  integration, never an image or an integration of its own: a sample of its
+  own (`samples/<provider>`) is the configuration, and removing it removes
+  the provider. The panel's privacy statement names whoever the runner says runs
+  the models, never Anthropic by default where it said another.
+- **Web pages: GET and HEAD, made by the proxy (owner)** (`docker/claude-code/fetch.mjs`,
   an MCP server beside the tunnels): never a tunnel to another host, since the
   proxy cannot see a method inside TLS. Public addresses only, checked on the
   address connected to. **Any public site by default (owner)** (`AGENT_WEB`),
@@ -123,24 +137,31 @@ is polled - so an installation and its runner are upgraded one after the other.
   (`sites.mjs`, never the names below them, never the agent's replies), `off`
   none - genhttp.dev included. **Search is on by default (owner)**
   (`AGENT_SEARCH=false` switches it off; a job of a platform from before
-  searches only where it was set). `LAMBDA_AGENT_FETCH=false`
+  searches only where it was set) - at Anthropic: at another API it is off
+  unless `AGENT_SEARCH=true`, being a tool of the API's server, which another
+  likely has not. `LAMBDA_AGENT_FETCH=false`
   removes the server, and with it handing files back (`hand_over`, which keeps
   nothing: the runner reads the file off a call that succeeded).
 - `RunnerCatalog` labels name the default versions; the identifiers are the
   runner's (`AGENT_MODEL`, `AGENT_SONNET_MODEL`, `AGENT_HAIKU_MODEL`,
-  `AGENT_FABLE_MODEL`).
+  `AGENT_FABLE_MODEL`). A runner of `AGENT_MODELS` labels its own, and
+  the pages offer them as it says.
+- A credential the API refused ends the run at once as `sign-in-failed`;
+  the CLI's other retries are the run `waiting` (rate-limited, overloaded).
+  A cost is said only where it is known - the operator's prices, or the CLI's
+  for Anthropic's models - never the CLI's guess for a model it does not know.
 - **One runner may build for several installations on a machine (owner)**
-  (`AGENT_HOSTS`, `docker/agent/hosts.mjs`), each known by a token of its
+  (`AGENT_HOSTS`, `docker/claude-code/hosts.mjs`), each known by a token of its
   own, which says which installation asks: its MCP and origin are the
   runner's configuration, never the request's. Jobs are filed per
   installation; one is answered, waits for and stops only its own. A file
   (`AGENT_HOSTS_FILE`) is followed as it changes, without a restart. Without
   `AGENT_HOSTS` the runner is the single installation's - keep both working.
 - **Builds run `AGENT_CONCURRENCY` at once** (1 by default), a free place
-  going to the installation with the fewest running (`docker/agent/lanes.mjs`);
+  going to the installation with the fewest running (`docker/claude-code/lanes.mjs`);
   unbounded runs one per installation. A new file of the runner is copied in
   its Dockerfile by name, and a rule of it is tested without docker
-  (`docker/agent/*.test.mjs`).
+  (`docker/claude-code/*.test.mjs`).
 - Builds load no built-in tool (`--tools ""` plus the denylist) but
   `WebSearch` where they search. `verify-tools.sh` checks what a build loaded from
   the CLI's first line; run it after every change of the CLI's version.

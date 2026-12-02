@@ -577,6 +577,52 @@ public sealed class AgentTests
     }
 
     [TestMethod]
+    public async Task ARunnerOnAnotherApiIsOfferedAndDisclosedAsItSaysItself()
+    {
+        await using var agent = FakeAgent.Start();
+
+        // a runner on another API: its models, named and called by the runner,
+        // the efforts they all take, a token
+        agent.Streams = true;
+        agent.SignsInWith = "token";
+        agent.Provider = new JsonObject { ["name"] = "Example AI", ["host"] = "models.example.com" };
+        agent.Models = new JsonObject { ["large"] = "example/large-2", ["fast"] = "example/fast-2", ["tiny"] = "example/tiny-1" };
+        agent.Labels = new JsonObject { ["large"] = "Large 2", ["fast"] = "Fast 2", ["tiny"] = "Tiny 1" };
+        agent.Efforts = ["low", "high", "max"];
+
+        await using var fixture = await WithAgentAsync(agent);
+
+        // what /build offers: the runner's models by what it calls them, the first by default
+        var offer = await OfferAsync(fixture);
+
+        CollectionAssert.AreEqual(new[] { "large", "fast", "tiny" }, offer.Models.Select(m => m.Name).ToArray(), "the runner's models, in its order");
+        CollectionAssert.AreEqual(new[] { "Large 2", "Fast 2", "Tiny 1" }, offer.Models.Select(m => m.Label).ToArray(), "called what the runner calls them");
+        Assert.AreEqual("large", offer.Model, "the first, where there is no Opus");
+        CollectionAssert.AreEqual(new[] { "low", "high", "max" }, offer.Efforts.ToArray(), "only the efforts the runner takes");
+        Assert.AreEqual("high", offer.Effort);
+
+        // what the operator's privacy statement is drawn from: the provider, not Anthropic
+        var panel = await PanelAsync(fixture);
+        var described = panel.Agent!;
+
+        Assert.AreEqual("Claude Code", described.Agent);
+        Assert.AreEqual("Example AI", described.Vendor, "who runs the models");
+        Assert.AreEqual("models.example.com", described.Destinations[0].Address, "where what was asked is sent");
+        Assert.IsFalse(described.Destinations.Any(d => d.Address.Contains("anthropic", StringComparison.Ordinal)), "and nothing goes to Anthropic");
+
+        string? Fact(string label) => panel.Runner?.Facts?.FirstOrDefault(f => f.Label == label)?.Value;
+
+        Assert.AreEqual("Example AI (models.example.com)", Fact("Models at"));
+        Assert.AreEqual("a token", Fact("Signs in with"));
+        Assert.AreEqual("example/large-2", Fact("Model large"), "the panel names the identifier each runs as");
+
+        // a build asks the runner for the model by its short name
+        var build = await BuildAsync(fixture, "A pub quiz");
+
+        Assert.AreEqual("large", agent.Received.Last()["model"]?.GetValue<string>(), $"build {build} runs on the default");
+    }
+
+    [TestMethod]
     public async Task TheModelBehindThePasswordIsForWhoeverKnowsIt()
     {
         await using var agent = FakeAgent.Start();

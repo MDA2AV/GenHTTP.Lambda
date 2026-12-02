@@ -25,7 +25,7 @@
         <ProjectReference Include="../../Applications/GenHTTP.Lambda.Administration/GenHTTP.Lambda.Administration.csproj" />
         <ProjectReference Include="../../Applications/GenHTTP.Lambda.Sources/GenHTTP.Lambda.Sources.csproj" />
         <!-- a database of the operator's choosing; genhttp.dev keeps SQLite -->
-        <ProjectReference Include="../../Integrations/GenHTTP.Lambda.Integrations.PostgreSql/GenHTTP.Lambda.Integrations.PostgreSql.csproj" />
+        <ProjectReference Include="../../Integrations/Databases/GenHTTP.Lambda.Integrations.PostgreSql/GenHTTP.Lambda.Integrations.PostgreSql.csproj" />
     </ItemGroup>
 
     <ItemGroup>

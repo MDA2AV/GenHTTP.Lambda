@@ -124,7 +124,7 @@ public sealed class LambdaPlatformBuilder
     /// The agent that builds and changes apps for the people who ask on the
     /// installation's pages - nothing for none. Without, an installation that
     /// names a runner (<see cref="LambdaOptions.AgentUrl"/>) builds with the
-    /// platform's own, Claude Code in the runner of <c>docker/agent</c>.
+    /// platform's own, Claude Code in the runner of <c>docker/claude-code</c>.
     /// </summary>
     public LambdaPlatformBuilder Agent(IIntegrationBuilder<IAgentProvider>? agent)
     {

@@ -178,7 +178,7 @@ services:
   #               reads pages of the sites a build's request names.
   agent:
     build:
-      context: ../../docker/agent
+      context: ../../docker/claude-code
     image: genhttp-agent:latest
     environment:
       AGENT_PORT: 8401

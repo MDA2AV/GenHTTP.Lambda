@@ -38,7 +38,10 @@ below it, at `/lambda/{key}/` (see
 [Where the lambdas answer](#where-the-lambdas-answer)). `samples/community`
 does the same with Docker Compose, the build agent beside it as a profile.
 The image is built from `src/Hosts/GenHTTP.Lambda.Community/Dockerfile` and
-published with the build agent's, `genhttp/lambda-agent` (`docker/agent`), by
+published with the build agent's, `genhttp/lambda-agent` (`docker/claude-code`: the
+image of Claude Code and its runner, `docker/agent` before 0.13 - a compose
+file of one's own that builds it from a checkout names the new folder; the
+image keeps its name), by
 `.github/workflows/release.yml`, for amd64 and arm64, on a tag `v*` or by
 hand. Both host images run the server as the unprivileged `lambda` (uid and
 gid 1001), which owns `/data` and its home; the application in `/app` belongs
@@ -1178,7 +1181,7 @@ context, never as instructions. Only the message itself is logged; the agent
 keeps nothing between messages.
 
 Both kinds of job are told what the agent is for in its system prompt
-(`PURPOSE` in `docker/agent/builder.mjs`), above the brief and the request, so a
+(`PURPOSE` in `docker/claude-code/builder.mjs`), above the brief and the request, so a
 request cannot talk its way past it: building or changing a lambda through the
 tools - and, for the owner of the one it was handed, answering questions about
 it - and nothing else. It declines, before it calls a single tool, a request
@@ -1627,8 +1630,9 @@ A set of .NET 11 projects below `src/`, hosted by `GenHTTP.Full.Ioxide`: the
 platform, the components over it - each with a builder in front, the way
 GenHTTP's modules are made (`X.Create(...)`) - and two hosts that put them
 together. They are grouped into folders by role, and the solution's folders
-are the same: `Platform/` (the services), `Integrations/` (what the data is
-kept in), `Interfaces/` (the doors programs and agents use), `Applications/`
+are the same: `Platform/` (the services), `Integrations/` (the contracts, and
+every integration in a folder of its kind - `Agents/`, `Databases/`, `Local/`),
+`Interfaces/` (the doors programs and agents use), `Applications/`
 (the components with pages people use), `Serving/` (what serves them all),
 `Hosts/` (the two editions), and `Kit/`, the source the frontends share.
 Within a project a file declares one top-level type, named after it, and the
@@ -1650,10 +1654,10 @@ project, the tests included, fails a build that breaks this (`GL0001`,
 | `GenHTTP.Lambda.Administration` | `Applications/` | `AdminPanel.Create(platform)`, mounted at `/admin`: the operator's panel, pages only, over the REST API - of the platform it takes only how the installation presents itself, to name its page |
 | `GenHTTP.Lambda.Sources` | `Applications/` | `SourcePages.Create(platform)`, without a path of its own: the pages at `/{language}/source` and the public git repositories `/source/{key}.git` |
 | `GenHTTP.Lambda.Integrations` | `Integrations/` | the contracts of the integrations - the database, the files, the secrets, the log and the agent (`IDatabaseProvider`, `IFileProvider`, `ISecretProvider`, `ILogProvider`, `IAgentProvider`) - and nothing of the platform's (see [Integrations](#integrations)) |
-| `GenHTTP.Lambda.Integrations.Sqlite` | `Integrations/` | the database every installation has unless it chooses another: SQLite files in the data directory (`SqliteDatabase.Create()`) |
-| `GenHTTP.Lambda.Integrations.Local` | `Integrations/` | the files and the log every installation has unless it chooses others: directories in the data directory (`LocalFiles`) and the newest lines in memory with the platform's records on the console (`LocalLog.Create()`) |
-| `GenHTTP.Lambda.Integrations.PostgreSql` | `Integrations/` | one PostgreSQL database, a schema per lambda (`PostgreSqlDatabase.Create(connection)`); referenced by the community host only |
-| `GenHTTP.Lambda.Integrations.ClaudeCode` | `Integrations/` | the build agent: Claude Code in containers, through the runner (`ClaudeCodeRunner.Create(url)`), where `LAMBDA_AGENT_URL` names one |
+| `GenHTTP.Lambda.Integrations.Sqlite` | `Integrations/Databases/` | the database every installation has unless it chooses another: SQLite files in the data directory (`SqliteDatabase.Create()`) |
+| `GenHTTP.Lambda.Integrations.Local` | `Integrations/Local/` | the files and the log every installation has unless it chooses others: directories in the data directory (`LocalFiles`) and the newest lines in memory with the platform's records on the console (`LocalLog.Create()`) |
+| `GenHTTP.Lambda.Integrations.PostgreSql` | `Integrations/Databases/` | one PostgreSQL database, a schema per lambda (`PostgreSqlDatabase.Create(connection)`); referenced by the community host only |
+| `GenHTTP.Lambda.Integrations.ClaudeCode` | `Integrations/Agents/` | the build agent: Claude Code in containers, through the runner (`ClaudeCodeRunner.Create(url)`), where `LAMBDA_AGENT_URL` names one |
 | `GenHTTP.Lambda.Server` | `Serving/` | `LambdaServer.Create(platform)`: the engine, the ports, TLS and ACME, the platform's concerns around every request (`PlatformHosting`), the signals and the note about the run; `ServerSettings`; `LambdaSettings.FromEnvironment()`, the only place below the hosts that reads the environment |
 | `GenHTTP.Lambda.Cloud` | `Hosts/` | the host of genhttp.dev: `Program.cs`, `Website` (its own pages), `CloudInstallation` (its terms, its contact and abuse mailboxes, its legal pages), `CloudStructuredData`, its `Dockerfile` |
 | `GenHTTP.Lambda.Community` | `Hosts/` | the host of the community edition: `Program.cs`, which lets its operator brand it, `LandingPage`, its `Dockerfile`, published as `genhttp/lambda` |
@@ -2416,7 +2420,7 @@ tabs. The streams say `Cache-Control: no-cache` and `X-Accel-Buffering: no`,
 so a proxy in between passes each event on as it comes.
 
 **The platform's own: Claude Code through the runner.** `ClaudeCodeRunner`
-talks to the runner of `docker/agent` (see [The build agent](#the-build-agent)):
+talks to the runner of `docker/claude-code` (see [The build agent](#the-build-agent)):
 it offers a model and an effort, reads the runner's health for the rest, and
 speaks either protocol - a runner since 0.12.0 streams a run's events
 (`GET /build/:id/events`, protocol 2) and takes files, questions back and the
@@ -2603,10 +2607,10 @@ and restarts the agent on it. The runner takes an API key instead
 passes none.
 
 The agent's image pins the version of Claude Code its builds run
-(`CLAUDE_VERSION` in `docker/agent/Dockerfile`). A build loads no built-in
+(`CLAUDE_VERSION` in `docker/claude-code/Dockerfile`). A build loads no built-in
 tool of the CLI (`--tools ""`) and names them in a denylist as well, which is
 only known to hold for the version it was checked against: after changing the
-version, `docker/agent/verify-tools.sh` starts the CLI in the agent's
+version, `docker/claude-code/verify-tools.sh` starts the CLI in the agent's
 container with the flags and lists of a build, prints the tools it loaded -
 read from the first line it writes, before it asks the model anything - and
 fails on any that is not one of the platform's MCP tools.
@@ -3742,7 +3746,7 @@ its builds in with one of two:
 | `CLAUDE_CODE_OAUTH_TOKEN`   | a token of a Claude subscription, made with `claude setup-token` |
 | `ANTHROPIC_API_KEY`         | an API key of an organization's account at Anthropic, billed by the token |
 
-Exactly one goes into a build, and the other is set empty there rather than
+Exactly one goes into a build, and the others are set empty there rather than
 left to the CLI's order of precedence. Where both are set the token wins, and
 the runner says so as it starts: the key is the one spent by the token, and a
 key that reached its environment by accident - exported in the shell a
@@ -3750,19 +3754,59 @@ deploy ran from - should not take over every build unseen. `samples/community`
 passes the key as `LAMBDA_AGENT_API_KEY` for the same reason, so a shell's own
 `ANTHROPIC_API_KEY` is not picked up. genhttp.dev builds on its subscription.
 
-The section shows what the runner says of itself, from its health, asked in
+**On another API.** The runner builds on any API that speaks Anthropic's
+Messages API - a provider of other models, a gateway - with the same image
+and the same CLI; what differs is its configuration, read by
+`docker/claude-code/provider.mjs`, and a configuration that is wrong stops
+it as it starts, saying what to fix:
+
+| Variable of the runner | What it is |
+|------------------------|------------|
+| `ANTHROPIC_BASE_URL`   | where the API is (`https://inference.example.com`, without `/v1`); handed to every build |
+| `ANTHROPIC_AUTH_TOKEN` | what the builds sign in there with, sent as a bearer token; the only credential that goes to an API `ANTHROPIC_BASE_URL` names - Anthropic's two are set empty in the builds, and the runner says so as it starts where they are set |
+| `AGENT_PROVIDER`       | who runs the models, as the panel's privacy statement names them; the address's host without it |
+| `AGENT_MODELS`         | the models a job may ask for, in place of Anthropic's four: a JSON object of short names, each the identifier it runs as, or an object with that (`id`), what the pages call it (`label`), its context window where the CLI does not know the model (`context`, `CLAUDE_CODE_MAX_CONTEXT_TOKENS`), `pictures: false` for one that does not see pictures (a build is then told not to open the pictures people attached, and to use them by their id), and what a million tokens cost (`prices`: `input`, `cached`, `output`). The first is the default. A short name is kept with what a run wrote, so it names a slot (`large`), not a release |
+| `AGENT_EFFORTS`        | the efforts a job may ask for, of the five the CLI takes (`low,high,max`); `AGENT_EFFORT` the default, `high` where offered |
+| `AGENT_CURRENCY`       | what the prices are in (`EUR`); `USD` without it |
+| `CLAUDE_CODE_*`, `ANTHROPIC_*` | the CLI's own settings: every one the runner is given goes into every build as it is - but for the credentials and the address, which go in as chosen above |
+
+Where `AGENT_MODELS` names the models, every slot of the CLI's for a model -
+its aliases (`ANTHROPIC_DEFAULT_OPUS_MODEL` and the like), the model it does
+chores with in the background (`ANTHROPIC_SMALL_FAST_MODEL`) and its
+subagents' (`CLAUDE_CODE_SUBAGENT_MODEL`) - is the run's own model, since
+another API knows none of Anthropic's names; one the operator sets wins.
+What a run cost is reckoned from `prices` where every model it used has
+some, in `AGENT_CURRENCY`; the CLI's own sum is taken only where it knows the
+prices - of a model it does not know it guesses, and the run then says its
+tokens and no cost. The web search is a tool of the API's server: it is on
+where the builds talk to Anthropic, and at another API only with
+`AGENT_SEARCH=true`. The proxy decides what the builds reach, so its
+`PROXY_ALLOW` names the API's host too.The section shows what the runner says of itself, from its health, asked in
 the background at most once a minute: where it listens, whether it answers,
 this installation's runs working and waiting, how many run at once - and as
-facts, label and value: what its builds sign in with (the kind, never the
-credential), the identifier each model runs as, the version of Claude Code its
-builds run, whose pages they read and, where other installations share the
-runner, how many there are.
+facts, label and value: who runs the models and where (`provider`), what its
+builds sign in with (the kind - `subscription`, `api-key` or `token` -
+never the credential), the identifier each model runs as, the version of
+Claude Code its builds run, whose pages they read and, where other
+installations share the runner, how many there are. What the runner calls
+its models (`labels`) is what the pages offer them as; where it says
+nothing - Anthropic's - the platform's own names (Opus 5.5 and the like). The
+privacy statement's destinations name the provider and its host, the web
+search as the provider's.
 
 Offer only what the credential runs. A job on a model it cannot run - one a
 subscription does not include, or one a key has no access to - ends as the
 CLI ends it, with an error rather than a closing note: the build or the change
 fails with the CLI's words in `detail`, rather than being taken for an answer
-or a run that ran out of time.
+or a run that ran out of time. Where the API refuses the credential (401,
+403) the CLI would try again for minutes; the runner ends the run at the
+first refusal instead, as `sign-in-failed` - at another API with a detail
+that says the token was refused or the model is unknown there, which some
+APIs answer alike. While the CLI tries again for anything else - the API is
+over its rate (429) or busy (529) - the run is `waiting`, `rate-limited` or
+`overloaded` until the next try, which is said as it goes on. The runner's
+line for a run that failed says what ended it in the CLI's words (`detail`),
+as the panel does.
 
 **What the agent writes is marked as its own.** Every run is handed a
 credential the server made for it (32 hex characters, random, never logged),
@@ -3788,14 +3832,14 @@ release before 0.12.0 (`agent_tickets`) still mark what they wrote for the day t
 were issued for, and are removed hourly after.
 
 **Reading web pages.** A build reaches nothing outside the machine but
-Anthropic, through the egress proxy beside the runner, which tunnels to the
-hosts it is given (`PROXY_ALLOW`) and no others. Pages are read through the
-page fetch the same proxy serves (`docker/agent/fetch.mjs`, port 3129, `/mcp`):
+the API its models run at, through the egress proxy beside the runner, which
+tunnels to the hosts it is given (`PROXY_ALLOW`) and no others. Pages are read through the
+page fetch the same proxy serves (`docker/claude-code/fetch.mjs`, port 3129, `/mcp`):
 
 - **Whose pages** is the runner's `AGENT_WEB`: `any` public site (the
   default, as a person's own Claude Code would), only the sites the person
   `named` - in the request and, from the workspace, in their earlier messages,
-  never in what the agent answered (`docker/agent/sites.mjs`): a name with
+  never in what the agent answered (`docker/claude-code/sites.mjs`): a name with
   `https://` or `www.` in front, or ending in a country's two letters or a
   common top-level domain, at most ten - or `off`. Which it is goes into the
   header `X-Fetch-Sites` of the configuration the runner writes (`*` for any),
@@ -3830,6 +3874,7 @@ page fetch the same proxy serves (`docker/agent/fetch.mjs`, port 3129, `/mcp`):
   build loads unless `AGENT_SEARCH=false` - and a job of a platform from
   before only where `AGENT_SEARCH` was set, since it never searched
   (`verify-tools.sh` checks what a build loads with it, `--no-search` without).
+  On another API only where `AGENT_SEARCH=true` (see On another API).
 - **Handing files back**: beside the fetch, the same server has `hand_over`,
   with which the agent gives the person a file - a text, a table, a picture as
   SVG. It keeps nothing: the runner reads the file off a call that succeeded
@@ -3849,7 +3894,9 @@ of the conversation (`attachments`: id, name, type, size, `earlier`) and what it
 carries on from (`continues`), and streams what happens as one JSON object a
 line (`GET /build/:id/events?after=…`: `queued`, `started`, `waiting`, `said`,
 `activity`, `returned`, `spent`, `ended`). Its health says `protocol: 2`,
-`web`, `search`, `timeout`, `maxTurns`, `attachments`, `files` and `asks`. A
+`web`, `search`, `timeout`, `maxTurns`, `attachments`, `files` and `asks` -
+and since 0.13.0 `provider` (`name`, `host`) and `labels`, which a platform
+from before does not read: it names Anthropic, and a model by its short name. A
 run of this protocol may end with a question (a last line `QUESTION: …`),
 reads its files through the platform (`read_attachment`), may do what the
 owner may do when asked - the showcase, publishing the source, how the editor
@@ -3857,9 +3904,10 @@ opens, a new app beside the one it works on - and never sets or deletes a
 secret. A platform from before asks for snapshots (`GET /build/:id`) and is
 answered as it always was.
 
-The rules are checked without the internet by `docker/agent/fetch.test.mjs`,
-and both protocols by `runner.test.mjs` (`node --test 'docker/agent/*.test.mjs'`,
-in CI).
+The rules are checked without the internet by `docker/claude-code/fetch.test.mjs`,
+what the builds run on by `provider.test.mjs`, and both protocols and another
+API by `runner.test.mjs` (`node --test 'docker/claude-code/*.test.mjs'`, in
+CI).
 
 **How many run at once.** Jobs on the clock - builds and changes alike - run
 `AGENT_CONCURRENCY` at a time (1 by default; at most 64), each in a container
@@ -3930,7 +3978,7 @@ and move it into place, in a folder that is mounted rather than the file alone
 (a bind mount of a single file keeps showing the one that was replaced). An
 installation is the same while it is called the same. What `AGENT_HOSTS` itself
 names is fixed as the runner starts. The rules are checked by
-`docker/agent/hosts.test.mjs` and `lanes.test.mjs`, and the runner as the
+`docker/claude-code/hosts.test.mjs` and `lanes.test.mjs`, and the runner as the
 servers see it - with a stand-in for docker - by `runner.test.mjs`.
 
 ### Who it is for
