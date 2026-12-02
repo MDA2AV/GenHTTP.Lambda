@@ -59,6 +59,9 @@ RUN mkdir -p /home/builder/.claude /home/builder/run /home/builder/jobs \
  && chown -R builder:builder /home/builder
 
 COPY --chown=builder:builder builder.mjs /app/builder.mjs
+# what the builds run on: Anthropic's API or another, its credential, its
+# models and their prices (ANTHROPIC_BASE_URL, AGENT_MODELS and the like)
+COPY --chown=builder:builder provider.mjs /app/provider.mjs
 # the installations the runner builds for (AGENT_HOSTS), and the order its
 # jobs run in (AGENT_CONCURRENCY)
 COPY --chown=builder:builder hosts.mjs /app/hosts.mjs

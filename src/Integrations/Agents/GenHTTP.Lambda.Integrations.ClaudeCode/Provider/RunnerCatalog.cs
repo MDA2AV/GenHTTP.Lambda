@@ -11,8 +11,9 @@ namespace GenHTTP.Lambda.Integrations.ClaudeCode.Provider;
 /// for good: a run records them, and what it wrote is marked with them. The
 /// labels name the models the runner runs by default; which identifier of
 /// Anthropic's each runs as is the runner's (<c>AGENT_MODEL</c> and the
-/// like), which its health says and the panel shows. A model the runner
-/// names that is not known here is offered by its name.
+/// like), which its health says and the panel shows. A runner on another API
+/// names its models itself (<c>AGENT_MODELS</c>) and says what they are
+/// called; a model neither it nor this knows is offered by its name.
 /// </remarks>
 internal static class RunnerCatalog
 {
@@ -42,12 +43,16 @@ internal static class RunnerCatalog
     /// The options, as a runner offers them that says which models and
     /// efforts it has - or, where it has not said, as every runner has them.
     /// </summary>
-    public static IReadOnlyList<AgentOption> Options(IReadOnlyList<string>? models, IReadOnlyList<string>? efforts)
+    /// <param name="labels">What the runner calls its models, where it says</param>
+    public static IReadOnlyList<AgentOption> Options(IReadOnlyList<string>? models, IReadOnlyList<string>? efforts,
+                                                     IReadOnlyDictionary<string, string>? labels = null)
     {
         var offeredModels = (models is { Count: > 0 } ? models : Models.Select(m => m.Name))
-            .Select(name => Models.FirstOrDefault(m => m.Name == name) is { Name: not null } known
-                ? new AgentOptionValue(known.Name, known.Label, Guarded: known.Guarded)
-                : new AgentOptionValue(name, name))
+            .Select(name => labels?.GetValueOrDefault(name) is { Length: > 0 } label
+                ? new AgentOptionValue(name, label, Guarded: Models.Any(m => m.Name == name && m.Guarded))
+                : Models.FirstOrDefault(m => m.Name == name) is { Name: not null } known
+                    ? new AgentOptionValue(known.Name, known.Label, Guarded: known.Guarded)
+                    : new AgentOptionValue(name, name))
             .ToList();
 
         var offeredEfforts = (efforts is { Count: > 0 } ? efforts : Efforts.Select(e => e.Name))

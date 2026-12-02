@@ -3,7 +3,7 @@ name: Release
 # Publishes the community edition and its build agent to Docker Hub:
 #
 #   genhttp/lambda         the server (src/Hosts/GenHTTP.Lambda.Community/Dockerfile)
-#   genhttp/lambda-agent   the build agent and its egress proxy (docker/agent)
+#   genhttp/lambda-agent   the build agent and its egress proxy (docker/claude-code)
 #
 # for amd64 and arm64, tagged with the version and as latest. Runs for a tag
 # v1.2.3, or by hand with a version. Needs the repository secrets
@@ -38,8 +38,8 @@ jobs:
             context: .
             file: src/Hosts/GenHTTP.Lambda.Community/Dockerfile
           - image: genhttp/lambda-agent
-            context: docker/agent
-            file: docker/agent/Dockerfile
+            context: docker/claude-code
+            file: docker/claude-code/Dockerfile
 
     steps:
 

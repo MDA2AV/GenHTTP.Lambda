@@ -35,9 +35,9 @@
     <ItemGroup>
         <!-- what the platform keeps its data in, and the database and files it has unless its host chooses others -->
         <ProjectReference Include="../../Integrations/GenHTTP.Lambda.Integrations/GenHTTP.Lambda.Integrations.csproj" />
-        <ProjectReference Include="../../Integrations/GenHTTP.Lambda.Integrations.Sqlite/GenHTTP.Lambda.Integrations.Sqlite.csproj" />
-        <ProjectReference Include="../../Integrations/GenHTTP.Lambda.Integrations.Local/GenHTTP.Lambda.Integrations.Local.csproj" />
-        <ProjectReference Include="../../Integrations/GenHTTP.Lambda.Integrations.ClaudeCode/GenHTTP.Lambda.Integrations.ClaudeCode.csproj" />
+        <ProjectReference Include="../../Integrations/Databases/GenHTTP.Lambda.Integrations.Sqlite/GenHTTP.Lambda.Integrations.Sqlite.csproj" />
+        <ProjectReference Include="../../Integrations/Local/GenHTTP.Lambda.Integrations.Local/GenHTTP.Lambda.Integrations.Local.csproj" />
+        <ProjectReference Include="../../Integrations/Agents/GenHTTP.Lambda.Integrations.ClaudeCode/GenHTTP.Lambda.Integrations.ClaudeCode.csproj" />
     </ItemGroup>
 
     <ItemGroup>

@@ -1,6 +1,6 @@
 # Docker images, backups and releases
 
-Read whole before changing a Dockerfile (`src/Hosts/*/Dockerfile`, `docker/agent`), `deploy/cloud`, the health check (`HealthProbe`) or `.github/workflows/release.yml`. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
+Read whole before changing a Dockerfile (`src/Hosts/*/Dockerfile`, `docker/claude-code`), `deploy/cloud`, the health check (`HealthProbe`) or `.github/workflows/release.yml`. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
 
 - **Docker**: a Dockerfile per host (`src/<host>/Dockerfile`, built from the
   root). **The community image runs on GenHTTP's internal engine (owner)**:
@@ -17,3 +17,7 @@ Read whole before changing a Dockerfile (`src/Hosts/*/Dockerfile`, `docker/agent
   by stopping the server; `secrets.key` and the repository's password kept
   apart from both. `.github/workflows/release.yml` publishes `genhttp/lambda`
   and `genhttp/lambda-agent` (amd64, arm64) on a `v*` tag or by hand only.
+  The agent's image is Claude Code's (`docker/claude-code`; `docker/agent`
+  until 0.13): another agent system gets a folder of its own, and another
+  provider for Claude Code is configuration of this one, never an image.
+  Image names are what installations pull, so they stay when a folder moves.

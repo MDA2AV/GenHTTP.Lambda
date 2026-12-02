@@ -13,13 +13,17 @@ namespace GenHTTP.Lambda.Integrations.ClaudeCode.Provider;
 /// before several builds ran at once a flag rather than a count, and one
 /// from before this protocol (<see cref="Protocol"/> one) takes no files,
 /// asks nothing back, hands nothing back and streams nothing - it is asked
-/// as it always was.
+/// as it always was. One from before builds could run on an API other than
+/// Anthropic's names no provider, and builds at Anthropic.
 /// </remarks>
 internal sealed record RunnerHealth(
     bool Reachable,
     int Protocol = 1,
     string? SignsInWith = null,
     IReadOnlyDictionary<string, string>? Models = null,
+    IReadOnlyDictionary<string, string>? Labels = null,
+    string? Provider = null,
+    string? ProviderHost = null,
     IReadOnlyList<string>? Efforts = null,
     string? Cli = null,
     int Running = 0,
@@ -50,6 +54,11 @@ internal sealed record RunnerHealth(
 
         var efforts = body?["efforts"] is JsonArray list ? list.OfType<JsonValue>().Select(e => e.ToString()).ToList() : null;
 
+        // what the operator named the models of a provider other than Anthropic
+        var labels = body?["labels"] is JsonObject named
+            ? named.Where(l => l.Value is JsonValue).ToDictionary(l => l.Key, l => l.Value!.ToString())
+            : null;
+
         // a runner from before named only whether it fetched the named sites
         var web = Text(body?["web"]) switch
         {
@@ -72,6 +81,9 @@ internal sealed record RunnerHealth(
             Number(body?["protocol"]) is { } protocol ? (int)protocol : 1,
             Text(body?["auth"]),
             models,
+            labels,
+            Text(body?["provider"]?["name"]),
+            Text(body?["provider"]?["host"]),
             efforts,
             Text(body?["cli"]),
             Count(body?["quick"], "running") + Count(body?["long"], "running"),

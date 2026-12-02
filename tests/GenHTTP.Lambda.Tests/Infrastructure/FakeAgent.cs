@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 namespace GenHTTP.Lambda.Tests.Infrastructure;
 
 /// <summary>
-/// Answers the way the build agent's runner does (docker/agent/builder.mjs),
+/// Answers the way the build agent's runner does (docker/claude-code/builder.mjs),
 /// without a container or a model behind it: jobs are taken, queued and kept
 /// by lambda, and a test says how each one ends.
 /// </summary>
@@ -52,6 +52,24 @@ public sealed class FakeAgent : IAsyncDisposable
 
     /// <summary>What its health says the builds sign in with, as the runner says it.</summary>
     public string? SignsInWith { get; set; } = "subscription";
+
+    /// <summary>Who its health says runs the models, and where (name, host); nothing, as a runner from before says.</summary>
+    public JsonObject? Provider { get; set; }
+
+    /// <summary>The models its health offers, by short name, each with the identifier it runs as.</summary>
+    public JsonObject Models { get; set; } = new()
+    {
+        ["opus"] = "claude-opus-5-5",
+        ["sonnet"] = "claude-sonnet-5-5",
+        ["haiku"] = "claude-haiku-5-5",
+        ["fable"] = "claude-fable-5-2"
+    };
+
+    /// <summary>What its health says the models are called; nothing, as a runner on Anthropic's models says.</summary>
+    public JsonObject? Labels { get; set; }
+
+    /// <summary>The efforts its health offers.</summary>
+    public string[] Efforts { get; set; } = ["low", "medium", "high", "xhigh", "max"];
 
     /// <summary>Whether its health says a build may read the pages of the sites its request names.</summary>
     public bool ReadsPages { get; set; } = true;
@@ -249,14 +267,10 @@ public sealed class FakeAgent : IAsyncDisposable
             {
                 ["ok"] = true,
                 ["auth"] = SignsInWith,
-                ["models"] = new JsonObject
-                {
-                    ["opus"] = "claude-opus-5-5",
-                    ["sonnet"] = "claude-sonnet-5-5",
-                    ["haiku"] = "claude-haiku-5-5",
-                    ["fable"] = "claude-fable-5-2"
-                },
-                ["efforts"] = new JsonArray("low", "medium", "high", "xhigh", "max"),
+                ["provider"] = Provider?.DeepClone(),
+                ["models"] = Models.DeepClone(),
+                ["labels"] = Labels?.DeepClone(),
+                ["efforts"] = new JsonArray([.. Efforts.Select(e => (JsonNode)e)]),
                 ["fetch"] = ReadsPages,
                 ["cli"] = "2.1.329",
                 ["quick"] = new JsonObject { ["running"] = !_jobs.IsEmpty, ["queued"] = 0 },

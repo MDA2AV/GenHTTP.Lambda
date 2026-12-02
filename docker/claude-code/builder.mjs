@@ -57,6 +57,7 @@ import { randomUUID } from 'node:crypto';
 import { sitesIn } from './sites.mjs';
 import { Installations, directOf, HostsError } from './hosts.mjs';
 import { Lane } from './lanes.mjs';
+import { providerFrom, ProviderError, buildEnvOf, costOf, retryOf } from './provider.mjs';
 
 const PORT = Number(process.env.AGENT_PORT ?? 8401);
 
@@ -80,6 +81,24 @@ try {
 
 /** Whether several installations share this runner. */
 const SHARED = HOSTS.shared;
+
+/*
+ * What the builds run on: Anthropic's API, or another that speaks it
+ * (provider.mjs) - its credential, its models and their efforts. A
+ * configuration that is wrong stops the runner here, saying what to fix,
+ * rather than sending what people ask, and a credential, somewhere the
+ * operator did not mean.
+ */
+let PROVIDER;
+
+try {
+  PROVIDER = providerFrom(process.env);
+} catch (e) {
+  if (!(e instanceof ProviderError)) throw e;
+
+  console.error(`The build agent cannot start: ${e.message}`);
+  process.exit(1);
+}
 
 /** Takes over what AGENT_HOSTS_FILE says now, and says what that changed. */
 function follow() {
@@ -192,17 +211,20 @@ const FETCH_TOOL = 'mcp__web__fetch';
 const HAND_OVER_TOOL = 'mcp__web__hand_over';
 
 /*
- * Whether a build searches the web, with Anthropic's web search - a tool of
- * the CLI's own, which the lockdown below otherwise leaves out. On unless
- * AGENT_SEARCH=false: verify-tools.sh checks what a build loads with it.
- */
-const SEARCH = process.env.AGENT_SEARCH !== 'false';
-
-/*
  * A platform from before never searched, and its privacy statement says
  * nothing of it: its jobs search only where the operator set AGENT_SEARCH.
  */
 const SEARCH_CHOSEN = process.env.AGENT_SEARCH !== undefined && process.env.AGENT_SEARCH !== '';
+
+/*
+ * Whether a build searches the web, with the API's web search - a tool of
+ * the CLI's own, which the lockdown below otherwise leaves out, and which runs
+ * at the API as a tool of its server: Anthropic's has one, and another API
+ * likely has none, so it is on where the builds talk to Anthropic and
+ * AGENT_SEARCH does not say false, and elsewhere only where it says true.
+ * verify-tools.sh checks what a build loads with it.
+ */
+const SEARCH = process.env.AGENT_SEARCH !== 'false' && (PROVIDER.base === null || process.env.AGENT_SEARCH === 'true');
 
 const searchesFor = job => SEARCH && (v2(job) || SEARCH_CHOSEN);
 
@@ -283,22 +305,25 @@ const direct = () => directOf(HOSTS.hosts, SHARED, [process.env.NO_PROXY, FETCH_
  * expensive than what is on offer. The short names are all the outside world
  * ever sees, and the identifiers stay in here. Which of them a caller may
  * have is the server's to decide - its operator chooses in the panel - so
- * this only says what each name runs as. AGENT_MODEL is Opus's, named before
- * there was more than one to choose from.
+ * this only says what each name runs as: Anthropic's four (AGENT_MODEL is
+ * Opus's, named before there was more than one to choose from), or those
+ * AGENT_MODELS names (provider.mjs). The first is what a job runs on that
+ * names none - a server from before they were chosen.
  */
-const MODELS = {
-  opus: process.env.AGENT_MODEL ?? 'claude-opus-5-5',
-  sonnet: process.env.AGENT_SONNET_MODEL ?? 'claude-sonnet-5-5',
-  haiku: process.env.AGENT_HAIKU_MODEL ?? 'claude-haiku-5-5',
-  fable: process.env.AGENT_FABLE_MODEL ?? 'claude-fable-5-2'
-};
+const MODELS = Object.fromEntries(Object.entries(PROVIDER.models).map(([name, model]) => [name, model.id]));
+
+/** What the pages call the models, where AGENT_MODELS says; for Anthropic's the platform knows. */
+const LABELS = Object.fromEntries(Object.entries(PROVIDER.models).filter(([, model]) => model.label).map(([name, model]) => [name, model.label]));
+
+/** The model a job runs on: the one it asked for, or the first. */
+const modelOf = job => PROVIDER.models[job.model] ?? PROVIDER.models[PROVIDER.model];
 
 /*
- * The efforts a job may run at, as the CLI takes them, and what one runs at
- * that names none - a server from before they were chosen.
+ * The efforts a job may run at, as the CLI takes them - all five, or those
+ * AGENT_EFFORTS names - and what one runs at that names none.
  */
-const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
-const EFFORT = EFFORTS.includes(process.env.AGENT_EFFORT) ? process.env.AGENT_EFFORT : 'high';
+const EFFORTS = PROVIDER.efforts;
+const EFFORT = PROVIDER.effort;
 const MAX_TURNS = Number(process.env.AGENT_MAX_TURNS ?? 60);
 const TIMEOUT = Number(process.env.AGENT_TIMEOUT_SECONDS ?? 600) * 1000;
 
@@ -313,25 +338,20 @@ const timeoutOf = job => (Number.isInteger(job.timeout) && job.timeout > 0 ? job
 const turnsOf = job => (Number.isInteger(job.maxTurns) && job.maxTurns > 0 ? job.maxTurns : MAX_TURNS);
 
 /*
- * What the builds sign in to Anthropic with: a token of a Claude subscription,
- * made with "claude setup-token", or an API key, billed by the token - which
- * is what an organization with an account at Anthropic rather than seats
- * has.
+ * What the builds sign in with: at Anthropic a token of a Claude
+ * subscription, made with "claude setup-token", or an API key, billed by the
+ * token - which is what an organization with an account at Anthropic rather
+ * than seats has; at another API the token ANTHROPIC_AUTH_TOKEN names.
  *
- * Exactly one goes into a build, and the other is set empty there rather than
- * left to the CLI's own order of precedence. Where both are set the token
- * wins, and it is said once on startup: the key is the one that is spent by
- * the token, and a key that reached this environment by accident - exported
- * in a shell a deploy ran from - would otherwise take over every build
- * without anything on screen saying so.
+ * Exactly one goes into a build, and the others are set empty there rather
+ * than left to the CLI's own order of precedence (buildEnvOf). Where both of
+ * Anthropic's are set the subscription's token wins, and it is said once on
+ * startup: the key is the one that is spent by the token, and a key that
+ * reached this environment by accident - exported in a shell a deploy ran
+ * from - would otherwise take over every build without anything on screen
+ * saying so. Anthropic's own never go to another API (provider.mjs).
  */
-const OAUTH_TOKEN = (process.env.CLAUDE_CODE_OAUTH_TOKEN ?? '').trim();
-const API_KEY = (process.env.ANTHROPIC_API_KEY ?? '').trim();
-const AUTH = OAUTH_TOKEN ? 'subscription' : API_KEY ? 'api-key' : null;
-
-const CREDENTIALS = AUTH === 'api-key'
-  ? ['-e', 'ANTHROPIC_API_KEY', '-e', 'CLAUDE_CODE_OAUTH_TOKEN=']
-  : ['-e', 'CLAUDE_CODE_OAUTH_TOKEN', '-e', 'ANTHROPIC_API_KEY='];
+const AUTH = PROVIDER.auth;
 
 /*
  * The tools the agent may use, and the tools it may not.
@@ -924,6 +944,15 @@ from before") - read and used the same way:
 
 {files}`;
 
+/*
+ * For a model that does not see pictures (pictures: false in AGENT_MODELS):
+ * read_attachment shows a picture as an image, which an API of such a model
+ * may refuse - so it is used by its id without being looked at.
+ */
+const BLIND = `You do not see pictures: never read a picture they attached with
+read_attachment. Put one into the application by its id as it is, and where
+what it shows matters, ask them.`;
+
 const SIMPLE = `They do not write code, and their pages call a feature a draft. In everything
 they read, say draft, and putting it online rather than merging it - never
 merge, branch, base, rebase, commit or compile error; the database is their
@@ -983,7 +1012,8 @@ function extrasOf(job) {
       ASKING,
       FETCH_URL ? HANDING : null,
       now.length > 0 ? ATTACHED.replace('{files}', () => filesOf(now)) : null,
-      before.length > 0 ? EARLIER.replace('{files}', () => filesOf(before)) : null
+      before.length > 0 ? EARLIER.replace('{files}', () => filesOf(before)) : null,
+      now.length + before.length > 0 && modelOf(job).pictures === false ? BLIND : null
     ] : []),
     searchesFor(job) ? SEARCHING : null
   ];
@@ -1311,7 +1341,7 @@ async function run(job) {
   // the MCP server it is allowed to talk to, and the only one:
   // --strict-mcp-config means nothing from a settings file can add another
   const args = [
-    '--model', MODELS[job.model] ?? MODELS.opus,
+    '--model', modelOf(job).id,
     '--effort', job.effort ?? EFFORT,
     '--strict-mcp-config',
     '--permission-mode', 'dontAsk',
@@ -1335,10 +1365,20 @@ async function run(job) {
   job.box = box;
 
   /*
+   * What it signs in with, and nothing else: the one credential AUTH chose,
+   * and the others set empty rather than left out, which is stronger than not
+   * forwarding them - and the address of the API, the model in each of the
+   * CLI's slots, the CLI's settings (provider.mjs). Named on the command line,
+   * their values in the environment of the docker CLI: a token on a command
+   * line is there for every process on the machine to read.
+   */
+  const vars = buildEnvOf(PROVIDER, job.model, process.env);
+
+  /*
    * Everything it is allowed, spelled out. What is not here it does not have:
    * no capabilities, no privilege it can gain, a filesystem that is a tmpfs
-   * and a network that reaches the MCP and the proxy - its tunnels to
-   * Anthropic, and its page fetch - and nothing else.
+   * and a network that reaches the MCP and the proxy - its tunnels to the
+   * API, and its page fetch - and nothing else.
    */
   const run = [
     'run', '--rm', '--name', box,
@@ -1349,12 +1389,7 @@ async function run(job) {
     '--tmpfs', '/work:rw,size=64m,mode=0700,uid=1002,gid=1002',
     '--workdir', '/work',
     '-e', 'AGENT_BRIEF', '-e', 'AGENT_PURPOSE', '-e', 'AGENT_GUIDE', '-e', 'AGENT_MCP_CONFIG', '-e', 'AGENT_JOB',
-    /*
-     * What it signs in with, and nothing else: the one credential AUTH chose,
-     * and the other set empty rather than left out, which is stronger than
-     * not forwarding it - see AUTH above.
-     */
-    ...CREDENTIALS,
+    ...Object.entries(vars).flatMap(([name, value]) => ['-e', value === '' ? `${name}=` : name]),
     '-e', 'HTTPS_PROXY', '-e', 'HTTP_PROXY', '-e', 'NO_PROXY',
     '--entrypoint', 'sh',
     BUILD_IMAGE,
@@ -1364,6 +1399,7 @@ async function run(job) {
   const child = spawn('docker', run, {
     env: {
       ...process.env,
+      ...vars,
       AGENT_BRIEF: brief,
       AGENT_JOB: job.id,
       AGENT_PURPOSE: PURPOSE,
@@ -1434,6 +1470,11 @@ async function run(job) {
   let failure = '';
   let buffer = '';
 
+  // whether it waits for the API, which the platform was told; and the status
+  // the API refused the credential with, which ends the run at once
+  let held = false;
+  let refusedWith = null;
+
   child.stderr.on('data', d => { stderr = clip(stderr + d, 4000); });
 
   child.stdout.on('data', chunk => {
@@ -1449,6 +1490,36 @@ async function run(job) {
 
       let event;
       try { event = JSON.parse(line); } catch { continue; }
+
+      /*
+       * The CLI trying a call to the API again: the run waits - the API is
+       * busy, or the run is over its rate - which the platform is told, and
+       * goes on with the next message, which it is told as well. A credential
+       * the API refused is refused on every try, which the CLI goes on making
+       * for minutes before it says so: the run is ended at once instead.
+       */
+      if (event.type === 'system' && event.subtype === 'api_retry') {
+        const retry = retryOf(event);
+
+        if (!retry.refused) {
+          held = true;
+          emit(job, 'waiting', { reason: retry.reason, until: retry.until, detail: retry.detail });
+        } else if (refusedWith === null) {
+          refusedWith = retry.status;
+          failure = PROVIDER.base
+            ? `API Error: ${retry.status} - ${PROVIDER.name} refused the credential, or does not know the model ${modelOf(job).id}`
+            : `API Error: ${retry.status} - the credential was refused`;
+
+          spawn('docker', ['kill', box], { stdio: 'ignore' }).on('error', () => {});
+        }
+
+        continue;
+      }
+
+      if (held && (event.type === 'assistant' || event.type === 'user')) {
+        held = false;
+        emit(job, 'started');
+      }
 
       // what the agent is doing, in words a visitor can follow - not what the
       // CLI writes as a message of its own when something fails (<synthetic>)
@@ -1606,11 +1677,15 @@ async function run(job) {
         if (read > 0 || Number.isFinite(event.total_cost_usd)) {
           job.spent.said = true;
 
+          // by the prices of the operator's models, or the CLI's sum where it
+          // knows the prices - of a model it does not know it guesses
+          const { cost, currency } = costOf(event, PROVIDER);
+
           emit(job, 'spent', {
             inputTokens: read || undefined,
             outputTokens: Number.isInteger(usage.output_tokens) ? usage.output_tokens : undefined,
-            cost: Number.isFinite(event.total_cost_usd) ? event.total_cost_usd : undefined,
-            currency: Number.isFinite(event.total_cost_usd) ? 'USD' : undefined
+            cost,
+            currency
           });
         }
 
@@ -1671,8 +1746,8 @@ async function run(job) {
    */
   // read from what the CLI said went wrong, never from the agent's words: an
   // answer about how an app's visitors log in is no failed sign-in
-  const unauthorised = (!concluded || Boolean(failure))
-    && /authenticat|oauth|401|revoked|invalid api key|credit balance/i.test(`${failure} ${stderr}`);
+  const unauthorised = refusedWith !== null || ((!concluded || Boolean(failure))
+    && /authenticat|oauth|401|revoked|invalid api key|credit balance/i.test(`${failure} ${stderr}`));
 
   // said in the closing note, which only a run that concluded has
   const refusal = declined(closing);
@@ -1880,7 +1955,7 @@ function record(job) {
     // which installation asked, where there are several to tell apart
     host: SHARED ? job.host.name : undefined,
     kind: job.kind,
-    model: job.model || 'opus',
+    model: job.model || PROVIDER.model,
     effort: job.effort ?? EFFORT,
     unbounded: unbounded(job) || undefined,
     lambda: job.lambda,
@@ -1898,6 +1973,9 @@ function record(job) {
     feature: r.feature ? true : undefined,
     key: job.kind === 'build' ? r.publicKey : undefined,
     error: r.error,
+    // what went wrong in the agent system's words - an API's refusal, its
+    // limit - so the operator's log says it without the panel
+    detail: r.ok === false && r.detail ? clip(String(r.detail), 500) : undefined,
     prompt: clip(job.prompt, 300)
   }));
 }
@@ -2133,7 +2211,7 @@ function progress(job) {
     // what a change was asked for is only ever read back by whoever holds
     // the key it was started with; a build's page still has it in its box
     ...(job.kind === 'change'
-      ? { prompt: job.prompt, deploy: job.deploy, model: job.model || 'opus', effort: job.effort ?? EFFORT, before: job.before ?? null, feature: job.feature ?? null }
+      ? { prompt: job.prompt, deploy: job.deploy, model: job.model || PROVIDER.model, effort: job.effort ?? EFFORT, before: job.before ?? null, feature: job.feature ?? null }
       : {})
   };
 }
@@ -2253,7 +2331,12 @@ createServer(async (req, res) => {
     return send(res, 200, {
       ok: true,
       auth: AUTH,
+      // who runs the models and where: what the pages of the installation say
+      // what people ask is sent to - and what they call the models, where the
+      // operator named them
+      provider: { name: PROVIDER.name, host: PROVIDER.host },
       models: MODELS,
+      labels: Object.keys(LABELS).length > 0 ? LABELS : undefined,
       efforts: EFFORTS,
       fetch: WEB !== 'off',
       cli: process.env.AGENT_CLI_VERSION || undefined,
@@ -2439,14 +2522,14 @@ createServer(async (req, res) => {
 
   return send(res, 404, { error: 'No such thing.' });
 }).listen(PORT, () => {
-  const signing = AUTH === 'subscription' ? 'a subscription token' : AUTH === 'api-key' ? 'an API key' : 'nothing';
+  const signing = { subscription: 'a subscription token', 'api-key': 'an API key', token: 'a token' }[AUTH] ?? 'nothing';
 
   // the installations by name and MCP, never by token
   const building = SHARED
     ? `for ${HOSTS.hosts.length} installations (${HOSTS.hosts.map(h => `${h.name} at ${h.mcp}`).join(', ')})`
     : `mcp ${HOSTS.hosts[0].mcp}`;
 
-  console.log(`build agent listening on ${PORT}, signing in with ${signing}, models ${Object.values(MODELS).join(', ')}, ${building}, `
+  console.log(`build agent listening on ${PORT}, signing in to ${PROVIDER.host} with ${signing}, models ${Object.values(MODELS).join(', ')}, ${building}, `
     + `${CONCURRENCY} at once, `
     + (WEB !== 'off' ? `reading ${WEB === 'any' ? 'any public site' : 'the sites a request names'} through ${FETCH_URL}` : 'reading no web pages')
     + (FETCH_URL ? ', handing files over' : '')
@@ -2458,15 +2541,8 @@ createServer(async (req, res) => {
       + 'put each installation\'s token, MCP and origin into AGENT_HOSTS');
   }
 
-  // every build would fail to sign in, so it is said once here rather than
-  // found out from the first person who asks for something
-  if (!AUTH) {
-    console.warn('Neither CLAUDE_CODE_OAUTH_TOKEN nor ANTHROPIC_API_KEY is set, so no build can sign in: '
-      + 'make a token of a Claude subscription with "claude setup-token", or give an API key');
-  }
-
-  if (OAUTH_TOKEN && API_KEY) {
-    console.warn('Both CLAUDE_CODE_OAUTH_TOKEN and ANTHROPIC_API_KEY are set: builds sign in with the subscription token, '
-      + 'and the API key is not used - unset the token to build on the key');
-  }
+  // a build that could not sign in, or would sign in with what the operator
+  // did not mean, is said once here rather than found out from the first
+  // person who asks for something
+  for (const warning of PROVIDER.warnings) console.warn(warning);
 });

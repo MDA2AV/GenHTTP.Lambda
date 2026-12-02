@@ -15,7 +15,7 @@ using Microsoft.Extensions.Logging;
 namespace GenHTTP.Lambda.Integrations.ClaudeCode.Provider;
 
 /// <summary>
-/// Speaks to the runner of the platform's own agent (<c>docker/agent/builder.mjs</c>):
+/// Speaks to the runner of the platform's own agent (<c>docker/claude-code/builder.mjs</c>):
 /// hands it runs, follows them and stops them.
 /// </summary>
 /// <remarks>
@@ -129,9 +129,12 @@ internal sealed class ClaudeCodeAgent : IAgentProvider
 
             var v2 = health.Protocol >= 2;
 
+            // whoever runs the models: Anthropic, unless the runner builds on another API
+            var (provider, host) = ProviderOf(health);
+
             var destinations = new List<AgentDestination>
             {
-                new("Anthropic", "api.anthropic.com",
+                new(provider, host,
                     "What was asked, the conversation before it and the files attached, the platform's guide, and whatever the agent reads through the platform - the app's code, documentation, records and logs - to run the model on.")
             };
 
@@ -145,12 +148,12 @@ internal sealed class ClaudeCodeAgent : IAgentProvider
 
             if (health.Searches)
             {
-                destinations.Add(new AgentDestination("Anthropic's web search", "api.anthropic.com", "What the agent searches the web for."));
+                destinations.Add(new AgentDestination($"{provider}'s web search", host, "What the agent searches the web for."));
             }
 
             return new AgentCapabilities(
-                new AgentDisclosure("Claude Code", "Anthropic", destinations),
-                RunnerCatalog.Options(health.Models?.Keys.ToList(), health.Efforts),
+                new AgentDisclosure("Claude Code", provider, destinations),
+                RunnerCatalog.Options(health.Models?.Keys.ToList(), health.Efforts, health.Labels),
                 v2 ? health.Attachments : null,
                 v2 && health.Files,
                 new AgentWebAccess(health.Web, health.Searches,
@@ -160,6 +163,14 @@ internal sealed class ClaudeCodeAgent : IAgentProvider
                 new AgentLimitSupport(v2, v2, new AgentLimits(TimeSpan.FromSeconds(health.Timeout ?? 600), health.MaxTurns ?? 60)));
         }
     }
+
+    /// <summary>
+    /// Who runs the models the runner builds on, and at which address -
+    /// Anthropic, where a runner from before says nothing.
+    /// </summary>
+    private static (string Name, string Host) ProviderOf(RunnerHealth health)
+        => (health.Provider is { Length: > 0 } name ? name : "Anthropic",
+            health.ProviderHost is { Length: > 0 } host ? host : "api.anthropic.com");
 
     /// <summary>
     /// What the runner said of itself last, asked again in the background
@@ -228,12 +239,16 @@ internal sealed class ClaudeCodeAgent : IAgentProvider
             return AgentLoad.Unreachable;
         }
 
+        var (provider, host) = ProviderOf(health);
+
         var facts = new List<IntegrationDetail>
         {
+            new("Models at", $"{provider} ({host})"),
             new("Signs in with", health.SignsInWith switch
             {
                 "subscription" => "a Claude subscription",
                 "api-key" => "an API key",
+                "token" => "a token",
                 _ => "nothing - every run fails to sign in"
             })
         };

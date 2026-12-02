@@ -2,7 +2,7 @@ namespace GenHTTP.Lambda.Integrations.ClaudeCode;
 
 /// <summary>
 /// The agent of the platform's own: Claude Code in a throwaway container per
-/// run, driven by the runner in <c>docker/agent</c> - what an installation
+/// run, driven by the runner in <c>docker/claude-code</c> - what an installation
 /// builds with where its host names a runner and chooses no other agent.
 /// </summary>
 /// <example>
