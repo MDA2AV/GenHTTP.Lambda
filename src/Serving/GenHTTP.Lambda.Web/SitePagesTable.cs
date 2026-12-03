@@ -47,11 +47,9 @@ public sealed class SitePagesTable
     private static readonly SiteText SourceFallback = new("{name} - Source code",
         "The source code of {name}, an app built with {platform}: read it, download it and run it anywhere.");
 
-    private volatile PagesSnapshot? _snapshot;
+    private readonly WatchedFile<PagesSnapshot>? _watched;
 
     #region Get-/Setters
-
-    private string? PageFile { get; }
 
     /// <summary>
     /// The snapshot where the table is given directly rather than read from a bundle.
@@ -79,12 +77,12 @@ public sealed class SitePagesTable
     /// <param name="bundle">The bundle whose table it is</param>
     public SitePagesTable(Bundle bundle)
     {
-        PageFile = bundle.PageFile;
+        _watched = new WatchedFile<PagesSnapshot>(bundle.PageFile, Parse, PagesSnapshot.Empty);
     }
 
     private SitePagesTable(IReadOnlyDictionary<string, SiteEntry> table)
     {
-        Fixed = PagesSnapshot.Of(DateTime.MinValue, table);
+        Fixed = PagesSnapshot.Of(table);
     }
 
     /// <summary>
@@ -178,59 +176,31 @@ public sealed class SitePagesTable
     /// likes can make up, so parsing it there would be work anybody could have
     /// done on the reactor for nothing.
     /// </remarks>
-    private PagesSnapshot Snapshot()
-    {
-        if (Fixed != null || PageFile == null)
-        {
-            return Fixed ?? PagesSnapshot.Empty(DateTime.MinValue);
-        }
+    private PagesSnapshot Snapshot() => Fixed ?? _watched?.Read() ?? PagesSnapshot.Empty;
 
-        var written = File.GetLastWriteTimeUtc(PageFile);
-
-        if (_snapshot is { } known && known.Written == written)
-        {
-            return known;
-        }
-
-        PagesSnapshot next;
-
-        try
-        {
-            var entries = JsonSerializer.Deserialize<Dictionary<string, SiteEntry>>(File.ReadAllText(PageFile), Json);
-
-            next = entries != null ? PagesSnapshot.Of(written, entries) : PagesSnapshot.Empty(written);
-        }
-        catch (Exception e) when (e is IOException or JsonException)
-        {
-            // no build, or a broken one: the pages are still served, unnamed
-            next = PagesSnapshot.Empty(written);
-        }
-
-        _snapshot = next;
-
-        return next;
-    }
+    private static PagesSnapshot Parse(string text)
+        => JsonSerializer.Deserialize<Dictionary<string, SiteEntry>>(text, Json) is { } entries
+               ? PagesSnapshot.Of(entries)
+               : PagesSnapshot.Empty;
 
     #endregion
 
     #region Types
 
     private sealed record PagesSnapshot(
-        DateTime Written,
         IReadOnlyDictionary<string, SiteEntry> All,
         IReadOnlyDictionary<string, SiteEntry> Pages,
         IReadOnlyDictionary<string, SitePage> Resolved,
         IReadOnlyList<string> SourceLanguages)
     {
 
-        public static PagesSnapshot Empty(DateTime written)
-            => new(written, EmptyEntries, EmptyEntries, EmptyResolved, SiteLanguages.All);
+        public static readonly PagesSnapshot Empty = new(EmptyEntries, EmptyEntries, EmptyResolved, SiteLanguages.All);
 
-        public static PagesSnapshot Of(DateTime written, IReadOnlyDictionary<string, SiteEntry> all)
+        public static PagesSnapshot Of(IReadOnlyDictionary<string, SiteEntry> all)
         {
             if (all.Count == 0)
             {
-                return Empty(written);
+                return Empty;
             }
 
             var pages = new Dictionary<string, SiteEntry>();
@@ -265,7 +235,6 @@ public sealed class SitePagesTable
                 : SiteLanguages.All;
 
             return new PagesSnapshot(
-                written,
                 all,
                 pages.Count == 0 ? EmptyEntries : pages,
                 resolved.Count == 0 ? EmptyResolved : resolved,

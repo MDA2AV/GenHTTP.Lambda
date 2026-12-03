@@ -1,13 +1,8 @@
-import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { Route } from 'react-router-dom';
 
-import { useScrollToTop } from '@genhttp-lambda/kit/app';
-import { Shell, type ShellLink } from '@genhttp-lambda/kit/components/Shell';
-import { ToastHost } from '@genhttp-lambda/kit/components/Toast';
-import { useLanguage } from '@genhttp-lambda/kit/i18n';
-import { inLanguage, isLanguage } from '@genhttp-lambda/kit/i18n/languages';
-import { NotFound } from '@genhttp-lambda/kit/pages/NotFound';
+import { LocalizedSite } from '@genhttp-lambda/kit/app';
+import type { ShellLink } from '@genhttp-lambda/kit/components/Shell';
 import { Showcase } from '@genhttp-lambda/kit/pages/Showcase';
-import { useTheme } from '@genhttp-lambda/kit/theme';
 
 import { useT } from './i18n';
 import pages from './pages.json';
@@ -31,11 +26,7 @@ const PAGES = new Set(Object.keys(pages));
  * them (see claim in main.tsx).
  */
 export function App() {
-  const [theme, toggleTheme] = useTheme();
   const t = useT();
-  const { pathname } = useLocation();
-
-  useScrollToTop();
 
   const links: ShellLink[] = [
     // on the narrowest phones this one moves into the menu, the next stays
@@ -49,32 +40,7 @@ export function App() {
   ];
 
   return (
-    <ToastHost>
-      {/* the workspace fills the window, as a chat does: its conversation scrolls, its box stays at the foot */}
-      <Shell theme={theme} onToggleTheme={toggleTheme} links={links} fixed={isWorkspace(pathname)}>
-        <Routes>
-          <Route path="/:language/*" element={<Localized />} />
-          <Route path="*" element={<Unlocalized />} />
-        </Routes>
-      </Shell>
-    </ToastHost>
-  );
-}
-
-/**
- * The public pages, in the language their address names - "/de/build" is the
- * German build page. A first segment that is no language is an address
- * without one.
- */
-function Localized() {
-  const { language } = useParams();
-
-  if (!isLanguage(language)) {
-    return <Unlocalized />;
-  }
-
-  return (
-    <Routes>
+    <LocalizedSite links={links} pages={PAGES}>
       <Route index element={<Landing />} />
       <Route path="build" element={<Build />} />
       <Route path="ship" element={<Ship />} />
@@ -83,28 +49,6 @@ function Localized() {
       <Route path="terms" element={<Terms />} />
       <Route path="privacy" element={<Privacy />} />
       <Route path="imprint" element={<Imprint />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    </LocalizedSite>
   );
-}
-
-/** Whether a path is the workspace, in any language. */
-const isWorkspace = (pathname: string) => /^\/[a-z]{2}(-[a-z]{2})?\/build\/?$/.test(pathname);
-
-/**
- * A public page asked for without a language. The server answers those with
- * a redirect to the language the visitor prefers; this is the same for a link
- * followed inside the application, and for the development server.
- */
-function Unlocalized() {
-  const { pathname, search, hash } = useLocation();
-  const language = useLanguage();
-
-  const page = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-
-  if (!PAGES.has(page)) {
-    return <NotFound />;
-  }
-
-  return <Navigate to={inLanguage(language, page) + search + hash} replace />;
 }
