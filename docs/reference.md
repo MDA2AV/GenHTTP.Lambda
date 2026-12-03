@@ -3064,7 +3064,7 @@ taking POST, in the stateless revision of the protocol and in the ones before
 it that start with a handshake, which it answers without keeping a session. A
 GET is declined with 405, because this server answers rather than streams.
 
-The tools are the methods of `McpTools` marked `[Tool]`: their `[Summary]` is
+The tools are the methods of the `…McpTools` classes marked `[Tool]`: their `[Summary]` is
 what an agent reads, their parameters are the arguments and their schema, and
 a fixed limit - a length, a range, the values an argument takes - is an
 attribute on the parameter, advertised and checked before the tool runs. A
@@ -4282,7 +4282,7 @@ every MCP tool an agent calls, logs what it did, verb first and tersely:
 `Published source of lambda quiz license MIT`, `Merged feature 'Dark mode' of
 lambda quiz as version 4`, `Set secret SHOP_KEY of lambda quiz`,
 `Failed to deploy lambda quiz version 5`. The source says which door it came
-through - a `…Resource` for the API, `McpTools` for an agent, an
+through - a `…Resource` for the API, a `…McpTools` for an agent, an
 `…OperatorTools` for the operator's - and the line carries the caller like any
 other. What the operator does is logged in one set of lines whichever door it
 came through (`Set tier of lambda quiz to Production by operator`). Each value is a property of its own with the

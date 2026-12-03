@@ -522,7 +522,7 @@ not the request. A new endpoint or tool gets its line in the same change
 - **Use what the framework offers the way it is meant (owner)** ("embrace
   it"): where GenHTTP has a module for something done by hand, move onto it.
 - **The MCP endpoints are GenHTTP's MCP module**: tools are `[Tool]` methods of
-  `McpTools` (the operator's of the `…OperatorTools`), `[Summary]` their
+  the `…McpTools` classes (the operator's of the `…OperatorTools`), `[Summary]` their
   description; fixed argument limits are
   attributes (`[Range]`, `[MaxLength]`, `[AllowedValues]`), not checks of our
   own - an optional argument's `[AllowedValues]` lists `null`, which the

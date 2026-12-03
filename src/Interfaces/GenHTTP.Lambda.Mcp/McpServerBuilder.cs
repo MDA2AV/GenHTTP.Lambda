@@ -30,11 +30,22 @@ public sealed class McpServerBuilder(LambdaPlatform platform) : IHandlerBuilder<
 
     public IHandler Build()
     {
+        var services = platform.Services;
+
         // once, rather than per call: the tools keep nothing of a call's
-        var tools = ActivatorUtilities.CreateInstance<McpTools>(platform.Services);
+        var runner = ActivatorUtilities.CreateInstance<McpToolRunner>(services);
+
+        var lambdas = ActivatorUtilities.CreateInstance<LambdaMcpTools>(services, runner);
+        var features = ActivatorUtilities.CreateInstance<FeatureMcpTools>(services, runner);
+        var inspection = ActivatorUtilities.CreateInstance<InspectionMcpTools>(services, runner);
+        var data = ActivatorUtilities.CreateInstance<DataMcpTools>(services, runner);
+        var publishing = ActivatorUtilities.CreateInstance<PublishingMcpTools>(services, runner);
+        var discovery = ActivatorUtilities.CreateInstance<DiscoveryMcpTools>(services, runner);
 
         // a call of a run of the agent is the run's: found before the module reads the body
-        return Concerns.Chain([.. _concerns, ServiceConcern.Of<AgentCallerConcern>(platform.Services)], McpEndpoint.Create(platform.Options, tools, platform.Services.GetRequiredService<ILogService>().Capabilities.Reads).Build());
+        return Concerns.Chain([.. _concerns, ServiceConcern.Of<AgentCallerConcern>(services)],
+                              McpEndpoint.Create(platform.Options, services.GetRequiredService<ILogService>().Capabilities.Reads,
+                                                 lambdas, features, inspection, data, publishing, discovery).Build());
     }
 
     #endregion

@@ -20,7 +20,7 @@ namespace GenHTTP.Lambda.Mcp;
 /// is in its arguments, chiefly the editor key, so there is nothing worth
 /// keeping between two of them and nothing to lose when a process restarts.
 ///
-/// The tools are <see cref="McpTools"/>, made once from the platform's
+/// The tools are the <c>*McpTools</c> classes, made once from the platform's
 /// services (see <see cref="McpServer"/>).
 /// </remarks>
 public static class McpEndpoint
@@ -32,12 +32,18 @@ public static class McpEndpoint
     /// agent here is shown a tool it could not use.
     /// </summary>
     /// <param name="reads">Whether the installation's log can be read back here</param>
-    internal static IHandlerBuilder Create(LambdaOptions options, McpTools instance, bool reads)
+    internal static IHandlerBuilder Create(LambdaOptions options, bool reads, LambdaMcpTools lambdas, FeatureMcpTools features,
+                                           InspectionMcpTools inspection, DataMcpTools data, PublishingMcpTools publishing, DiscoveryMcpTools discovery)
     {
         var tools = Tools.Create()
                          .Server("genhttp-lambda", "1.0.0", "GenHTTP Lambda")
                          .Instructions(InstructionsFor(options, reads))
-                         .Add(instance);
+                         .Add(lambdas)
+                         .Add(features)
+                         .Add(inspection)
+                         .Add(data)
+                         .Add(publishing)
+                         .Add(discovery);
 
         foreach (var origin in Origins(options))
         {
