@@ -69,8 +69,12 @@ COPY --from=frontend /repo/src/Hosts/GenHTTP.Lambda.Cloud/bundle src/Hosts/GenHT
 # it, which is the first thing to try when something asynchronous misbehaves.
 ARG RUNTIME_ASYNC=true
 
+# The version of the release (if passed), which the server reports as its own;
+# without, it is the one in Directory.Build.props.
+ARG VERSION=
+
 RUN dotnet publish src/Hosts/GenHTTP.Lambda.Cloud/GenHTTP.Lambda.Cloud.csproj --no-restore -c Release -o /app \
-    -p:RuntimeAsync=$RUNTIME_ASYNC
+    -p:RuntimeAsync=$RUNTIME_ASYNC ${VERSION:+-p:Version=$VERSION}
 
 # The runtime the server ships on, chiseled: no shell, no package manager,
 # nothing but what .NET needs to run - with ICU and the time zones (-extra),

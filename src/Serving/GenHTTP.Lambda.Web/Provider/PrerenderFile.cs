@@ -19,7 +19,7 @@ public sealed class PrerenderFile(string file)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    private volatile Snapshot? _cached;
+    private readonly WatchedFile<Renderings?> _watched = new(file, Parse, null);
 
     #region Functionality
 
@@ -27,37 +27,10 @@ public sealed class PrerenderFile(string file)
     /// What the build rendered, or nothing where there is no build or it does
     /// not read.
     /// </summary>
-    public Renderings? Read()
-    {
-        // read again whenever it changes, because "npm run build" updates a
-        // running server - and only then, because it is a few megabytes
-        try
-        {
-            var written = File.GetLastWriteTimeUtc(file);
+    public Renderings? Read() => _watched.Read();
 
-            if (_cached is { } cached && cached.Written == written)
-            {
-                return cached.Content;
-            }
-
-            var content = File.Exists(file)
-                        ? JsonSerializer.Deserialize<Prerendered>(File.ReadAllText(file), Json)
-                        : null;
-
-            var renderings = content == null ? null : new Renderings(content);
-
-            _cached = new Snapshot(written, renderings);
-
-            return renderings;
-        }
-        catch (Exception e) when (e is IOException or JsonException)
-        {
-            // no build, or a broken one: the pages are still served, empty
-            return null;
-        }
-    }
-
-    private sealed record Snapshot(DateTime Written, Renderings? Content);
+    private static Renderings? Parse(string text)
+        => JsonSerializer.Deserialize<Prerendered>(text, Json) is { } content ? new Renderings(content) : null;
 
     /// <summary>
     /// The pages as each profile and brand shows them, made once as the

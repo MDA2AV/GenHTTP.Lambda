@@ -58,9 +58,13 @@ public sealed class Bundle
 
     private string IndexFile => Path.Combine(Directory, "index.html");
 
+    private string ManifestFile => Path.Combine(Directory, "manifest.json");
+
     private string AssetDirectory => Path.Combine(Directory, "assets");
 
-    private volatile IndexCopy? _index;
+    private readonly WatchedFile<string> _index;
+
+    private readonly WatchedFile<string?> _manifest;
 
     #endregion
 
@@ -69,6 +73,9 @@ public sealed class Bundle
     private Bundle(string directory)
     {
         Directory = Path.GetFullPath(directory);
+
+        _index = new WatchedFile<string>(IndexFile, static text => text, Placeholder);
+        _manifest = new WatchedFile<string?>(ManifestFile, static text => text, null);
     }
 
     /// <summary>
@@ -96,26 +103,7 @@ public sealed class Bundle
     /// the file on disk is newer - which, while the frontend is developed
     /// against a running server, it will be after every build.
     /// </remarks>
-    public string Index()
-    {
-        if (!Available)
-        {
-            return Placeholder;
-        }
-
-        var written = System.IO.File.GetLastWriteTimeUtc(IndexFile);
-
-        if (_index is { } known && known.Written == written)
-        {
-            return known.Markup;
-        }
-
-        var markup = System.IO.File.ReadAllText(IndexFile);
-
-        _index = new IndexCopy(written, markup);
-
-        return markup;
-    }
+    public string Index() => _index.Read();
 
     /// <summary>
     /// The files of the bundle, without falling back to the index page - none
@@ -161,21 +149,7 @@ public sealed class Bundle
     /// <summary>
     /// The manifest the bundle was built with, if it has one.
     /// </summary>
-    public string? Manifest()
-    {
-        var file = Path.Combine(Directory, "manifest.json");
-
-        try
-        {
-            return System.IO.File.Exists(file) ? System.IO.File.ReadAllText(file) : null;
-        }
-        catch (IOException)
-        {
-            return null;
-        }
-    }
-
-    private sealed record IndexCopy(DateTime Written, string Markup);
+    public string? Manifest() => _manifest.Read();
 
     private const string Placeholder = """
         <!doctype html>

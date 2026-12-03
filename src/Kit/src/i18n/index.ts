@@ -27,6 +27,40 @@ export * from './languages';
 
 export type Loader<T> = () => Promise<T>;
 
+/**
+ * Builds the per-language loader table from Vite's `import.meta.glob` map
+ * (e.g. `import.meta.glob<{ messages: Messages }>('./locales/*\/index.ts')`).
+ * Fails eagerly if any supported language has no matching module.
+ */
+export function localeLoaders<M, T>(
+  modules: Record<string, () => Promise<M>>,
+  pick: (module: M) => T,
+): Record<Language, Loader<T>> {
+  const byLanguage = new Map<string, () => Promise<M>>();
+
+  for (const [path, load] of Object.entries(modules)) {
+    const match = path.match(/\/locales\/([^/]+)\//);
+
+    if (match) {
+      byLanguage.set(match[1], load);
+    }
+  }
+
+  const result = {} as Record<Language, Loader<T>>;
+
+  for (const language of LANGUAGES) {
+    const load = byLanguage.get(language);
+
+    if (!load) {
+      throw new Error(`Missing locale module for language '${language}'.`);
+    }
+
+    result[language] = () => load().then(pick);
+  }
+
+  return result;
+}
+
 /** Catalogs by language, with the fetch that is bringing one while it is on its way. */
 export class Catalogs<T> {
   private readonly loaded = new Map<Language, T>();
