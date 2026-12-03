@@ -99,7 +99,7 @@ platform writes none of it; the agent does.
 
 - `og:image`, `og:url` and the canonical link take full addresses - the
   exception to relative links; the deploy warning for self-links
-  (`McpTools.Leaks`) leaves them out.
+  (`McpCodeChecks.Leaks`) leaves them out.
 - **No renderer - decided for now**: no headless browser on the server (it runs
   strangers' JavaScript beside the platform), and no tools or shell in the
   build agent's image (its token is in its environment). Not without the owner

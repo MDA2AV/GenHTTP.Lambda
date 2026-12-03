@@ -1,10 +1,7 @@
-using System.Text.Json;
-using System.Text.Json.Nodes;
-using System.Text.Json.Serialization;
-
 using GenHTTP.Lambda.Services.Agents;
-
-using GenHTTP.Modules.Mcp;
+using GenHTTP.Lambda.Services.Deployment.Model;
+using GenHTTP.Lambda.Services.Features;
+using GenHTTP.Lambda.Services.Logging;
 
 namespace GenHTTP.Lambda.Mcp;
 
@@ -22,21 +19,13 @@ namespace GenHTTP.Lambda.Mcp;
 /// step, the files, the version, whether it went online, how many errors.
 /// </para>
 /// <para>
-/// How it went is read off the answer the tool gives - what the agent reads
-/// as well - never off what the agent says about it.
+/// Each tool supplies its typed outcome directly through
+/// <see cref="ToolOutcome"/> rather than having the payload re-serialized and
+/// inspected by property name.
 /// </para>
 /// </remarks>
 internal static class RunSteps
 {
-
-    private static readonly JsonSerializerOptions Format = new(JsonSerializerDefaults.Web)
-    {
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        Converters = { new JsonStringEnumConverter() }
-    };
-
-    /// <summary>The tools whose answer says a version - or a feature's preview - went online.</summary>
-    private static readonly HashSet<string> Deploying = ["write_code", "change_code", "deploy", "merge_feature"];
 
     #region Beginning
 
@@ -51,143 +40,84 @@ internal static class RunSteps
 
     #region Finishing
 
-    /// <summary>
-    /// The step once the tool answered: done, with what its answer says.
-    /// </summary>
-    public static AgentStep Finish(string tool, AgentStep step, object answer)
-    {
-        var (body, error) = Read(answer);
+    public static AgentStep Done(AgentStep step) => step with { Done = true };
 
+    public static AgentStep Problem(AgentStep step, string? problem)
+        => problem is { Length: > 0 } ? step with { Done = true, Problem = Clip(problem, 300) } : step with { Done = true };
+
+    /// <summary>
+    /// Finishes a save, deployment or merge step with the version, feature,
+    /// online status and diagnostics the service returned.
+    /// </summary>
+    public static AgentStep Saved(AgentStep step, int? version = null, string? feature = null, bool? online = null,
+                                  IReadOnlyList<CompilationDiagnostic>? diagnostics = null)
+    {
         var done = step with { Done = true };
 
-        if (body == null || (error && body["diagnostics"] is not JsonArray))
+        if (feature != null)
         {
-            var problem = error ? Problem(answer, body) : null;
-
-            return problem != null ? done with { Problem = Clip(problem, 300) } : done;
+            done = done with { Feature = Clip(feature, 80) };
         }
 
-        if (body["feature"] is JsonObject feature && Text(feature["name"]) is { } name)
+        if (version is { } saved)
         {
-            done = done with { Feature = Clip(name, 80) };
+            done = done with { Version = saved };
         }
 
-        var ok = Flag(body["ok"]) == true;
-
-        switch (tool)
+        if (online is { } live)
         {
-            case "write_code":
-            case "change_code":
-            case "deploy":
-            case "merge_feature":
-                if (Number(body["version"]) is { } version)
-                {
-                    done = done with { Version = (int)version };
-                }
+            done = done with { Online = live };
+        }
 
-                if (WentOnline(tool, body) || (ok && body["previewUrl"] != null))
-                {
-                    done = done with { Online = true };
-                }
-
-                if (body["diagnostics"] is JsonArray diagnostics)
-                {
-                    done = done with { Errors = ErrorsIn(diagnostics), Online = Flag(body["ok"]) == false ? false : done.Online };
-                }
-
-                break;
-
-            case "create_feature":
-                if (body["feature"] is JsonObject started && Number(started["base"]) is { } based)
-                {
-                    done = done with { Version = (int)based };
-                }
-
-                break;
-
-            case "check_code":
-                done = done with { Errors = body["diagnostics"] is JsonArray found ? ErrorsIn(found) : 0 };
-                break;
-
-            case "read_lambda":
-                if (Number(body["version"]) is { } read)
-                {
-                    done = done with { Version = (int)read };
-                }
-
-                break;
-
-            case "read_logs":
-                if (body["lines"] is JsonArray lines)
-                {
-                    done = done with
-                    {
-                        Problems = lines.Count(l => Text(l?["level"]) is { } level && (level.Contains("error", StringComparison.OrdinalIgnoreCase) || level.Contains("critical", StringComparison.OrdinalIgnoreCase)))
-                    };
-                }
-
-                break;
-
-            case "read_attachment":
-                if (Text(body["name"]) is { } file)
-                {
-                    done = done with { Files = [file] };
-                }
-
-                break;
+        if (diagnostics != null)
+        {
+            done = done with { Errors = ErrorsIn(diagnostics) };
         }
 
         return done;
     }
 
-    /// <summary>
-    /// Whether an answer says a version went online: <c>online: true</c> in
-    /// the answers of a deploy and of a save or a merge with deploy - only
-    /// those, because reading a lambda says online about the lambda as it is.
-    /// </summary>
-    private static bool WentOnline(string tool, JsonNode body)
-        => Deploying.Contains(tool) && Flag(body["ok"]) == true && (Flag(body["online"]) == true || body["onlineUntil"] != null);
+    public static AgentStep CreatedFeature(AgentStep step, FeatureInfo feature)
+        => step with { Done = true, Feature = Clip(feature.Name, 80), Version = feature.Base };
 
-    private static int ErrorsIn(JsonArray diagnostics)
-        => diagnostics.Count(d => Text(d?["severity"]) is { } severity && severity.Contains("error", StringComparison.OrdinalIgnoreCase));
+    public static AgentStep WithFeature(AgentStep step, string featureName)
+        => step with { Done = true, Feature = Clip(featureName, 80) };
 
-    /// <summary>
-    /// What a tool answered, as data, and whether it answered with an error.
-    /// </summary>
-    private static (JsonNode? Body, bool Error) Read(object answer)
+    public static AgentStep Checked(AgentStep step, IReadOnlyList<CompilationDiagnostic> diagnostics)
+        => step with { Done = true, Errors = ErrorsIn(diagnostics) };
+
+    public static AgentStep ReadLambda(AgentStep step, int? version, string? featureName)
     {
-        try
-        {
-            if (answer is ToolResult result)
-            {
-                return (result.Structured == null ? null : JsonSerializer.SerializeToNode(result.Structured, Format), result.IsError);
-            }
+        var done = step with { Done = true };
 
-            return (JsonSerializer.SerializeToNode(answer, Format), false);
-        }
-        catch (Exception e) when (e is JsonException or NotSupportedException or InvalidOperationException)
+        if (featureName != null)
         {
-            return (null, answer is ToolResult { IsError: true });
+            done = done with { Feature = Clip(featureName, 80) };
         }
+
+        if (version is { } read)
+        {
+            done = done with { Version = read };
+        }
+
+        return done;
     }
 
-    private static string? Problem(object answer, JsonNode? body)
-    {
-        if (body != null && Text(body["problem"] ?? body["error"]) is { } said)
+    public static AgentStep ReadLogs(AgentStep step, IReadOnlyList<LogLine> lines)
+        => step with
         {
-            return said;
-        }
+            Done = true,
+            Problems = lines.Count(l => l.Level.Contains("error", StringComparison.OrdinalIgnoreCase)
+                                     || l.Level.Contains("critical", StringComparison.OrdinalIgnoreCase))
+        };
 
-        return answer is ToolResult result ? string.Join(' ', result.Content?.OfType<TextContent>().Select(t => t.Text) ?? []).Trim() is { Length: > 0 } text ? text : null : null;
-    }
+    public static AgentStep ReadAttachment(AgentStep step, string name)
+        => step with { Done = true, Files = [name] };
 
-    private static string? Text(JsonNode? node) => node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+    internal static int ErrorsIn(IReadOnlyList<CompilationDiagnostic> diagnostics)
+        => diagnostics.Count(d => d.Severity.Contains("error", StringComparison.OrdinalIgnoreCase));
 
-    private static bool? Flag(JsonNode? node) => node is JsonValue value && value.TryGetValue<bool>(out var flag) ? flag : null;
-
-    private static long? Number(JsonNode? node) => node is JsonValue value && value.TryGetValue<long>(out var number) ? number : null;
-
-    private static string Clip(string text, int longest) => text.Length > longest ? text[..longest] + "…" : text;
+    internal static string Clip(string text, int longest) => text.Length > longest ? text[..longest] + "…" : text;
 
     #endregion
 

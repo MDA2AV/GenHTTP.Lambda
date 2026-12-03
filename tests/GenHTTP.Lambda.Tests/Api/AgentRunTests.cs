@@ -371,6 +371,70 @@ public sealed class AgentRunTests
         Assert.AreEqual("other", steps[2].Kind);
         Assert.AreEqual("calculator", steps[2].Tool);
         Assert.IsNotNull(steps[2].Problem);
+
+        await McpStepFactsAsync(fixture, agent);
+    }
+
+    private static async Task McpStepFactsAsync(LambdaFixture fixture, FakeAgentProvider agent)
+    {
+        var lambda = await fixture.CreateLambdaAsync("step-facts");
+        var note = await AttachAsync(fixture, "notes.txt", "text/plain", Encoding.UTF8.GetBytes("Make it crisp."));
+
+        await StartAsync(fixture, lambda.PrivateKey, new ChangeRequest("Read the notes and update it", Attachments: [note.Id]));
+
+        var credential = agent.Last.Credential;
+
+        await AgentCalls.ToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = lambda.PrivateKey }, credential);
+
+        await AgentCalls.ToolAsync(fixture, "read_attachment", new JsonObject { ["attachment"] = note.Id }, credential);
+
+        await AgentCalls.ToolAsync(fixture, "check_code", new JsonObject
+        {
+            ["privateKey"] = lambda.PrivateKey,
+            ["files"] = new JsonArray(new JsonObject { ["name"] = "lambda.cs", ["code"] = "return not_valid_csharp(" })
+        }, credential);
+
+        await AgentCalls.ToolAsync(fixture, "write_code", new JsonObject
+        {
+            ["privateKey"] = lambda.PrivateKey,
+            ["files"] = AgentCalls.Code("live"),
+            ["deploy"] = true
+        }, credential);
+
+        var created = await AgentCalls.ToolAsync(fixture, "create_feature", new JsonObject
+        {
+            ["privateKey"] = lambda.PrivateKey,
+            ["name"] = "Draft work"
+        }, credential);
+
+        var featureKey = created["feature"]!["feature"]!.GetValue<string>();
+
+        await AgentCalls.ToolAsync(fixture, "write_code", new JsonObject
+        {
+            ["privateKey"] = lambda.PrivateKey,
+            ["feature"] = featureKey,
+            ["files"] = new JsonArray(new JsonObject { ["name"] = "lambda.cs", ["code"] = "return broken(" }),
+            ["deploy"] = true
+        }, credential, allowError: true);
+
+        await AgentCalls.ToolAsync(fixture, "read_logs", new JsonObject { ["privateKey"] = lambda.PrivateKey }, credential);
+
+        await AgentCalls.ToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = "no-such-editor-key" }, credential, allowError: true);
+
+        var recorded = (await AgentCalls.UntilAsync(() => AgentCalls.StateAsync(fixture, lambda.PrivateKey), s => s.Job!.Steps.Count == 8, "all 8 MCP steps")).Job!.Steps;
+
+        Assert.AreEqual(1, recorded[0].Version, "read_lambda records the version read");
+        CollectionAssert.AreEqual(new[] { "notes.txt" }, recorded[1].Files?.ToArray(), "read_attachment records the file name");
+        Assert.IsGreaterThan(0, recorded[2].Errors ?? 0, "check_code records compiler error count");
+        Assert.AreEqual(2, recorded[3].Version, "write_code with deploy records the saved version");
+        Assert.IsTrue(recorded[3].Online, "write_code with deploy records that it went online");
+        Assert.AreEqual("Draft work", recorded[4].Feature, "create_feature records the feature name");
+        Assert.AreEqual(2, recorded[4].Version, "create_feature records its base version");
+        Assert.AreEqual("Draft work", recorded[5].Feature, "failed preview deploy records the feature name");
+        Assert.IsFalse(recorded[5].Online, "failed preview deploy marks online false");
+        Assert.IsGreaterThan(0, recorded[5].Errors ?? 0, "failed preview deploy records compiler error count");
+        Assert.AreEqual(0, recorded[6].Problems, "read_logs records problem count");
+        Assert.IsNotNull(recorded[7].Problem, "a platform refusal records the problem message");
     }
 
     #endregion
