@@ -26,7 +26,7 @@ export interface PageEntry {
 
 /**
  * The table of pages of this bundle - the one the server reads from the
- * build as well (see Web/SiteMeta.cs) - which a bundle names as it starts.
+ * build as well (see Web/SitePagesTable.cs) - which a bundle names as it starts.
  */
 let pages: Record<string, PageEntry> = {};
 

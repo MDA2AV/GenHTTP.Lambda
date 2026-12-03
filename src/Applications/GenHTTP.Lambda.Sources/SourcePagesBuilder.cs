@@ -50,8 +50,9 @@ public sealed class SourcePagesBuilder(LambdaPlatform platform) : IHandlerBuilde
             files = GenHTTP.Modules.Layouting.Layout.Create().Add("assets", _bundle.Assets()).Add(files).Build();
         }
 
-        var handler = new SourcePagesHandler(_bundle, new SiteMeta(_bundle, platform.Options.PublicUrl), services.GetRequiredService<ISourceService>(),
-                                             services.GetRequiredService<ILambdaAddresses>(), services.GetRequiredService<IBrandingService>(), repositories, files);
+        var handler = new SourcePagesHandler(_bundle, new SitePagesTable(_bundle), new PageHeadRenderer(platform.Options.PublicUrl),
+                                             services.GetRequiredService<ISourceService>(), services.GetRequiredService<ILambdaAddresses>(),
+                                             services.GetRequiredService<IBrandingService>(), repositories, files);
 
         return Concerns.Chain(_concerns, handler);
     }

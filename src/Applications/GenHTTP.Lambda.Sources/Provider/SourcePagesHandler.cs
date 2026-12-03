@@ -14,8 +14,8 @@ namespace GenHTTP.Lambda.Sources;
 /// <summary>
 /// Answers the paths of the published sources.
 /// </summary>
-internal sealed class SourcePagesHandler(Bundle bundle, SiteMeta meta, ISourceService sources, ILambdaAddresses addresses, IBrandingService branding,
-                                         IHandler repositories, IHandler files)
+internal sealed class SourcePagesHandler(Bundle bundle, SitePagesTable table, PageHeadRenderer head, ISourceService sources, ILambdaAddresses addresses,
+                                         IBrandingService branding, IHandler repositories, IHandler files)
     : IHandler
 {
 
@@ -86,9 +86,9 @@ internal sealed class SourcePagesHandler(Bundle bundle, SiteMeta meta, ISourceSe
 
         var brand = branding.Current;
 
-        if (meta.Find(path) is { } catalog)
+        if (table.Find(path) is { } catalog)
         {
-            return Answer(request, PageBranding.Apply(meta.Render(bundle.Index(), catalog, brand), brand));
+            return Answer(request, PageBranding.Apply(head.Render(bundle.Index(), catalog, brand), brand));
         }
 
         var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
@@ -115,12 +115,12 @@ internal sealed class SourcePagesHandler(Bundle bundle, SiteMeta meta, ISourceSe
         // its picture on the showcase, where it has one, and the page's own otherwise
         var image = entry.Picture is { } picture ? $"/api/v1/showcases/{entry.PublicKey}/image?v={picture.Ticks}" : null;
 
-        var page = meta.Source(language, below, name, about, image, brand) with { ImageType = image != null ? entry.PictureType : null };
+        var page = table.Source(language, below, name, about, image, brand) with { ImageType = image != null ? entry.PictureType : null };
 
         var schema = new SourceSchema(name, about, SourceLicenses.Find(entry.License)?.Url ?? entry.License, project.Author, entry.Updated,
                                       entry.Online ? addresses.Of(entry.PublicKey, entry.Tier, entry.Domain) : null);
 
-        return Answer(request, PageBranding.Apply(meta.RenderSource(bundle.Index(), page, schema, brand), brand));
+        return Answer(request, PageBranding.Apply(head.RenderSource(bundle.Index(), page, schema, brand), brand));
     }
 
     /// <summary>
@@ -133,7 +133,7 @@ internal sealed class SourcePagesHandler(Bundle bundle, SiteMeta meta, ISourceSe
 
         var preferred = SiteLanguages.Negotiate(headers.GetCookie(SiteLanguages.Cookie), headers.GetEntry("Accept-Language"));
 
-        var path = SiteMeta.Normalize(request.Header.Path.ToString());
+        var path = SitePagesTable.Normalize(request.Header.Path.ToString());
 
         return request.Respond()
                       .Status(ResponseStatus.Found)

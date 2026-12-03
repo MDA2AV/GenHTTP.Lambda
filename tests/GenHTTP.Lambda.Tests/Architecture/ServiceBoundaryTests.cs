@@ -76,7 +76,7 @@ public sealed class ServiceBoundaryTests
     private static readonly Assembly[] Components =
     [
         typeof(LambdaPlatform).Assembly,
-        typeof(GenHTTP.Lambda.Web.SiteMeta).Assembly,
+        typeof(GenHTTP.Lambda.Web.SitePages).Assembly,
         typeof(GenHTTP.Lambda.Execution.Runner).Assembly,
         typeof(GenHTTP.Lambda.Api.RestApi).Assembly,
         typeof(GenHTTP.Lambda.Mcp.McpServer).Assembly,

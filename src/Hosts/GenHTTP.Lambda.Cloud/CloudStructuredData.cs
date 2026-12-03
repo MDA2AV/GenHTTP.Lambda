@@ -28,6 +28,8 @@ public static class CloudStructuredData
 
     private const string Organization = Home + "#organization";
 
+    private static readonly JsonSerializerOptions Json = new();
+
     public static string Render(string site, string description, string language)
     {
         var graph = new JsonObject
@@ -84,7 +86,7 @@ public static class CloudStructuredData
 
         // the default encoder escapes angle brackets, so nothing in here can
         // end the script it is written into
-        return $"<script type=\"application/ld+json\">{graph.ToJsonString(new JsonSerializerOptions())}</script>";
+        return $"<script type=\"application/ld+json\">{graph.ToJsonString(Json)}</script>";
     }
 
 }

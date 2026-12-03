@@ -47,7 +47,7 @@ public sealed class Bundle
     public bool HasAssets => System.IO.Directory.Exists(AssetDirectory);
 
     /// <summary>
-    /// The bundle's table of pages, which names each of them (see SiteMeta).
+    /// The bundle's table of pages, which names each of them (see <see cref="SitePagesTable"/>).
     /// </summary>
     public string PageFile => Path.Combine(Directory, "pages.json");
 
