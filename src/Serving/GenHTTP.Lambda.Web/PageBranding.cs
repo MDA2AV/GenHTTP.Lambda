@@ -42,6 +42,8 @@ public static partial class PageBranding
 
     private static readonly HtmlEncoder Html = HtmlEncoder.Create(System.Text.Unicode.UnicodeRanges.All);
 
+    private static readonly JsonSerializerOptions ManifestJson = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
     [GeneratedRegex("(<title>)(.*?)(</title>)", RegexOptions.Singleline | RegexOptions.IgnoreCase)]
     private static partial Regex TitleTag();
 
@@ -75,7 +77,7 @@ public static partial class PageBranding
     {
         var preloads = look.Preloaded.Select(f => $"<link rel=\"preload\" href=\"{Html.Encode(f.VersionedPath)}\" as=\"font\" type=\"{f.Type.Type}\" crossorigin />\n");
 
-        return SiteMeta.InHead(markup, $"{string.Concat(preloads)}<style id=\"{LookElement}\">{sheet}</style>");
+        return PageHeadRenderer.InHead(markup, $"{string.Concat(preloads)}<style id=\"{LookElement}\">{sheet}</style>");
     }
 
     /// <summary>
@@ -110,7 +112,7 @@ public static partial class PageBranding
         // bracket, so nothing an operator named ends it early
         var said = JsonSerializer.Serialize(new { name = brand.Name, logo = brand.PicturePath });
 
-        return SiteMeta.InHead(markup, $"{icons}\n<script id=\"{Element}\" type=\"application/json\">{said}</script>");
+        return PageHeadRenderer.InHead(markup, $"{icons}\n<script id=\"{Element}\" type=\"application/json\">{said}</script>");
     }
 
     /// <summary>
@@ -158,7 +160,7 @@ public static partial class PageBranding
         manifest["short_name"] = brand.Name;
         manifest["icons"] = new JsonArray(new JsonObject { ["src"] = brand.PicturePath, ["sizes"] = "any", ["type"] = picture.Type });
 
-        return manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        return manifest.ToJsonString(ManifestJson);
     }
 
     #endregion

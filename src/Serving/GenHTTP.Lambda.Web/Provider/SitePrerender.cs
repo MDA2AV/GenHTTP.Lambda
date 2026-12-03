@@ -62,6 +62,9 @@ public sealed partial class SitePrerender
     [GeneratedRegex("href=\"__LAMBDA_ENTRY_ADDRESS__\"|animation-delay:0ms|__LAMBDA_ENTRY_[A-Z]+__")]
     private static partial Regex EntryPlaceholder();
 
+    [GeneratedRegex("^https?://")]
+    private static partial Regex SchemePrefix();
+
     #region Get-/Setters
 
     private PrerenderFile File { get; }
@@ -235,7 +238,7 @@ public sealed partial class SitePrerender
     {
         var at = template.IndexOf("{key}", StringComparison.Ordinal);
 
-        var before = Regex.Replace(template[..at], "^https?://", string.Empty);
+        var before = SchemePrefix().Replace(template[..at], string.Empty);
         var after = template[(at + "{key}".Length)..].TrimEnd('/');
 
         return (before, after);
@@ -245,7 +248,7 @@ public sealed partial class SitePrerender
     /// The same as <c>shownAddress</c> in the frontend: the host, without the
     /// scheme and the slash after it.
     /// </summary>
-    private static string Shown(string address) => Regex.Replace(address, "^https?://", string.Empty).TrimEnd('/');
+    private static string Shown(string address) => SchemePrefix().Replace(address, string.Empty).TrimEnd('/');
 
     private async ValueTask<ShowcaseListing?> ListShowcaseAsync()
     {

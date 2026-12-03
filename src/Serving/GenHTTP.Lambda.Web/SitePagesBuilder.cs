@@ -57,7 +57,7 @@ public sealed class SitePagesBuilder(LambdaPlatform platform, Bundle bundle) : I
     /// </remarks>
     public SitePagesBuilder Moved(string from, string to)
     {
-        _moved[SiteMeta.Normalize(from)] = SiteMeta.Normalize(to);
+        _moved[SitePagesTable.Normalize(from)] = SitePagesTable.Normalize(to);
         return this;
     }
 
@@ -72,7 +72,9 @@ public sealed class SitePagesBuilder(LambdaPlatform platform, Bundle bundle) : I
         var services = platform.Services;
         var publicUrl = platform.Options.PublicUrl;
 
-        var meta = new SiteMeta(bundle, publicUrl);
+        var table = new SitePagesTable(bundle);
+        var head = new PageHeadRenderer(publicUrl);
+        var discovery = new SiteDiscovery(table, publicUrl);
 
         // one for every platform of the process that serves this bundle
         var rendered = platform.Runtime.Shared(bundle.PrerenderFile, () => new PrerenderFile(bundle.PrerenderFile));
@@ -89,8 +91,9 @@ public sealed class SitePagesBuilder(LambdaPlatform platform, Bundle bundle) : I
             files = Layout.Create().Add("assets", bundle.Assets()).Add(files);
         }
 
-        var pages = new SitePagesHandler(bundle, meta, prerender, services.GetRequiredService<ISourceService>(), services.GetRequiredService<IBrandingService>(),
-                                         services.GetRequiredService<ISettingsService>(), files.Build(), _head, _catalog, _moved);
+        var pages = new SitePagesHandler(bundle, table, head, discovery, prerender, services.GetRequiredService<ISourceService>(),
+                                         services.GetRequiredService<IBrandingService>(), services.GetRequiredService<ISettingsService>(), files.Build(),
+                                         _head, _catalog, _moved);
 
         return Concerns.Chain(_concerns, pages);
     }

@@ -16,6 +16,8 @@ namespace GenHTTP.Lambda.Web;
 public static class StructuredData
 {
 
+    private static readonly JsonSerializerOptions Json = new();
+
     /// <summary>
     /// What the page of a published source tells a search engine about the
     /// code on it: that it is code, in which language, under which license,
@@ -65,7 +67,7 @@ public static class StructuredData
             };
         }
 
-        return $"<script type=\"application/ld+json\">{code.ToJsonString(new JsonSerializerOptions())}</script>";
+        return $"<script type=\"application/ld+json\">{code.ToJsonString(Json)}</script>";
     }
 
 }

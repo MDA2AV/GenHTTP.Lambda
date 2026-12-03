@@ -14,9 +14,9 @@ namespace GenHTTP.Lambda.Web;
 /// <summary>
 /// Answers the paths of a site.
 /// </summary>
-internal sealed class SitePagesHandler(Bundle bundle, SiteMeta meta, SitePrerender prerender, ISourceService sources, IBrandingService branding,
-                                       ISettingsService settings, IHandler files, Func<SitePage, string?>? head, bool catalog,
-                                       IReadOnlyDictionary<string, string> moved) : IHandler
+internal sealed class SitePagesHandler(Bundle bundle, SitePagesTable table, PageHeadRenderer headRenderer, SiteDiscovery discovery, SitePrerender prerender,
+                                       ISourceService sources, IBrandingService branding, ISettingsService settings, IHandler files,
+                                       Func<SitePage, string?>? head, bool catalog, IReadOnlyDictionary<string, string> moved) : IHandler
 {
 
     #region Functionality
@@ -37,20 +37,20 @@ internal sealed class SitePagesHandler(Bundle bundle, SiteMeta meta, SitePrerend
         switch (path)
         {
             case "/robots.txt":
-                return Answer(request, meta.Robots(brand), "text/plain; charset=utf-8");
+                return Answer(request, discovery.Robots(brand), "text/plain; charset=utf-8");
 
             case "/sitemap.xml":
-                var sitemap = meta.Sitemap(await sources.ListAddressesAsync());
+                var sitemap = discovery.Sitemap(await sources.ListAddressesAsync());
 
                 // without a public address there is nothing to list pages
                 // under, and the index page is not a sitemap either
                 return sitemap == null ? null : Answer(request, sitemap, "application/xml; charset=utf-8");
 
             case "/llms.txt":
-                return Answer(request, meta.LlmsText(brand), "text/markdown; charset=utf-8");
+                return Answer(request, discovery.LlmsText(brand), "text/markdown; charset=utf-8");
 
             case "/.well-known/ai-catalog.json" when catalog:
-                var described = meta.AiCatalog(brand);
+                var described = discovery.AiCatalog(brand);
                 return described == null ? null : Answer(request, described, "application/json; charset=utf-8");
 
             // the bundle's, naming the installation as its operator did
@@ -63,13 +63,13 @@ internal sealed class SitePagesHandler(Bundle bundle, SiteMeta meta, SitePrerend
             return elsewhere;
         }
 
-        if (meta.Find(path) is { } page)
+        if (table.Find(path) is { } page)
         {
-            var markup = meta.Render(bundle.Index(), page, brand);
+            var markup = headRenderer.Render(bundle.Index(), page, brand);
 
             if (head?.Invoke(page) is { } more)
             {
-                markup = SiteMeta.InHead(markup, more);
+                markup = PageHeadRenderer.InHead(markup, more);
             }
 
             markup = await prerender.RenderAsync(markup, page, request, settings.Get().Profile, brand);
@@ -110,7 +110,7 @@ internal sealed class SitePagesHandler(Bundle bundle, SiteMeta meta, SitePrerend
             return null;
         }
 
-        var normalized = SiteMeta.Normalize(path);
+        var normalized = SitePagesTable.Normalize(path);
         var language = SiteLanguages.Of(normalized);
         var bare = language != null ? SiteLanguages.Without(normalized) : normalized;
 
@@ -137,9 +137,9 @@ internal sealed class SitePagesHandler(Bundle bundle, SiteMeta meta, SitePrerend
     /// </summary>
     private IResponse? ToLanguage(IRequest request, string path)
     {
-        var normalized = SiteMeta.Normalize(path);
+        var normalized = SitePagesTable.Normalize(path);
 
-        if (!meta.IsPage(normalized))
+        if (!table.IsPage(normalized))
         {
             return null;
         }

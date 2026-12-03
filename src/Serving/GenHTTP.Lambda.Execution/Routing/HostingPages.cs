@@ -45,7 +45,7 @@ public sealed class HostingPages(LambdaOptions options, IBrandingService brandin
 
     private const string PrivacyTemplate = "hosting:/privacy";
 
-    private readonly SiteMeta meta = SiteMeta.From(Words.Value, options.PublicUrl);
+    private readonly SitePagesTable table = SitePagesTable.From(Words.Value);
 
     private static readonly Lazy<string> Words = new(() =>
     {
@@ -118,7 +118,7 @@ public sealed class HostingPages(LambdaOptions options, IBrandingService brandin
     {
         var preferred = SiteLanguages.Negotiate(null, request.Header.Headers.GetEntry("Accept-Language"));
 
-        var (language, text) = meta.Words(template, preferred, fallback);
+        var (language, text) = table.Words(template, preferred, fallback);
 
         return request.Respond()
                       .Status(status)
@@ -199,7 +199,7 @@ public sealed class HostingPages(LambdaOptions options, IBrandingService brandin
 
     private string Legal(string root, string language, string page, string template, SiteText fallback)
     {
-        var (written, words) = meta.Words(template, language, fallback);
+        var (written, words) = table.Words(template, language, fallback);
 
         return $"<a href=\"{Html.Encode(root + SiteLanguages.In(written, page))}\">{Html.Encode(words.Title)}</a>";
     }
