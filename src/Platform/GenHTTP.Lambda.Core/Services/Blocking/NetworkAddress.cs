@@ -3,6 +3,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.Sockets;
 
+using GenHTTP.Api.Protocol;
+
+using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Services.Meta;
 
 namespace GenHTTP.Lambda.Services.Blocking;
@@ -70,6 +73,23 @@ public static class NetworkAddress
     /// </summary>
     public static string Describe(IPNetwork range)
         => range.BaseAddress.AddressFamily == AddressFamily.InterNetwork ? range.BaseAddress.ToString() : range.ToString();
+
+    /// <summary>
+    /// The address of a caller as a block would cover it, or nothing when
+    /// absent or on one of the installation's own networks, which are never
+    /// blocked.
+    /// </summary>
+    public static string? CallerRange(IPAddress? address, IReadOnlyList<IPNetwork> own)
+        => address != null && !IsOwn(address, own)
+         ? Describe(RangeOf(address))
+         : null;
+
+    /// <summary>
+    /// The address of a request's caller as a block would cover it, or nothing
+    /// for one on the installation's own networks.
+    /// </summary>
+    public static string? CallerRange(IRequest request, LambdaOptions options)
+        => CallerRange(request.Client.Address, options.UnblockableNetworks);
 
     /// <summary>
     /// Reads what somebody wants blocked: an address, or the /64 of an IPv6

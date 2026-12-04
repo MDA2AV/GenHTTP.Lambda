@@ -19,7 +19,7 @@ namespace GenHTTP.Lambda.Api;
 /// <remarks>
 /// Behind the editor key like everything else about a lambda: whoever owns
 /// it asks, and says what for. The decision is the operator's, in
-/// <see cref="AdminResource"/> - the owner can only ask, wait, take the
+/// <see cref="AdminConnectivityResource"/> - the owner can only ask, wait, take the
 /// request back or give up what was allowed.
 /// </remarks>
 [Tag(ApiDocumentation.Connectivity)]

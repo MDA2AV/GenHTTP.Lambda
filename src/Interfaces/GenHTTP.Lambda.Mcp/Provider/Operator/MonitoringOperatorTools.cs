@@ -1,17 +1,11 @@
 using System.ComponentModel.DataAnnotations;
-using System.Runtime;
-using System.Runtime.InteropServices;
 
 using GenHTTP.Api.Content.Documentation;
 using GenHTTP.Api.Protocol;
 
 using GenHTTP.Lambda.Configuration;
-using GenHTTP.Lambda.Integrations;
-using GenHTTP.Lambda.Integrations.Logging;
-using GenHTTP.Lambda.Services.Diagnostics;
-using GenHTTP.Lambda.Services.Integrations;
 using GenHTTP.Lambda.Services.Logging;
-using GenHTTP.Lambda.Services.Meta;
+using GenHTTP.Lambda.Services.Operator;
 using GenHTTP.Lambda.Services.Telemetry;
 
 using GenHTTP.Modules.Mcp;
@@ -32,7 +26,7 @@ namespace GenHTTP.Lambda.Mcp;
 /// agent to read as data, and the editor keys in their paths are masked
 /// (<see cref="EditorKeyMask"/>).
 /// </remarks>
-public sealed class MonitoringOperatorTools(ITelemetryService telemetry, ILambdaCatalog meta, ILogService log, IRunLog runs, IIntegrationService integrations,
+public sealed class MonitoringOperatorTools(IOperatorMonitoring monitoring, ITelemetryService telemetry, ILogService log,
                                             LambdaOptions options, ILogger<MonitoringOperatorTools> logger)
 {
 
@@ -68,23 +62,13 @@ public sealed class MonitoringOperatorTools(ITelemetryService telemetry, ILambda
 
     #region Implementation
 
-    /// <summary>
-    /// How much of a line's detail - a stack trace, as a rule - one answer
-    /// carries, in characters.
-    /// </summary>
-    private const int DetailLimit = 4000;
-
     private async ValueTask<object> TelemetryAsync(IRequest request, int minutes, int days)
     {
-        var series = telemetry.Series(TimeSpan.FromMinutes(minutes));
+        var snapshot = await monitoring.ReadTelemetryAsync(request.Server, minutes, days);
 
-        var latest = series.Count > 0 ? series[^1] : telemetry.Sample();
-
-        var events = await meta.GetEventsAsync(days);
-
-        var counts = await meta.CountAsync();
-
-        var server = request.Server;
+        var server = snapshot.Server;
+        var traffic = snapshot.Traffic;
+        var platform = snapshot.Platform;
 
         logger.LogInformation("Read telemetry minutes {Minutes} days {Days} by operator", minutes, days);
 
@@ -92,29 +76,29 @@ public sealed class MonitoringOperatorTools(ITelemetryService telemetry, ILambda
         {
             server = new
             {
-                engine = server.ServerEngine.ToString().ToLowerInvariant(),
+                engine = server.Engine,
                 version = server.Version,
-                framework = RuntimeInformation.FrameworkDescription,
-                runtime = RuntimeInformation.RuntimeIdentifier,
-                serverGc = GCSettings.IsServerGC,
-                processors = Environment.ProcessorCount,
-                started = telemetry.Started,
-                uptimeSeconds = (long)(DateTime.UtcNow - telemetry.Started).TotalSeconds,
+                framework = server.Framework,
+                runtime = server.Runtime,
+                serverGc = server.ServerGc,
+                processors = server.Processors,
+                started = server.Started,
+                uptimeSeconds = server.UptimeSeconds,
                 // the process is others' as well, and what is read of it zero
-                sharedProcess = telemetry.SharesProcess
+                sharedProcess = server.SharedProcess
             },
             traffic = new
             {
-                requests = telemetry.TotalRequests,
-                failed = telemetry.TotalFailed,
-                upgrades = telemetry.TotalUpgrades,
-                openSockets = telemetry.OpenSockets
+                requests = traffic.Requests,
+                failed = traffic.Failed,
+                upgrades = traffic.Upgrades,
+                openSockets = traffic.OpenSockets
             },
-            platform = new { lambdas = counts.Lambdas, online = counts.Deployed, versions = counts.Versions },
-            latest,
-            window = Summarize(series, minutes),
-            intervalSeconds = (int)options.TelemetryInterval.TotalSeconds,
-            events
+            platform = new { lambdas = platform.Lambdas, online = platform.Online, versions = platform.Versions },
+            latest = snapshot.Latest,
+            window = Summarize(snapshot.Series, minutes),
+            intervalSeconds = snapshot.IntervalSeconds,
+            events = snapshot.Events
         };
     }
 
@@ -176,22 +160,23 @@ public sealed class MonitoringOperatorTools(ITelemetryService telemetry, ILambda
 
     private async ValueTask<object> LogsAsync(long? since, string? lambda, string level, string? client, int limit)
     {
-        var capabilities = log.Capabilities;
+        var snapshot = await monitoring.ReadLogsAsync(since, lambda, level, client, limit);
 
-        var read = await log.ReadAsync(new LogQuery(since ?? 0, LogLevelNames.Parse(level), limit) { PublicKey = Blank(lambda), Client = Blank(client) });
+        var read = snapshot.Read;
+        var capabilities = snapshot.Capabilities;
 
         logger.LogInformation("Read log lines {Lines} by operator", read.Lines.Count);
 
         return new
         {
             readable = capabilities.Reads,
-            keptBy = Keeper(),
+            keptBy = snapshot.KeptBy,
             note = capabilities.Reads ? null : "This installation sends its log elsewhere: it is read there, not here. list_integrations says where.",
             lines = read.Lines.Select(l => new
             {
                 l.Seq, l.At, l.Level, l.Source, l.Lambda,
                 text = EditorKeyMask.Apply(l.Text),
-                detail = EditorKeyMask.Apply(Cut(l.Detail)),
+                detail = EditorKeyMask.Apply(OperatorFormat.Cut(l.Detail)),
                 l.Client, l.Agent, l.Country, l.Place,
                 repeats = l.Repeats > 1 ? l.Repeats : (int?)null,
                 l.Domain
@@ -201,11 +186,9 @@ public sealed class MonitoringOperatorTools(ITelemetryService telemetry, ILambda
             capacity = capabilities.Holds,
             // positions count the lines one by one in a log held in memory
             written = capabilities.Holds != null ? read.Cursor : (long?)null,
-            capturesLambdaOutput = options.CaptureLambdaOutput,
-            keepsAddresses = options.LogClientAddress,
-            // a clean stop is not worth saying anything about; one that was
-            // not clean is the first thing an operator wants to know
-            previousRun = runs.Previous is { Clean: false } last
+            capturesLambdaOutput = snapshot.CapturesLambdaOutput,
+            keepsAddresses = snapshot.KeepsAddresses,
+            previousRun = snapshot.PreviousRun is { } last
                 ? new { last.Started, last.LastSeen, last.Minutes, last.Signalled, last.Fault, last.WorkingSet, last.Requests, last.Sockets }
                 : null
         };
@@ -224,19 +207,6 @@ public sealed class MonitoringOperatorTools(ITelemetryService telemetry, ILambda
             keepsAddresses = options.LogClientAddress
         };
     }
-
-    /// <summary>
-    /// What keeps the log, by the name of its integration.
-    /// </summary>
-    private string? Keeper() => integrations.List().FirstOrDefault(i => i.Info.Kind == IntegrationKind.Log)?.Info.Name;
-
-    /// <summary>
-    /// A line's detail - a stack trace, as a rule - as far as one answer
-    /// carries it.
-    /// </summary>
-    internal static string? Cut(string? detail) => detail is { Length: > DetailLimit } trace ? trace[..DetailLimit] + " [cut]" : detail;
-
-    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     #endregion
 

@@ -39,68 +39,17 @@ public sealed record AgentSettingsRequest(
     /// The change this asks for, by the names of the agent's options.
     /// </summary>
     public AgentSettingsChange Change(Integrations.Agents.AgentCapabilities? capabilities)
-    {
-        var access = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
-        var defaults = new Dictionary<string, string>(StringComparer.Ordinal);
-
-        void Everything(string option, IEnumerable<(string Value, string Access)> named)
-        {
-            var given = named.ToDictionary(n => n.Value.Trim().ToLowerInvariant(), n => n.Access, StringComparer.Ordinal);
-
-            // as it meant before: what is not named is offered to nobody
-            foreach (var value in capabilities?.Option(option)?.Values ?? [])
-            {
-                given.TryAdd(value.Name, "off");
-            }
-
-            access[option] = given;
-        }
-
-        if (Models != null)
-        {
-            Everything("model", Models.Select(m => (m.Name, m.Access)));
-        }
-
-        if (Efforts != null)
-        {
-            Everything("effort", Efforts.Select(e => (e, "open")));
-        }
-
-        if (Model != null)
-        {
-            defaults["model"] = Model.Trim().ToLowerInvariant();
-        }
-
-        if (Effort != null)
-        {
-            defaults["effort"] = Effort.Trim().ToLowerInvariant();
-        }
-
-        foreach (var option in Options ?? [])
-        {
-            var name = option.Name.Trim().ToLowerInvariant();
-
-            if (option.Values != null)
-            {
-                var merged = access.TryGetValue(name, out var already) ? new Dictionary<string, string>(already, StringComparer.Ordinal) : new Dictionary<string, string>(StringComparer.Ordinal);
-
-                foreach (var value in option.Values)
-                {
-                    merged[value.Name.Trim().ToLowerInvariant()] = value.Access;
-                }
-
-                access[name] = merged;
-            }
-
-            if (option.Default != null)
-            {
-                defaults[name] = option.Default.Trim().ToLowerInvariant();
-            }
-        }
-
-        return new AgentSettingsChange(Builds, Changes, access.Count > 0 ? access : null, defaults.Count > 0 ? defaults : null,
-                                       Limits is { } limits ? new LimitSetting(limits.Seconds, limits.Steps) : null,
-                                       GuardedLimits is { } guarded ? new LimitSetting(guarded.Seconds, guarded.Steps) : null);
-    }
+        => AgentSettingsChange.From(
+            capabilities,
+            Builds,
+            Changes,
+            Options?.Select(o => (o.Name, o.Values?.Select(v => (v.Name, v.Access)), o.Default)),
+            Models?.Select(m => (m.Name, m.Access)),
+            Model,
+            Efforts,
+            Effort,
+            Limits is { } limits ? new LimitSetting(limits.Seconds, limits.Steps) : null,
+            GuardedLimits is { } guarded ? new LimitSetting(guarded.Seconds, guarded.Steps) : null
+        );
 
 }

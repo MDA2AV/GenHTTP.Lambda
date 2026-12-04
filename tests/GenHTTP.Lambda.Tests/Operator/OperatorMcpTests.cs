@@ -4,9 +4,12 @@ using System.Text.Json.Nodes;
 
 using GenHTTP.Lambda.Api.Model;
 using GenHTTP.Lambda.Configuration;
+using GenHTTP.Lambda.Integrations.Agents;
 using GenHTTP.Lambda.Services.Blocking;
 using GenHTTP.Lambda.Services.Deployment.Model;
 using GenHTTP.Lambda.Tests.Infrastructure;
+
+using GenHTTP.Testing;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -570,6 +573,7 @@ public sealed class OperatorMcpTests
         var measured = await CallAsync(fixture, "read_storage", new JsonObject { ["measure"] = true });
 
         Assert.IsNotNull(measured["measured"]);
+        Assert.IsNotNull(measured["disk"], "measuring storage returns disk space too");
 
         var integrations = await CallAsync(fixture, "list_integrations");
 
@@ -591,6 +595,52 @@ public sealed class OperatorMcpTests
         Assert.AreEqual("Acme Apps", read["name"]!.GetValue<string>(), "without arguments it reads");
 
         Assert.Contains("Changed branding name from 'GenHTTP Lambda' to 'Acme Apps' by operator", (await LinesAsync(fixture)));
+    }
+
+    [TestMethod]
+    public async Task TheBuildAgentSettingsMatchTheApiWireFormat()
+    {
+        var agent = new FakeAgentProvider();
+
+        await using var fixture = await LambdaFixture.CreateWithAgentAsync(agent, LambdaFixture.WithPanel);
+
+        foreach (var (scope, expected) in new[]
+                 {
+                     (AgentWebScope.Any, "any"),
+                     (AgentWebScope.NamedSites, "named"),
+                     (AgentWebScope.None, "none")
+                 })
+        {
+            agent.Capabilities = FakeAgentProvider.Everything with { Web = new AgentWebAccess(scope, true, "Policy") };
+
+            var mcp = await CallAsync(fixture, "read_agent_settings");
+
+            using var apiResponse = await fixture.GetAsOperatorAsync("/api/v1/admin/agent");
+            var api = await apiResponse.GetContentAsync<AgentSettingsResponse>();
+
+            Assert.AreEqual(expected, mcp["agent"]!["web"]!.GetValue<string>(), $"MCP web scope for {scope}");
+            Assert.AreEqual(expected, api.Agent!.Web, $"API web scope for {scope}");
+        }
+
+        var changed = await CallAsync(fixture, "change_agent_settings", new JsonObject
+        {
+            ["options"] = new JsonArray(new JsonObject
+            {
+                ["name"] = "tone",
+                ["default"] = "warm"
+            }),
+            ["limits"] = new JsonObject { ["seconds"] = 120, ["steps"] = 15 }
+        });
+
+        Assert.AreEqual(120, changed["limits"]!["seconds"]!.GetValue<int>());
+        Assert.AreEqual(15, changed["limits"]!["steps"]!.GetValue<int>());
+
+        using var afterResponse = await fixture.GetAsOperatorAsync("/api/v1/admin/agent");
+        var after = await afterResponse.GetContentAsync<AgentSettingsResponse>();
+
+        Assert.AreEqual("warm", after.Options!.Single(o => o.Name == "tone").Default);
+        Assert.AreEqual(120, after.Limits!.Seconds);
+        Assert.AreEqual(15, after.Limits.Steps);
     }
 
     #endregion

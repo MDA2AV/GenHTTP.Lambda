@@ -1,5 +1,7 @@
 using GenHTTP.Api.Content.Documentation;
 
+using GenHTTP.Lambda.Services.Operator.Model;
+
 namespace GenHTTP.Lambda.Api.Model;
 
 /// <remarks>
@@ -48,4 +50,35 @@ public sealed record AdminLambda(
     AdminLambdaUses? Uses = null,
     [Summary("When it was last visited, as the platform writes it down - at most hourly, so it may be behind `lastSeen`; absent if it never was")]
     DateTime? Visited = null
-);
+)
+{
+
+    public static AdminLambda Of(ListedLambda item)
+    {
+        var l = item.Lambda;
+
+        return new AdminLambda(
+            l.PublicKey,
+            l.PrivateKey,
+            l.Tier,
+            l.Policy.Label,
+            l.Created,
+            l.Modified,
+            l.ActiveVersion,
+            l.LatestVersion,
+            l.Versions,
+            l.DeployedUntil,
+            l.KeptUntil,
+            item.Requests,
+            item.Failed,
+            item.LastSeen,
+            l.Domain,
+            l.Domain != null && l.Policy.OwnDomain,
+            l.Blocked,
+            ConnectivityResponse.Of(l.Connectivity),
+            l.Uses == null ? null : AdminLambdaUses.Of(l.Uses),
+            l.Visited
+        );
+    }
+
+}

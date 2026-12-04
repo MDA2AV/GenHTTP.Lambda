@@ -199,7 +199,7 @@ internal sealed class PublishingMcpTools(McpToolRunner runner, ILambdaCatalog ca
                 ok = true,
                 published = false,
                 stars = source?.Stars,
-                licenses = SourceLicenses.All.Select(l => new { l.Id, l.Name, kind = l.Kind.ToString() }),
+                licenses = SourceLicenses.All.Select(l => new { l.Id, l.Name, kind = LicenseKindNames.Name(l.Kind) }),
                 note = "Not published. Pass license (and author, if the user named one) to publish it - only if the user asked for that."
             });
         }

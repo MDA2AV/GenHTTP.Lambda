@@ -23,6 +23,7 @@ using GenHTTP.Lambda.Services.Hosting;
 using GenHTTP.Lambda.Services.Integrations;
 using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Meta;
+using GenHTTP.Lambda.Services.Operator;
 using GenHTTP.Lambda.Services.Optimization;
 using GenHTTP.Lambda.Services.Protection;
 using GenHTTP.Lambda.Services.QuietHours;
@@ -389,6 +390,11 @@ public sealed class LambdaPlatform : IAsyncDisposable
         services.AddSingleton<IQuietHoursService, QuietHoursService>();
 
         services.AddSingleton<IOptimizationService, OptimizationService>();
+
+        services.AddSingleton<ILambdaSummaryReader, LambdaSummaryReader>();
+        services.AddSingleton<IOperatorOverview, OperatorOverview>();
+        services.AddSingleton<IOperatorLambdas, OperatorLambdas>();
+        services.AddSingleton<IOperatorMonitoring, OperatorMonitoring>();
 
         /*
          * The concerns that need nothing but services, taken from here as the

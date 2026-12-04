@@ -41,7 +41,11 @@ public sealed class CensusService(LambdaTally tally, StorageSurvey survey) : ICe
 
         try
         {
-            return await TakeAsync(cancellation);
+            var measured = await TakeAsync(cancellation);
+
+            var (size, free) = survey.Disk();
+
+            return measured with { DiskBytes = size, FreeBytes = free };
         }
         finally
         {

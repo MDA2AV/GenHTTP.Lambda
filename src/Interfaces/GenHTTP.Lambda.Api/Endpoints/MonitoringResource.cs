@@ -4,16 +4,11 @@ using GenHTTP.Api.Protocol;
 using GenHTTP.Lambda.Api.Infrastructure;
 using GenHTTP.Lambda.Api.Model;
 using GenHTTP.Lambda.Configuration;
-using GenHTTP.Lambda.Data.Entities;
 using GenHTTP.Lambda.Integrations.Logging;
-using GenHTTP.Lambda.Services.Data;
-using GenHTTP.Lambda.Services.Connectivity;
 using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Meta;
-using GenHTTP.Lambda.Services.Secrets;
+using GenHTTP.Lambda.Services.Operator;
 using GenHTTP.Lambda.Services.Telemetry;
-using GenHTTP.Lambda.Services.Workspace;
-using GenHTTP.Lambda.Services.Settings;
 
 using GenHTTP.Modules.Webservices;
 
@@ -40,11 +35,8 @@ namespace GenHTTP.Lambda.Api;
          visitors over time is under *Analytics*. Neither ever holds a visitor's address.
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoLambda, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class MonitoringResource(ILambdaCatalog catalog, ILambdaLookup lambdas, ILambdaVersioning versions, IWorkspaceService workspace, ISecretService secrets, IDataService data,
-                                       ITelemetryService telemetry, ILogService log, LambdaOptions options, ILimitsService limits,
-                                       IConnectivityService connectivity)
+public sealed class MonitoringResource(ILambdaSummaryReader summaries, ILambdaLookup lambdas, ITelemetryService telemetry, ILogService log, LambdaOptions options)
 {
-    private readonly LambdaSummaries _summaries = new(catalog, lambdas, versions, workspace, secrets, data, telemetry, log, limits, connectivity);
 
     #region Functionality
 
@@ -57,7 +49,7 @@ public sealed class MonitoringResource(ILambdaCatalog catalog, ILambdaLookup lam
              """)]
     [return: Summary("The lambda at a glance")]
     public async ValueTask<LambdaSummaryResponse> Summary([Summary(ApiDocumentation.PrivateKey)] string privateKey)
-        => await _summaries.OfAsync(privateKey);
+        => LambdaSummaries.Describe(await summaries.ReadAsync(privateKey));
 
     [ResourceMethod("lambdas/:privateKey/traffic")]
     [Summary("Reads the traffic of a lambda")]

@@ -87,12 +87,7 @@ public sealed record AgentSettingsResponse(
     private static AgentDescriptionResponse Describe(AgentCapabilities capabilities)
         => new(capabilities.Disclosure.Agent, capabilities.Disclosure.Vendor,
                [.. capabilities.Disclosure.Destinations.Select(d => new AgentDestinationResponse(d.Name, d.Address, d.What))],
-               capabilities.Web.Reads switch
-               {
-                   AgentWebScope.NamedSites => "named",
-                   AgentWebScope.Any => "any",
-                   _ => "none"
-               },
+               AgentWebScopeNames.Name(capabilities.Web.Reads),
                capabilities.Web.Searches, capabilities.Web.Policy, capabilities.Attachments?.MediaTypes, capabilities.ReturnsFiles, capabilities.Asks,
                capabilities.Cancels);
 

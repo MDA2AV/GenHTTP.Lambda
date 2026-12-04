@@ -16,7 +16,7 @@ public sealed record LicenseResponse(
 )
 {
 
-    public static LicenseResponse Of(SourceLicense license) => new(license.Id, license.Name, license.Kind.ToString(), license.Url);
+    public static LicenseResponse Of(SourceLicense license) => new(license.Id, license.Name, LicenseKindNames.Name(license.Kind), license.Url);
 
     public static LicenseResponse Of(string id) => Of(SourceLicenses.Find(id) ?? SourceLicenses.Find(SourceLicenses.Default)!);
 
