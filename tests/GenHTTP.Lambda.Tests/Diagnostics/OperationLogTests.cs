@@ -1,8 +1,11 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text.Json.Nodes;
 
 using GenHTTP.Lambda.Api.Model;
 using GenHTTP.Lambda.Tests.Infrastructure;
+
+using GenHTTP.Testing;
 
 using Microsoft.Extensions.Logging;
 
@@ -47,6 +50,48 @@ public sealed class OperationLogTests
 
         Assert.AreEqual(HttpStatusCode.OK, source.StatusCode);
 
+        using var file = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/files/note.txt",
+                                                 new FileRequest(Convert.ToBase64String("hello"u8.ToArray())));
+
+        Assert.AreEqual(HttpStatusCode.OK, file.StatusCode);
+
+        using var folder = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/folders/sub");
+
+        Assert.AreEqual(HttpStatusCode.OK, folder.StatusCode);
+
+        using var removed = await fixture.SendAsync(HttpMethod.Delete, $"/api/v1/lambdas/{lambda.PrivateKey}/files/note.txt");
+
+        Assert.AreEqual(HttpStatusCode.NoContent, removed.StatusCode);
+
+        using var createdFeature = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/features", new CreateFeatureRequest("Draft"));
+
+        Assert.AreEqual(HttpStatusCode.Created, createdFeature.StatusCode);
+
+        var feature = (await createdFeature.GetContentAsync<FeatureResponse>()).Key;
+
+        using var featureFile = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{feature}/workspace/draft.txt",
+                                                        new FileRequest(Convert.ToBase64String("draft"u8.ToArray())));
+
+        Assert.AreEqual(HttpStatusCode.OK, featureFile.StatusCode);
+
+        using (var request = fixture.Host.GetRequest($"/api/v1/lambdas/{lambda.PrivateKey}/features/{feature}/workspace/raw.bin/content", HttpMethod.Put))
+        {
+            request.Content = new ByteArrayContent("raw"u8.ToArray());
+            request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+
+            using var streamed = await fixture.Host.GetResponseAsync(request);
+
+            Assert.AreEqual(HttpStatusCode.OK, streamed.StatusCode);
+        }
+
+        using var featureFolder = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{feature}/folders/sub");
+
+        Assert.AreEqual(HttpStatusCode.OK, featureFolder.StatusCode);
+
+        using var featureRemoved = await fixture.SendAsync(HttpMethod.Delete, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{feature}/workspace/draft.txt");
+
+        Assert.AreEqual(HttpStatusCode.NoContent, featureRemoved.StatusCode);
+
         var logged = (await LoggedAsync(fixture, "Resource"));
 
         Assert.Contains("Created lambda logged-lambda template (none) view Full", logged);
@@ -55,8 +100,17 @@ public sealed class OperationLogTests
         Assert.Contains("Enabled secrets of lambda logged-lambda", logged);
         Assert.Contains("Set secret SHOP_KEY of lambda logged-lambda", logged);
         Assert.Contains("Published source of lambda logged-lambda license MIT", logged);
+        Assert.Contains("Wrote workspace file note.txt of lambda logged-lambda size 5", logged);
+        Assert.Contains("Created workspace folder sub of lambda logged-lambda", logged);
+        Assert.Contains("Deleted workspace path note.txt of lambda logged-lambda", logged);
+        Assert.Contains("Wrote workspace file draft.txt of feature 'Draft' of lambda logged-lambda size 5", logged);
+        Assert.Contains("Wrote workspace file raw.bin of feature 'Draft' of lambda logged-lambda size 3", logged);
+        Assert.Contains("Created workspace folder sub of feature 'Draft' of lambda logged-lambda", logged);
+        Assert.Contains("Deleted workspace path draft.txt of feature 'Draft' of lambda logged-lambda", logged);
 
         await AssertNothingSecretAsync(fixture, lambda.PrivateKey, "a-value-nobody-reads");
+
+        Assert.IsFalse((await SaidAsync(fixture)).Any(l => l.Contains(feature, StringComparison.Ordinal)), "a feature is named by its name, never by its key");
     }
 
     private static async Task ThroughMcpAsync(LambdaFixture fixture)

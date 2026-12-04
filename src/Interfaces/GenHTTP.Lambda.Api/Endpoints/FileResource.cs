@@ -1,10 +1,8 @@
 using GenHTTP.Api.Content.Documentation;
 using GenHTTP.Api.Protocol;
 
-using GenHTTP.Lambda.Infrastructure;
 using GenHTTP.Lambda.Api.Infrastructure;
 using GenHTTP.Lambda.Api.Model;
-using GenHTTP.Lambda.Services.Agents;
 using GenHTTP.Lambda.Services.Meta;
 using GenHTTP.Lambda.Services.Workspace;
 
@@ -41,11 +39,13 @@ namespace GenHTTP.Lambda.Api;
 public sealed class FileResource(IMetaService meta, IWorkspaceService workspace, ILogger<FileResource> logger)
 {
 
+    private readonly WorkspaceFiles _files = new(workspace, meta, null, logger);
+
     [ResourceMethod("lambdas/:privateKey/files")]
     [Summary("Lists the files of the workspace")]
     [return: Summary("The files and folders of the workspace")]
     public async ValueTask<WorkspaceListing> List([Summary(ApiDocumentation.PrivateKey)] string privateKey)
-        => await workspace.ListAsync(await meta.RequireIdAsync(privateKey));
+        => await _files.ListAsync(await LambdaAsync(privateKey, editable: false));
 
     [ResourceMethod("lambdas/:privateKey/files/:path")]
     [Summary("Reads a file, base64 encoded")]
@@ -58,7 +58,7 @@ public sealed class FileResource(IMetaService meta, IWorkspaceService workspace,
     [Response(ResponseStatus.NotFound, "No lambda has this editor key, or there is no such file.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The file, base64 encoded")]
     public async ValueTask<FileResponse> Get([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.WorkspacePath)] string path)
-        => await WorkspaceFiles.ReadAsync(workspace, await meta.RequireIdAsync(privateKey), null, path, "/api/v1/lambdas/{privateKey}/files");
+        => await _files.ReadAsync(await LambdaAsync(privateKey, editable: false), path);
 
     [ResourceMethod("lambdas/:privateKey/files/:path/content")]
     [Summary("Downloads a file as it is, however large")]
@@ -67,7 +67,7 @@ public sealed class FileResource(IMetaService meta, IWorkspaceService workspace,
     [ResponseHeader(ResponseStatus.Ok, "Content-Disposition", "`attachment`, with the name of the file")]
     [Response(ResponseStatus.NotFound, "No lambda has this editor key, or there is no such file.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     public async ValueTask<IResponse> GetContent([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.WorkspacePath)] string path, IRequest request)
-        => await WorkspaceFiles.SendAsync(workspace, await meta.RequireIdAsync(privateKey), null, path, request);
+        => await _files.SendAsync(await LambdaAsync(privateKey, editable: false), path, request);
 
     [ResourceMethod(Method.Put, "lambdas/:privateKey/files/:path/content")]
     [Summary("Uploads a file as it is")]
@@ -85,7 +85,7 @@ public sealed class FileResource(IMetaService meta, IWorkspaceService workspace,
     [return: Summary("The file as it was written")]
     public async ValueTask<WorkspaceEntry> PutContent([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.WorkspacePath)] string path,
                                                       IRequest request)
-        => await WrittenAsync(privateKey, await WorkspaceFiles.ReceiveAsync(workspace, await meta.RequireEditableAsync(privateKey), null, path, request));
+        => await _files.ReceiveAsync(await LambdaAsync(privateKey, editable: true), path, request);
 
     [ResourceMethod(Method.Put, "lambdas/:privateKey/files/:path")]
     [Summary("Writes a file sent base64 encoded")]
@@ -97,7 +97,7 @@ public sealed class FileResource(IMetaService meta, IWorkspaceService workspace,
     [return: Summary("The file as it was written")]
     public async ValueTask<WorkspaceEntry> Put([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.WorkspacePath)] string path,
                                                FileRequest request, IRequest call)
-        => await WrittenAsync(privateKey, await workspace.WriteEncodedAsync(await meta.RequireEditableAsync(privateKey), path, request.Content, author: AgentCallerConcern.Of(call)));
+        => await _files.WriteAsync(await LambdaAsync(privateKey, editable: true), path, request, call);
 
     [ResourceMethod(Method.Delete, "lambdas/:privateKey/files/:path")]
     [Summary("Deletes a file, or a folder and everything in it")]
@@ -106,11 +106,7 @@ public sealed class FileResource(IMetaService meta, IWorkspaceService workspace,
     [Response(ResponseStatus.BadRequest, "The path is empty or leads outside of the workspace.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [Response(ResponseStatus.Forbidden, ApiDocumentation.Demo, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     public async ValueTask Delete([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.WorkspacePath)] string path, IRequest call)
-    {
-        await workspace.DeleteAsync(await meta.RequireEditableAsync(privateKey), path, author: AgentCallerConcern.Of(call));
-
-        logger.LogInformation("Deleted workspace path {Path} of lambda {Lambda}", path, await meta.PublicKeyOfAsync(privateKey));
-    }
+        => await _files.DeleteAsync(await LambdaAsync(privateKey, editable: true), path, call);
 
     [ResourceMethod(Method.Put, "lambdas/:privateKey/folders/:path")]
     [Summary("Makes a folder, with the folders it goes into")]
@@ -122,19 +118,9 @@ public sealed class FileResource(IMetaService meta, IWorkspaceService workspace,
     [return: Summary("The workspace afterwards")]
     public async ValueTask<WorkspaceListing> PutFolder([Summary(ApiDocumentation.PrivateKey)] string privateKey,
                                                        [Summary("Where the folder goes within the workspace, sent as one segment with its slashes encoded")] string path)
-    {
-        var listing = await WorkspaceFiles.CreateFolderAsync(workspace, await meta.RequireEditableAsync(privateKey), null, path);
+        => await _files.CreateFolderAsync(await LambdaAsync(privateKey, editable: true), path);
 
-        logger.LogInformation("Created workspace folder {Path} of lambda {Lambda}", path, await meta.PublicKeyOfAsync(privateKey));
-
-        return listing;
-    }
-
-    private async ValueTask<WorkspaceEntry> WrittenAsync(string privateKey, WorkspaceEntry written)
-    {
-        logger.LogInformation("Wrote workspace file {Path} of lambda {Lambda} size {Size}", written.Path, await meta.PublicKeyOfAsync(privateKey), written.Size);
-
-        return written;
-    }
+    private async ValueTask<WorkspaceFiles.Target> LambdaAsync(string privateKey, bool editable)
+        => new(editable ? await meta.RequireEditableAsync(privateKey) : await meta.RequireIdAsync(privateKey), null, privateKey);
 
 }

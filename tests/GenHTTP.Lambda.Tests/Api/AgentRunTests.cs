@@ -305,9 +305,45 @@ public sealed class AgentRunTests
             Assert.AreEqual(HttpStatusCode.OK, enabled.StatusCode);
         }
 
-        var state = await AgentCalls.UntilAsync(() => AgentCalls.StateAsync(fixture, lambda.PrivateKey), s => s.Job!.Steps.Any(step => step.Kind == "data"));
+        using (var uploaded = await AsRunAsync(fixture, HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/files/note.txt", run.Credential,
+                                               new StringContent(JsonSerializer.Serialize(new FileRequest(Convert.ToBase64String("hello"u8.ToArray()))), Encoding.UTF8, "application/json")))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, uploaded.StatusCode, await uploaded.Content.ReadAsStringAsync());
+        }
+
+        using (var streamed = await AsRunAsync(fixture, HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/files/raw.bin/content", run.Credential,
+                                               new ByteArrayContent("bytes"u8.ToArray()) { Headers = { ContentType = new MediaTypeHeaderValue("application/octet-stream") } }))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, streamed.StatusCode, await streamed.Content.ReadAsStringAsync());
+        }
+
+        using (var removed = await AsRunAsync(fixture, HttpMethod.Delete, $"/api/v1/lambdas/{lambda.PrivateKey}/files/note.txt", run.Credential))
+        {
+            Assert.AreEqual(HttpStatusCode.NoContent, removed.StatusCode, await removed.Content.ReadAsStringAsync());
+        }
+
+        var draft = await CreateFeatureAsync(fixture, lambda.PrivateKey, "Workspace draft", run.Credential);
+
+        using (var featurePut = await AsRunAsync(fixture, HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{draft}/workspace/draft.txt", run.Credential,
+                                                 new StringContent(JsonSerializer.Serialize(new FileRequest(Convert.ToBase64String("draft"u8.ToArray()))), Encoding.UTF8, "application/json")))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, featurePut.StatusCode, await featurePut.Content.ReadAsStringAsync());
+        }
+
+        using (var featureDelete = await AsRunAsync(fixture, HttpMethod.Delete, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{draft}/workspace/draft.txt", run.Credential))
+        {
+            Assert.AreEqual(HttpStatusCode.NoContent, featureDelete.StatusCode, await featureDelete.Content.ReadAsStringAsync());
+        }
+
+        var state = await AgentCalls.UntilAsync(() => AgentCalls.StateAsync(fixture, lambda.PrivateKey),
+                                                s => s.Job!.Steps.Any(step => step.Kind == "delete" && step.Path == "note.txt"));
 
         Assert.AreEqual("database", state.Job!.Steps.Single(step => step.Kind == "data").Data);
+        CollectionAssert.AreEqual(new[] { "note.txt", "raw.bin" },
+                                  state.Job.Steps.Where(step => step.Kind == "upload").Select(step => step.Path).ToArray(),
+                                  "both JSON and streamed workspace uploads through the REST API are recorded as steps");
+        Assert.AreEqual("note.txt", state.Job.Steps.Single(step => step.Kind == "delete").Path,
+                        "deleting a workspace file through the REST API is recorded as a step");
 
         // and what it changed through the REST API, as an agent that makes HTTP requests does, is what it is said to have done
         var counting = await fixture.CreateLambdaAsync("doors");
@@ -929,11 +965,12 @@ public sealed class AgentRunTests
         return feature["feature"]!["feature"]!.GetValue<string>();
     }
 
-    private static async Task<HttpResponseMessage> AsRunAsync(LambdaFixture fixture, HttpMethod method, string path, string credential)
+    private static async Task<HttpResponseMessage> AsRunAsync(LambdaFixture fixture, HttpMethod method, string path, string credential, HttpContent? content = null)
     {
         using var request = fixture.Host.GetRequest(path, method);
 
         request.Headers.Add(IAgentService.CredentialHeader, credential);
+        request.Content = content;
 
         return await fixture.Host.GetResponseAsync(request);
     }
