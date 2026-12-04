@@ -89,7 +89,17 @@ internal sealed class LambdaFixture : IAsyncDisposable
     public async ValueTask<IReadOnlyList<LogLine>> LogAsync(LogLevel minimum = LogLevel.Trace, string? lambda = null)
         => (await Log.ReadAsync(new LogQuery(0, minimum, 50_000) { PublicKey = lambda })).Lines;
 
-    public IMetaService Meta => Platform.Services.GetRequiredService<IMetaService>();
+    public ILambdaCatalog Catalog => Platform.Services.GetRequiredService<ILambdaCatalog>();
+
+    public ILambdaLookup Lambdas => Platform.Services.GetRequiredService<ILambdaLookup>();
+
+    public ILambdaHosting Hosting => Platform.Services.GetRequiredService<ILambdaHosting>();
+
+    public ILambdaVersioning Versions => Platform.Services.GetRequiredService<ILambdaVersioning>();
+
+    public ILambdaResolution Resolution => Platform.Services.GetRequiredService<ILambdaResolution>();
+
+    public ILambdaBlocking Blocking => Platform.Services.GetRequiredService<ILambdaBlocking>();
 
     public IDeploymentService Deployments => Platform.Services.GetRequiredService<IDeploymentService>();
 
@@ -430,14 +440,14 @@ internal sealed class LambdaFixture : IAsyncDisposable
 
         foreach (var key in keys)
         {
-            await Meta.DeleteAsync(key);
+            await Catalog.DeleteAsync(key);
         }
     }
 
     /// <summary>
     /// Moves a lambda to a tier, which only an administrator can do.
     /// </summary>
-    public async Task ChangeTierAsync(string privateKey, LambdaTier tier) => await Meta.ChangeTierAsync(privateKey, tier);
+    public async Task ChangeTierAsync(string privateKey, LambdaTier tier) => await Hosting.ChangeTierAsync(privateKey, tier);
 
     /// <summary>
     /// Creates a lambda through the API, the way the creation assistant does.

@@ -28,7 +28,7 @@ namespace GenHTTP.Lambda.Api;
          check compiles when it is deployed. Positions count lines and columns from zero.
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoLambda, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class CodeResource(IMetaService meta, IDatabaseProvider database)
+public sealed class CodeResource(ILambdaLookup lambdas, ILambdaVersioning versions, IDatabaseProvider database)
 {
 
     [ResourceMethod(Method.Post, "lambdas/:privateKey/code/check")]
@@ -43,7 +43,7 @@ public sealed class CodeResource(IMetaService meta, IDatabaseProvider database)
     [return: Summary("Whether it compiles, and what the compiler said")]
     public async ValueTask<CompilationResponse> Check([Summary(ApiDocumentation.PrivateKey)] string privateKey, CodeRequest request)
     {
-        var outcome = await meta.CheckAsync(privateKey, VersionResource.FilesOf(request.Files));
+        var outcome = await versions.CheckAsync(privateKey, VersionResource.FilesOf(request.Files));
 
         return new CompilationResponse(outcome.Success, outcome.Diagnostics);
     }
@@ -55,7 +55,7 @@ public sealed class CodeResource(IMetaService meta, IDatabaseProvider database)
     [return: Summary("Every name of the file, and what it means")]
     public async ValueTask<SemanticsResponse> Semantics([Summary(ApiDocumentation.PrivateKey)] string privateKey, CodeRequest request)
     {
-        await meta.RequireIdAsync(privateKey);
+        await lambdas.RequireIdAsync(privateKey);
 
         // binding with Roslyn, asked while somebody types: tens to hundreds of
         // milliseconds that a reactor would not be serving anybody (see Offload)
@@ -71,7 +71,7 @@ public sealed class CodeResource(IMetaService meta, IDatabaseProvider database)
     [return: Summary("What could be written there")]
     public async ValueTask<CompletionsResponse> Completions([Summary(ApiDocumentation.PrivateKey)] string privateKey, CodeRequest request)
     {
-        await meta.RequireIdAsync(privateKey);
+        await lambdas.RequireIdAsync(privateKey);
 
         var found = await Offload.Run(() => CompletionResolver.Resolve(Select(request), request.Line, request.Column, database.Binding));
 
@@ -90,7 +90,7 @@ public sealed class CodeResource(IMetaService meta, IDatabaseProvider database)
     [return: Summary("Where the name was declared, or no file where that is in none of them")]
     public async ValueTask<DefinitionResponse> Definition([Summary(ApiDocumentation.PrivateKey)] string privateKey, CodeRequest request)
     {
-        await meta.RequireIdAsync(privateKey);
+        await lambdas.RequireIdAsync(privateKey);
 
         var files = request.Files ?? [];
 

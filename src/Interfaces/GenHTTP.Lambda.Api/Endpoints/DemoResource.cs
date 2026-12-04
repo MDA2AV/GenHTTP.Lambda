@@ -25,7 +25,7 @@ namespace GenHTTP.Lambda.Api;
          change is refused with `403`. A lambda of your own starts as a copy of one with `POST /lambdas` and its `id` as
          `template`.
          """)]
-public sealed class DemoResource(IMetaService meta, ILambdaAddresses addresses)
+public sealed class DemoResource(ILambdaHosting meta, ILambdaAddresses addresses)
 {
 
     [ResourceMethod]

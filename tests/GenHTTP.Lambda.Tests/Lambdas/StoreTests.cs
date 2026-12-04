@@ -120,9 +120,9 @@ public sealed class StoreTests
         }
 
         // checking what it holds, and describing it
-        var newest = await fixture.Meta.GetVersionAsync(lambda.PrivateKey, 4);
+        var newest = await fixture.Versions.GetVersionAsync(lambda.PrivateKey, 4);
 
-        Assert.IsTrue((await fixture.Meta.CheckAsync(lambda.PrivateKey, newest.Files)).Success);
+        Assert.IsTrue((await fixture.Versions.CheckAsync(lambda.PrivateKey, newest.Files)).Success);
 
         foreach (var path in new[] { "summary", "secrets", "data", "versions", "versions/4?folder=docs/" })
         {
@@ -310,16 +310,16 @@ public sealed class StoreTests
 
         var demo = DemoCatalog.All.First();
 
-        var lambda = await fixture.Meta.GetAsync(demo.Key);
+        var lambda = await fixture.Catalog.GetAsync(demo.Key);
 
-        var id = (await fixture.Meta.GetIdAsync(demo.Key))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(demo.Key))!.Value;
 
         var version = lambda!.LatestVersion!.Value;
 
         var code = Path.Combine(fixture.Options.CodeDirectory, id.ToString());
 
         // the same files, kept as they were before there was a store
-        var files = (await fixture.Meta.GetVersionAsync(demo.Key, version)).Files.Select(f => f.ToSent()).ToList();
+        var files = (await fixture.Versions.GetVersionAsync(demo.Key, version)).Files.Select(f => f.ToSent()).ToList();
 
         File.Delete(Path.Combine(code, $"v{version}.manifest.json"));
 
@@ -327,7 +327,7 @@ public sealed class StoreTests
 
         await fixture.SeedDemosAsync();
 
-        Assert.AreEqual(version, (await fixture.Meta.GetAsync(demo.Key))!.LatestVersion, "what it holds is what its template holds, however it was written");
+        Assert.AreEqual(version, (await fixture.Catalog.GetAsync(demo.Key))!.LatestVersion, "what it holds is what its template holds, however it was written");
     }
 
     #region Helpers
@@ -346,7 +346,7 @@ public sealed class StoreTests
         Assert.AreEqual(HttpStatusCode.Created, changed.StatusCode, await changed.Content.ReadAsStringAsync());
     }
 
-    private static async Task<long> IdOfAsync(LambdaFixture fixture, LambdaResponse lambda) => (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+    private static async Task<long> IdOfAsync(LambdaFixture fixture, LambdaResponse lambda) => (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
     /// <summary>
     /// Makes everything the store of a lambda keeps older than what a collection leaves alone.

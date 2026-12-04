@@ -58,7 +58,7 @@ public sealed class InactivityTests
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
         }
 
-        var report = await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow);
+        var report = await fixture.Catalog.RunMaintenanceAsync(DateTime.UtcNow);
 
         Assert.AreEqual(1, report.Undeployed, "the one nobody visited for a month");
         Assert.AreEqual(0, report.Deleted, "offline, but still there to be deployed again");

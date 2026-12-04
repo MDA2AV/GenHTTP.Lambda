@@ -18,7 +18,7 @@ namespace GenHTTP.Lambda.Execution;
 /// by the rules for claiming one, so a rule made later does not take a lambda
 /// from before it offline.
 /// </remarks>
-public sealed class PathLocator(IMetaService meta, HostingPages pages) : ILambdaLocator
+public sealed class PathLocator(ILambdaResolution resolution, HostingPages pages) : ILambdaLocator
 {
 
     public async ValueTask<ResolvedLambda?> LocateAsync(IRequest request)
@@ -30,7 +30,7 @@ public sealed class PathLocator(IMetaService meta, HostingPages pages) : ILambda
             return null;
         }
 
-        var lambda = await meta.ResolveAsync(key);
+        var lambda = await resolution.ResolveAsync(key);
 
         if (lambda != null)
         {

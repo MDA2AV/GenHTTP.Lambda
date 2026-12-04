@@ -19,7 +19,7 @@ namespace GenHTTP.Lambda.Api;
 [Tag(ApiDocumentation.Keys)]
 [Summary("Public keys, and what anybody may know about one: whether it is free, and whether something answers there.")]
 [Remarks("Public. A key names the address of a lambda, so what can be learned here is what anybody could learn by visiting it.")]
-public sealed class KeyResource(IMetaService meta)
+public sealed class KeyResource(ILambdaHosting meta)
 {
 
     [ResourceMethod(":publicKey")]

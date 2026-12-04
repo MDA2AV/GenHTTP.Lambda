@@ -32,7 +32,7 @@ namespace GenHTTP.Lambda.Mcp;
 /// MCP tools for inspecting a lambda: its status, files, documentation,
 /// history, logs, and recent traffic.
 /// </summary>
-internal sealed class InspectionMcpTools(McpToolRunner runner, IMetaService meta, IFeatureService features, IDataService data,
+internal sealed class InspectionMcpTools(McpToolRunner runner, ILambdaCatalog catalog, ILambdaLookup lambdas, ILambdaVersioning versions, IFeatureService features, IDataService data,
                                          ISecretService secrets, ISourceService sources, ITelemetryService telemetry, ILogService log,
                                          ILimitsService tiers, LambdaOptions options, ILogger<InspectionMcpTools> logger)
 {
@@ -112,7 +112,7 @@ internal sealed class InspectionMcpTools(McpToolRunner runner, IMetaService meta
     /// </remarks>
     private async ValueTask<ToolOutcome> LogsAsync(string privateKey, string? feature, string level, long since, int limit)
     {
-        var id = await meta.GetIdAsync(privateKey)
+        var id = await lambdas.GetIdAsync(privateKey)
               ?? throw LambdaException.NotFound("There is no lambda with that editor key.");
 
         var lines = LogFeatures.None;
@@ -129,9 +129,9 @@ internal sealed class InspectionMcpTools(McpToolRunner runner, IMetaService meta
         }
         else
         {
-            lambda = await meta.GetAsync(privateKey);
+            lambda = await catalog.GetAsync(privateKey);
 
-            logger.LogInformation("Read logs of lambda {Lambda}", lambda?.PublicKey ?? await meta.PublicKeyOfAsync(privateKey));
+            logger.LogInformation("Read logs of lambda {Lambda}", lambda?.PublicKey ?? await lambdas.PublicKeyOfAsync(privateKey));
         }
 
         var readable = log.Capabilities.Reads;
@@ -192,10 +192,10 @@ internal sealed class InspectionMcpTools(McpToolRunner runner, IMetaService meta
 
     private async ValueTask<ToolOutcome> ReadAsync(string privateKey, int? asked, string? wanted, string? only, string origin)
     {
-        var lambda = await meta.GetAsync(privateKey)
+        var lambda = await catalog.GetAsync(privateKey)
                   ?? throw LambdaException.NotFound("There is no lambda with that editor key.");
 
-        var history = await meta.GetVersionsAsync(privateKey);
+        var history = await versions.GetVersionsAsync(privateKey);
 
         var open = await features.ListAsync(privateKey);
 
@@ -225,7 +225,7 @@ internal sealed class InspectionMcpTools(McpToolRunner runner, IMetaService meta
 
             if (version is { } which)
             {
-                content = await meta.GetVersionAsync(privateKey, which);
+                content = await versions.GetVersionAsync(privateKey, which);
 
                 files = content.Files;
             }

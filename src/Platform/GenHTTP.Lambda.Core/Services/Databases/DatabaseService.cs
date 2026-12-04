@@ -26,7 +26,7 @@ namespace GenHTTP.Lambda.Services.Databases;
 /// short, a number a browser reads exactly - is decided here, the same for
 /// every database.
 /// </remarks>
-public sealed partial class DatabaseService(IDbContextFactory<LambdaDbContext> databases, IMetaService meta, IFeatureService features,
+public sealed partial class DatabaseService(IDbContextFactory<LambdaDbContext> databases, ILambdaLookup meta, IFeatureService features,
                                             IStorageService storage, DatabaseVault vault, IDatabaseProvider provider) : IDatabaseService
 {
 

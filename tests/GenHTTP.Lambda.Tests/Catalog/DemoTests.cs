@@ -35,8 +35,8 @@ public sealed class DemoTests
 
         await fixture.SeedDemosAsync();
 
-        Assert.IsFalse((await fixture.Meta.DescribeKeyAsync("example-gone-away")).Exists, "a demo that is no longer one is retired");
-        Assert.IsTrue((await fixture.Meta.DescribeKeyAsync("demo-crud")).Exists);
+        Assert.IsFalse((await fixture.Hosting.DescribeKeyAsync("example-gone-away")).Exists, "a demo that is no longer one is retired");
+        Assert.IsTrue((await fixture.Hosting.DescribeKeyAsync("demo-crud")).Exists);
 
         // every demo is offered and online - and where one is not, it is said why it did not compile
         using (var response = await fixture.GetAsync("/api/v1/demos"))
@@ -138,7 +138,7 @@ public sealed class DemoTests
             Assert.AreEqual(HttpStatusCode.Forbidden, response.StatusCode, $"{method} {path} should be refused");
         }
 
-        var unchanged = await fixture.Meta.GetAsync(key);
+        var unchanged = await fixture.Catalog.GetAsync(key);
 
         Assert.AreEqual(1, unchanged!.LatestVersion, "nothing was saved");
         Assert.IsNotNull(unchanged.ActiveVersion, "and it is still online");
@@ -210,15 +210,15 @@ public sealed class DemoTests
         // seeding again changes nothing: a demo that is current is left alone
         await fixture.SeedDemosAsync();
 
-        var versions = await fixture.Meta.GetVersionsAsync("demo-crud");
+        var versions = await fixture.Versions.GetVersionsAsync("demo-crud");
 
         Assert.HasCount(1, versions, "a demo that is current is left alone");
         Assert.AreEqual("system", versions[0].Origin);
 
         // and the demos outlive the sweeps - far enough ahead that everything else would be long gone
-        await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow.AddYears(1));
+        await fixture.Catalog.RunMaintenanceAsync(DateTime.UtcNow.AddYears(1));
 
-        var status = await fixture.Meta.DescribeKeyAsync("demo-crud");
+        var status = await fixture.Hosting.DescribeKeyAsync("demo-crud");
 
         Assert.IsTrue(status.Exists, "a demo nobody has opened for a year is still wanted");
         Assert.IsTrue(status.Deployed, "and it should still be answering");

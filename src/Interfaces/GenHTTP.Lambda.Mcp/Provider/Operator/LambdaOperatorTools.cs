@@ -48,7 +48,8 @@ namespace GenHTTP.Lambda.Mcp;
 /// every MCP read is. Answers are bounded: a page of lambdas, the newest
 /// versions and addresses, one file of a version at a time.
 /// </remarks>
-public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService telemetry, ILimitsService limits, IConnectivityService connectivity,
+public sealed class LambdaOperatorTools(ILambdaCatalog catalog, ILambdaLookup lambdas, ILambdaHosting hosting, ILambdaVersioning versions, ILambdaBlocking blocking,
+                                        ITelemetryService telemetry, ILimitsService limits, IConnectivityService connectivity,
                                         IFeatureService features, IShowcaseService showcases, ISourceService sources, IQuietHoursService quietHours,
                                         IOptimizationService optimization, IAddressBlocks blocks, IWorkspaceService workspace, ISecretService secrets,
                                         IDataService data, ILogService log, LambdaOptions options, ILogger<LambdaOperatorTools> logger)
@@ -180,7 +181,7 @@ public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService tel
             demos
         );
 
-        var result = await meta.ListAsync(query, (page - 1) * PageSize, PageSize);
+        var result = await catalog.ListAsync(query, (page - 1) * PageSize, PageSize);
 
         var pages = Math.Max(1, (result.Matched + PageSize - 1) / PageSize);
 
@@ -259,21 +260,21 @@ public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService tel
 
     private async ValueTask<object> DetailAsync(IRequest request, string publicKey)
     {
-        var privateKey = await meta.RequirePrivateKeyAsync(publicKey);
+        var privateKey = await lambdas.RequirePrivateKeyAsync(publicKey);
 
-        var lambda = await meta.RequireAsync(privateKey);
+        var lambda = await catalog.RequireAsync(privateKey);
 
-        var id = await meta.RequireIdAsync(privateKey);
+        var id = await lambdas.RequireIdAsync(privateKey);
 
-        var versions = await meta.GetVersionsAsync(privateKey);
+        var allVersions = await versions.GetVersionsAsync(privateKey);
 
-        var activations = await meta.GetActivationsAsync(privateKey);
+        var activations = await versions.GetActivationsAsync(privateKey);
 
-        var editors = await meta.GetEditorAddressesAsync(privateKey);
+        var editors = await blocking.GetEditorAddressesAsync(privateKey);
 
         var drafts = await features.ListAsync(privateKey);
 
-        var uses = await meta.GetUsesAsync(privateKey);
+        var uses = await catalog.GetUsesAsync(privateKey);
 
         var showcase = await showcases.GetAsync(privateKey);
 
@@ -284,10 +285,10 @@ public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService tel
         var now = DateTime.UtcNow;
 
         // what is online is what the lambda is; one never put online is its newest
-        var described = versions.FirstOrDefault(v => v.Version == lambda.ActiveVersion) ?? (versions.Count > 0 ? versions[0] : null);
+        var described = allVersions.FirstOrDefault(v => v.Version == lambda.ActiveVersion) ?? (allVersions.Count > 0 ? allVersions[0] : null);
 
         // read off the version once, since it never changes
-        var facts = meta.GetFacts(id, described?.Version);
+        var facts = versions.GetFacts(id, described?.Version);
 
         logger.LogInformation("Read lambda {Lambda} by operator", lambda.PublicKey);
 
@@ -339,8 +340,8 @@ public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService tel
             },
             versions = new
             {
-                count = versions.Count,
-                newest = versions.Take(Newest).Select(v => new { v.Version, v.Created, v.Change, v.Origin, v.Writer, v.Model, v.Effort })
+                count = allVersions.Count,
+                newest = allVersions.Take(Newest).Select(v => new { v.Version, v.Created, v.Change, v.Origin, v.Writer, v.Model, v.Effort })
             },
             activations = new
             {
@@ -394,9 +395,9 @@ public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService tel
 
     private async ValueTask<object> VersionAsync(string publicKey, int version, string? file)
     {
-        var privateKey = await meta.RequirePrivateKeyAsync(publicKey);
+        var privateKey = await lambdas.RequirePrivateKeyAsync(publicKey);
 
-        var content = await meta.GetVersionAsync(privateKey, version);
+        var content = await versions.GetVersionAsync(privateKey, version);
 
         if (file == null)
         {
@@ -440,7 +441,7 @@ public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService tel
 
     private async ValueTask<object> DeployAsync(string publicKey, int? version)
     {
-        var result = await meta.DeployAsync(await meta.RequirePrivateKeyAsync(publicKey), version, VersionOrigin.Admin);
+        var result = await versions.DeployAsync(await lambdas.RequirePrivateKeyAsync(publicKey), version, VersionOrigin.Admin);
 
         logger.Deployed(result, publicKey, version);
 
@@ -456,7 +457,7 @@ public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService tel
 
     private async ValueTask<object> UndeployAsync(string publicKey)
     {
-        var lambda = await meta.UndeployAsync(await meta.RequirePrivateKeyAsync(publicKey), ActivationEnding.Admin);
+        var lambda = await versions.UndeployAsync(await lambdas.RequirePrivateKeyAsync(publicKey), ActivationEnding.Admin);
 
         logger.Undeployed(lambda.PublicKey);
 
@@ -465,7 +466,7 @@ public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService tel
 
     private async ValueTask<object> TierAsync(string publicKey, string tier)
     {
-        var changed = await meta.ChangeTierAsync(await meta.RequirePrivateKeyAsync(publicKey), LambdaTierNames.Read(tier));
+        var changed = await hosting.ChangeTierAsync(await lambdas.RequirePrivateKeyAsync(publicKey), LambdaTierNames.Read(tier));
 
         logger.TierChanged(changed.PublicKey, changed.Tier);
 
@@ -474,7 +475,7 @@ public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService tel
 
     private async ValueTask<object> DomainAsync(string publicKey, string? domain)
     {
-        var changed = await meta.ChangeDomainAsync(await meta.RequirePrivateKeyAsync(publicKey), string.IsNullOrWhiteSpace(domain) ? null : domain.Trim());
+        var changed = await hosting.ChangeDomainAsync(await lambdas.RequirePrivateKeyAsync(publicKey), string.IsNullOrWhiteSpace(domain) ? null : domain.Trim());
 
         logger.DomainChanged(changed.PublicKey, changed.Domain);
 
@@ -483,18 +484,18 @@ public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService tel
 
     private async ValueTask<object> ConnectivityAsync(string publicKey, bool allow, string? note)
     {
-        var privateKey = await meta.RequirePrivateKeyAsync(publicKey);
+        var privateKey = await lambdas.RequirePrivateKeyAsync(publicKey);
 
         await connectivity.DecideAsync(privateKey, allow, note);
 
         logger.ConnectivityDecided(publicKey, allow);
 
-        return new { ok = true, lambda = Facts(await meta.RequireAsync(privateKey)) };
+        return new { ok = true, lambda = Facts(await catalog.RequireAsync(privateKey)) };
     }
 
     private async ValueTask<object> BlockAsync(string publicKey, string? reason, IReadOnlyList<string> addresses)
     {
-        var blocked = await meta.BlockAsync(await meta.RequirePrivateKeyAsync(publicKey), reason, addresses);
+        var blocked = await blocking.BlockAsync(await lambdas.RequirePrivateKeyAsync(publicKey), reason, addresses);
 
         logger.Blocked(blocked.PublicKey, addresses.Count);
 
@@ -503,7 +504,7 @@ public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService tel
 
     private async ValueTask<object> UnblockAsync(string publicKey)
     {
-        var lambda = await meta.UnblockAsync(await meta.RequirePrivateKeyAsync(publicKey));
+        var lambda = await blocking.UnblockAsync(await lambdas.RequirePrivateKeyAsync(publicKey));
 
         logger.Unblocked(lambda.PublicKey);
 
@@ -512,7 +513,7 @@ public sealed class LambdaOperatorTools(IMetaService meta, ITelemetryService tel
 
     private async ValueTask<object> DeleteAsync(string publicKey)
     {
-        await meta.DeleteAsync(await meta.RequirePrivateKeyAsync(publicKey), VersionOrigin.Admin);
+        await catalog.DeleteAsync(await lambdas.RequirePrivateKeyAsync(publicKey), VersionOrigin.Admin);
 
         logger.Deleted(publicKey);
 

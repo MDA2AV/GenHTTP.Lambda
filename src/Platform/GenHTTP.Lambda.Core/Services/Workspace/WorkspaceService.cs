@@ -23,7 +23,7 @@ namespace GenHTTP.Lambda.Services.Workspace;
 /// <see cref="WorkspacePaths"/>); where the files are kept is the files
 /// integration's.
 /// </remarks>
-public sealed class WorkspaceService(IFileProvider files, IMetaService meta, ILimitsService tiers, IWorkspaceVault vault, IDatabaseVault databases,
+public sealed class WorkspaceService(IFileProvider files, ILambdaLookup meta, ILimitsService tiers, IWorkspaceVault vault, IDatabaseVault databases,
                                     IAgentJournal journal, ILogger<WorkspaceService> logger) : IWorkspaceService
 {
 

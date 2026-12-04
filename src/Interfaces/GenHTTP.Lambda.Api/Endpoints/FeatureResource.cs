@@ -60,7 +60,7 @@ namespace GenHTTP.Lambda.Api;
          changes the feature for a while.
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoFeature, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class FeatureResource(IFeatureService features, IMetaService meta, IDataService data, ILogService log, LambdaOptions options,
+public sealed class FeatureResource(IFeatureService features, ILambdaCatalog catalog, ILambdaLookup meta, IDataService data, ILogService log, LambdaOptions options,
                                      ILogger<FeatureResource> logger)
 {
 
@@ -237,7 +237,7 @@ public sealed class FeatureResource(IFeatureService features, IMetaService meta,
 
         // looked up before the body is read, because how much of it may be
         // read depends on the tier - and a key that names nothing needs none
-        var lambda = await meta.RequireAsync(privateKey);
+        var lambda = await catalog.RequireAsync(privateKey);
 
         using var staged = await VersionResource.UnpackAsync(body, lambda.Policy.MaxVersionBytes, laid, (await features.GetAsync(privateKey, feature)).Files,
                                                              options.StagingDirectory);

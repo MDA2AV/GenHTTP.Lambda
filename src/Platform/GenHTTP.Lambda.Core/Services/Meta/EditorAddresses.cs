@@ -20,7 +20,7 @@ namespace GenHTTP.Lambda.Services.Meta;
 /// Noted wherever a lambda is changed - created, saved, put online or taken
 /// offline (<see cref="LambdaHistory.RecordAsync"/>), and whatever asks for a
 /// lambda its owner may change: its drafts, its data, its files, the agent
-/// (<see cref="MetaService.RequireEditableAsync"/>) - with the address of the
+/// (<see cref="LambdaLookup.RequireEditableAsync"/>) - with the address of the
 /// request being served. Through whichever door: the editor, the API, MCP,
 /// git. A change the build agent makes comes from the installation's own
 /// network and is not noted, so its address never becomes one to block.

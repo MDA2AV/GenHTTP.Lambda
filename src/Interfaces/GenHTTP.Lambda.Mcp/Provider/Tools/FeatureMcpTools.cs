@@ -22,7 +22,7 @@ namespace GenHTTP.Lambda.Mcp;
 /// MCP tools for managing features (drafts): starting, updating, merging,
 /// and discarding them.
 /// </summary>
-internal sealed class FeatureMcpTools(McpToolRunner runner, IFeatureService features, IMetaService meta, ILogService log, ILogger<FeatureMcpTools> logger)
+internal sealed class FeatureMcpTools(McpToolRunner runner, IFeatureService features, ILambdaCatalog catalog, ILambdaLookup meta, ILogService log, ILogger<FeatureMcpTools> logger)
 {
 
     #region Tools
@@ -145,7 +145,7 @@ internal sealed class FeatureMcpTools(McpToolRunner runner, IFeatureService feat
 
         if (!deployment.Success)
         {
-            var current = await meta.GetAsync(privateKey);
+            var current = await catalog.GetAsync(privateKey);
 
             return ToolOutcome.Failed(new
             {

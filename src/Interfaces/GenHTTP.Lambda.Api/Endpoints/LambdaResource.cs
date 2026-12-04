@@ -42,7 +42,7 @@ namespace GenHTTP.Lambda.Api;
          Where a lambda answers: `publicUrl` is its public address, named after its public key - a subdomain of the hosting domain, or a path below `/lambda/`.
          `address` is where to link to it - its own domain while it answers at one (where its tier has domains), `publicUrl` otherwise.
          """)]
-public sealed class LambdaResource(IMetaService meta, ISecretService secrets, ISourceService sources, IDatabaseService databases, LambdaOptions options,
+public sealed class LambdaResource(ILambdaCatalog catalog, ILambdaLookup lambdas, ILambdaHosting hosting, ILambdaVersioning versions, ISecretService secrets, ISourceService sources, IDatabaseService databases, LambdaOptions options,
                                    ILogger<LambdaResource> logger)
 {
 
@@ -73,7 +73,7 @@ public sealed class LambdaResource(IMetaService meta, ISecretService secrets, IS
             throw LambdaException.Invalid("The terms of service need to be accepted.");
         }
 
-        var lambda = await meta.CreateAsync(request.PublicKey, request.Template, EditorViews.Parse(request.View) ?? EditorView.Full, AgentCallerConcern.Of(call));
+        var lambda = await catalog.CreateAsync(request.PublicKey, request.Template, EditorViews.Parse(request.View) ?? EditorView.Full, AgentCallerConcern.Of(call));
 
         logger.LogInformation("Created lambda {Lambda} template {Template} view {View}", lambda.PublicKey, request.Template ?? "(none)", lambda.View);
 
@@ -86,7 +86,7 @@ public sealed class LambdaResource(IMetaService meta, ISecretService secrets, IS
     [Response(ResponseStatus.NotFound, ApiDocumentation.NoLambda, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The lambda")]
     public async ValueTask<LambdaResponse> Get([Summary(ApiDocumentation.PrivateKey)] string privateKey)
-        => LambdaDescription.Of(await meta.RequireAsync(privateKey));
+        => LambdaDescription.Of(await catalog.RequireAsync(privateKey));
 
     /// <remarks>
     /// The view is read before anything changes, so a request that names one
@@ -112,20 +112,20 @@ public sealed class LambdaResource(IMetaService meta, ISecretService secrets, IS
     {
         var view = EditorViews.Parse(request.View);
 
-        var lambda = await meta.RequireAsync(privateKey);
+        var lambda = await catalog.RequireAsync(privateKey);
 
         if (request.PublicKey is { } publicKey)
         {
             var before = lambda.PublicKey;
 
-            lambda = await meta.ChangeKeyAsync(privateKey, publicKey);
+            lambda = await hosting.ChangeKeyAsync(privateKey, publicKey);
 
             logger.LogInformation("Changed public key of lambda {Before} to {Lambda}", before, lambda.PublicKey);
         }
 
         if (view is { } wanted)
         {
-            lambda = await meta.ChangeViewAsync(privateKey, wanted, AgentCallerConcern.Of(call));
+            lambda = await catalog.ChangeViewAsync(privateKey, wanted, AgentCallerConcern.Of(call));
 
             logger.LogInformation("Set view of lambda {Lambda} to {View}", lambda.PublicKey, lambda.View);
         }
@@ -149,9 +149,9 @@ public sealed class LambdaResource(IMetaService meta, ISecretService secrets, IS
     {
         AgentRequests.OwnersOnly(call, "delete apps");
 
-        var publicKey = await meta.PublicKeyOfAsync(privateKey);
+        var publicKey = await lambdas.PublicKeyOfAsync(privateKey);
 
-        await meta.DeleteAsync(privateKey);
+        await catalog.DeleteAsync(privateKey);
 
         logger.LogInformation("Deleted lambda {Lambda}", publicKey);
     }
@@ -179,14 +179,14 @@ public sealed class LambdaResource(IMetaService meta, ISecretService secrets, IS
     [Response(ResponseStatus.NotFound, "No lambda has this editor key, or it has no version to export.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     public async ValueTask<IResponse> Export([Summary(ApiDocumentation.PrivateKey)] string privateKey, IRequest request)
     {
-        var lambda = await meta.RequireAsync(privateKey);
+        var lambda = await catalog.RequireAsync(privateKey);
 
         if (lambda.LatestVersion is not { } latest)
         {
             throw LambdaException.NotFound("That lambda has nothing saved to take away yet.");
         }
 
-        var content = await meta.GetVersionAsync(privateKey, latest);
+        var content = await versions.GetVersionAsync(privateKey, latest);
 
         var address = lambda.Address;
 
@@ -206,7 +206,7 @@ public sealed class LambdaResource(IMetaService meta, ISecretService secrets, IS
 
         var exported = new ExportedLambda(lambda.PublicKey, content.Version, content.Created, content.Change, address, DateTime.UtcNow, names, license);
 
-        var id = await meta.RequireIdAsync(privateKey);
+        var id = await lambdas.RequireIdAsync(privateKey);
 
         // a copy of what the lambda keeps, packed along and then let go
         var database = await databases.ExportAsync(id);

@@ -19,7 +19,7 @@ namespace GenHTTP.Lambda.Execution;
 /// never serves its pages at this domain: it is told so in a plain page of
 /// its own, which leads to the site.
 /// </remarks>
-public sealed class SubdomainLocator(IMetaService meta, HostingPages pages) : ILambdaLocator
+public sealed class SubdomainLocator(ILambdaResolution resolution, HostingPages pages) : ILambdaLocator
 {
 
     public ValueTask<ResolvedLambda?> LocateAsync(IRequest request)
@@ -29,7 +29,7 @@ public sealed class SubdomainLocator(IMetaService meta, HostingPages pages) : IL
             return ValueTask.FromResult<ResolvedLambda?>(null);
         }
 
-        return meta.ResolveAsync(key);
+        return resolution.ResolveAsync(key);
     }
 
     public IResponse Unavailable(IRequest request) => pages.Missing(request, request.GetHost()?.Name ?? string.Empty);

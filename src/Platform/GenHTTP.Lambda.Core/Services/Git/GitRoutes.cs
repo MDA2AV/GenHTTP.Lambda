@@ -53,13 +53,13 @@ public sealed class GitRoutes : IHandler
 
     private readonly IGitService _service;
 
-    private readonly IMetaService _meta;
+    private readonly ILambdaLookup _meta;
 
     private readonly ILogger _logger;
 
     #region Initialization
 
-    public GitRoutes(GitArea area, IGitService service, IMetaService meta, LambdaOptions options, ILogger<GitRoutes> logger)
+    public GitRoutes(GitArea area, IGitService service, ILambdaLookup meta, LambdaOptions options, ILogger<GitRoutes> logger)
     {
         _area = area;
         _service = service;

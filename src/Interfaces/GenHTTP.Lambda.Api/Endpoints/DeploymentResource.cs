@@ -34,7 +34,7 @@ namespace GenHTTP.Lambda.Api;
          and can be deployed again at any time.
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoLambda, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class DeploymentResource(IMetaService meta, ILogger<DeploymentResource> logger)
+public sealed class DeploymentResource(ILambdaCatalog catalog, ILambdaLookup lambdas, ILambdaVersioning versions, ILogger<DeploymentResource> logger)
 {
 
     [ResourceMethod("lambdas/:privateKey/deployment")]
@@ -43,7 +43,7 @@ public sealed class DeploymentResource(IMetaService meta, ILogger<DeploymentReso
     [return: Summary("What is online")]
     public async ValueTask<DeploymentResponse> Get([Summary(ApiDocumentation.PrivateKey)] string privateKey)
     {
-        var lambda = await meta.RequireAsync(privateKey);
+        var lambda = await catalog.RequireAsync(privateKey);
 
         return new DeploymentResponse(lambda.ActiveVersion != null, lambda.ActiveVersion, lambda.DeployedAt, lambda.DeployedUntil);
     }
@@ -64,9 +64,9 @@ public sealed class DeploymentResource(IMetaService meta, ILogger<DeploymentReso
     [Response(ResponseStatus.Forbidden, ApiDocumentation.Demo, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     public async ValueTask<Result<DeploymentOutcomeResponse>> Start([Summary(ApiDocumentation.PrivateKey)] string privateKey, DeploymentRequest? request, IRequest call)
     {
-        var result = await meta.DeployAsync(privateKey, request?.Version, VersionOrigin.Api, AgentCallerConcern.Of(call));
+        var result = await versions.DeployAsync(privateKey, request?.Version, VersionOrigin.Api, AgentCallerConcern.Of(call));
 
-        logger.Deployed(result, await meta.PublicKeyOfAsync(privateKey), request?.Version);
+        logger.Deployed(result, await lambdas.PublicKeyOfAsync(privateKey), request?.Version);
 
         var payload = new DeploymentOutcomeResponse(result.Success, result.Lambda == null ? null : LambdaDescription.Of(result.Lambda), result.Diagnostics);
 
@@ -84,7 +84,7 @@ public sealed class DeploymentResource(IMetaService meta, ILogger<DeploymentReso
     [return: Summary("The lambda, offline")]
     public async ValueTask<LambdaResponse> Stop([Summary(ApiDocumentation.PrivateKey)] string privateKey)
     {
-        var lambda = await meta.UndeployAsync(privateKey, ActivationEnding.Stopped);
+        var lambda = await versions.UndeployAsync(privateKey, ActivationEnding.Stopped);
 
         logger.LogInformation("Undeployed lambda {Lambda}", lambda.PublicKey);
 
@@ -103,7 +103,7 @@ public sealed class DeploymentResource(IMetaService meta, ILogger<DeploymentReso
     {
         var now = DateTime.UtcNow;
 
-        var activations = await meta.GetActivationsAsync(privateKey);
+        var activations = await versions.GetActivationsAsync(privateKey);
 
         return activations.Select(a => new ActivationResponse(a.Version, a.Started, a.Origin, a.Ended, a.EndedBy,
                                                               (long)((a.Ended ?? now) - a.Started).TotalSeconds))

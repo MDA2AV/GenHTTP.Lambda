@@ -60,8 +60,8 @@ public static class OperationLog
     /// <summary>
     /// The public key of the lambda of the editor key, to name it in a log line.
     /// </summary>
-    public static async ValueTask<string> PublicKeyOfAsync(this IMetaService meta, string privateKey)
-        => await meta.GetPublicKeyAsync(privateKey) ?? Unknown;
+    public static async ValueTask<string> PublicKeyOfAsync(this ILambdaLookup lookup, string privateKey)
+        => await lookup.GetPublicKeyAsync(privateKey) ?? Unknown;
 
     /// <summary>
     /// The name of a feature, to name it in a log line where nothing at hand

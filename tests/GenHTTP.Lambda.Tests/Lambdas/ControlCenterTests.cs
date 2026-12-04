@@ -198,7 +198,7 @@ public sealed class ControlCenterTests
             await database.SaveChangesAsync();
         }
 
-        var report = await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow);
+        var report = await fixture.Catalog.RunMaintenanceAsync(DateTime.UtcNow);
 
         Assert.AreEqual(1, report.Undeployed);
 
@@ -213,7 +213,7 @@ public sealed class ControlCenterTests
 
         await fixture.DeployAsync(lambda.PrivateKey);
 
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
         using var removed = await fixture.SendAsync(HttpMethod.Delete, $"/api/v1/lambdas/{lambda.PrivateKey}");
 

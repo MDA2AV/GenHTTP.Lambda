@@ -148,7 +148,7 @@ public sealed class QuietHoursTests
 
         var lambda = await fixture.CreateLambdaAsync("office");
 
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
         var start = ThisHour();
 
@@ -188,7 +188,7 @@ public sealed class QuietHoursTests
 
         var lambda = await fixture.CreateLambdaAsync("half");
 
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
         var counts = fixture.Platform.Services.GetRequiredService<HourlyCounts>();
 
@@ -231,7 +231,7 @@ public sealed class QuietHoursTests
             Assert.AreEqual(HttpStatusCode.OK, visit.StatusCode);
         }
 
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
         var service = fixture.Platform.Services.GetRequiredService<IQuietHoursService>();
 

@@ -79,8 +79,8 @@ public sealed class WarmupTests
         var blocked = await OnlineAsync(fixture, "blocked", Stamped, LambdaTier.Production);
         var trial = await OnlineAsync(fixture, "trial", Stamped, LambdaTier.Sandbox);
 
-        await fixture.Meta.UndeployAsync(stopped.PrivateKey);
-        await fixture.Meta.BlockAsync(blocked.PrivateKey, "Phishing");
+        await fixture.Versions.UndeployAsync(stopped.PrivateKey);
+        await fixture.Blocking.BlockAsync(blocked.PrivateKey, "Phishing");
 
         await RestartAsync(fixture, stopped, blocked, trial);
 
@@ -170,7 +170,7 @@ public sealed class WarmupTests
     {
         foreach (var lambda in lambdas)
         {
-            fixture.Deployments.EvictAll((await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value);
+            fixture.Deployments.EvictAll((await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value);
         }
     }
 

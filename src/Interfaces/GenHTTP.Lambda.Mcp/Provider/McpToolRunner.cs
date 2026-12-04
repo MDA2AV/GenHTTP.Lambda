@@ -22,7 +22,7 @@ namespace GenHTTP.Lambda.Mcp;
 /// every tool enforces the same rules without duplicating step bookkeeping or
 /// exception translation.
 /// </remarks>
-internal sealed class McpToolRunner(IAgentJournal journal, IMetaService meta, IFeatureService features)
+internal sealed class McpToolRunner(IAgentJournal journal, ILambdaLookup meta, IFeatureService features)
 {
 
     /// <summary>

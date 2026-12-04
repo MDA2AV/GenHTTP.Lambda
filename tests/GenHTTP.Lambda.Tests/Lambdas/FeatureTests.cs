@@ -343,7 +343,7 @@ public sealed class FeatureTests
         Assert.AreEqual("deployed", await ServedAsync(fixture, feature.PreviewPath), "saving alone changes nothing a visitor of the preview gets");
 
         // what a restart does: nothing compiled, everything read again
-        fixture.Deployments.EvictAll((await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value);
+        fixture.Deployments.EvictAll((await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value);
 
         Assert.AreEqual("deployed", await ServedAsync(fixture, feature.PreviewPath), "not even after a restart");
 
@@ -558,7 +558,7 @@ public sealed class FeatureTests
             Assert.AreEqual(HttpStatusCode.NotFound, preview.StatusCode);
         }
 
-        var directory = Path.Combine(fixture.Options.FeatureDirectory, (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value.ToString());
+        var directory = Path.Combine(fixture.Options.FeatureDirectory, (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value.ToString());
 
         Assert.IsFalse(Directory.Exists(directory) && Directory.EnumerateFileSystemEntries(directory).Any(), "its files and its copy of the data are gone");
     }
@@ -699,7 +699,7 @@ public sealed class FeatureTests
 
         Assert.IsEmpty(await listed.GetContentAsync<List<FeatureResponse>>());
 
-        var directory = Path.Combine(fixture.Options.FeatureDirectory, (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value.ToString());
+        var directory = Path.Combine(fixture.Options.FeatureDirectory, (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value.ToString());
 
         Assert.IsFalse(Directory.Exists(directory) && Directory.EnumerateFileSystemEntries(directory).Any(), "its files and its copy of the data are gone");
     }
@@ -712,7 +712,7 @@ public sealed class FeatureTests
 
         await StartAsync(fixture, lambda.PrivateKey, feature.Key);
 
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
         using (var _ = await fixture.SendAsync(HttpMethod.Delete, $"/api/v1/lambdas/{lambda.PrivateKey}")) { }
 
@@ -732,6 +732,7 @@ public sealed class FeatureTests
 
         await APreviewNobodyWorksOnGoesOfflineAsync(fixture);
         await WhatNoFeatureOwnsAnyMoreIsSweptAwayAsync(fixture);
+        await PreviewStampsAreCleanedUpWhenFeaturesEndAsync(fixture);
     }
 
     private static async Task APreviewNobodyWorksOnGoesOfflineAsync(LambdaFixture fixture)
@@ -763,7 +764,7 @@ public sealed class FeatureTests
 
         var feature = await CreateAsync(fixture, lambda.PrivateKey, "Kept");
 
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
         // what a request still writing to a deleted feature's data leaves behind
         var orphan = Path.Combine(fixture.Options.FeatureDirectory, id.ToString(), "999999", "workspace");
@@ -779,6 +780,63 @@ public sealed class FeatureTests
         using var kept = await fixture.GetAsync($"/api/v1/lambdas/{lambda.PrivateKey}/features/{feature.Key}");
 
         Assert.AreEqual(HttpStatusCode.OK, kept.StatusCode, "a feature that exists keeps its files");
+    }
+
+    private static async Task PreviewStampsAreCleanedUpWhenFeaturesEndAsync(LambdaFixture fixture)
+    {
+        var features = fixture.Platform.Services.GetRequiredService<IFeatureService>();
+        var previews = fixture.Platform.Services.GetRequiredService<FeaturePreview>();
+
+        var lambda = await fixture.CreateLambdaAsync();
+
+        // deleting a deployed feature removes its preview stamp immediately
+        var discarded = await CreateAsync(fixture, lambda.PrivateKey, "Discarded");
+        var (_, discardedId) = await features.RequireAsync(lambda.PrivateKey, discarded.Key, false);
+
+        await StartAsync(fixture, lambda.PrivateKey, discarded.Key);
+
+        Assert.Contains(discardedId, previews.TrackedStamps(), "deploying a preview tracks its stamp");
+
+        using (var delete = await fixture.SendAsync(HttpMethod.Delete, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{discarded.Key}"))
+        {
+            Assert.AreEqual(HttpStatusCode.NoContent, delete.StatusCode);
+        }
+
+        Assert.DoesNotContain(discardedId, previews.TrackedStamps(), "deleting a feature forgets its stamp");
+
+        // merging a deployed feature removes its preview stamp immediately
+        var merged = await CreateAsync(fixture, lambda.PrivateKey, "Merged");
+        var (_, mergedId) = await features.RequireAsync(lambda.PrivateKey, merged.Key, false);
+
+        using (var save = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{merged.Key}/files?deploy=true",
+                                                  new FeatureFilesRequest(Says("merged").Files)))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, save.StatusCode);
+        }
+
+        Assert.Contains(mergedId, previews.TrackedStamps(), "deploying on save tracks its stamp");
+
+        using (var merge = await fixture.SendAsync(HttpMethod.Post, $"/api/v1/lambdas/{lambda.PrivateKey}/features/{merged.Key}/merge", new MergeFeatureRequest()))
+        {
+            Assert.AreEqual(HttpStatusCode.Created, merge.StatusCode);
+        }
+
+        Assert.DoesNotContain(mergedId, previews.TrackedStamps(), "merging a feature forgets its stamp");
+
+        // deleting the whole lambda leaves its feature's stamp for the sweep to prune
+        var doomed = await fixture.CreateLambdaAsync();
+        var orphanFeature = await CreateAsync(fixture, doomed.PrivateKey, "Orphaned");
+        var (_, orphanId) = await features.RequireAsync(doomed.PrivateKey, orphanFeature.Key, false);
+
+        await StartAsync(fixture, doomed.PrivateKey, orphanFeature.Key);
+
+        Assert.Contains(orphanId, previews.TrackedStamps(), "deploying a preview on a lambda tracks its stamp");
+
+        await fixture.Catalog.DeleteAsync(doomed.PrivateKey);
+
+        await features.SweepAsync();
+
+        Assert.DoesNotContain(orphanId, previews.TrackedStamps(), "sweeping prunes stamps of features whose lambda was deleted");
     }
 
     #endregion

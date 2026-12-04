@@ -18,7 +18,7 @@ namespace GenHTTP.Lambda.Services.Data;
 /// <summary>
 /// Keeps which kinds of data each lambda has, and measures what they hold.
 /// </summary>
-public sealed class DataService(IDbContextFactory<LambdaDbContext> databases, IMetaService meta, IWorkspaceService workspace,
+public sealed class DataService(IDbContextFactory<LambdaDbContext> databases, ILambdaLookup meta, IWorkspaceService workspace,
                                 IFeatureService features, ISecretVault secrets, IDatabaseVault stores, IDatabaseProvider provider, IDeploymentService deployments,
                                 IAgentJournal journal, ILogger<DataService> logger) : IDataService
 {

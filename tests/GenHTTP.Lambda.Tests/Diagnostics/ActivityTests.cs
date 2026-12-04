@@ -75,7 +75,7 @@ public sealed class ActivityTests
         // and deleting a lambda forgets it
         Assert.ContainsSingle(activity.Lambdas.Where(l => l.PublicKey == "temporary"));
 
-        await fixture.Meta.DeleteAsync(lambdas["temporary"]);
+        await fixture.Catalog.DeleteAsync(lambdas["temporary"]);
 
         Assert.IsEmpty((await DescribeAsync(fixture)).Lambdas.Where(l => l.PublicKey == "temporary"));
     }

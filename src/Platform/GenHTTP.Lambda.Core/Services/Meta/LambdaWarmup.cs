@@ -41,7 +41,7 @@ namespace GenHTTP.Lambda.Services.Meta;
 /// one of them all (<see cref="IPreparationLane"/>). The ones used last go
 /// first: whoever was there before the restart is likeliest to be back first.
 /// </remarks>
-public sealed class LambdaWarmup(IMetaService meta, IDeploymentService deployments, IDbContextFactory<LambdaDbContext> databases,
+public sealed class LambdaWarmup(ILambdaResolution resolution, IDeploymentService deployments, IDbContextFactory<LambdaDbContext> databases,
                                  ILimitsService limits, IPreparationLane lane, ILogService log, LambdaOptions options,
                                  ILogger<LambdaWarmup> logger)
 {
@@ -79,7 +79,7 @@ public sealed class LambdaWarmup(IMetaService meta, IDeploymentService deploymen
 
                 // asked again rather than taken from the list: one taken offline
                 // or blocked since is not served, so it is not compiled either
-                if (await meta.ResolveAsync(id) is not { } lambda)
+                if (await resolution.ResolveAsync(id) is not { } lambda)
                 {
                     continue;
                 }

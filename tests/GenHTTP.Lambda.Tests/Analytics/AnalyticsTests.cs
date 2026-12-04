@@ -103,13 +103,13 @@ public sealed class AnalyticsTests
         Assert.AreEqual(1, read["analytics"]!["totals"]!["views"]!.GetValue<long>());
 
         // deleting a lambda deletes its analytics
-        var id = (await fixture.Meta.GetIdAsync(asked.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(asked.PrivateKey))!.Value;
 
         var store = fixture.Platform.Services.GetRequiredService<AnalyticsStore>();
 
         Assert.IsNotNull(await store.EarliestAsync(id));
 
-        await fixture.Meta.DeleteAsync(asked.PrivateKey);
+        await fixture.Catalog.DeleteAsync(asked.PrivateKey);
 
         Assert.IsNull(await store.EarliestAsync(id));
 
@@ -287,7 +287,7 @@ public sealed class AnalyticsTests
 
         await FlushAsync(fixture);
 
-        var id = (await fixture.Meta.GetIdAsync(scanned.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(scanned.PrivateKey))!.Value;
 
         var day = DateOnly.FromDateTime(DateTime.UtcNow);
 

@@ -23,7 +23,7 @@ namespace GenHTTP.Lambda.Mcp;
 /// MCP tools for publishing and measuring a lambda: open source, visitor
 /// analytics, and the installation's showcase.
 /// </summary>
-internal sealed class PublishingMcpTools(McpToolRunner runner, IMetaService meta, ISourceService sources, IAnalyticsService analytics,
+internal sealed class PublishingMcpTools(McpToolRunner runner, ILambdaCatalog catalog, ILambdaLookup lambdas, ILambdaVersioning versions, ISourceService sources, IAnalyticsService analytics,
                                          IShowcaseService showcases, IAgentService agents, ILogger<PublishingMcpTools> logger)
 {
 
@@ -103,7 +103,7 @@ internal sealed class PublishingMcpTools(McpToolRunner runner, IMetaService meta
             analytics = AnalyticsResponse.Of(found),
             visitorContent = McpToolFields.VisitorContent,
             note = found.Shown < found.Kept && found.Earliest is { } earliest && earliest < found.From
-                ? $"Counted by day in UTC, written down every {minutes} minutes. More is kept than this tier shows: " + ((await meta.GetAsync(privateKey))?.Above is { } above && above.AnalyticsDays > found.Shown
+                ? $"Counted by day in UTC, written down every {minutes} minutes. More is kept than this tier shows: " + ((await catalog.GetAsync(privateKey))?.Above is { } above && above.AnalyticsDays > found.Shown
                     ? $"in the tier '{above.Name}', which whoever runs the installation assigns, the owner sees {above.AnalyticsDays} days of it."
                     : "a tier that shows more shows what was kept as well.")
                 : $"Counted by day in UTC, written down every {minutes} minutes - the visits of the last minutes are not in it yet. Views are pages opened, by people and programs alike - botViews are those of programs, so people opened views - botViews; hits are every request; visitors are people who opened a page, counted once a day."
@@ -122,7 +122,7 @@ internal sealed class PublishingMcpTools(McpToolRunner runner, IMetaService meta
         {
             await showcases.RemoveAsync(privateKey);
 
-            logger.LogInformation("Removed lambda {Lambda} from showcase", await meta.PublicKeyOfAsync(privateKey));
+            logger.LogInformation("Removed lambda {Lambda} from showcase", await lambdas.PublicKeyOfAsync(privateKey));
 
             return ToolOutcome.Ok(new { ok = true, removed = true });
         }
@@ -136,7 +136,7 @@ internal sealed class PublishingMcpTools(McpToolRunner runner, IMetaService meta
         }
         else if (resource is { Length: > 0 })
         {
-            var files = await meta.LatestFilesAsync(privateKey);
+            var files = await versions.GetLatestFilesAsync(privateKey);
 
             var found = files.FirstOrDefault(f => f.Name == resource.Trim().TrimStart('/'))
                      ?? throw LambdaException.NotFound($"The newest version has no file '{resource}'.");
@@ -168,7 +168,7 @@ internal sealed class PublishingMcpTools(McpToolRunner runner, IMetaService meta
         {
             source = await sources.WithdrawAsync(privateKey);
 
-            logger.LogInformation("Unpublished source of lambda {Lambda}", source?.PublicKey ?? await meta.PublicKeyOfAsync(privateKey));
+            logger.LogInformation("Unpublished source of lambda {Lambda}", source?.PublicKey ?? await lambdas.PublicKeyOfAsync(privateKey));
 
             return ToolOutcome.Ok(new
             {
@@ -183,7 +183,7 @@ internal sealed class PublishingMcpTools(McpToolRunner runner, IMetaService meta
         {
             source = await sources.GetAsync(privateKey);
 
-            logger.LogInformation("Read source status of lambda {Lambda}", await meta.PublicKeyOfAsync(privateKey));
+            logger.LogInformation("Read source status of lambda {Lambda}", await lambdas.PublicKeyOfAsync(privateKey));
         }
         else
         {

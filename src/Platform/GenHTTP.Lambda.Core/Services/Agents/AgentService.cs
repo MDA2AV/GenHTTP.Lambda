@@ -51,7 +51,7 @@ namespace GenHTTP.Lambda.Services.Agents;
 public sealed class AgentService(AgentSettingsStore settings, AgentGate gate, BuildAllowance allowance, UploadAllowance uploads, AgentCredentials credentials,
                                  AgentRunRecords records,
                                  AgentAttachments attachments, AgentContext context, AgentFollower follower, AgentOutcome outcome,
-                                 AgentSignals signals, IMetaService meta, ILogger<AgentService> logger,
+                                 AgentSignals signals, ILambdaCatalog meta, ILogger<AgentService> logger,
                                  IAgentProvider? provider = null) : IAgentService
 {
 

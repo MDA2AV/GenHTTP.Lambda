@@ -511,7 +511,7 @@ public sealed class DatabaseTests
 
         Assert.AreEqual("live", await ServedAsync(fixture, $"{feature.PreviewPath}notes"), "a fresh copy, and the preview started again with it");
 
-        var id = await fixture.Meta.GetIdAsync(lambda.PrivateKey);
+        var id = await fixture.Lambdas.GetIdAsync(lambda.PrivateKey);
 
         var copyFile = Path.Combine(fixture.Options.FeatureDirectory, id.ToString()!, "database.db");
 
@@ -782,7 +782,7 @@ public sealed class DatabaseTests
 
     private static async Task<string> FileOfAsync(LambdaFixture fixture, string privateKey)
     {
-        var id = await fixture.Meta.GetIdAsync(privateKey);
+        var id = await fixture.Lambdas.GetIdAsync(privateKey);
 
         return Path.Combine(fixture.Options.DatabaseDirectory, id.ToString()!, "database.db");
     }

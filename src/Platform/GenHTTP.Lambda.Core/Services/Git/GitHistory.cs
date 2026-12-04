@@ -38,7 +38,7 @@ namespace GenHTTP.Lambda.Services.Git;
 /// lays out every version - from their manifests and the git ids the store
 /// knows, copying into the commits' files what they do not have yet.
 /// </remarks>
-public sealed class GitHistory(GitStore store, IMetaService meta, IFeatureService features, IStorageService storage, ILogger<GitHistory> logger)
+public sealed class GitHistory(GitStore store, ILambdaVersioning meta, IFeatureService features, IStorageService storage, ILogger<GitHistory> logger)
 {
 
     /// <summary>

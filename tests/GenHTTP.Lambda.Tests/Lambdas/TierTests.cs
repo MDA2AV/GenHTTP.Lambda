@@ -158,27 +158,27 @@ public sealed class TierTests
 
         await TouchAsync(fixture, "demoted", modified: quiet, lastSeen: quiet, deployed: quiet);
 
-        var report = await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow);
+        var report = await fixture.Catalog.RunMaintenanceAsync(DateTime.UtcNow);
 
         Assert.AreEqual(1, report.Deleted, "the sandbox lambda nobody used for four months");
         Assert.AreEqual(0, report.Undeployed, "the one moved into the sandbox is never counted back from its last visit");
 
-        Assert.IsNull(await fixture.Meta.GetPrivateKeyAsync("trying"));
+        Assert.IsNull(await fixture.Lambdas.GetPrivateKeyAsync("trying"));
 
         foreach (var key in new[] { "running", "depended", "collector" })
         {
-            var kept = (await fixture.Meta.GetAsync((await fixture.Meta.GetPrivateKeyAsync(key))!))!;
+            var kept = (await fixture.Catalog.GetAsync((await fixture.Lambdas.GetPrivateKeyAsync(key))!))!;
 
             Assert.IsNotNull(kept.ActiveVersion, $"{key} is online");
             Assert.IsNull(kept.DeployedUntil, $"{key} has no deadline");
             Assert.IsNull(kept.KeptUntil);
         }
 
-        var info = (await fixture.Meta.GetAsync(demoted.PrivateKey))!;
+        var info = (await fixture.Catalog.GetAsync(demoted.PrivateKey))!;
 
         Assert.IsTrue(info.DeployedUntil >= before + fixture.Options.DeploymentLifetime, "the clock starts at the move");
 
-        Assert.AreEqual(1, (await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow + fixture.Options.DeploymentLifetime + TimeSpan.FromHours(1))).Undeployed,
+        Assert.AreEqual(1, (await fixture.Catalog.RunMaintenanceAsync(DateTime.UtcNow + fixture.Options.DeploymentLifetime + TimeSpan.FromHours(1))).Undeployed,
                         "and runs from there like any sandbox lambda's - nobody else's");
 
         // a preview of a lambda moved to the sandbox is given the whole time as well
@@ -423,8 +423,8 @@ public sealed class TierTests
             Assert.Contains("cannot be blocked", (await refused.GetContentAsync<ErrorResponse>()).Message);
         }
 
-        Assert.IsNull((await fixture.Meta.GetAsync(lambda.PrivateKey))!.Blocked, "and it is not");
-        Assert.IsNotNull((await fixture.Meta.GetAsync(lambda.PrivateKey))!.ActiveVersion);
+        Assert.IsNull((await fixture.Catalog.GetAsync(lambda.PrivateKey))!.Blocked, "and it is not");
+        Assert.IsNotNull((await fixture.Catalog.GetAsync(lambda.PrivateKey))!.ActiveVersion);
 
         // the explicit way: out of the tier first, as a decision of its own
         await fixture.ChangeTierAsync(lambda.PrivateKey, LambdaTier.Sandbox);
@@ -473,7 +473,7 @@ public sealed class TierTests
             Assert.Contains("Only the operator", (await refused.GetContentAsync<ErrorResponse>()).Message);
         }
 
-        Assert.IsNotNull(await fixture.Meta.GetAsync(lambda.PrivateKey));
+        Assert.IsNotNull(await fixture.Catalog.GetAsync(lambda.PrivateKey));
 
         using (var other = await fixture.SendAsync(HttpMethod.Put, $"/api/v1/lambdas/{lambda.PrivateKey}/files/notes.txt", new FileRequest(Convert.ToBase64String("kept"u8.ToArray()))))
         {
@@ -483,7 +483,7 @@ public sealed class TierTests
         using var deleted = await AsOperatorAsync(fixture, HttpMethod.Delete, "/api/v1/admin/lambdas/undeletable");
 
         Assert.AreEqual(HttpStatusCode.NoContent, deleted.StatusCode, await deleted.Content.ReadAsStringAsync());
-        Assert.IsNull(await fixture.Meta.GetAsync(lambda.PrivateKey));
+        Assert.IsNull(await fixture.Catalog.GetAsync(lambda.PrivateKey));
     }
 
     private static async Task ASystemLambdaIsNeverInTheShowcaseAsync(LambdaFixture fixture)

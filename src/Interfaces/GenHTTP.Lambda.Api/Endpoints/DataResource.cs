@@ -38,7 +38,7 @@ namespace GenHTTP.Lambda.Api;
          The database and the workspace share one allowance, the data allowance of the lambda's tier.
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoLambda, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class DataResource(IDataService data, IMetaService meta, ILogger<DataResource> logger)
+public sealed class DataResource(IDataService data, ILambdaLookup meta, ILogger<DataResource> logger)
 {
 
     [ResourceMethod("lambdas/:privateKey/data")]

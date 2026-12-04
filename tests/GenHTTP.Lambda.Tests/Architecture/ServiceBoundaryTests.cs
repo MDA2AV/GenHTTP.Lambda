@@ -61,10 +61,18 @@ public sealed class ServiceBoundaryTests
 
         var container = fixture.Platform.Services.GetRequiredService<IServiceProviderIsService>();
 
-        // the units of the meta service are classes the container answers for,
+        // the units of the meta and feature services are classes the container answers for,
         // so a resource taking one would be caught
         Assert.IsTrue(container.IsService(typeof(GenHTTP.Lambda.Services.Meta.LambdaHistory)));
         Assert.AreEqual("Meta", FolderOf(typeof(GenHTTP.Lambda.Services.Meta.LambdaHistory)));
+        Assert.IsTrue(container.IsService(typeof(GenHTTP.Lambda.Services.Meta.LambdaTurns)));
+        Assert.AreEqual("Meta", FolderOf(typeof(GenHTTP.Lambda.Services.Meta.LambdaTurns)));
+        Assert.IsTrue(container.IsService(typeof(GenHTTP.Lambda.Services.Features.FeatureDataCopier)));
+        Assert.AreEqual("Features", FolderOf(typeof(GenHTTP.Lambda.Services.Features.FeatureDataCopier)));
+        Assert.IsTrue(container.IsService(typeof(GenHTTP.Lambda.Services.Features.FeaturePreview)));
+        Assert.AreEqual("Features", FolderOf(typeof(GenHTTP.Lambda.Services.Features.FeaturePreview)));
+        Assert.IsTrue(container.IsService(typeof(GenHTTP.Lambda.Services.Features.FeatureMaintenance)));
+        Assert.AreEqual("Features", FolderOf(typeof(GenHTTP.Lambda.Services.Features.FeatureMaintenance)));
         Assert.IsNull(FolderOf(typeof(GenHTTP.Lambda.Api.LambdaResource)));
     }
 

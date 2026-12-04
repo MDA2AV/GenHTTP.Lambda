@@ -32,7 +32,7 @@ namespace GenHTTP.Lambda.Api;
          public key and address only - never an editor key.
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoLambda, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class LambdaShowcaseResource(IShowcaseService showcases, IMetaService meta, ILimitsService limits, ILambdaAddresses addresses,
+public sealed class LambdaShowcaseResource(IShowcaseService showcases, ILambdaLookup meta, ILimitsService limits, ILambdaAddresses addresses,
                                            ILogger<LambdaShowcaseResource> logger)
 {
 

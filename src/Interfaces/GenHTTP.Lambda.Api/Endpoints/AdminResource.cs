@@ -57,14 +57,15 @@ namespace GenHTTP.Lambda.Api;
          operator's. The answers carry editor keys. The settings and the limits apply to the whole installation, from the next
          request on.
          """)]
-public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry, ISettingsService settings, ILimitsService limits,
+public sealed class AdminResource(ILambdaCatalog catalog, ILambdaLookup lambdas, ILambdaHosting hosting, ILambdaVersioning versions, ILambdaBlocking blocking,
+                                   ITelemetryService telemetry, ISettingsService settings, ILimitsService limits,
                                    IAddressBlocks blocks, IConnectivityService connectivity, IUsageReportService usageReports, IIntegrationService integrations,
                                    ICensusService census, IShowcaseService showcases, ISourceService sources, IFeatureService features,
                                    IWorkspaceService workspace, ISecretService secrets, IDataService data, ILogService log,
                                    ILambdaAddresses addresses, IQuietHoursService quietHours, IOptimizationService optimization, LambdaOptions options,
                                    ILogger<AdminResource> logger)
 {
-    private readonly LambdaSummaries _summaries = new(meta, workspace, secrets, data, telemetry, log, limits, connectivity);
+    private readonly LambdaSummaries _summaries = new(catalog, lambdas, versions, workspace, secrets, data, telemetry, log, limits, connectivity);
 
     #region Listing
 
@@ -102,7 +103,7 @@ public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry
             demos
         );
 
-        var result = await meta.ListAsync(query, (wanted - 1) * PageSize, PageSize);
+        var result = await catalog.ListAsync(query, (wanted - 1) * PageSize, PageSize);
 
         var pages = Math.Max(1, (result.Matched + PageSize - 1) / PageSize);
 
@@ -204,7 +205,7 @@ public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry
 
         var report = usageReports.Status;
 
-        var newest = await meta.ListAsync(new LambdaQuery(), 0, NewestShown);
+        var newest = await catalog.ListAsync(new LambdaQuery(), 0, NewestShown);
 
         var failing = telemetry.DescribeLambdas()
                                .Where(a => a.HourFailed > 0)
@@ -275,7 +276,7 @@ public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry
     public async ValueTask<AdminLambdaDetail> GetLambda([Summary("The public key of the lambda")] string publicKey, IRequest request)
     {
 
-        var privateKey = await meta.RequirePrivateKeyAsync(publicKey);
+        var privateKey = await lambdas.RequirePrivateKeyAsync(publicKey);
 
         return await DetailAsync(privateKey, request);
     }
@@ -287,7 +288,7 @@ public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry
     public async ValueTask<VersionContentResponse> GetVersion([Summary("The public key of the lambda")] string publicKey, [Summary(ApiDocumentation.VersionNumber)] int version)
     {
 
-        var content = await meta.GetVersionAsync(await meta.RequirePrivateKeyAsync(publicKey), version);
+        var content = await versions.GetVersionAsync(await lambdas.RequirePrivateKeyAsync(publicKey), version);
 
         return await VersionResource.DescribeAsync(content);
     }
@@ -314,9 +315,9 @@ public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry
     public async ValueTask<AdminLambdaDetail> ChangeTier([Summary("The public key of the lambda")] string publicKey, TierRequest body, IRequest request)
     {
 
-        var privateKey = await meta.RequirePrivateKeyAsync(publicKey);
+        var privateKey = await lambdas.RequirePrivateKeyAsync(publicKey);
 
-        var changed = await meta.ChangeTierAsync(privateKey, TierDescription.Parse(body.Tier));
+        var changed = await hosting.ChangeTierAsync(privateKey, TierDescription.Parse(body.Tier));
 
         logger.TierChanged(changed.PublicKey, changed.Tier);
 
@@ -333,9 +334,9 @@ public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry
     public async ValueTask<AdminLambdaDetail> ChangeDomain([Summary("The public key of the lambda")] string publicKey, DomainChangeRequest body, IRequest request)
     {
 
-        var privateKey = await meta.RequirePrivateKeyAsync(publicKey);
+        var privateKey = await lambdas.RequirePrivateKeyAsync(publicKey);
 
-        var changed = await meta.ChangeDomainAsync(privateKey, body.Domain);
+        var changed = await hosting.ChangeDomainAsync(privateKey, body.Domain);
 
         logger.DomainChanged(changed.PublicKey, changed.Domain);
 
@@ -351,7 +352,7 @@ public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry
     public async ValueTask<Result<DeploymentOutcomeResponse>> StartDeployment([Summary("The public key of the lambda")] string publicKey, DeploymentRequest? body)
     {
 
-        var result = await meta.DeployAsync(await meta.RequirePrivateKeyAsync(publicKey), body?.Version, VersionOrigin.Admin);
+        var result = await versions.DeployAsync(await lambdas.RequirePrivateKeyAsync(publicKey), body?.Version, VersionOrigin.Admin);
 
         logger.Deployed(result, publicKey, body?.Version);
 
@@ -368,7 +369,7 @@ public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry
     public async ValueTask<LambdaOverviewResponse> StopDeployment([Summary("The public key of the lambda")] string publicKey)
     {
 
-        var lambda = await meta.UndeployAsync(await meta.RequirePrivateKeyAsync(publicKey), ActivationEnding.Admin);
+        var lambda = await versions.UndeployAsync(await lambdas.RequirePrivateKeyAsync(publicKey), ActivationEnding.Admin);
 
         logger.Undeployed(lambda.PublicKey);
 
@@ -382,7 +383,7 @@ public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry
     [Response(ResponseStatus.NotFound, "No lambda has this public key.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     public async ValueTask Delete([Summary("The public key of the lambda")] string publicKey)
     {
-        await meta.DeleteAsync(await meta.RequirePrivateKeyAsync(publicKey), VersionOrigin.Admin);
+        await catalog.DeleteAsync(await lambdas.RequirePrivateKeyAsync(publicKey), VersionOrigin.Admin);
 
         logger.Deleted(publicKey);
     }
@@ -412,11 +413,11 @@ public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry
     [return: Summary("The lambda afterwards")]
     public async ValueTask<AdminLambdaDetail> Block([Summary("The public key of the lambda")] string publicKey, BlockRequest? body, IRequest request)
     {
-        var privateKey = await meta.RequirePrivateKeyAsync(publicKey);
+        var privateKey = await lambdas.RequirePrivateKeyAsync(publicKey);
 
         var addresses = body?.Addresses ?? [];
 
-        var blocked = await meta.BlockAsync(privateKey, body?.Reason, addresses);
+        var blocked = await blocking.BlockAsync(privateKey, body?.Reason, addresses);
 
         logger.Blocked(blocked.PublicKey, addresses.Count);
 
@@ -434,9 +435,9 @@ public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry
     [return: Summary("The lambda afterwards")]
     public async ValueTask<AdminLambdaDetail> Unblock([Summary("The public key of the lambda")] string publicKey, IRequest request)
     {
-        var privateKey = await meta.RequirePrivateKeyAsync(publicKey);
+        var privateKey = await lambdas.RequirePrivateKeyAsync(publicKey);
 
-        var lambda = await meta.UnblockAsync(privateKey);
+        var lambda = await blocking.UnblockAsync(privateKey);
 
         logger.Unblocked(lambda.PublicKey);
 
@@ -522,7 +523,7 @@ public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry
     [return: Summary("The lambda afterwards")]
     public async ValueTask<AdminLambdaDetail> DecideConnectivity([Summary("The public key of the lambda")] string publicKey, ConnectivityDecision body, IRequest request)
     {
-        var privateKey = await meta.RequirePrivateKeyAsync(publicKey);
+        var privateKey = await lambdas.RequirePrivateKeyAsync(publicKey);
 
         await connectivity.DecideAsync(privateKey, body.Allow, body.Note);
 
@@ -709,31 +710,31 @@ public sealed class AdminResource(IMetaService meta, ITelemetryService telemetry
 
     private async ValueTask<AdminLambdaDetail> DetailAsync(string privateKey, IRequest request)
     {
-        var lambda = await meta.RequireAsync(privateKey);
+        var lambda = await catalog.RequireAsync(privateKey);
 
-        var id = await meta.RequireIdAsync(privateKey);
+        var id = await lambdas.RequireIdAsync(privateKey);
 
-        var versions = await meta.GetVersionsAsync(privateKey);
+        var allVersions = await versions.GetVersionsAsync(privateKey);
 
-        var activations = await meta.GetActivationsAsync(privateKey);
+        var activations = await versions.GetActivationsAsync(privateKey);
 
         var now = DateTime.UtcNow;
 
         return new AdminLambdaDetail(
             LambdaDescription.Of(lambda),
             telemetry.DescribeLambda(id),
-            [.. versions.Select(VersionResource.Describe)],
+            [.. allVersions.Select(VersionResource.Describe)],
             [.. activations.Select(a => new ActivationResponse(a.Version, a.Started, a.Origin, a.Ended, a.EndedBy,
                                                                 (long)((a.Ended ?? now) - a.Started).TotalSeconds))],
             // the tiers the operator may move a lambda to, which is every one
             // but the demos': those are the seeder's to hand out
             [.. limits.TiersWhere(p => p.Assignable).Select(LambdaTierNames.Name)],
             lambda.Blocked is { } since ? new LambdaBlockResponse(since, lambda.BlockReason) : null,
-            [.. (await meta.GetEditorAddressesAsync(privateKey)).Select(Describe)],
+            [.. (await blocking.GetEditorAddressesAsync(privateKey)).Select(Describe)],
             You(request),
             connectivity.Connects(id, lambda.ActiveVersion, lambda.LatestVersion),
             await _summaries.OfAsync(privateKey),
-            AdminLambdaUses.Of(await meta.GetUsesAsync(privateKey)),
+            AdminLambdaUses.Of(await catalog.GetUsesAsync(privateKey)),
             await showcases.GetAsync(privateKey) is { } entry ? ShowcaseResponse.Of(entry, addresses) : null,
             await sources.GetAsync(privateKey) is { } source ? SourceSettingsResponse.Of(source) : null,
             [.. (await features.ListAsync(privateKey)).OrderByDescending(f => f.Modified).Select(FeatureResource.Describe)],

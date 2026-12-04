@@ -127,7 +127,7 @@ public sealed class SeveralPlatformsTests
     {
         var key = await several.DeployAsync("one", "warm", "Console.WriteLine(\"warming up\"); return Inline.Create().Get(() => \"warm\");");
 
-        await several["one"].Services.GetRequiredService<IMetaService>().ChangeTierAsync(key, LambdaTier.Production);
+        await several["one"].Services.GetRequiredService<ILambdaHosting>().ChangeTierAsync(key, LambdaTier.Production);
 
         await several.StopAsync("one");
         await several.StartAsync("one");

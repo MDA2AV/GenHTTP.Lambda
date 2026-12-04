@@ -40,11 +40,11 @@ namespace GenHTTP.Lambda.Api;
          visitors over time is under *Analytics*. Neither ever holds a visitor's address.
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoLambda, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class MonitoringResource(IMetaService meta, IWorkspaceService workspace, ISecretService secrets, IDataService data,
-                                               ITelemetryService telemetry, ILogService log, LambdaOptions options, ILimitsService limits,
-                                               IConnectivityService connectivity)
+public sealed class MonitoringResource(ILambdaCatalog catalog, ILambdaLookup lambdas, ILambdaVersioning versions, IWorkspaceService workspace, ISecretService secrets, IDataService data,
+                                       ITelemetryService telemetry, ILogService log, LambdaOptions options, ILimitsService limits,
+                                       IConnectivityService connectivity)
 {
-    private readonly LambdaSummaries _summaries = new(meta, workspace, secrets, data, telemetry, log, limits, connectivity);
+    private readonly LambdaSummaries _summaries = new(catalog, lambdas, versions, workspace, secrets, data, telemetry, log, limits, connectivity);
 
     #region Functionality
 
@@ -67,7 +67,7 @@ public sealed class MonitoringResource(IMetaService meta, IWorkspaceService work
              """)]
     [return: Summary("Its traffic since the server came up")]
     public async ValueTask<LambdaTraffic> Traffic([Summary(ApiDocumentation.PrivateKey)] string privateKey)
-        => telemetry.DescribeLambda(await meta.RequireIdAsync(privateKey));
+        => telemetry.DescribeLambda(await lambdas.RequireIdAsync(privateKey));
 
     [ResourceMethod("lambdas/:privateKey/logs")]
     [Summary("Reads the log of a lambda")]
@@ -84,7 +84,7 @@ public sealed class MonitoringResource(IMetaService meta, IWorkspaceService work
                                  [Summary("The lowest level to answer with: `debug`, `info` (the default), `warn` or `error`")] string? level,
                                  [Summary("At most this many lines, up to 2000; by default 500, or 1000 with `since`")] int? limit)
     {
-        var id = await meta.RequireIdAsync(privateKey);
+        var id = await lambdas.RequireIdAsync(privateKey);
 
         var wanted = Math.Clamp(limit ?? (since.HasValue ? 1000 : 500), 1, 2000);
 

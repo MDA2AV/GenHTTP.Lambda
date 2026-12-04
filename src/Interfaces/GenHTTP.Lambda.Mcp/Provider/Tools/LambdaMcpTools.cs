@@ -25,7 +25,7 @@ namespace GenHTTP.Lambda.Mcp;
 /// MCP tools for creating lambdas, changing their view, saving and checking
 /// code, and deploying versions or feature previews.
 /// </summary>
-internal sealed class LambdaMcpTools(McpToolRunner runner, IMetaService meta, IFeatureService features, IAgentService agents,
+internal sealed class LambdaMcpTools(McpToolRunner runner, ILambdaCatalog catalog, ILambdaLookup lambdas, ILambdaVersioning versions, IFeatureService features, IAgentService agents,
                                      ILambdaAddresses addresses, ILogService log, LambdaOptions options, ILogger<LambdaMcpTools> logger)
 {
 
@@ -103,7 +103,7 @@ internal sealed class LambdaMcpTools(McpToolRunner runner, IMetaService meta, IF
             return ToolOutcome.Error("acceptTerms must be true. Show the user the terms from platform_guide first.");
         }
 
-        var lambda = await meta.CreateAsync(publicKey, template, view ?? EditorView.Full, author);
+        var lambda = await catalog.CreateAsync(publicKey, template, view ?? EditorView.Full, author);
 
         logger.LogInformation("Created lambda {Lambda} template {Template} view {View}", lambda.PublicKey,
                               template ?? "(none)", lambda.View);
@@ -124,7 +124,7 @@ internal sealed class LambdaMcpTools(McpToolRunner runner, IMetaService meta, IF
 
     private async ValueTask<ToolOutcome> UpdateAsync(string privateKey, EditorView view, string origin, VersionAuthor? author)
     {
-        var lambda = await meta.ChangeViewAsync(privateKey, view, author);
+        var lambda = await catalog.ChangeViewAsync(privateKey, view, author);
 
         logger.LogInformation("Set view of lambda {Lambda} to {View}", lambda.PublicKey, lambda.View);
 
@@ -152,7 +152,7 @@ internal sealed class LambdaMcpTools(McpToolRunner runner, IMetaService meta, IF
         // what it held before the save replaces it - by name, nothing of it read
         var had = save.Feature is { } feature
             ? (await features.GetAsync(privateKey, feature)).Files
-            : (await meta.RequireAsync(privateKey)).LatestVersion != null ? await meta.LatestFilesAsync(privateKey) : [];
+            : await versions.GetLatestFilesAsync(privateKey);
 
         var warnings = new SaveWarnings(McpCodeChecks.Dropped(had, files), McpCodeChecks.Misplaced(files));
 
@@ -183,7 +183,7 @@ internal sealed class LambdaMcpTools(McpToolRunner runner, IMetaService meta, IF
         }
         else
         {
-            current = await meta.LatestFilesAsync(privateKey);
+            current = await versions.GetLatestFilesAsync(privateKey);
         }
 
         var files = LambdaChanges.Apply(current, changed, remove, edits);
@@ -216,9 +216,9 @@ internal sealed class LambdaMcpTools(McpToolRunner runner, IMetaService meta, IF
             return await SaveFeatureAsync(save, privateKey, feature, files, note, origin, read, documentation, warnings);
         }
 
-        var version = await meta.SaveAsync(privateKey, files, note);
+        var version = await versions.SaveAsync(privateKey, files, note);
 
-        logger.LogInformation("Saved lambda {Lambda} version {Version} files {Files}", await meta.PublicKeyOfAsync(privateKey), version.Version, files.Count);
+        logger.LogInformation("Saved lambda {Lambda} version {Version} files {Files}", await lambdas.PublicKeyOfAsync(privateKey), version.Version, files.Count);
 
         // said only when it is missing, and as a request rather than a
         // refusal: the code matters more than the note about it
@@ -248,7 +248,7 @@ internal sealed class LambdaMcpTools(McpToolRunner runner, IMetaService meta, IF
              * would have to read the whole lambda back to find out whether the
              * line compiles. The version is saved either way.
              */
-            var outcome = await meta.CheckAsync(privateKey, files);
+            var outcome = await versions.CheckAsync(privateKey, files);
 
             return ToolOutcome.Ok(new
             {
@@ -276,7 +276,7 @@ internal sealed class LambdaMcpTools(McpToolRunner runner, IMetaService meta, IF
     {
         var saved = await features.SaveAsync(privateKey, feature, files, note, read);
 
-        logger.LogInformation("Saved feature '{Feature}' of lambda {Lambda} files {Files}", saved.Name, await meta.PublicKeyOfAsync(privateKey), files.Count);
+        logger.LogInformation("Saved feature '{Feature}' of lambda {Lambda} files {Files}", saved.Name, await lambdas.PublicKeyOfAsync(privateKey), files.Count);
 
         if (save.Deploy)
         {
@@ -285,7 +285,7 @@ internal sealed class LambdaMcpTools(McpToolRunner runner, IMetaService meta, IF
 
         if (save.Check)
         {
-            var outcome = await meta.CheckAsync(privateKey, files);
+            var outcome = await versions.CheckAsync(privateKey, files);
 
             return ToolOutcome.Ok(new
             {
@@ -322,9 +322,9 @@ internal sealed class LambdaMcpTools(McpToolRunner runner, IMetaService meta, IF
             return ToolOutcome.Error(invalid);
         }
 
-        var outcome = await meta.CheckAsync(privateKey, VersionFile.FromSent(files));
+        var outcome = await versions.CheckAsync(privateKey, VersionFile.FromSent(files));
 
-        logger.LogInformation("Checked code of lambda {Lambda} files {Files} compiles {Compiles}", await meta.PublicKeyOfAsync(privateKey), files.Count, outcome.Success);
+        logger.LogInformation("Checked code of lambda {Lambda} files {Files} compiles {Compiles}", await lambdas.PublicKeyOfAsync(privateKey), files.Count, outcome.Success);
 
         return ToolOutcome.Ok(new
         {
@@ -341,9 +341,9 @@ internal sealed class LambdaMcpTools(McpToolRunner runner, IMetaService meta, IF
     private async ValueTask<ToolOutcome> DeployVersionAsync(string privateKey, int? version, string? reminder = null, string? documentation = null,
                                                             SaveWarnings? warnings = null, VersionAuthor? author = null)
     {
-        var result = await meta.DeployAsync(privateKey, version, VersionOrigin.Agent, author);
+        var result = await versions.DeployAsync(privateKey, version, VersionOrigin.Agent, author);
 
-        logger.Deployed(result, await meta.PublicKeyOfAsync(privateKey), version);
+        logger.Deployed(result, await lambdas.PublicKeyOfAsync(privateKey), version);
 
         if (!result.Success)
         {
@@ -355,7 +355,7 @@ internal sealed class LambdaMcpTools(McpToolRunner runner, IMetaService meta, IF
              * whether anything had gone offline. Nothing has: a refused
              * deployment leaves the one before it running.
              */
-            var current = await meta.GetAsync(privateKey);
+            var current = await catalog.GetAsync(privateKey);
             var failed = version ?? current?.LatestVersion;
 
             return ToolOutcome.Failed(new
@@ -401,7 +401,7 @@ internal sealed class LambdaMcpTools(McpToolRunner runner, IMetaService meta, IF
     {
         var result = await features.DeployAsync(privateKey, feature);
 
-        logger.Previewed(result, await meta.PublicKeyOfAsync(privateKey));
+        logger.Previewed(result, await lambdas.PublicKeyOfAsync(privateKey));
 
         if (!result.Success)
         {
@@ -418,7 +418,7 @@ internal sealed class LambdaMcpTools(McpToolRunner runner, IMetaService meta, IF
         }
 
         // links that leave the preview for the live lambda, said while there is still time
-        var lambda = await meta.GetAsync(privateKey);
+        var lambda = await catalog.GetAsync(privateKey);
 
         var files = (await features.GetAsync(privateKey, feature)).Files;
 

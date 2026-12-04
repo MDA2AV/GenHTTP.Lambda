@@ -38,7 +38,7 @@ namespace GenHTTP.Lambda.Api;
          fetches in the visitor's browser is the browser's business, not the server's, and needs none of this.
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoLambda, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class LambdaConnectivityResource(IConnectivityService connectivity, IMetaService meta, ILogger<LambdaConnectivityResource> logger)
+public sealed class LambdaConnectivityResource(IConnectivityService connectivity, ILambdaLookup meta, ILogger<LambdaConnectivityResource> logger)
 {
 
     [ResourceMethod("lambdas/:privateKey/connectivity")]

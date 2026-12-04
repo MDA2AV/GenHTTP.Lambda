@@ -21,7 +21,7 @@ namespace GenHTTP.Lambda.Api.Infrastructure;
 /// reads what the owner reads. Made by each resource from the services it
 /// was handed, since the container registers nothing of the API.
 /// </remarks>
-internal sealed class LambdaSummaries(IMetaService meta, IWorkspaceService workspace, ISecretService secrets, IDataService data,
+internal sealed class LambdaSummaries(ILambdaCatalog catalog, ILambdaLookup lambdas, ILambdaVersioning versions, IWorkspaceService workspace, ISecretService secrets, IDataService data,
                                       ITelemetryService telemetry, ILogService log, ILimitsService limits, IConnectivityService connectivity)
 {
 
@@ -29,21 +29,21 @@ internal sealed class LambdaSummaries(IMetaService meta, IWorkspaceService works
 
     public async ValueTask<LambdaSummaryResponse> OfAsync(string privateKey)
     {
-        var lambda = await meta.RequireAsync(privateKey);
+        var lambda = await catalog.RequireAsync(privateKey);
 
-        var id = await meta.RequireIdAsync(privateKey);
+        var id = await lambdas.RequireIdAsync(privateKey);
 
-        var versions = await meta.GetVersionsAsync(privateKey);
+        var allVersions = await versions.GetVersionsAsync(privateKey);
 
-        var activations = await meta.GetActivationsAsync(privateKey);
+        var activations = await versions.GetActivationsAsync(privateKey);
 
         var now = DateTime.UtcNow;
 
         var current = activations.FirstOrDefault(a => a.Ended == null);
 
-        var live = versions.FirstOrDefault(v => v.Version == lambda.ActiveVersion);
+        var live = allVersions.FirstOrDefault(v => v.Version == lambda.ActiveVersion);
 
-        var latest = versions.Count > 0 ? versions[0] : null;
+        var latest = allVersions.Count > 0 ? allVersions[0] : null;
 
         var traffic = telemetry.DescribeLambda(id);
 
@@ -56,13 +56,13 @@ internal sealed class LambdaSummaries(IMetaService meta, IWorkspaceService works
         var measured = live?.Version ?? latest?.Version;
 
         // read off the version once, since it never changes
-        var known = meta.GetFacts(id, measured);
+        var known = versions.GetFacts(id, measured);
 
         return new LambdaSummaryResponse(
             LambdaDescription.Of(lambda),
             live == null ? null : VersionResource.Describe(live),
             latest == null ? null : VersionResource.Describe(latest),
-            versions.Count,
+            allVersions.Count,
             current == null
                 ? null
                 : new ActivationResponse(current.Version, current.Started, current.Origin, null, null,

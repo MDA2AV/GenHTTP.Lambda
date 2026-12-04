@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace GenHTTP.Lambda.Services.Secrets;
 
-public sealed class SecretService(IDbContextFactory<LambdaDbContext> databases, IMetaService meta, IFeatureService features, IStorageService storage,
+public sealed class SecretService(IDbContextFactory<LambdaDbContext> databases, ILambdaLookup meta, IFeatureService features, IStorageService storage,
                                   SecretVault vault, ILogger<SecretService> logger) : ISecretService
 {
 

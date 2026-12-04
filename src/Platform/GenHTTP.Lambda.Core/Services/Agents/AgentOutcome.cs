@@ -33,7 +33,7 @@ namespace GenHTTP.Lambda.Services.Agents;
 /// of its own; the pages say the facts in their visitor's language.
 /// </para>
 /// </remarks>
-public sealed class AgentOutcome(AgentRunRecords records, AgentFollower follower, IMetaService meta, IFeatureService features, ISecretService secrets,
+public sealed class AgentOutcome(AgentRunRecords records, AgentFollower follower, ILambdaCatalog meta, IFeatureService features, ISecretService secrets,
                                  IConnectivityService connectivity, LambdaOptions options)
 {
 
