@@ -48,7 +48,7 @@ namespace GenHTTP.Lambda.Api;
          feature can be tried at its own address first.
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoLambda, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class VersionResource(IMetaService meta, LambdaOptions options, ILogger<VersionResource> logger)
+public sealed class VersionResource(ILambdaCatalog catalog, ILambdaLookup lambdas, ILambdaVersioning versions, LambdaOptions options, ILogger<VersionResource> logger)
 {
 
     [ResourceMethod("lambdas/:privateKey/versions")]
@@ -57,9 +57,9 @@ public sealed class VersionResource(IMetaService meta, LambdaOptions options, IL
     [return: Summary("The versions, newest first")]
     public async ValueTask<List<VersionResponse>> List([Summary(ApiDocumentation.PrivateKey)] string privateKey)
     {
-        var versions = await meta.GetVersionsAsync(privateKey);
+        var all = await versions.GetVersionsAsync(privateKey);
 
-        return versions.Select(Describe).ToList();
+        return all.Select(Describe).ToList();
     }
 
     [ResourceMethod("lambdas/:privateKey/versions/:version")]
@@ -73,7 +73,7 @@ public sealed class VersionResource(IMetaService meta, LambdaOptions options, IL
     [return: Summary("The version with its files")]
     public async ValueTask<VersionContentResponse> Get([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.VersionNumber)] int version,
                                       [Summary("Only the files whose name starts with this, such as `docs/` or `resources/`")] string? folder)
-        => await DescribeAsync(await meta.GetVersionAsync(privateKey, version), folder);
+        => await DescribeAsync(await versions.GetVersionAsync(privateKey, version), folder);
 
     [ResourceMethod("lambdas/:privateKey/versions/:version/zip")]
     [Summary("Downloads a version as a zip archive")]
@@ -92,9 +92,9 @@ public sealed class VersionResource(IMetaService meta, LambdaOptions options, IL
     {
         var laid = LayoutOf(layout);
 
-        var lambda = await meta.RequireAsync(privateKey);
+        var lambda = await catalog.RequireAsync(privateKey);
 
-        var content = await meta.GetVersionAsync(privateKey, version);
+        var content = await versions.GetVersionAsync(privateKey, version);
 
         var zip = await LambdaArchive.PackAsync(content.Files, laid, options.StagingDirectory);
 
@@ -136,9 +136,9 @@ public sealed class VersionResource(IMetaService meta, LambdaOptions options, IL
 
         // looked up before the body is read, because how much of it may be
         // read depends on the tier - and a key that names nothing needs none
-        var lambda = await meta.RequireAsync(privateKey);
+        var lambda = await catalog.RequireAsync(privateKey);
 
-        using var staged = await UnpackAsync(body, lambda.Policy.MaxVersionBytes, laid, await meta.LatestFilesAsync(privateKey), options.StagingDirectory);
+        using var staged = await UnpackAsync(body, lambda.Policy.MaxVersionBytes, laid, await versions.GetLatestFilesAsync(privateKey), options.StagingDirectory);
 
         return await SaveAsync(privateKey, staged.Files, deploy, specification, change, AgentCallerConcern.Of(call));
     }
@@ -158,7 +158,7 @@ public sealed class VersionResource(IMetaService meta, LambdaOptions options, IL
     public async ValueTask<Result<SavedVersionResponse>> Change([Summary(ApiDocumentation.PrivateKey)] string privateKey,
                                                                 [Summary(ApiDocumentation.Deploy)] bool? deploy, VersionChangeRequest request, IRequest call)
     {
-        var files = LambdaChanges.Apply(await meta.LatestFilesAsync(privateKey), request.Files, request.Remove, request.Edits);
+        var files = LambdaChanges.Apply(await versions.GetLatestFilesAsync(privateKey), request.Files, request.Remove, request.Edits);
 
         return await SaveAsync(privateKey, files, deploy, request.Specification, request.Change, AgentCallerConcern.Of(call));
     }
@@ -194,9 +194,9 @@ public sealed class VersionResource(IMetaService meta, LambdaOptions options, IL
     {
         var note = new VersionNote(specification, change, VersionOrigin.Api, author);
 
-        var version = await meta.SaveAsync(privateKey, files, note);
+        var version = await versions.SaveAsync(privateKey, files, note);
 
-        var publicKey = await meta.PublicKeyOfAsync(privateKey);
+        var publicKey = await lambdas.PublicKeyOfAsync(privateKey);
 
         logger.LogInformation("Saved lambda {Lambda} version {Version} files {Files}", publicKey, version.Version, files.Count);
 
@@ -204,7 +204,7 @@ public sealed class VersionResource(IMetaService meta, LambdaOptions options, IL
 
         if (deploy == true)
         {
-            var result = await meta.DeployAsync(privateKey, version.Version, VersionOrigin.Api, author);
+            var result = await versions.DeployAsync(privateKey, version.Version, VersionOrigin.Api, author);
 
             logger.Deployed(result, publicKey, version.Version);
 

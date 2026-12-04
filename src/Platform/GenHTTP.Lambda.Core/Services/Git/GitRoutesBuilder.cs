@@ -10,7 +10,7 @@ namespace GenHTTP.Lambda.Services.Git;
 /// <summary>
 /// The repositories of an area, for the component it belongs to.
 /// </summary>
-public sealed class GitRoutesBuilder(GitArea area, IGitService service, IMetaService meta, LambdaOptions options, ILogger<GitRoutes> logger) : IHandlerBuilder<GitRoutesBuilder>
+public sealed class GitRoutesBuilder(GitArea area, IGitService service, ILambdaLookup meta, LambdaOptions options, ILogger<GitRoutes> logger) : IHandlerBuilder<GitRoutesBuilder>
 {
     private readonly List<IConcernBuilder> _concerns = [];
 

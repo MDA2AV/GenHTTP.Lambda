@@ -321,7 +321,7 @@ public sealed class TierAllowanceTests
 
         // how a workspace ends up past its quota: filled under a larger one,
         // which is what leaving production does to it
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
         await File.WriteAllBytesAsync(Path.Combine(fixture.Options.WorkspaceDirectory, id.ToString(), "x.bin"), new byte[2 * WorkspaceLimits.Block]);
 
@@ -464,7 +464,7 @@ public sealed class TierAllowanceTests
             """);
 
         // built again on the next request, like every lambda after a restart
-        fixture.Deployments.Evict((await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value);
+        fixture.Deployments.Evict((await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value);
 
         var responses = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => fixture.GetAsync("http://crowded.localhost/")));
 

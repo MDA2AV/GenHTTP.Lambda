@@ -11,7 +11,7 @@ namespace GenHTTP.Lambda.Services.Background;
 /// The previews of features follow the same rule as the lambdas they belong to.
 /// What no version or feature holds any more is removed from the stores.
 /// </summary>
-public sealed class MaintenanceJob(IMetaService meta, IFeatureService features, IStorageService storage, LambdaOptions options) : IBackgroundJob
+public sealed class MaintenanceJob(ILambdaCatalog meta, IFeatureService features, IStorageService storage, LambdaOptions options) : IBackgroundJob
 {
 
     public string Name => "maintenance";

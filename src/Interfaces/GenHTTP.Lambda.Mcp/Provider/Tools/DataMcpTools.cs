@@ -25,7 +25,7 @@ namespace GenHTTP.Lambda.Mcp;
 /// MCP tools for a lambda's runtime data and capabilities: workspace files,
 /// database inspection, secrets, data-kind switches, and outbound connectivity.
 /// </summary>
-internal sealed class DataMcpTools(McpToolRunner runner, IMetaService meta, IFeatureService features, IWorkspaceService workspace,
+internal sealed class DataMcpTools(McpToolRunner runner, ILambdaLookup meta, IFeatureService features, IWorkspaceService workspace,
                                    IDataService data, IDatabaseService databases, ISecretService secrets, IConnectivityService connectivity,
                                    IAgentService agents, ILogger<DataMcpTools> logger)
 {

@@ -41,7 +41,7 @@ namespace GenHTTP.Lambda.Mcp;
 /// limits too, which the API replaces as a whole - since an agent asked to
 /// raise one limit should not have to repeat every other.
 /// </remarks>
-public sealed class InstallationOperatorTools(IMetaService meta, ICensusService census, IAddressBlocks blocks, IConnectivityService connectivity,
+public sealed class InstallationOperatorTools(ILambdaCatalog meta, ICensusService census, IAddressBlocks blocks, IConnectivityService connectivity,
                                               ISettingsService settings, ILimitsService limits, IGuideService guide, IAgentService agents,
                                               IIntegrationService integrations, IUsageReportService usageReports, IQuietHoursService quietHours,
                                               IOptimizationService optimization, ITelemetryService telemetry, LambdaOptions options,

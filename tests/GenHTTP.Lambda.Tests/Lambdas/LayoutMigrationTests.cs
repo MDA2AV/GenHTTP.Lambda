@@ -205,7 +205,7 @@ public sealed class LayoutMigrationTests
 
                 feature = await before.CreateFeatureAsync(lambda, "Old draft");
 
-                var id = (await before.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+                var id = (await before.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
                 folder = Directory.GetDirectories(Path.Combine(before.Options.FeatureDirectory, id.ToString())).Single();
 
@@ -263,7 +263,7 @@ public sealed class LayoutMigrationTests
         // on top of 2, laid out as they were then - assets/ for what is served
         var store = new GitStore(fixture.Options);
 
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
         var first = await OldCommitAsync(store, id, [], 1, "Version 1", ("Project.cs", "public static class Project { }\n", "lambda.cs"));
 
@@ -351,13 +351,13 @@ public sealed class LayoutMigrationTests
     /// Where a version was kept before there was a store.
     /// </summary>
     private static async Task<string> VersionFileAsync(LambdaFixture fixture, LambdaResponse lambda, int version)
-        => Path.Combine(fixture.Options.CodeDirectory, (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.ToString()!, $"v{version}.cs");
+        => Path.Combine(fixture.Options.CodeDirectory, (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.ToString()!, $"v{version}.cs");
 
     /// <summary>
     /// Where a version is kept now: its manifest.
     /// </summary>
     private static async Task<string> ManifestFileAsync(LambdaFixture fixture, LambdaResponse lambda, int version)
-        => Path.Combine(fixture.Options.CodeDirectory, (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.ToString()!, $"v{version}.manifest.json");
+        => Path.Combine(fixture.Options.CodeDirectory, (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.ToString()!, $"v{version}.manifest.json");
 
     /// <summary>
     /// A commit kept as it was made before there was more than one layout:

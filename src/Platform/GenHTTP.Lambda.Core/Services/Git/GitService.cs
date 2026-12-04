@@ -29,7 +29,7 @@ namespace GenHTTP.Lambda.Services.Git;
 /// Pushes are few, but every file they bring is read and what they make is
 /// compiled, so only two are applied at once on the whole server.
 /// </remarks>
-public sealed class GitService(IMetaService meta, IFeatureService features, ISourceService sources, GitStore store, GitHistory history, GitPushes pushes,
+public sealed class GitService(ILambdaCatalog catalog, ILambdaLookup lambdas, IFeatureService features, ISourceService sources, GitStore store, GitHistory history, GitPushes pushes,
                                 IBrandingService branding, LambdaOptions options) : IGitService
 {
     private readonly SemaphoreSlim[] _turns = [.. Enumerable.Range(0, 64).Select(_ => new SemaphoreSlim(1, 1))];
@@ -40,7 +40,7 @@ public sealed class GitService(IMetaService meta, IFeatureService features, ISou
 
     public async ValueTask<IGitRepository?> OpenAsync(string privateKey, string origin, VersionAuthor? author = null, CancellationToken cancellation = default)
     {
-        if (await meta.GetAsync(privateKey, cancellation) is not { } info || await meta.GetIdAsync(privateKey, cancellation) is not { } id)
+        if (await catalog.GetAsync(privateKey, cancellation) is not { } info || await lambdas.GetIdAsync(privateKey, cancellation) is not { } id)
         {
             return null;
         }
@@ -57,12 +57,12 @@ public sealed class GitService(IMetaService meta, IFeatureService features, ISou
 
     public async ValueTask<IGitRepository?> ReadAsync(string publicKey, string origin, CancellationToken cancellation = default)
     {
-        if (await sources.GetProjectAsync(publicKey, cancellation) == null || await meta.GetPrivateKeyAsync(publicKey, cancellation) is not { } privateKey)
+        if (await sources.GetProjectAsync(publicKey, cancellation) == null || await lambdas.GetPrivateKeyAsync(publicKey, cancellation) is not { } privateKey)
         {
             return null;
         }
 
-        if (await meta.GetAsync(privateKey, cancellation) is not { } info || await meta.GetIdAsync(privateKey, cancellation) is not { } id)
+        if (await catalog.GetAsync(privateKey, cancellation) is not { } info || await lambdas.GetIdAsync(privateKey, cancellation) is not { } id)
         {
             return null;
         }

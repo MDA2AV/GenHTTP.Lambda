@@ -1,25 +1,16 @@
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
 
-using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Data;
 using GenHTTP.Lambda.Data.Entities;
 using GenHTTP.Lambda.Infrastructure;
-using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Services.Agents;
-using GenHTTP.Lambda.Services.Data;
-using GenHTTP.Lambda.Services.Databases;
-using GenHTTP.Lambda.Services.Deployment;
-using GenHTTP.Lambda.Services.Deployment.Model;
-using GenHTTP.Lambda.Services.Diagnostics;
-using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Connectivity;
+using GenHTTP.Lambda.Services.Data;
+using GenHTTP.Lambda.Services.Deployment.Model;
 using GenHTTP.Lambda.Services.Meta;
 using GenHTTP.Lambda.Services.Meta.Model;
-using GenHTTP.Lambda.Services.Secrets;
 using GenHTTP.Lambda.Services.Settings;
 using GenHTTP.Lambda.Services.Storage;
-using GenHTTP.Lambda.Services.Workspace;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -27,22 +18,16 @@ using Microsoft.Extensions.Logging;
 namespace GenHTTP.Lambda.Services.Features;
 
 /// <summary>
-/// Keeps the features of the lambdas: their notes in the database, their files
-/// and their copy of the data on disk, and their previews in the deployment
-/// service beside the lambdas themselves.
+/// Keeps the features of the lambdas: orchestrates their lifecycle, turns and
+/// merging, delegating data copies to <see cref="FeatureDataCopier"/>, preview
+/// resolution and compilation to <see cref="FeaturePreview"/>, and expiry and
+/// orphan cleanup to <see cref="FeatureMaintenance"/>.
 /// </summary>
-public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases, IMetaService meta, IStorageService storage,
-                                   IDeploymentService deployments, ISecretVault secrets, IDatabaseVault stores, IWorkspaceVault workspaces, LambdaOptions options, ILimitsService limits, ILogService log,
-                                   DatabaseChanges changes, IAgentJournal journal, ILogger<FeatureService> logger)
+public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases, ILambdaLookup lambdas, ILambdaVersioning versions, IStorageService storage,
+                                   ILimitsService limits, IAgentJournal journal, FeatureDataCopier copier, FeaturePreview preview, FeatureMaintenance maintenance,
+                                   ILogger<FeatureService> logger)
     : IFeatureService
 {
-
-    /// <summary>
-    /// The previews being served, by their key, see <see cref="ResolutionCache{TKey}"/>.
-    /// </summary>
-    private readonly ResolutionCache<string> _previews = new(changes);
-
-    private Func<string, ValueTask<ResolvedLambda?>>? _previewLoader;
 
     /// <summary>
     /// How long the name of a feature may be.
@@ -65,22 +50,6 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
     /// </remarks>
     private readonly Turns _turns = new();
 
-    /// <summary>
-    /// Takes turns over copying the data of a feature, one copy at a time.
-    /// </summary>
-    /// <remarks>
-    /// Apart from the turn to change, which a save would otherwise wait for
-    /// across the copy - and that can be gigabytes; two copies into the same
-    /// feature would write over each other's staging.
-    /// </remarks>
-    private readonly SemaphoreSlim[] _copying = [.. Enumerable.Range(0, 64).Select(_ => new SemaphoreSlim(1, 1))];
-
-    /// <summary>
-    /// The builds of previews handed out, so two deployments of one preview
-    /// under way at once are never given the same number.
-    /// </summary>
-    private readonly ConcurrentDictionary<long, int> _stamps = [];
-
     #region Reading
 
     public async ValueTask<IReadOnlyList<FeatureInfo>> ListAsync(string privateKey, CancellationToken cancellation = default)
@@ -96,7 +65,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
                                      .OrderByDescending(f => f.Modified)
                                      .ToListAsync(cancellation);
 
-        return [.. features.Select(f => Describe(f, newest))];
+        return [.. features.Select(f => FeatureDescriber.Describe(f, newest))];
     }
 
     public async ValueTask<FeatureContent> GetAsync(string privateKey, string feature, CancellationToken cancellation = default)
@@ -110,14 +79,14 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
         var files = storage.ReadFeature(lambda.Id, entity.Id)
                  ?? throw LambdaException.NotFound($"The files of the feature '{entity.Name}' are no longer available.");
 
-        return new FeatureContent(Describe(entity, await NewestAsync(database, lambda.Id, cancellation)), files);
+        return new FeatureContent(FeatureDescriber.Describe(entity, await NewestAsync(database, lambda.Id, cancellation)), files);
     }
 
     public async ValueTask<(long LambdaId, long FeatureId)> RequireAsync(string privateKey, string feature, bool editable, CancellationToken cancellation = default)
     {
         var lambdaId = editable
-            ? await meta.RequireEditableAsync(privateKey, cancellation)
-            : await meta.GetIdAsync(privateKey, cancellation) ?? throw LambdaException.NotFound("This lambda does not exist (or has been deleted).");
+            ? await lambdas.RequireEditableAsync(privateKey, cancellation)
+            : await lambdas.GetIdAsync(privateKey, cancellation) ?? throw LambdaException.NotFound("This lambda does not exist (or has been deleted).");
 
         await using var database = await databases.CreateDbContextAsync(cancellation);
 
@@ -138,55 +107,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
                              .FirstOrDefaultAsync(cancellation);
     }
 
-    public ValueTask<ResolvedLambda?> ResolvePreviewAsync(string key)
-    {
-        // anything that is not one of our keys is answered without asking
-        // the database or taking room in the cache, since every request to
-        // /features/ is asked about
-        if (!IsKey(key))
-        {
-            return ValueTask.FromResult<ResolvedLambda?>(null);
-        }
-
-        return _previews.ResolveAsync(key, PreviewLoader);
-    }
-
-    /// <summary>
-    /// What the previews are loaded with, made once rather than on every
-    /// request to one.
-    /// </summary>
-    private Func<string, ValueTask<ResolvedLambda?>> PreviewLoader => _previewLoader ??= LoadPreviewAsync;
-
-    /// <summary>
-    /// Reads the preview of a feature, like the lambdas it stands beside
-    /// (see <see cref="MetaService.ResolveAsync(string)"/>).
-    /// </summary>
-    private async ValueTask<ResolvedLambda?> LoadPreviewAsync(string key)
-    {
-        await using var database = await databases.CreateDbContextAsync();
-
-        var found = await database.Features.AsNoTracking()
-                                  .Where(f => f.Key == key && f.Previewed != null)
-                                  .Join(database.Lambdas, f => f.LambdaId, l => l.Id, (f, l) => new { Feature = f, Lambda = l })
-                                  .FirstOrDefaultAsync();
-
-        // blocking takes the previews offline; this is for one that was put
-        // online at the very moment the lambda was blocked
-        if (found == null || found.Lambda.Blocked != null)
-        {
-            return null;
-        }
-
-        var workspace = await DataSwitches.IsEnabledAsync(database, found.Lambda.Id, DataKinds.Workspace);
-
-        // built as the lambda is, so a preview may connect where the lambda
-        // may - and is not built again on its first request for being told
-        // otherwise than its deployment was
-        return new ResolvedLambda(found.Lambda.Id, found.Lambda.PublicKey, found.Lambda.Tier, found.Feature.BaseVersion,
-                                  found.Feature.Previewed!.Value, workspace,
-                                  new ResolvedFeature(found.Feature.Id, found.Feature.Key, found.Feature.Preview),
-                                  Connectivity: ConnectivityRule.Allows(limits.PolicyOf(found.Lambda.Tier), found.Lambda.Connectivity));
-    }
+    public ValueTask<ResolvedLambda?> ResolvePreviewAsync(string key) => preview.ResolveAsync(key);
 
     #endregion
 
@@ -194,7 +115,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
 
     public async ValueTask<FeatureInfo> CreateAsync(string privateKey, FeatureDraft draft, CancellationToken cancellation = default)
     {
-        var lambdaId = await meta.RequireEditableAsync(privateKey, cancellation);
+        var lambdaId = await lambdas.RequireEditableAsync(privateKey, cancellation);
 
         var name = Name(draft.Name);
 
@@ -265,12 +186,12 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
             // a manifest of what the version holds: nothing of it is copied
             await storage.WriteFeatureAsync(lambdaId, entity.Id, files);
 
-            await CopyDataAsync(lambdaId, entity.Id, await WorkspaceEnabledAsync(database, lambdaId, cancellation), cancellation);
+            await copier.CopyAsync(lambdaId, entity.Id, await WorkspaceEnabledAsync(database, lambdaId, cancellation), cancellation);
         }
         catch
         {
             // what was begun is taken back whoever cancelled it
-            await RemoveDataAsync(lambdaId, entity.Id);
+            await copier.RemoveAsync(lambdaId, entity.Id);
 
             storage.DeleteFeature(lambdaId, entity.Id);
 
@@ -285,7 +206,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
 
         await journal.RecordAsync(draft.Author, new AgentEffect(AgentEffectKind.Started, lambdaId, Version: from, Feature: entity.Key, Name: entity.Name), CancellationToken.None);
 
-        return Describe(entity, newest);
+        return FeatureDescriber.Describe(entity, newest);
     }
 
     public async ValueTask<FeatureInfo> UpdateAsync(string privateKey, string feature, FeatureUpdate update, CancellationToken cancellation = default)
@@ -331,7 +252,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
 
         await database.SaveChangesAsync(cancellation);
 
-        return Describe(entity, newest);
+        return FeatureDescriber.Describe(entity, newest);
     }
 
     /// <remarks>
@@ -352,7 +273,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
         // what a feature holds becomes a version, so it is held to what a
         // version may hold from the start rather than refused when merged -
         // and before anything is kept for it
-        if (await meta.GetTierAsync(lambdaId, cancellation) is { } tier)
+        if (await lambdas.GetTierAsync(lambdaId, cancellation) is { } tier)
         {
             VersionInput.ValidateAllowance(files, tier, limits);
         }
@@ -401,7 +322,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
 
         await journal.RecordAsync(note?.Author, new AgentEffect(AgentEffectKind.Drafted, lambda.Id, Feature: entity.Key, Name: entity.Name), CancellationToken.None);
 
-        return Describe(entity, await NewestAsync(database, lambda.Id, CancellationToken.None));
+        return FeatureDescriber.Describe(entity, await NewestAsync(database, lambda.Id, CancellationToken.None));
     }
 
     /// <remarks>
@@ -438,22 +359,12 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
                                          ConnectivityRule.Allows(limits.PolicyOf(lambda.Tier), lambda.Connectivity));
 
             // handed out here, so one started meanwhile is given the next
-            stamp = _stamps.AddOrUpdate(entity.Id, entity.Preview + 1, (_, last) => Math.Max(last, entity.Preview) + 1);
+            stamp = preview.NextStamp(entity.Id, entity.Preview);
 
             (lambdaId, featureId, publicKey, revision) = (lambda.Id, entity.Id, lambda.PublicKey, entity.Revision);
         }
 
-        CompilationOutcome outcome;
-
-        // under the feature's name, like a deployment of the lambda is under
-        // the lambda's: building the preview runs its code, and what that
-        // prints belongs with the feature
-        using (options.CaptureLambdaOutput
-               ? LambdaOutput.Enter(new OutputScope(log, options.MaxOutputLines, new LogLambda(lambdaId, publicKey, featureId)))
-               : null)
-        {
-            outcome = await deployments.PreviewAsync(lambdaId, featureId, stamp, files, settings, cancellation);
-        }
+        var outcome = await preview.BuildAsync(lambdaId, featureId, publicKey, stamp, files, settings, cancellation);
 
         try
         {
@@ -462,7 +373,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
         catch (LambdaException)
         {
             // merged or deleted while it was being built: nothing serves it
-            deployments.EvictPreview(lambdaId, featureId);
+            preview.Evict(lambdaId, featureId);
             throw;
         }
     }
@@ -507,12 +418,12 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
             {
                 // built, but not recorded: the next deployment would take the
                 // same stamp for the build already there, and serve it
-                deployments.EvictPreview(lambda.Id, entity.Id);
+                preview.Evict(lambda.Id, entity.Id);
                 throw;
             }
         }
 
-        return new FeatureDeployment(outcome.Success, Describe(entity, await NewestAsync(database, lambda.Id)), outcome.Diagnostics);
+        return new FeatureDeployment(outcome.Success, FeatureDescriber.Describe(entity, await NewestAsync(database, lambda.Id)), outcome.Diagnostics);
     }
 
     public async ValueTask<FeatureInfo> UndeployAsync(string privateKey, string feature, CancellationToken cancellation = default)
@@ -530,10 +441,10 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
 
             await database.SaveChangesAsync(cancellation);
 
-            deployments.EvictPreview(lambda.Id, entity.Id);
+            preview.Evict(lambda.Id, entity.Id);
         }
 
-        return Describe(entity, await NewestAsync(database, lambda.Id, CancellationToken.None));
+        return FeatureDescriber.Describe(entity, await NewestAsync(database, lambda.Id, CancellationToken.None));
     }
 
     public async ValueTask<FeatureInfo> RefreshDataAsync(string privateKey, string feature, CancellationToken cancellation = default)
@@ -552,7 +463,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
             (lambdaId, featureId, workspace) = (lambda.Id, entity.Id, await WorkspaceEnabledAsync(database, lambda.Id, cancellation));
         }
 
-        await CopyDataAsync(lambdaId, featureId, workspace, cancellation);
+        await copier.CopyAsync(lambdaId, featureId, workspace, cancellation);
 
         {
             // the copy is made: what follows is seen through whoever cancels
@@ -565,63 +476,13 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
             // built again on its next request, so code that read the data into
             // memory when it started reads the fresh copy rather than writing the
             // old one back over it
-            deployments.EvictPreview(lambda.Id, entity.Id);
+            preview.Evict(lambda.Id, entity.Id);
 
             entity.Modified = DateTime.UtcNow;
 
             await database.SaveChangesAsync();
 
-            return Describe(entity, await NewestAsync(database, lambda.Id));
-        }
-    }
-
-    /// <summary>
-    /// Copies the data of the lambda into the feature as it is now, so trying
-    /// the feature cannot touch what the lambda's visitors keep.
-    /// </summary>
-    /// <summary>
-    /// Removes a feature's copy of the data - its secrets, its database, its
-    /// workspace - wherever the integrations keep them, letting go of the
-    /// connections to its database before its folder goes.
-    /// </summary>
-    private async ValueTask RemoveDataAsync(long lambdaId, long featureId)
-    {
-        await secrets.RemoveCopyAsync(lambdaId, featureId);
-
-        await stores.RemoveCopyAsync(lambdaId, featureId);
-
-        await workspaces.RemoveCopyAsync(lambdaId, featureId);
-    }
-
-    /// <remarks>
-    /// The workspace and the database can be gigabytes, so they are copied
-    /// away from the reactor and in the feature's turn to be copied (see
-    /// <see cref="_copying"/>) - not in its turn to change, which a save
-    /// would wait for meanwhile.
-    /// </remarks>
-    private async ValueTask CopyDataAsync(long lambdaId, long featureId, bool workspace, CancellationToken cancellation)
-    {
-        var copying = _copying[(int)((ulong)featureId % (ulong)_copying.Length)];
-
-        await copying.WaitAsync(cancellation);
-
-        try
-        {
-            if (workspace)
-            {
-                await workspaces.CopyAsync(lambdaId, featureId, cancellation);
-            }
-
-            // and the secrets, so the preview can call what the lambda calls
-            await secrets.CopyAsync(lambdaId, featureId, cancellation);
-
-            // and the database, so the preview can change its records - and
-            // its schema - without the lambda's visitors noticing
-            await stores.CopyAsync(lambdaId, featureId, cancellation);
-        }
-        finally
-        {
-            copying.Release();
+            return FeatureDescriber.Describe(entity, await NewestAsync(database, lambda.Id));
         }
     }
 
@@ -655,7 +516,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
 
             if (newest != entity.BaseVersion)
             {
-                throw LambdaException.Conflict(Behind(entity, newest));
+                throw LambdaException.Conflict(FeatureDescriber.Behind(entity, newest));
             }
 
             files = storage.ReadFeature(lambda.Id, entity.Id)
@@ -674,7 +535,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
 
         // a version is only made of what compiles: the feature is kept to be
         // fixed, rather than turned into a version nobody can put online
-        var check = await meta.CheckAsync(privateKey, files, cancellation);
+        var check = await versions.CheckAsync(privateKey, files, cancellation);
 
         if (!check.Success)
         {
@@ -696,7 +557,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
         {
             try
             {
-                deployment = await meta.DeployAsync(privateKey, version.Version, origin, note?.Author, CancellationToken.None);
+                deployment = await versions.DeployAsync(privateKey, version.Version, origin, note?.Author, CancellationToken.None);
             }
             catch (Exception e)
             {
@@ -719,7 +580,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
     /// feature left behind would be merged twice.
     /// </remarks>
     private async ValueTask<(LambdaVersionInfo Version, long LambdaId, long FeatureId, VersionOrigin Origin)> MergedAsync(string privateKey, string feature, VersionNote? note,
-                                                                                                                  IReadOnlyList<VersionFile> files, int revision)
+                                                                                                                        IReadOnlyList<VersionFile> files, int revision)
     {
         var (database, lambda, entity, turn) = await LockedAsync(privateKey, feature);
 
@@ -739,12 +600,12 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
         // work a version
         var merged = new VersionNote(string.IsNullOrWhiteSpace(note?.Specification) ? entity.Specification : note.Specification,
                                      string.IsNullOrWhiteSpace(note?.Change) ? entity.Change ?? $"Merges the feature '{entity.Name}'" : note.Change,
-                                     origin, AuthorOf(entity), Merged: true);
+                                     origin, FeatureDescriber.AuthorOf(entity), Merged: true);
 
         // refused if a version was saved since the feature was based on its
         // newest, by the same turn every save of the lambda takes - the
         // feature's manifest made the version's, its content kept already
-        var version = await meta.SaveAsync(privateKey, files, merged, after: entity.BaseVersion);
+        var version = await versions.SaveAsync(privateKey, files, merged, after: entity.BaseVersion);
 
         await ForgetAsync(database, lambda.Id, entity);
 
@@ -784,125 +645,15 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
         return (lambda.Id, entity.Id, entity.Name);
     }
 
-    public async ValueTask<int> RunMaintenanceAsync(DateTime now, CancellationToken cancellation = default)
-    {
-        await using var database = await databases.CreateDbContextAsync(cancellation);
+    public ValueTask<int> RunMaintenanceAsync(DateTime now, CancellationToken cancellation = default)
+        => maintenance.RunAsync(now, cancellation);
 
-        var quiet = now - limits.Get().OfflineAfter;
-
-        // the same rule the lambda's own deployment lives by: online while
-        // somebody works on it, offline once nobody has for the whole window
-        // - in a tier that is not kept while unused, and never counted from
-        // before the lambda moved into it
-        var expiring = limits.TiersWhere(p => p.ExpiresWhenUnused);
-
-        var stale = await database.Features.AsNoTracking()
-                                  .Where(f => f.Previewed != null && f.Modified < quiet && expiring.Contains(f.Lambda!.Tier)
-                                              && (f.Lambda.TierChanged == null || f.Lambda.TierChanged < quiet))
-                                  .Select(f => new { f.Id, f.LambdaId })
-                                  .ToListAsync(cancellation);
-
-        if (stale.Count == 0)
-        {
-            return 0;
-        }
-
-        var ids = stale.Select(f => f.Id).ToList();
-
-        // asked again as it is written, so a preview deployed a moment ago -
-        // which made it no longer stale - is left online
-        var taken = await database.Features
-                                  .Where(f => ids.Contains(f.Id) && f.Previewed != null && f.Modified < quiet)
-                                  .ExecuteUpdateAsync(u => u.SetProperty(f => f.Previewed, (DateTime?)null), cancellation);
-
-        // offline in the database first, so no request builds one again - and
-        // let go of whoever cancels, now that it is
-        foreach (var feature in stale)
-        {
-            if (!await database.Features.AnyAsync(f => f.Id == feature.Id && f.Previewed != null, CancellationToken.None))
-            {
-                deployments.EvictPreview(feature.LambdaId, feature.Id);
-            }
-        }
-
-        logger.LogInformation("Undeployed {Count} feature(s) by maintenance", taken);
-
-        return taken;
-    }
-
-    public async ValueTask<int> SweepAsync(CancellationToken cancellation = default)
-    {
-        HashSet<long> known;
-
-        // a row is written before its folder and removed before it, so a
-        // folder without a row is one left behind - by a request that was
-        // still writing to the copy of the data when its feature went
-        await using (var database = await databases.CreateDbContextAsync(cancellation))
-        {
-            known = await database.Features.AsNoTracking().Select(f => f.Id).ToHashSetAsync(cancellation);
-        }
-
-        var swept = 0;
-
-        foreach (var (lambdaId, featureId) in storage.ListFeatures())
-        {
-            if (!known.Contains(featureId))
-            {
-                deployments.EvictPreview(lambdaId, featureId);
-
-                await RemoveDataAsync(lambdaId, featureId);
-
-                storage.DeleteFeature(lambdaId, featureId);
-
-                swept++;
-            }
-        }
-
-        if (swept > 0)
-        {
-            logger.LogInformation("Removed files of {Count} deleted feature(s) by maintenance", swept);
-        }
-
-        return swept;
-    }
+    public ValueTask<int> SweepAsync(CancellationToken cancellation = default)
+        => maintenance.SweepAsync(cancellation);
 
     #endregion
 
     #region Helpers
-
-    /// <summary>
-    /// What somebody is told who tries to merge a feature that is not based on
-    /// the newest version - which is also how to get it there.
-    /// </summary>
-    internal static string Behind(FeatureEntity feature, int? newest)
-        => $"The feature '{feature.Name}' is based on version {feature.BaseVersion}, but the newest version is {newest}: merging it now would undo "
-         + $"what {(newest - feature.BaseVersion == 1 ? $"version {newest}" : $"versions {feature.BaseVersion + 1} to {newest}")} changed. "
-         + $"Bring those changes into the feature first - read version {newest} (read_lambda with version, or GET /api/v1/lambdas/{{privateKey}}/versions/{newest}), "
-         + $"compare it with version {feature.BaseVersion}, and change the feature to match - then move its base to {newest} "
-         + $"(update_feature with base: {newest}, or PATCH the feature with base) and merge again.";
-
-    /// <summary>
-    /// Who wrote what a feature holds, where the platform knows it.
-    /// </summary>
-    private static VersionAuthor? AuthorOf(FeatureEntity feature)
-        => feature.Writer is { } writer ? new VersionAuthor(writer, StoredOptions.Of(feature.AgentOptions, feature.AgentModel, feature.AgentEffort), feature.AgentRun) : null;
-
-    private static FeatureInfo Describe(FeatureEntity feature, int? newest)
-    {
-        var options = feature.Writer != null ? StoredOptions.Of(feature.AgentOptions, feature.AgentModel, feature.AgentEffort) : null;
-
-        return new(feature.Key, feature.Name, feature.Branch, feature.Specification, feature.Change, feature.BaseVersion, newest, VersionOriginNames.Name(feature.Origin),
-                   feature.Created, feature.Modified, feature.Previewed != null, feature.Previewed != null && feature.PreviewOf == feature.Revision,
-                   feature.Previewed, feature.Revision, VersionWriterNames.Name(feature.Writer), options?.GetValueOrDefault(AgentModelNames.ModelOption),
-                   options?.GetValueOrDefault(AgentModelNames.EffortOption), options is { Count: > 0 } ? options : null, feature.AgentRun);
-    }
-
-    /// <summary>
-    /// Whether a key is one this service could have handed out: 32 lower case
-    /// hexadecimal digits.
-    /// </summary>
-    internal static bool IsKey(string? key)
-        => key is { Length: 32 } && key.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f');
 
     /// <summary>
     /// The branch a new feature is in the lambda's repository: the one asked
@@ -961,7 +712,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
 
         await database.SaveChangesAsync();
 
-        deployments.EvictPreview(lambdaId, feature.Id);
+        preview.Forget(lambdaId, feature.Id);
     }
 
     /// <summary>
@@ -978,11 +729,11 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
     /// </remarks>
     private async ValueTask RemoveAsync(long lambdaId, long featureId)
     {
-        await RemoveDataAsync(lambdaId, featureId);
+        await copier.RemoveAsync(lambdaId, featureId);
 
         storage.DeleteFeature(lambdaId, featureId);
 
-        deployments.EvictPreview(lambdaId, featureId);
+        preview.Forget(lambdaId, featureId);
     }
 
     /// <summary>
@@ -998,7 +749,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
                                                                                                                                  CancellationToken cancellation = default)
     {
         // refuses a demo, whose key is announced and which nobody may change
-        var lambdaId = await meta.RequireEditableAsync(privateKey, cancellation);
+        var lambdaId = await lambdas.RequireEditableAsync(privateKey, cancellation);
 
         var database = await databases.CreateDbContextAsync(cancellation);
 

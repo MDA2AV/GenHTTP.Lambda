@@ -150,16 +150,16 @@ public sealed class BlockingTests
         await git.CloneAsync(fixture.EditorUrl(lambda), "again");
 
         // kept until the operator decides, however long it goes unused
-        await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow.AddYears(1));
+        await fixture.Catalog.RunMaintenanceAsync(DateTime.UtcNow.AddYears(1));
 
-        Assert.IsNotNull(await fixture.Meta.GetAsync(lambda.PrivateKey));
+        Assert.IsNotNull(await fixture.Catalog.GetAsync(lambda.PrivateKey));
 
         using (var removed = await AsOperatorAsync(fixture, HttpMethod.Delete, "/api/v1/admin/lambdas/phish"))
         {
             Assert.AreEqual(HttpStatusCode.NoContent, removed.StatusCode, "the operator may delete it");
         }
 
-        Assert.IsNull(await fixture.Meta.GetAsync(lambda.PrivateKey));
+        Assert.IsNull(await fixture.Catalog.GetAsync(lambda.PrivateKey));
 
         // a demo cannot be blocked
         await fixture.CreateLambdaAsync("almost-a-demo");

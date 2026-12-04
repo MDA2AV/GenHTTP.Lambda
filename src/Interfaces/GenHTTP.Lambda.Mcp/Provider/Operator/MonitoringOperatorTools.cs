@@ -32,7 +32,7 @@ namespace GenHTTP.Lambda.Mcp;
 /// agent to read as data, and the editor keys in their paths are masked
 /// (<see cref="EditorKeyMask"/>).
 /// </remarks>
-public sealed class MonitoringOperatorTools(ITelemetryService telemetry, IMetaService meta, ILogService log, IRunLog runs, IIntegrationService integrations,
+public sealed class MonitoringOperatorTools(ITelemetryService telemetry, ILambdaCatalog meta, ILogService log, IRunLog runs, IIntegrationService integrations,
                                             LambdaOptions options, ILogger<MonitoringOperatorTools> logger)
 {
 

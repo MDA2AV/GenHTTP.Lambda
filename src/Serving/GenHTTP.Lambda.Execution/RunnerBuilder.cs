@@ -45,13 +45,13 @@ public sealed class RunnerBuilder(LambdaPlatform platform) : IHandlerBuilder<Run
 
         var services = platform.Services;
 
-        var meta = services.GetRequiredService<IMetaService>();
+        var resolution = services.GetRequiredService<ILambdaResolution>();
 
         var pages = new HostingPages(platform.Options, services.GetRequiredService<IBrandingService>());
 
-        var domains = LambdaRoute.Create(services, new DomainLocator(meta));
+        var domains = LambdaRoute.Create(services, new DomainLocator(resolution));
 
-        var hosted = LambdaRoute.Create(services, new SubdomainLocator(meta, pages));
+        var hosted = LambdaRoute.Create(services, new SubdomainLocator(resolution, pages));
 
         // the previews of features, served like the lambdas they belong to
         var previews = LambdaRoute.Create(services, new FeatureLocator(services.GetRequiredService<IFeatureService>()));
@@ -63,7 +63,7 @@ public sealed class RunnerBuilder(LambdaPlatform platform) : IHandlerBuilder<Run
         // hosts of their own
         if (services.GetRequiredService<ILambdaAddresses>().ByPath)
         {
-            var lambdas = LambdaRoute.Create(services, new PathLocator(meta, pages));
+            var lambdas = LambdaRoute.Create(services, new PathLocator(resolution, pages));
 
             own.Add(PlatformRoutes.Lambdas, Concerns.Chain([new TrailingSlashConcernBuilder(services.GetRequiredService<IDomainRegistry>())], lambdas));
         }

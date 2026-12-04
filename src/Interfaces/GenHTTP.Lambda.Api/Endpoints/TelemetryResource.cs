@@ -31,7 +31,7 @@ namespace GenHTTP.Lambda.Api;
          Readings of memory, the collector, the threads and the connections, taken on an interval and kept in memory, and what
          happened on the platform per day. Only the public key identifies a lambda here.
          """)]
-public sealed class TelemetryResource(ITelemetryService telemetry, IMetaService meta, LambdaOptions options)
+public sealed class TelemetryResource(ITelemetryService telemetry, ILambdaCatalog meta, LambdaOptions options)
 {
 
     [ResourceMethod]

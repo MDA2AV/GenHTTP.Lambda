@@ -35,7 +35,7 @@ namespace GenHTTP.Lambda.Api;
          An exported project reads them from environment variables of the same names.
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoLambda, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class SecretResource(ISecretService secrets, IMetaService meta, IFeatureService features, ILogger<SecretResource> logger)
+public sealed class SecretResource(ISecretService secrets, ILambdaLookup meta, IFeatureService features, ILogger<SecretResource> logger)
 {
 
     #region The lambda's

@@ -31,7 +31,7 @@ namespace GenHTTP.Lambda.Services.Meta;
 /// because a demo is the one kind of lambda whose editor key is chosen - it
 /// is its public key, announced - and whose tier nobody else may set.
 /// </remarks>
-public sealed class DemoSeeder(IMetaService meta, IDbContextFactory<LambdaDbContext> databases, ISecretVault secrets, IDatabaseVault stores,
+public sealed class DemoSeeder(ILambdaCatalog catalog, ILambdaVersioning versions, IDbContextFactory<LambdaDbContext> databases, ISecretVault secrets, IDatabaseVault stores,
                                IPreparationLane lane, ILogger<DemoSeeder> logger)
 {
 
@@ -99,7 +99,7 @@ public sealed class DemoSeeder(IMetaService meta, IDbContextFactory<LambdaDbCont
                 // and gone once out of it, whoever cancels
                 await database.SaveChangesAsync(CancellationToken.None);
 
-                await meta.DeleteAsync(lambda.PrivateKey);
+                await catalog.DeleteAsync(lambda.PrivateKey);
 
                 logger.LogInformation("Retired demo {Lambda}", lambda.PublicKey);
             }
@@ -128,7 +128,7 @@ public sealed class DemoSeeder(IMetaService meta, IDbContextFactory<LambdaDbCont
 
         var wanted = TemplateCatalog.ForKey(demo.Id, demo.Key, demo: true);
 
-        var lambda = await meta.GetAsync(demo.Key, cancellation);
+        var lambda = await catalog.GetAsync(demo.Key, cancellation);
 
         var current = await CurrentFilesAsync(demo.Key, lambda, cancellation);
 
@@ -147,7 +147,7 @@ public sealed class DemoSeeder(IMetaService meta, IDbContextFactory<LambdaDbCont
         {
             var change = current == null ? "Set up as a demo" : "Brought up to date with its template";
 
-            await meta.SaveAsync(demo.Key, wanted, new VersionNote(Specification: demo.Description, Change: change, Origin: VersionOrigin.System), cancellation: cancellation);
+            await versions.SaveAsync(demo.Key, wanted, new VersionNote(Specification: demo.Description, Change: change, Origin: VersionOrigin.System), cancellation: cancellation);
 
             if (current != null)
             {
@@ -155,7 +155,7 @@ public sealed class DemoSeeder(IMetaService meta, IDbContextFactory<LambdaDbCont
             }
         }
 
-        var result = await meta.DeployAsync(demo.Key, null, VersionOrigin.System, cancellation: cancellation);
+        var result = await versions.DeployAsync(demo.Key, null, VersionOrigin.System, cancellation: cancellation);
 
         if (!result.Success)
         {
@@ -351,7 +351,7 @@ public sealed class DemoSeeder(IMetaService meta, IDbContextFactory<LambdaDbCont
 
         try
         {
-            return (await meta.GetVersionAsync(key, version, cancellation)).Files;
+            return (await versions.GetVersionAsync(key, version, cancellation)).Files;
         }
         catch (Exception)
         {

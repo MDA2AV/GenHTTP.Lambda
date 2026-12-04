@@ -170,7 +170,7 @@ public sealed class WorkspaceTests
     {
         var lambda = await fixture.CreateLambdaAsync();
 
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
         var workspace = fixture.Platform.Services.GetRequiredService<IWorkspaceService>();
 

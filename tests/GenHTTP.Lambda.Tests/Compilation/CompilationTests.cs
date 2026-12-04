@@ -133,25 +133,25 @@ public sealed class CompilationTests
 
         // what the snippet returns is only known once it ran, so this is caught
         // when the lambda is deployed rather than when its code is checked
-        var number = await fixture.Meta.CreateAsync(null);
+        var number = await fixture.Catalog.CreateAsync(null);
 
-        await fixture.Meta.SaveAsync(number.PrivateKey, LambdaFixture.Snippet("return 42;"));
+        await fixture.Versions.SaveAsync(number.PrivateKey, LambdaFixture.Snippet("return 42;"));
 
-        var refused = await fixture.Meta.DeployAsync(number.PrivateKey, null);
+        var refused = await fixture.Versions.DeployAsync(number.PrivateKey, null);
 
         Assert.IsFalse(refused.Success, "a snippet has to return a handler");
         Assert.Contains("IHandler", string.Join(" ", refused.Diagnostics.Select(d => d.Message)));
 
         // storage goes through the workspace, and stays inside the lambda's
-        var stored = await fixture.Meta.CreateAsync(null);
+        var stored = await fixture.Catalog.CreateAsync(null);
 
-        await fixture.Meta.SaveAsync(stored.PrivateKey, LambdaFixture.Snippet("""
+        await fixture.Versions.SaveAsync(stored.PrivateKey, LambdaFixture.Snippet("""
             Workspace.WriteText("note.txt", "kept");
 
             return Content.From(Resource.FromString(Workspace.ReadText("note.txt")));
             """));
 
-        var deployment = await fixture.Meta.DeployAsync(stored.PrivateKey, null);
+        var deployment = await fixture.Versions.DeployAsync(stored.PrivateKey, null);
 
         Assert.IsTrue(deployment.Success, string.Join("; ", deployment.Diagnostics.Select(d => d.Message)));
 
@@ -226,11 +226,11 @@ public sealed class CompilationTests
             record Entry(string Name);
             """;
 
-        foreach (var lambda in new[] { await fixture.Meta.CreateAsync(null), await fixture.Meta.CreateAsync(null) })
+        foreach (var lambda in new[] { await fixture.Catalog.CreateAsync(null), await fixture.Catalog.CreateAsync(null) })
         {
-            await fixture.Meta.SaveAsync(lambda.PrivateKey, LambdaFixture.Snippet(Code));
+            await fixture.Versions.SaveAsync(lambda.PrivateKey, LambdaFixture.Snippet(Code));
 
-            var entry = await fixture.Meta.DeployAsync(lambda.PrivateKey, null);
+            var entry = await fixture.Versions.DeployAsync(lambda.PrivateKey, null);
 
             Assert.IsTrue(entry.Success, string.Join("; ", entry.Diagnostics.Select(d => d.Message)));
         }

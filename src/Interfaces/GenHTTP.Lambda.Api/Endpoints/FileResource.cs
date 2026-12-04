@@ -36,7 +36,7 @@ namespace GenHTTP.Lambda.Api;
          A feature has a copy of the workspace, reached the same way below `/lambdas/{privateKey}/features/{feature}/`.
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoLambda, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class FileResource(IMetaService meta, IWorkspaceService workspace, ILogger<FileResource> logger)
+public sealed class FileResource(ILambdaLookup meta, IWorkspaceService workspace, ILogger<FileResource> logger)
 {
 
     private readonly WorkspaceFiles _files = new(workspace, meta, null, logger);

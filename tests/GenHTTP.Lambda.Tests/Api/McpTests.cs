@@ -330,7 +330,7 @@ public sealed class McpTests
         var refusedTerms = await CallToolAsync(fixture, "create_lambda", new JsonObject());
 
         Assert.IsTrue(refusedTerms["result"]!["isError"]!.GetValue<bool>(), "nothing is created without the terms being accepted");
-        Assert.AreEqual(0, (await fixture.Meta.CountAsync()).Lambdas, "and no lambda was made anyway");
+        Assert.AreEqual(0, (await fixture.Catalog.CountAsync()).Lambdas, "and no lambda was made anyway");
 
         var made = Structured(await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["publicKey"] = "agent-built" }));
 
@@ -475,7 +475,7 @@ public sealed class McpTests
 
         Assert.IsTrue(explained["ok"]!.GetValue<bool>(), explained.ToJsonString());
 
-        var versions = await fixture.Meta.GetVersionsAsync(privateKey);
+        var versions = await fixture.Versions.GetVersionsAsync(privateKey);
 
         Assert.AreEqual("a page that says hello", versions[0].Specification);
         Assert.AreEqual("Answers every request with hello", versions[0].Change);
@@ -488,7 +488,7 @@ public sealed class McpTests
 
         Structured(await CallToolAsync(fixture, "deploy", new JsonObject { ["privateKey"] = privateKey }));
 
-        Assert.AreEqual("agent", (await fixture.Meta.GetActivationsAsync(privateKey))[0].Origin);
+        Assert.AreEqual("agent", (await fixture.Versions.GetActivationsAsync(privateKey))[0].Origin);
 
         // and a change keeps its note too
         var noted = Structured(await CallToolAsync(fixture, "change_code", new JsonObject
@@ -500,7 +500,7 @@ public sealed class McpTests
 
         Assert.IsTrue(noted["ok"]!.GetValue<bool>(), noted.ToJsonString());
 
-        versions = await fixture.Meta.GetVersionsAsync(privateKey);
+        versions = await fixture.Versions.GetVersionsAsync(privateKey);
 
         Assert.AreEqual("Adds a readme", versions[0].Change);
         Assert.AreEqual("agent", versions[0].Origin);
@@ -625,14 +625,14 @@ public sealed class McpTests
         var full = Structured(await CallToolAsync(fixture, "update_lambda", new JsonObject { ["privateKey"] = privateKey, ["view"] = "full" }));
 
         Assert.AreEqual("Full", full["view"]!.GetValue<string>());
-        Assert.AreEqual("Full", (await fixture.Meta.GetAsync(privateKey))!.View, "and it is kept");
+        Assert.AreEqual("Full", (await fixture.Catalog.GetAsync(privateKey))!.View, "and it is kept");
 
         // a view there is not is refused, and nothing is changed or made for it
         var refused = await CallToolAsync(fixture, "update_lambda", new JsonObject { ["privateKey"] = privateKey, ["view"] = "minimal" });
 
         Assert.IsTrue(refused["result"]!["isError"]!.GetValue<bool>());
         Assert.Contains("view", Problem(refused), "the refusal says which argument does not fit");
-        Assert.AreEqual("Full", (await fixture.Meta.GetAsync(privateKey))!.View, "and nothing was changed");
+        Assert.AreEqual("Full", (await fixture.Catalog.GetAsync(privateKey))!.View, "and nothing was changed");
 
         Assert.IsTrue((await CallToolAsync(fixture, "update_lambda", new JsonObject { ["privateKey"] = privateKey }))["result"]!["isError"]!.GetValue<bool>(),
                       "there is nothing to change without a view");
@@ -640,7 +640,7 @@ public sealed class McpTests
         var wrong = await CallToolAsync(fixture, "create_lambda", new JsonObject { ["acceptTerms"] = true, ["view"] = "minimal" });
 
         Assert.IsTrue(wrong["result"]!["isError"]!.GetValue<bool>());
-        Assert.AreEqual(2, (await fixture.Meta.CountAsync()).Lambdas, "and no lambda was made for it");
+        Assert.AreEqual(2, (await fixture.Catalog.CountAsync()).Lambdas, "and no lambda was made for it");
 
         // asked with only the key, it says how things are and changes nothing
         var shared = plain["privateKey"]!.GetValue<string>();
@@ -871,7 +871,7 @@ public sealed class McpTests
 
         Assert.IsTrue(online["ok"]!.GetValue<bool>(), online.ToJsonString());
         Assert.IsTrue(online["online"]!.GetValue<bool>(), "a merge put online says so as well");
-        Assert.AreEqual(online["version"]!.GetValue<int>(), (await fixture.Meta.GetAsync(lambda.PrivateKey))?.ActiveVersion);
+        Assert.AreEqual(online["version"]!.GetValue<int>(), (await fixture.Catalog.GetAsync(lambda.PrivateKey))?.ActiveVersion);
     }
 
     [TestMethod]

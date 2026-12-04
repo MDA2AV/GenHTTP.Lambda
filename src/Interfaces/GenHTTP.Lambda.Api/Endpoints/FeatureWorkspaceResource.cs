@@ -26,7 +26,7 @@ namespace GenHTTP.Lambda.Api;
 /// </remarks>
 [Tag(ApiDocumentation.Workspace)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoFeature, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspaceService workspace, IMetaService meta, ILogger<FeatureWorkspaceResource> logger)
+public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspaceService workspace, ILambdaLookup meta, ILogger<FeatureWorkspaceResource> logger)
 {
 
     private readonly WorkspaceFiles _files = new(workspace, meta, features, logger);

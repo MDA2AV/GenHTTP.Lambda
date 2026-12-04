@@ -198,7 +198,7 @@ public sealed class AsynchronousIntegrationTests
         Assert.AreEqual("1", await ServedAsync(fixture, "/lambda/gone/records/add?text=milk"));
         Assert.AreEqual("notes/a.txt;notes", await ServedAsync(fixture, "/lambda/gone/files/write?name=a.txt&text=first"));
 
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
         using (var deleted = await fixture.SendAsync(HttpMethod.Delete, $"/api/v1/lambdas/{lambda.PrivateKey}"))
         {
@@ -246,7 +246,7 @@ public sealed class AsynchronousIntegrationTests
             Assert.AreEqual(HttpStatusCode.OK, secret.StatusCode, await secret.Content.ReadAsStringAsync());
         }
 
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
         var services = fixture.Platform.Services;
 
@@ -300,28 +300,30 @@ public sealed class AsynchronousIntegrationTests
 
         var services = fixture.Platform.Services;
 
-        var meta = fixture.Meta;
+        var catalog = fixture.Catalog;
+        var resolution = fixture.Resolution;
+        var versions = fixture.Versions;
 
         var features = services.GetRequiredService<IFeatureService>();
         var settings = services.GetRequiredService<ISettingsService>();
         var limits = services.GetRequiredService<ILimitsService>();
         var agents = services.GetRequiredService<IAgentService>();
 
-        Assert.AreEqual("records", AtOnce(meta.GetAsync(lambda.PrivateKey), "a lambda is read")!.PublicKey);
+        Assert.AreEqual("records", AtOnce(catalog.GetAsync(lambda.PrivateKey), "a lambda is read")!.PublicKey);
 
-        Assert.IsNotNull(AtOnce(meta.ResolveAsync("records"), "what answers to its key is loaded"));
-        Assert.IsNotNull(AtOnce(meta.ResolveAsync("records"), "and answered from memory"));
+        Assert.IsNotNull(AtOnce(resolution.ResolveAsync("records"), "what answers to its key is loaded"));
+        Assert.IsNotNull(AtOnce(resolution.ResolveAsync("records"), "and answered from memory"));
 
-        var version = AtOnce(meta.SaveAsync(lambda.PrivateKey, LambdaFixture.Snippet("return Content.From(Resource.FromString(\"two\"));")), "a version is saved, in the lambda's turn");
+        var version = AtOnce(versions.SaveAsync(lambda.PrivateKey, LambdaFixture.Snippet("return Content.From(Resource.FromString(\"two\"));")), "a version is saved, in the lambda's turn");
 
         Assert.AreEqual(2, version.Version);
-        Assert.AreEqual(2, AtOnce(meta.GetVersionsAsync(lambda.PrivateKey), "the versions are listed").Count);
+        Assert.AreEqual(2, AtOnce(versions.GetVersionsAsync(lambda.PrivateKey), "the versions are listed").Count);
 
-        AtOnce(meta.ChangeViewAsync(lambda.PrivateKey, EditorView.Simple), "a setting of the lambda is changed");
+        AtOnce(catalog.ChangeViewAsync(lambda.PrivateKey, EditorView.Simple), "a setting of the lambda is changed");
 
         Assert.AreEqual(0, AtOnce(features.ListAsync(lambda.PrivateKey), "its drafts are listed").Count);
 
-        Assert.IsTrue(AtOnce(meta.ListAsync(new LambdaQuery()), "the panel lists the lambdas").Matched > 0);
+        Assert.IsTrue(AtOnce(catalog.ListAsync(new LambdaQuery()), "the panel lists the lambdas").Matched > 0);
 
         Assert.IsFalse(AtOnce(settings.SaveAsync(settings.Get() with { OptimizeDatabases = false }), "a switch of the operator's is written").OptimizeDatabases);
         Assert.IsFalse(settings.Get().OptimizeDatabases, "and read from memory");
@@ -331,9 +333,9 @@ public sealed class AsynchronousIntegrationTests
 
         AtOnce(limits.SaveAsync(limits.Get()), "the limits are written");
 
-        AtOnce(meta.UndeployAsync(lambda.PrivateKey), "the lambda is taken offline, in its turn");
+        AtOnce(versions.UndeployAsync(lambda.PrivateKey), "the lambda is taken offline, in its turn");
 
-        Assert.IsNull(AtOnce(meta.ResolveAsync("records"), "after which nothing answers to its key"));
+        Assert.IsNull(AtOnce(resolution.ResolveAsync("records"), "after which nothing answers to its key"));
     }
 
     /// <summary>
@@ -348,7 +350,7 @@ public sealed class AsynchronousIntegrationTests
 
         await fixture.DeployAsync(lambda.PrivateKey);
 
-        Assert.IsNotNull(await fixture.Meta.ResolveAsync("cached"), "it answers, and is remembered");
+        Assert.IsNotNull(await fixture.Resolution.ResolveAsync("cached"), "it answers, and is remembered");
 
         var databases = fixture.Platform.Services.GetRequiredService<IDbContextFactory<LambdaDbContext>>();
 
@@ -359,7 +361,7 @@ public sealed class AsynchronousIntegrationTests
                           .ExecuteUpdateAsync(u => u.SetProperty(l => l.ActiveVersion, (int?)null));
         }
 
-        Assert.IsNull(await fixture.Meta.ResolveAsync("cached"), "an update in place makes it stale");
+        Assert.IsNull(await fixture.Resolution.ResolveAsync("cached"), "an update in place makes it stale");
 
         await using (var database = await databases.CreateDbContextAsync())
         {
@@ -370,7 +372,7 @@ public sealed class AsynchronousIntegrationTests
             await database.SaveChangesAsync();
         }
 
-        Assert.IsNotNull(await fixture.Meta.ResolveAsync("cached"), "and so does a save");
+        Assert.IsNotNull(await fixture.Resolution.ResolveAsync("cached"), "and so does a save");
     }
 
     /// <summary>
@@ -422,7 +424,7 @@ public sealed class AsynchronousIntegrationTests
 
         var lambda = await PrepareAsync(fixture, "reactor", Awaited);
 
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
         var services = fixture.Platform.Services;
 

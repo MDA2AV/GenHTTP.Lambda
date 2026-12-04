@@ -32,7 +32,7 @@ namespace GenHTTP.Lambda.Api;
          `/source/{publicKey}.git`, read only. A source that is not published is not found, like a key nobody has.
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoLambda, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class LambdaSourceResource(ISourceService sources, IMetaService meta, ILogger<LambdaSourceResource> logger)
+public sealed class LambdaSourceResource(ISourceService sources, ILambdaLookup meta, ILogger<LambdaSourceResource> logger)
 {
 
     [ResourceMethod("lambdas/:privateKey/source")]

@@ -1845,16 +1845,22 @@ its own (`IDatabaseVault`, `ISecretVault`, `IDomainRegistry`, `ILogService`,
 `IRunLog`).
 
 - **Meta** (`Services/Meta`) - lambdas and their versions, the only part of
-  the platform that speaks to the database. Its public surface is DTOs, mapped by hand.
-  `MetaService` is what the API, MCP and the other services call. It finds
-  the lambda, checks it may be changed, takes the lambda's turn for a change,
-  and leaves the rest to units: `LambdaHosting` changes the key, the domain
-  and the tier, `LambdaHistory` writes the versions, the stretches online and
-  the events and keeps each to its bound, `LambdaLifetime` says when a lambda
-  goes offline and away and runs the sweep that does it, `LambdaRemoval`
-  removes a lambda with everything that hangs on it, and `LambdaDescriber`
-  maps the DTOs. `LambdaGuard` (who may change a lambda - not a demo) and
-  `VersionInput` (what a version may hold) are rules other services apply too.
+  the platform that speaks to the database. Its public surface is DTOs, mapped by hand,
+  partitioned into six interfaces so each caller takes only the slice it uses:
+  `ILambdaCatalog` (`LambdaCatalog`, lifecycle, reading, listing, counts, events and
+  maintenance), `ILambdaLookup` (`LambdaLookup`, lightweight id, key, tier and
+  editability lookups), `ILambdaHosting` (`LambdaHosting`, public keys, domains and
+  tiers), `ILambdaVersioning` (`LambdaVersioning`, versions, compilation checks,
+  deployments, activations and facts), `ILambdaResolution` (`LambdaResolver`,
+  hot-path cached serving resolution), and `ILambdaBlocking` (`LambdaBlocking`,
+  operator blocking and editor addresses). `LambdaVersioning` and `LambdaBlocking`
+  share `LambdaTurns` so saves, deployments and blocks of one lambda serialize on
+  the same turn. The internal units beside them are `LambdaHistory` (versions,
+  stretches online and events, each kept to its bound), `LambdaLifetime` (expiry
+  deadlines and sweeps), `LambdaRemoval` (removing a lambda with everything that
+  hangs on it), `LambdaListing` (paged queries and feature-use summaries), and
+  `LambdaDescriber` (DTO mapping). `LambdaGuard` (who may change a lambda - not a
+  demo) and `VersionInput` (what a version may hold) are rules other services apply too.
 - **Settings** (`Services/Settings`) - the panel's switches, whom the
   installation is for (`SiteSettings.Profile`, among what its host offers,
   see [Who it is for](#who-it-is-for)) and the limits, and what each tier
@@ -1945,8 +1951,13 @@ its own (`IDatabaseVault`, `ISecretVault`, `IDomainRegistry`, `ILogService`,
   copy of the workspace and its preview's resources live below
   `/data/features/{lambda}/{feature}`, so deleting a feature is deleting a
   folder - what its files hold is in its lambda's store, and goes once no
-  manifest names it. Merging goes through Meta, under the same lock every save
-  takes, and makes the feature's manifest a version's.
+  manifest names it. `FeatureService` (`IFeatureService`) orchestrates the
+  lifecycle, turns and merging, delegating data copies and removal to
+  `FeatureDataCopier` (serialized with `Turns`), preview resolution, build
+  stamps and compilation to `FeaturePreview`, idle expiry and orphan cleanup to
+  `FeatureMaintenance`, branch naming to `FeatureBranches`, and DTO projection
+  and messages to `FeatureDescriber`. Merging goes through `ILambdaVersioning`,
+  under the same turn every save takes, and makes the feature's manifest a version's.
 - **Source** (`Services/Source`) - whether the owner published the code of a
   lambda and under which license, and its stars (`sources`); `SourceCache`
   packs a version into the project a visitor reads and downloads, once, below

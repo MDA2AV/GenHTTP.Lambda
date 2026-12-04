@@ -18,7 +18,7 @@ namespace GenHTTP.Lambda.Execution;
 /// their scripts and styles from that site and fall apart. They are told the
 /// site is offline, in the same plain page a lambda's own errors are shown in.
 /// </remarks>
-public sealed class DomainLocator(IMetaService meta) : ILambdaLocator
+public sealed class DomainLocator(ILambdaResolution resolution) : ILambdaLocator
 {
 
     public ValueTask<ResolvedLambda?> LocateAsync(IRequest request)
@@ -28,7 +28,7 @@ public sealed class DomainLocator(IMetaService meta) : ILambdaLocator
             return ValueTask.FromResult<ResolvedLambda?>(null);
         }
 
-        return meta.ResolveAsync(domain.LambdaId);
+        return resolution.ResolveAsync(domain.LambdaId);
     }
 
     public IResponse Unavailable(IRequest request)

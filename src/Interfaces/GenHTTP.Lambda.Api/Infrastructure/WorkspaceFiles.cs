@@ -23,7 +23,7 @@ namespace GenHTTP.Lambda.Api.Infrastructure;
 /// <see cref="FeatureWorkspaceResource"/> stay in sync. Encoding a file as
 /// base64, and how large one may be for it, is the workspace service's.
 /// </remarks>
-internal sealed class WorkspaceFiles(IWorkspaceService workspace, IMetaService meta, IFeatureService? features, ILogger logger)
+internal sealed class WorkspaceFiles(IWorkspaceService workspace, ILambdaLookup meta, IFeatureService? features, ILogger logger)
 {
 
     /// <summary>

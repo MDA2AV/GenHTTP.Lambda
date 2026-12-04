@@ -293,7 +293,7 @@ public sealed class SourceTests
 
         await TreeAsync(fixture, "starred", 1);
 
-        var packed = Path.Combine(fixture.Options.SourceDirectory, (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value.ToString());
+        var packed = Path.Combine(fixture.Options.SourceDirectory, (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value.ToString());
 
         Assert.AreEqual(1, Directory.GetFiles(packed, "*.zip").Length, "packed once, on the first read");
 
@@ -602,7 +602,7 @@ public sealed class SourceTests
 
         await TreeAsync(fixture, "temporary", 1);
 
-        var packed = Path.Combine(fixture.Options.SourceDirectory, (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value.ToString());
+        var packed = Path.Combine(fixture.Options.SourceDirectory, (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value.ToString());
 
         Assert.IsTrue(Directory.Exists(packed));
 

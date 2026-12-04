@@ -162,12 +162,12 @@ public sealed class DomainTests
         }
 
         // a premium lambda is not swept: nothing is going to take it down
-        var report = await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow + fixture.Options.Retention + TimeSpan.FromDays(1));
+        var report = await fixture.Catalog.RunMaintenanceAsync(DateTime.UtcNow + fixture.Options.Retention + TimeSpan.FromDays(1));
 
         Assert.AreEqual(0, report.Undeployed);
         Assert.AreEqual(0, report.Deleted);
 
-        var described = await fixture.Meta.GetAsync(lambda.PrivateKey);
+        var described = await fixture.Catalog.GetAsync(lambda.PrivateKey);
 
         Assert.IsNotNull(described!.ActiveVersion);
         Assert.IsNull(described.DeployedUntil, "nothing is going to take it down");

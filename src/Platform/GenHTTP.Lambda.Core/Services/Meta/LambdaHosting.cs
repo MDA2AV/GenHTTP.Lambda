@@ -23,6 +23,7 @@ namespace GenHTTP.Lambda.Services.Meta;
 /// </remarks>
 public sealed class LambdaHosting(IDbContextFactory<LambdaDbContext> databases, LambdaDescriber describer, IDatabaseVault databaseVault,
                                   IDomainRegistry domains, ILimitsService limits, LambdaOptions options, ILogger<LambdaHosting> logger)
+    : ILambdaHosting
 {
 
     #region Keys

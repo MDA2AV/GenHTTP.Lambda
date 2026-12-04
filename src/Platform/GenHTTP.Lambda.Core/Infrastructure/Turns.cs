@@ -28,16 +28,16 @@ public sealed class Turns
     /// Waits for the turn of an id.
     /// </summary>
     /// <remarks>
-    /// Waited for without a cancellation token: a turn is held for a moment,
-    /// and what waits for one is often what has to be written down once
-    /// begun - what a deployment came to, a merge.
+    /// Short turns that guard a write already begun omit the cancellation
+    /// token, so what was decided on is written down; longer turns - copying a
+    /// feature's data - pass one so a cancelled caller does not keep waiting.
     /// </remarks>
     /// <returns>The turn, held until it is disposed of</returns>
-    public async ValueTask<IDisposable> TakeAsync(long id)
+    public async ValueTask<IDisposable> TakeAsync(long id, CancellationToken cancellation = default)
     {
         var stripe = _stripes[(int)((ulong)id % (ulong)_stripes.Length)];
 
-        await stripe.WaitAsync();
+        await stripe.WaitAsync(cancellation);
 
         return new Turn(stripe);
     }

@@ -24,7 +24,7 @@ public sealed class LifetimeTests
     {
         await using var fixture = await LambdaFixture.CreateAsync(o => o with { DeploymentLifetime = TimeSpan.FromDays(1) });
 
-        var meta = fixture.Platform.Services.GetRequiredService<IMetaService>();
+        var meta = fixture.Platform.Services.GetRequiredService<ILambdaCatalog>();
 
         // a lambda knows when it would be removed - with nothing online yet
         var kept = await fixture.CreateLambdaAsync();

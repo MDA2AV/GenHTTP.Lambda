@@ -1,4 +1,3 @@
-using GenHTTP.Lambda.Services.Deployment.Model;
 using GenHTTP.Lambda.Services.Meta.Model;
 
 namespace GenHTTP.Lambda.Services.Meta;
@@ -20,40 +19,20 @@ public static class LambdaAccess
     /// <summary>
     /// The lambda the editor key belongs to.
     /// </summary>
-    public static async ValueTask<LambdaInfo> RequireAsync(this IMetaService meta, string privateKey, CancellationToken cancellation = default)
-        => await meta.GetAsync(privateKey, cancellation) ?? throw LambdaException.NotFound(Missing);
+    public static async ValueTask<LambdaInfo> RequireAsync(this ILambdaCatalog catalog, string privateKey, CancellationToken cancellation = default)
+        => await catalog.GetAsync(privateKey, cancellation) ?? throw LambdaException.NotFound(Missing);
 
     /// <summary>
     /// The identity the lambda of the editor key is filed under, for the
     /// services that keep things per lambda.
     /// </summary>
-    public static async ValueTask<long> RequireIdAsync(this IMetaService meta, string privateKey, CancellationToken cancellation = default)
-        => await meta.GetIdAsync(privateKey, cancellation) ?? throw LambdaException.NotFound(Missing);
+    public static async ValueTask<long> RequireIdAsync(this ILambdaLookup lookup, string privateKey, CancellationToken cancellation = default)
+        => await lookup.GetIdAsync(privateKey, cancellation) ?? throw LambdaException.NotFound(Missing);
 
     /// <summary>
     /// The editor key of the lambda at a public key, for the operator.
     /// </summary>
-    public static async ValueTask<string> RequirePrivateKeyAsync(this IMetaService meta, string publicKey, CancellationToken cancellation = default)
-        => await meta.GetPrivateKeyAsync(publicKey, cancellation) ?? throw LambdaException.NotFound($"There is no lambda at '{publicKey}'.");
-
-    /// <summary>
-    /// The files of the newest version of a lambda, or none before its first.
-    /// </summary>
-    /// <remarks>
-    /// What a change is applied to, through either door: the API's and the
-    /// MCP tools' edits both start from here. Nothing of them is read until a
-    /// change reads the file it edits.
-    /// </remarks>
-    public static async ValueTask<IReadOnlyList<VersionFile>> LatestFilesAsync(this IMetaService meta, string privateKey, CancellationToken cancellation = default)
-    {
-        var lambda = await meta.RequireAsync(privateKey, cancellation);
-
-        if (lambda.LatestVersion is not { } latest)
-        {
-            return [];
-        }
-
-        return (await meta.GetVersionAsync(privateKey, latest, cancellation)).Files;
-    }
+    public static async ValueTask<string> RequirePrivateKeyAsync(this ILambdaLookup lookup, string publicKey, CancellationToken cancellation = default)
+        => await lookup.GetPrivateKeyAsync(publicKey, cancellation) ?? throw LambdaException.NotFound($"There is no lambda at '{publicKey}'.");
 
 }

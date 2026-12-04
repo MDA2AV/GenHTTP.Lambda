@@ -20,7 +20,7 @@ namespace GenHTTP.Lambda.Services.Connectivity;
 /// next carries the new answer, and the build compiled under the old one is
 /// replaced on that request.
 /// </remarks>
-public sealed class ConnectivityService(IDbContextFactory<LambdaDbContext> databases, IMetaService meta, ILimitsService limits,
+public sealed class ConnectivityService(IDbContextFactory<LambdaDbContext> databases, ILambdaLookup lambdas, ILambdaVersioning versions, ILimitsService limits,
                                         IAgentJournal journal, ILogger<ConnectivityService> logger) : IConnectivityService
 {
     private const string Missing = "This lambda does not exist (or has been deleted).";
@@ -40,7 +40,7 @@ public sealed class ConnectivityService(IDbContextFactory<LambdaDbContext> datab
                 ?? throw LambdaException.Invalid("Say what the lambda connects to and why - the addresses or services, and what for. The operator decides on that.");
 
         // refuses a demo and a blocked lambda, and notes where the change came from
-        var id = await meta.RequireEditableAsync(privateKey, cancellation);
+        var id = await lambdas.RequireEditableAsync(privateKey, cancellation);
 
         await using var database = await databases.CreateDbContextAsync(cancellation);
 
@@ -74,7 +74,7 @@ public sealed class ConnectivityService(IDbContextFactory<LambdaDbContext> datab
 
     public async ValueTask<ConnectivityInfo> WithdrawAsync(string privateKey, CancellationToken cancellation = default)
     {
-        var id = await meta.RequireEditableAsync(privateKey, cancellation);
+        var id = await lambdas.RequireEditableAsync(privateKey, cancellation);
 
         await using var database = await databases.CreateDbContextAsync(cancellation);
 
@@ -177,7 +177,7 @@ public sealed class ConnectivityService(IDbContextFactory<LambdaDbContext> datab
     public bool Connects(long lambdaId, int? live, int? latest)
     {
         // read off each version once and kept, since a version never changes
-        return meta.GetFacts(lambdaId, live).UsesNetwork || (latest != live && meta.GetFacts(lambdaId, latest).UsesNetwork);
+        return versions.GetFacts(lambdaId, live).UsesNetwork || (latest != live && versions.GetFacts(lambdaId, latest).UsesNetwork);
     }
 
     #endregion

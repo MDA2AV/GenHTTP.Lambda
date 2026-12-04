@@ -44,7 +44,7 @@ namespace GenHTTP.Lambda.Api;
          """)]
 [Response(ResponseStatus.NotFound, ApiDocumentation.NoLambda, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
 [Response(ResponseStatus.Forbidden, ApiDocumentation.Demo, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-public sealed class LambdaAgentResource(IAgentService agents, IMetaService meta, IFeatureService features, ILogger<LambdaAgentResource> logger)
+public sealed class LambdaAgentResource(IAgentService agents, ILambdaCatalog catalog, ILambdaLookup lambdas, IFeatureService features, ILogger<LambdaAgentResource> logger)
 {
 
     [ResourceMethod("lambdas/:privateKey/agent")]
@@ -109,9 +109,9 @@ public sealed class LambdaAgentResource(IAgentService agents, IMetaService meta,
     [Response(ResponseStatus.ServiceUnavailable, "The agent is not answering, or too busy to take another. Nothing was counted.")]
     public async ValueTask<Result<AgentState>> Start([Summary(ApiDocumentation.PrivateKey)] string privateKey, ChangeRequest body, IRequest request)
     {
-        var lambda = await meta.RequireEditableAsync(privateKey);
+        var lambda = await lambdas.RequireEditableAsync(privateKey);
 
-        var current = await meta.RequireAsync(privateKey);
+        var current = await catalog.RequireAsync(privateKey);
 
         var feature = body?.Feature is { Length: > 0 } key ? (await features.GetAsync(privateKey, key)).Feature.Key : null;
 
@@ -132,7 +132,7 @@ public sealed class LambdaAgentResource(IAgentService agents, IMetaService meta,
     [return: Summary("The state afterwards")]
     public async ValueTask<AgentState> Stop([Summary(ApiDocumentation.PrivateKey)] string privateKey, IRequest request)
     {
-        var lambda = await meta.RequireEditableAsync(privateKey);
+        var lambda = await lambdas.RequireEditableAsync(privateKey);
 
         // the service logs what it stopped, where there was something
         return await agents.StopAsync(lambda, request.Client.Address);
@@ -145,6 +145,6 @@ public sealed class LambdaAgentResource(IAgentService agents, IMetaService meta,
     public async ValueTask<IReadOnlyList<RunFile>> Files([Summary(ApiDocumentation.PrivateKey)] string privateKey)
         => await agents.AttachedToAsync(await ReadableAsync(privateKey));
 
-    private ValueTask<long> ReadableAsync(string privateKey) => meta.RequireOwnAsync(privateKey);
+    private ValueTask<long> ReadableAsync(string privateKey) => lambdas.RequireOwnAsync(privateKey);
 
 }

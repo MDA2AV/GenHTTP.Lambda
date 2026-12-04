@@ -37,7 +37,7 @@ namespace GenHTTP.Lambda.Services.Git;
 /// whoever reads a build log of theirs should not. Options a push carries
 /// (<c>git push -o deploy</c>, <c>-o merge</c>) put what was pushed online.
 /// </remarks>
-public sealed class GitPushes(GitStore store, GitHistory history, IMetaService meta, IFeatureService features, ILimitsService limits,
+public sealed class GitPushes(GitStore store, GitHistory history, ILambdaCatalog catalog, ILambdaVersioning versions, IFeatureService features, ILimitsService limits,
                                 IStorageService storage, ILogger<GitPushes> logger)
 {
     private const string Deploy = "deploy";
@@ -199,7 +199,7 @@ public sealed class GitPushes(GitStore store, GitHistory history, IMetaService m
         // a version is only made of what compiles, as when a feature is merged
         var tip = steps[^1];
 
-        var check = await meta.CheckAsync(lambda.PrivateKey, tip.Read.Files!);
+        var check = await versions.CheckAsync(lambda.PrivateKey, tip.Read.Files!);
 
         if (!check.Success)
         {
@@ -220,7 +220,7 @@ public sealed class GitPushes(GitStore store, GitHistory history, IMetaService m
 
             try
             {
-                version = await meta.SaveAsync(lambda.PrivateKey, step.Read.Files!, new VersionNote(specification, change, VersionOrigin.Git, lambda.Author), after);
+                version = await versions.SaveAsync(lambda.PrivateKey, step.Read.Files!, new VersionNote(specification, change, VersionOrigin.Git, lambda.Author), after);
             }
             catch (LambdaException e) when (saved.Count > 0)
             {
@@ -552,7 +552,7 @@ public sealed class GitPushes(GitStore store, GitHistory history, IMetaService m
     /// </summary>
     private async ValueTask NotOnlineAsync(GitLambda lambda, int version, Said said)
     {
-        var online = (await meta.GetAsync(lambda.PrivateKey))?.ActiveVersion;
+        var online = (await catalog.GetAsync(lambda.PrivateKey))?.ActiveVersion;
 
         await said.LineAsync($"{(online == null ? "Nothing is online yet" : $"Version {online} is online")}. To put version {version} online, deploy it in the editor "
                            + $"or POST {lambda.Project.Home}/api/v1/lambdas/<editor key>/deployment/start; -o deploy does it with a push.");
@@ -560,7 +560,7 @@ public sealed class GitPushes(GitStore store, GitHistory history, IMetaService m
 
     private async ValueTask DeployAsync(GitLambda lambda, int version, Said said)
     {
-        var result = await meta.DeployAsync(lambda.PrivateKey, version, VersionOrigin.Git, lambda.Author);
+        var result = await versions.DeployAsync(lambda.PrivateKey, version, VersionOrigin.Git, lambda.Author);
 
         await DeployedAsync(lambda, result, version, said);
     }

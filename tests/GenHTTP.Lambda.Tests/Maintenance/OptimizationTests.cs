@@ -226,7 +226,7 @@ public sealed class OptimizationTests
 
         var lambda = await fixture.CreateLambdaAsync("none");
 
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
         var provider = fixture.Platform.Services.GetRequiredService<IDatabaseProvider>();
 
@@ -323,9 +323,9 @@ public sealed class OptimizationTests
         await NeutralNotes.ServedAsync(fixture, $"/lambda/{publicKey}/add?text=kept");
 
         // when a lambda was last visited is written down by the maintenance
-        await fixture.Meta.RunMaintenanceAsync(DateTime.UtcNow);
+        await fixture.Catalog.RunMaintenanceAsync(DateTime.UtcNow);
 
-        var id = (await fixture.Meta.GetIdAsync(lambda.PrivateKey))!.Value;
+        var id = (await fixture.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
 
         Execute(DatabaseOf(fixture, id), "UPDATE notes SET id = 'kept'");
 
