@@ -1,3 +1,5 @@
+import { createContext, useContext } from 'react';
+
 import type { Diagnostic, Feature, Lambda, LambdaFile, LambdaSummary, VersionInfo } from '@genhttp-lambda/kit/api';
 import type { Theme } from '@genhttp-lambda/kit/theme';
 import type { AgentControl } from './agent';
@@ -108,3 +110,17 @@ export interface Rejection {
 }
 
 export type { Lambda };
+
+/** Holds the memoized Control handed down by Editor so tabs and dialogs read it without prop drilling. */
+export const ControlContext = createContext<Control | null>(null);
+
+/** Reads the surrounding editor's Control from ControlContext. */
+export function useControl(): Control {
+  const control = useContext(ControlContext);
+
+  if (!control) {
+    throw new Error('useControl must be used within ControlContext.Provider');
+  }
+
+  return control;
+}

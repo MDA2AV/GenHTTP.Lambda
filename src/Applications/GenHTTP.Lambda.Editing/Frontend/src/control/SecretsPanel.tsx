@@ -6,7 +6,7 @@ import { Dialog } from '@genhttp-lambda/kit/components/Dialog';
 import { IconAlert, IconCheck, IconCopy, IconEye, IconKey, IconLock, IconPlus, IconSpinner, IconTrash } from '@genhttp-lambda/kit/components/Icons';
 import { useToast } from '@genhttp-lambda/kit/components/Toast';
 import { useEditorT } from '../i18n';
-import type { Control } from './context';
+import { useControl } from './context';
 import { Ago } from '@genhttp-lambda/kit/ui/ui';
 
 /** What a secret may be called: the name of an environment variable, which is where an exported lambda reads it. */
@@ -29,12 +29,12 @@ type Editing = { name?: string; replacing: boolean } | null;
  * switches secrets on if the agent left them off, since the owner asked for
  * exactly that by typing one in.
  */
-export function SecretsPanel({ control, listing, readOnly, onChanged }: {
-  control: Control;
+export function SecretsPanel({ listing, readOnly, onChanged }: {
   listing: SecretListing | null;
   readOnly: boolean;
   onChanged: () => Promise<void>;
 }) {
+  const control = useControl();
   const t = useEditorT();
   const said = t.data.secrets;
   const plain = t.data.simple;

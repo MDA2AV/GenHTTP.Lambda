@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ApiError, api, followRun, isActive, type AgentState, type ChangeJob, type ChangeRequest } from '@genhttp-lambda/kit/api';
 
@@ -203,5 +203,10 @@ export function useAgent({
 
   const seen = useCallback(() => setUnseen(false), []);
 
-  return { state: enabled ? state : null, received, failure, unseen, start, stop, seen };
+  const visibleState = enabled ? state : null;
+
+  return useMemo(
+    () => ({ state: visibleState, received, failure, unseen, start, stop, seen }),
+    [visibleState, received, failure, unseen, start, stop, seen],
+  );
 }

@@ -6,7 +6,7 @@ import { IconAlert, IconBranch, IconChevronDown, IconPencil, IconSpark, IconSpin
 import { useEditorT } from '../i18n';
 import { ChangeList } from './Changes';
 import { CloneMenu } from './CloneMenu';
-import type { Control } from './context';
+import { useControl, type Control } from './context';
 import { AgentMark, Ago, Quote, Section } from '@genhttp-lambda/kit/ui/ui';
 import { isCompiled, isResource } from './written';
 
@@ -23,13 +23,13 @@ const NAMED = /<meta\b[^>]*>|<link\b[^>]*\brel\s*=\s*["']?canonical\b[^>]*>/gi;
  * only once a newer version means the draft cannot go online as it is, and
  * then the page says that, and what to do about it.
  */
-export function FeatureTab({ control, onNotes, onRebase }: {
-  control: Control;
+export function FeatureTab({ onNotes, onRebase }: {
   /** Opens the dialog for its name and notes. */
   onNotes: () => void;
   /** Opens the dialog that marks it as up to date. */
   onRebase: () => void;
 }) {
+  const control = useControl();
   const t = useEditorT();
   const said = t.features;
   const feature = control.feature!.info;

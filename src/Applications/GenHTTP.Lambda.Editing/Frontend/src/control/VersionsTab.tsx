@@ -5,7 +5,7 @@ import { ApiError, api, isDemo, type LambdaFile, type VersionContent, type Versi
 import { IconChevronDown, IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { useEditorT } from '../i18n';
 import { ChangeList } from './Changes';
-import type { Control } from './context';
+import { useControl, type Control } from './context';
 import { AgentMark, Ago, Empty, Quote, Section } from '@genhttp-lambda/kit/ui/ui';
 
 /**
@@ -19,7 +19,8 @@ import { AgentMark, Ago, Empty, Quote, Section } from '@genhttp-lambda/kit/ui/ui
  * feature from it: that is where a change is worked on, and a feature
  * becomes the next version once it is merged.
  */
-export function VersionsTab({ control }: { control: Control }) {
+export function VersionsTab() {
+  const control = useControl();
   const t = useEditorT();
   const { versions, lambda } = control;
   const [params] = useSearchParams();

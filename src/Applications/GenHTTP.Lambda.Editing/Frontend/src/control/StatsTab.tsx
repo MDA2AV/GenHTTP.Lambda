@@ -4,7 +4,7 @@ import { ApiError, api, type LambdaTraffic, type TrafficPoint } from '@genhttp-l
 import { Chart } from '@genhttp-lambda/kit/components/Chart';
 import { IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { useEditorT } from '../i18n';
-import type { Control } from './context';
+import { useControl } from './context';
 import { ago, bytes, clock, count, millis, percent, stamp } from '@genhttp-lambda/kit/ui/format';
 import { Empty, Figure, Pills, Section } from '@genhttp-lambda/kit/ui/ui';
 import { Entrances } from '@genhttp-lambda/kit/ui/Entrances';
@@ -20,7 +20,8 @@ type Window = 'hour' | 'day';
 /**
  * How much it is asked, how it answers, how fast, and what for.
  */
-export function StatsTab({ control }: { control: Control }) {
+export function StatsTab() {
+  const control = useControl();
   const t = useEditorT();
   const said = t.stats;
   const title = t.frame.sections.stats;

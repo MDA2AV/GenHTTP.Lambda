@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { isDemo, type VersionInfo } from '@genhttp-lambda/kit/api';
 import { Dialog } from '@genhttp-lambda/kit/components/Dialog';
 import { useEditorT } from '../i18n';
-import type { Control } from './context';
+import { useControl } from './context';
 import { OnlineMark } from './SimpleOverview';
 import { AgentMark, Ago, Section } from '@genhttp-lambda/kit/ui/ui';
 
@@ -16,7 +16,8 @@ import { AgentMark, Ago, Section } from '@genhttp-lambda/kit/ui/ui';
  * said as what it does. There is nothing to compare and no files to browse:
  * somebody who wants those wants the full view.
  */
-export function HistoryTab({ control }: { control: Control }) {
+export function HistoryTab() {
+  const control = useControl();
   const t = useEditorT();
   const said = t.simple;
   const { versions, lambda, busy } = control;

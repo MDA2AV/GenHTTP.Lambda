@@ -3,14 +3,15 @@ import { useEffect, useState } from 'react';
 import { ApiError, api, type Activation } from '@genhttp-lambda/kit/api';
 import { IconPlay, IconSpinner, IconStop } from '@genhttp-lambda/kit/components/Icons';
 import { useEditorT } from '../i18n';
-import type { Control } from './context';
+import { useControl } from './context';
 import { ending, origin, span, stamp } from '@genhttp-lambda/kit/ui/format';
 import { AgentMark, Ago, Empty, Section } from '@genhttp-lambda/kit/ui/ui';
 
 /**
  * When each version was online, and what took it down.
  */
-export function DeploymentsTab({ control }: { control: Control }) {
+export function DeploymentsTab() {
+  const control = useControl();
   const t = useEditorT();
   const said = t.deployments;
 

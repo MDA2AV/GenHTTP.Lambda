@@ -6,7 +6,7 @@ import { IconAlert, IconCheck, IconClose, IconGlobe, IconSpinner } from '@genhtt
 import { useToast } from '@genhttp-lambda/kit/components/Toast';
 import { Ago, Section } from '@genhttp-lambda/kit/ui/ui';
 import { useEditorT } from '../i18n';
-import type { Control } from './context';
+import { useControl } from './context';
 
 /**
  * Whether the code may connect to other servers, for whoever reads the code:
@@ -19,7 +19,8 @@ import type { Control } from './context';
  * is the one shown here - the owner can change what it says, or take it
  * back.
  */
-export function ConnectivityTab({ control }: { control: Control }) {
+export function ConnectivityTab() {
+  const control = useControl();
   const t = useEditorT();
   const said = t.connectivity;
   const title = t.frame.sections.connectivity;
@@ -227,7 +228,8 @@ export function ConnectivityTab({ control }: { control: Control }) {
  * a dialog with what it is for, which the overview's tile and the dialog of a
  * change that did not go online open alike.
  */
-export function AskForServices({ control, open, onClose }: { control: Control; open: boolean; onClose: () => void }) {
+export function AskForServices({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const control = useControl();
   const said = useEditorT().simple;
 
   const toast = useToast();

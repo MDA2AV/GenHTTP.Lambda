@@ -1,33 +1,29 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { ApiError, api, isDemo, type Diagnostic, type LambdaFile } from '@genhttp-lambda/kit/api';
-import { decode, download, encodeBytes, readable } from '@genhttp-lambda/kit/bytes';
+import { decode, download } from '@genhttp-lambda/kit/bytes';
 import { CodeEditor } from '../components/CodeEditor';
 import { Diagnostics } from '../components/Diagnostics';
 import { Dialog } from '@genhttp-lambda/kit/components/Dialog';
-import { IconAlert, IconChevronDown, IconDownload, IconLayers, IconPlay, IconPlus, IconSpinner, IconTrash, IconUpload } from '@genhttp-lambda/kit/components/Icons';
+import { IconAlert, IconChevronDown, IconDownload, IconLayers, IconPlay, IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { useToast } from '@genhttp-lambda/kit/components/Toast';
 import { useEditorT } from '../i18n';
-import type { EditorMessages } from '../locales/en';
 import { languageFor } from '../grammars';
 import { CloneMenu } from './CloneMenu';
-import type { Control, DataKind } from './context';
-import { GroupList, Tree, sizeOf } from './FileBrowser';
+import { useControl, type DataKind } from './context';
+import { sizeOf } from './FileBrowser';
+import { FileGroup } from './FileGroup';
+import { ENTRY, areFilesDirty, imageType } from './fileRules';
 import { bytes, servesResources } from '@genhttp-lambda/kit/ui/format';
 import { Exposure } from './SummaryTab';
 import { Section, pill } from '@genhttp-lambda/kit/ui/ui';
-import { RESOURCES, isCompiled, isResource } from './written';
+import { useBeforeUnload } from './useBeforeUnload';
+import { isCompiled, isResource } from './written';
 
 type Busy = 'save' | 'check' | 'deploy' | null;
 
-type Said = EditorMessages['tabs'];
-
-/** The file the snippet lives in, which cannot be renamed or removed. */
-const ENTRY = 'lambda.cs';
-
-/** Where a new file or an upload goes: the code, or the resources. */
-type Group = 'code' | 'resources';
+const INITIAL_FILES: LambdaFile[] = [{ name: ENTRY, code: '' }];
 
 /**
  * The files of a version - or of a draft - and the place to change them by
@@ -50,9 +46,11 @@ type Group = 'code' | 'resources';
  * the same step, so there is one button rather than two that only make sense
  * to somebody who knows the difference.
  */
-export function CodeTab({ control, onDirty }: { control: Control; onDirty: (dirty: boolean) => void }) {
+export function CodeTab({ onDirty }: { onDirty: (dirty: boolean) => void }) {
+  const control = useControl();
   const { privateKey, lambda, versions, summary } = control;
   const feature = control.feature?.info ?? null;
+  const featureKey = feature?.key ?? null;
 
   const t = useEditorT();
   const said = t.code;
@@ -61,11 +59,11 @@ export function CodeTab({ control, onDirty }: { control: Control; onDirty: (dirt
 
   // what an agent works on is the newest, so that is where reading starts,
   // unless a particular version was asked for
-  const requested = feature ? null : Number(params.get('version')) || lambda.latestVersion || lambda.activeVersion;
+  const requested = featureKey ? null : Number(params.get('version')) || lambda.latestVersion || lambda.activeVersion;
 
   const [loaded, setLoaded] = useState<number | null>(null);
-  const [files, setFiles] = useState<LambdaFile[]>([{ name: ENTRY, code: '' }]);
-  const [saved, setSaved] = useState('');
+  const [files, setFiles] = useState<LambdaFile[]>(INITIAL_FILES);
+  const [saved, setSaved] = useState<LambdaFile[] | null>(null);
   const [active, setActive] = useState(ENTRY);
   const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
   const [built, setBuilt] = useState<'idle' | 'clean'>('idle');
@@ -81,34 +79,49 @@ export function CodeTab({ control, onDirty }: { control: Control; onDirty: (dirt
 
   const current = files.find((file) => file.name === active) ?? files[0];
   const text = current?.code ?? '';
-  const dirty = saved !== '' && JSON.stringify(files) !== saved;
+  const dirty = useMemo(() => areFilesDirty(files, saved), [files, saved]);
 
   useEffect(() => {
     onDirty(dirty);
   }, [dirty, onDirty]);
 
+  useBeforeUnload(dirty);
+
   const setCode = useCallback((next: string) => {
-    setFiles((all) => all.map((file) => (file.name === active ? { ...file, code: next } : file)));
+    setFiles((all) => {
+      const index = all.findIndex((file) => file.name === active);
+
+      if (index < 0 || all[index].code === next) {
+        return all;
+      }
+
+      const updated = all.slice();
+      updated[index] = { ...all[index], code: next };
+      return updated;
+    });
   }, [active]);
 
   // a file asked for by name - from the documentation or the tests - is where reading starts
   const asked = params.get('file');
 
   const adopt = useCallback((incoming: LambdaFile[]) => {
-    const usable = incoming.length > 0 ? incoming : [{ name: ENTRY, code: '' }];
+    const usable = incoming.length > 0 ? incoming : INITIAL_FILES;
 
     setFiles(usable);
-    setSaved(JSON.stringify(usable));
+    setSaved(usable);
     setActive((was) => (asked && usable.some((file) => file.name === asked)
       ? asked
       : usable.some((file) => file.name === was) ? was : usable[0].name));
   }, [asked]);
 
   useEffect(() => {
-    if (feature || requested == null) {
-      if (!feature) {
-        setSaved(JSON.stringify(files));
-      }
+    if (featureKey != null) {
+      return;
+    }
+
+    if (requested == null) {
+      setFiles(INITIAL_FILES);
+      setSaved(INITIAL_FILES);
       return;
     }
 
@@ -124,35 +137,60 @@ export function CodeTab({ control, onDirty }: { control: Control; onDirty: (dirt
           setBuilt('idle');
         }
       })
-      .catch((error) => toast(error instanceof ApiError ? error.message : said.loadFailed, 'error'));
+      .catch((error) => {
+        if (alive) {
+          toast(error instanceof ApiError ? error.message : said.loadFailed, 'error');
+        }
+      });
 
     return () => {
       alive = false;
     };
-    // only a different version is a reason to reload what is being edited
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [privateKey, requested, adopt]);
+  }, [privateKey, featureKey, requested, adopt, toast, said]);
+
+  // bumped whenever a newer read starts or the effect/component cleans up, so
+  // rapid feature switches never apply a stale response
+  const featureRequest = useRef(0);
+
+  useEffect(() => () => {
+    featureRequest.current += 1;
+  }, []);
 
   const readFeature = useCallback(async (key: string) => {
+    const request = ++featureRequest.current;
+
     try {
       const content = await api.feature.get(privateKey, key);
+
+      if (request !== featureRequest.current) {
+        return;
+      }
 
       adopt(content.files);
       setHeld(content.feature.revision);
       setDiagnostics([]);
       setBuilt('idle');
     } catch (error) {
+      if (request !== featureRequest.current) {
+        return;
+      }
+
       toast(error instanceof ApiError ? error.message : said.featureLoadFailed, 'error');
     }
   }, [privateKey, adopt, toast, said]);
 
   // a feature is read when it is opened
   useEffect(() => {
-    if (feature) {
-      readFeature(feature.key);
+    if (!featureKey) {
+      return;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [feature?.key, readFeature]);
+
+    void readFeature(featureKey);
+
+    return () => {
+      featureRequest.current += 1;
+    };
+  }, [featureKey, readFeature]);
 
   /*
    * Saved elsewhere since it was read here - by the agent, most likely, or in
@@ -162,22 +200,16 @@ export function CodeTab({ control, onDirty }: { control: Control; onDirty: (dirt
   const elsewhere = feature != null && held != null && feature.revision !== held;
 
   useEffect(() => {
-    if (elsewhere && !dirty && busy === null) {
-      readFeature(feature.key);
-    }
-  }, [elsewhere, dirty, busy, feature, readFeature]);
-
-  useEffect(() => {
-    if (!dirty) {
+    if (!featureKey || !elsewhere || dirty || busy !== null) {
       return;
     }
 
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    void readFeature(featureKey);
 
-    window.addEventListener('beforeunload', warn);
-
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+    return () => {
+      featureRequest.current += 1;
+    };
+  }, [elsewhere, dirty, busy, featureKey, readFeature]);
 
   /** Where a name was declared, and going there - only ever to a file of this lambda. */
   const goToDefinition = useCallback(
@@ -235,7 +267,7 @@ export function CodeTab({ control, onDirty }: { control: Control; onDirty: (dirt
       if (dirty) {
         const version = await api.save(privateKey, files, change.trim() || undefined);
 
-        setSaved(JSON.stringify(files));
+        setSaved(files);
         setLoaded(version.version);
         setChange('');
 
@@ -285,7 +317,7 @@ export function CodeTab({ control, onDirty }: { control: Control; onDirty: (dirt
       // made from the save read here, and refused if another came in between
       const result = await api.feature.save(privateKey, feature.key, files, true, held ?? undefined);
 
-      setSaved(JSON.stringify(files));
+      setSaved(files);
       setHeld(result.feature.revision);
 
       if (result.preview) {
@@ -348,13 +380,34 @@ export function CodeTab({ control, onDirty }: { control: Control; onDirty: (dirt
   const newer = !feature && lambda.latestVersion != null && loaded != null && lambda.latestVersion > loaded && !dirty;
   const showDiagnostics = diagnostics.length > 0 || built === 'clean';
 
-  const code = files.filter((file) => !isResource(file.name));
-  const resources = files.filter((file) => isResource(file.name));
+  const { code, resources, serves, total } = useMemo(() => {
+    const codeFiles: LambdaFile[] = [];
+    const resourceFiles: LambdaFile[] = [];
+    const compiledSources: string[] = [];
+    let totalBytes = 0;
 
-  const source = code.filter((file) => isCompiled(file.name)).map((file) => file.code).join('\n');
-  const serves = servesResources(source);
+    for (const file of files) {
+      totalBytes += sizeOf(file);
 
-  const total = files.reduce((sum, file) => sum + sizeOf(file), 0);
+      if (isResource(file.name)) {
+        resourceFiles.push(file);
+      } else {
+        codeFiles.push(file);
+
+        if (isCompiled(file.name)) {
+          compiledSources.push(file.code);
+        }
+      }
+    }
+
+    return {
+      code: codeFiles,
+      resources: resourceFiles,
+      serves: servesResources(compiledSources.join('\n')),
+      total: totalBytes,
+    };
+  }, [files]);
+
   const allowance = summary?.limits.buildBytes;
 
   /** A link to the section of a kind of data, which no version holds. */
@@ -364,7 +417,8 @@ export function CodeTab({ control, onDirty }: { control: Control; onDirty: (dirt
     </button>
   );
 
-  const faulty = new Set(diagnostics.filter((d) => d.file).map((d) => d.file!));
+  const faulty = useMemo(() => new Set(diagnostics.filter((d) => d.file).map((d) => d.file!)), [diagnostics]);
+  const activeDiagnostics = useMemo(() => diagnostics.filter((d) => (d.file ?? ENTRY) === active), [diagnostics, active]);
 
   const binary = current?.encoding === 'base64';
   const image = binary ? imageType(active) : null;
@@ -525,7 +579,7 @@ export function CodeTab({ control, onDirty }: { control: Control; onDirty: (dirt
                   value={binary ? '' : text}
                   language={languageFor(active)}
                   theme={control.theme}
-                  diagnostics={diagnostics.filter((d) => (d.file ?? ENTRY) === active)}
+                  diagnostics={activeDiagnostics}
                   reveal={reveal}
                   onChange={binary || !editable ? undefined : setCode}
                   onSave={save}
@@ -622,333 +676,5 @@ export function CodeTab({ control, onDirty }: { control: Control; onDirty: (dirt
         )}
       </Dialog>
     </Section>
-  );
-}
-
-/**
- * One group of the files - the code, or the resources - as a tree, with
- * adding, uploading and removing files where they may be changed.
- *
- * The resources are named in the tree as they are below resources/, which
- * the group is: a front end in resources/web/ shows as web/.
- */
-function FileGroup({ group, title, exposure, files, all, active, faulty, editable, onSelect, onChange }: {
-  group: Group;
-  title: string;
-  exposure: ReactNode;
-  files: LambdaFile[];
-  /** Every file of the version, which a new one may not share a name with. */
-  all: LambdaFile[];
-  active: string;
-  faulty: Set<string>;
-  editable: boolean;
-  onSelect: (name: string) => void;
-  onChange: (files: LambdaFile[]) => void;
-}) {
-  const t = useEditorT();
-  const said = t.tabs;
-  const words = t.code;
-
-  const prefix = group === 'resources' ? RESOURCES : '';
-
-  const [adding, setAdding] = useState(false);
-  const [name, setName] = useState('');
-  const [problem, setProblem] = useState<string | null>(null);
-  const picker = useRef<HTMLInputElement>(null);
-
-  const entries = useMemo(() => files.map((file) => ({ path: file.name.slice(prefix.length), size: sizeOf(file) })), [files, prefix]);
-
-  const marked = useMemo(() => new Set([...faulty].filter((name) => name.startsWith(prefix)).map((name) => name.slice(prefix.length))), [faulty, prefix]);
-
-  const selected = active.startsWith(prefix) && (group === 'code' ? !isResource(active) : true) ? active.slice(prefix.length) : null;
-
-  function add(event: React.FormEvent) {
-    event.preventDefault();
-
-    const typed = name.trim().replace(/^\/+/, '');
-
-    /*
-     * A name of the code with no extension and no folder is taken to be C#,
-     * which is what it almost always was. Anything else is the file it says
-     * - and it may name a folder, as frontend/app.ts or web/index.html.
-     */
-    const wanted = prefix + (group === 'code' && !typed.includes('.') && !typed.includes('/') ? `${typed}.cs` : typed);
-
-    const wrong = complaintOf(wanted, said);
-
-    if (wrong) {
-      setProblem(wrong);
-      return;
-    }
-
-    if (all.some((file) => file.name.toLowerCase() === wanted.toLowerCase())) {
-      setProblem(said.exists);
-      return;
-    }
-
-    // a new file starts as a comment rather than empty, because an empty file
-    // compiles and therefore says nothing about what it is for
-    onChange([...all, { name: wanted, code: starterFor(wanted) }]);
-    onSelect(wanted);
-
-    setName('');
-    setProblem(null);
-    setAdding(false);
-  }
-
-  /*
-   * Anything that is not text - an image, a font - cannot be typed into the
-   * editor, so it comes in here. It lands beside the file that is open where
-   * that is in this group and in a folder, which is where a picture for a
-   * page goes, and at the top of the group otherwise.
-   */
-  async function upload(chosen: FileList | null) {
-    if (!chosen) {
-      return;
-    }
-
-    const folder = selected != null && selected.includes('/') ? selected.slice(0, selected.lastIndexOf('/') + 1) : '';
-
-    const added: LambdaFile[] = [];
-
-    for (const file of Array.from(chosen)) {
-      const wanted = `${prefix}${folder}${file.name}`;
-
-      if ([...all, ...added].some((one) => one.name.toLowerCase() === wanted.toLowerCase())) {
-        setProblem(said.there(wanted));
-        continue;
-      }
-
-      const wrong = complaintOf(wanted, said);
-
-      if (wrong) {
-        setProblem(`${wanted}: ${wrong}`);
-        continue;
-      }
-
-      const content = new Uint8Array(await file.arrayBuffer());
-
-      added.push(readable(content)
-        ? { name: wanted, code: new TextDecoder().decode(content) }
-        : { name: wanted, code: encodeBytes(content), encoding: 'base64' });
-    }
-
-    if (picker.current) {
-      picker.current.value = '';
-    }
-
-    if (added.length > 0) {
-      onChange([...all, ...added]);
-      onSelect(added[0].name);
-    }
-  }
-
-  function remove(path: string, folder: boolean) {
-    const target = prefix + path;
-
-    if (target === ENTRY) {
-      return;
-    }
-
-    const gone = folder ? all.filter((file) => file.name.startsWith(`${target}/`)) : all.filter((file) => file.name === target);
-
-    if (gone.length === 0 || !window.confirm(folder ? said.removeFolder(path, gone.length) : said.remove(path))) {
-      return;
-    }
-
-    onChange(all.filter((file) => !gone.includes(file)));
-
-    if (gone.some((file) => file.name === active)) {
-      onSelect(ENTRY);
-    }
-  }
-
-  const size = files.reduce((sum, file) => sum + sizeOf(file), 0);
-
-  return (
-    <GroupList
-      title={title}
-      exposure={exposure}
-      usage={words.groupUsage(words.count(files.length), bytes(size))}
-      action={
-        editable && (
-          <span className="flex items-center gap-0.5">
-            <button
-              type="button"
-              onClick={() => { setAdding((was) => !was); setProblem(null); }}
-              className="rounded-full p-1 text-slate-400 hover:bg-accent-500/10 hover:text-accent-500"
-              title={words.newIn(title)}
-              aria-label={words.newIn(title)}
-            >
-              <IconPlus className="h-3.5 w-3.5" />
-            </button>
-            <input ref={picker} type="file" multiple className="hidden" onChange={(event) => upload(event.target.files)} />
-            <button
-              type="button"
-              onClick={() => picker.current?.click()}
-              className="rounded-full p-1 text-slate-400 hover:bg-accent-500/10 hover:text-accent-500"
-              title={words.uploadIn(title)}
-              aria-label={words.uploadIn(title)}
-            >
-              <IconUpload className="h-3.5 w-3.5" />
-            </button>
-          </span>
-        )
-      }
-    >
-      {adding && (
-        <form onSubmit={add} className="mb-2 px-1">
-          <div className="flex items-center gap-1">
-            {prefix && <span className="font-mono text-[12px] text-slate-400">{prefix}</span>}
-            <input
-              autoFocus
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              onKeyDown={(event) => event.key === 'Escape' && setAdding(false)}
-              placeholder={group === 'code' ? said.codePlaceholder : said.resourcePlaceholder}
-              className="w-full rounded-full border border-slate-300 bg-white px-3 py-1 font-mono text-xs dark:border-ink-700 dark:bg-ink-900"
-            />
-          </div>
-        </form>
-      )}
-
-      {problem && <p className="mb-2 px-1 text-xs text-red-500">{problem}</p>}
-
-      <Tree
-        entries={entries}
-        selected={selected}
-        onSelect={(path) => onSelect(prefix + path)}
-        empty={group === 'resources' ? words.noResources : words.count(0)}
-        marked={marked}
-        markedLabel={said.errors}
-        filesFirst={group === 'code'}
-        action={editable
-          // the snippet stays, but keeps the room of the button the other files have, so the sizes line up
-          ? (node) => (prefix + node.path === ENTRY ? <span aria-hidden="true" className="inline-block h-4 w-4" /> : (
-              <button
-                type="button"
-                onClick={() => remove(node.path, node.folder)}
-                className="rounded-full p-0.5 text-slate-400 hover:text-red-500"
-                aria-label={said.removeFile(node.path)}
-                title={said.removeTitle}
-              >
-                <IconTrash className="h-3 w-3" />
-              </button>
-            ))
-          : undefined}
-      />
-    </GroupList>
-  );
-}
-
-/**
- * What is wrong with the name of a new file, if anything - the rules the
- * server applies, so a name is refused where it is typed.
- */
-function complaintOf(name: string, said: Said): string | null {
-  if (isResource(name)) {
-    const rest = name.slice(RESOURCES.length);
-    const parts = rest.split('/');
-
-    const usable = rest.length > 0 && rest.length <= 120 && !rest.endsWith('/') && parts.length <= 6
-      && parts.every((part) => part.length > 0 && part.length <= 60 && !part.startsWith('.') && /^[A-Za-z0-9._-]+$/.test(part))
-      && /\.[A-Za-z0-9]+$/.test(rest);
-
-    return usable ? null : said.resourceName;
-  }
-
-  const parts = name.split('/');
-  const top = parts[0].toLowerCase();
-
-  if (top === '.lambda') {
-    return said.lambda;
-  }
-
-  if (parts.length > 1 && top === 'assets') {
-    return said.assets;
-  }
-
-  if ((parts.length === 1 && (TAKEN.includes(top) || top.endsWith('.csproj'))) || (parts.length > 1 && FOLDERS.includes(top))) {
-    return said.taken;
-  }
-
-  const usable = !name.endsWith('/') && name.length <= 240 && parts.length <= 16
-    && parts.every((part) => part.length > 0 && part.length <= 100 && part !== '.' && part !== '..' && !part.endsWith('.')
-                             && part.toLowerCase() !== '.git' && /^[A-Za-z0-9\-_.+@()[\]{}$~]+$/.test(part));
-
-  if (!usable) {
-    return said.name;
-  }
-
-  // C# is compiled in any folder, and its own name is held to more: it is written into what the compiler is given
-  const file = parts[parts.length - 1];
-
-  return !isCompiled(name) || (file.length <= 40 && /^[A-Za-z][A-Za-z0-9_.-]*\.cs$/.test(file) && !file.endsWith('..cs')) ? null : said.codeName;
-}
-
-/** The names at the top that an exported or cloned project has for its own. */
-const TAKEN = ['dockerfile', '.gitignore', '.dockerignore', 'license', 'agents.md', 'claude.md'];
-
-/** The folders at the top that an exported or cloned project has for its own - and the resources, in lowercase. */
-const FOLDERS = ['platform', 'bin', 'obj', 'workspace', 'database', 'resources'];
-
-/**
- * What a new file starts as. Never empty: an empty file is valid and says
- * nothing about what it is for.
- */
-function starterFor(name: string): string {
-  const file = name.slice(name.lastIndexOf('/') + 1);
-
-  if (name.endsWith('.md')) {
-    const stem = file.slice(0, -3);
-
-    return `# ${stem.charAt(0).toUpperCase()}${stem.slice(1)}\n`;
-  }
-
-  if (isCompiled(name)) {
-    return `// Types for ${file.slice(0, -3)}.\n// Everything here is compiled beside the snippet and needs no using.\n`;
-  }
-
-  if (isResource(name) && (name.endsWith('.html') || name.endsWith('.htm'))) {
-    const within = name.slice(RESOURCES.length);
-    const folder = within.includes('/') ? within.slice(0, within.lastIndexOf('/')) : null;
-
-    return [
-      '<!doctype html>',
-      '<html lang="en">',
-      '<meta charset="utf-8">',
-      '<meta name="viewport" content="width=device-width,initial-scale=1">',
-      '<title>My app</title>',
-      '',
-      '<h1>It is served</h1>',
-      '',
-      folder
-        ? `<!-- Serve this folder from lambda.cs with:\n     return Layout.Create().Add(Resources.App("${folder}")); -->`
-        : '<!-- Serve these files from lambda.cs with:\n     return Layout.Create().Add(Resources.App()); -->',
-      '',
-    ].join('\n');
-  }
-
-  if (name.endsWith('.css')) {
-    return 'body {\n  font: 16px/1.5 system-ui, sans-serif;\n  margin: 3rem auto;\n  max-width: 40rem;\n}\n';
-  }
-
-  return '';
-}
-
-function imageType(name: string): string | null {
-  const extension = name.split('.').pop()?.toLowerCase();
-
-  return (
-    {
-      png: 'image/png',
-      jpg: 'image/jpeg',
-      jpeg: 'image/jpeg',
-      gif: 'image/gif',
-      webp: 'image/webp',
-      svg: 'image/svg+xml',
-      ico: 'image/x-icon',
-      avif: 'image/avif',
-    }[extension ?? ''] ?? null
   );
 }
