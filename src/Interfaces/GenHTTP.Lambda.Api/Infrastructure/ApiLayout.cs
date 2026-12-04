@@ -83,10 +83,14 @@ public static class ApiLayout
                 admin.Add("branding", Resource<BrandingResource>(services, mode).Add(AdminAuthentication.Create(options)));
             }
 
-            // on the resource itself rather than a layout of its own, which
-            // would redirect /telemetry to /telemetry/ before asking it; the
-            // layout around it has no path of its own to answer
-            admin.Add(Resource<AdminResource>(services, mode).Add(AdminAuthentication.Create(options)));
+            // on each resource rather than a layout of its own, which would
+            // redirect a path without a trailing slash before asking it; no
+            // path is claimed by two of them
+            admin.Add(Resource<AdminLambdaResource>(services, mode).Add(AdminAuthentication.Create(options)))
+                 .Add(Resource<AdminOverviewResource>(services, mode).Add(AdminAuthentication.Create(options)))
+                 .Add(Resource<AdminBlockingResource>(services, mode).Add(AdminAuthentication.Create(options)))
+                 .Add(Resource<AdminConnectivityResource>(services, mode).Add(AdminAuthentication.Create(options)))
+                 .Add(Resource<AdminSettingsResource>(services, mode).Add(AdminAuthentication.Create(options)));
 
             version.Add("admin", admin)
                    .Add("telemetry", Resource<TelemetryResource>(services, mode).Add(AdminAuthentication.Create(options)))

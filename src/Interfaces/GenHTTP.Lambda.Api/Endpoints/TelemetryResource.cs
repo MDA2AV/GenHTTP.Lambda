@@ -1,15 +1,10 @@
-using System.Runtime;
-using System.Runtime.InteropServices;
-
 using GenHTTP.Api.Content.Documentation;
+using GenHTTP.Api.Protocol;
 
 using GenHTTP.Lambda.Api.Infrastructure;
 using GenHTTP.Lambda.Api.Model;
-using GenHTTP.Api.Protocol;
-
-using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Infrastructure;
-using GenHTTP.Lambda.Services.Meta;
+using GenHTTP.Lambda.Services.Operator;
 using GenHTTP.Lambda.Services.Telemetry;
 
 using GenHTTP.Modules.Webservices;
@@ -31,7 +26,7 @@ namespace GenHTTP.Lambda.Api;
          Readings of memory, the collector, the threads and the connections, taken on an interval and kept in memory, and what
          happened on the platform per day. Only the public key identifies a lambda here.
          """)]
-public sealed class TelemetryResource(ITelemetryService telemetry, ILambdaCatalog meta, LambdaOptions options)
+public sealed class TelemetryResource(IOperatorMonitoring monitoring, ITelemetryService telemetry)
 {
 
     [ResourceMethod]
@@ -40,44 +35,35 @@ public sealed class TelemetryResource(ITelemetryService telemetry, ILambdaCatalo
     public async ValueTask<TelemetryResponse> Get(IRequest request, [Summary("How far back the readings reach, in minutes: 1 to 1440, as far as they are kept")] int minutes = 60,
                                  [Summary("How far back the events reach, in days: 1 to 365")] int days = 30)
     {
-        var window = TimeSpan.FromMinutes(Math.Clamp(minutes, 1, 60 * 24));
+        var snapshot = await monitoring.ReadTelemetryAsync(request.Server, minutes, days);
 
-        // a different window from the readings on purpose: memory is watched
-        // over an hour, and whether anybody is using the platform is a
-        // question about weeks
-        var history = await meta.GetEventsAsync(days);
-
-        var series = telemetry.Series(window);
-
-        var latest = series.Count > 0 ? series[^1] : telemetry.Sample();
-
-        var counts = await meta.CountAsync();
-
-        var server = request.Server;
+        var server = snapshot.Server;
+        var traffic = snapshot.Traffic;
+        var platform = snapshot.Platform;
 
         return new TelemetryResponse(
             new ServerDescription(
-                server.ServerEngine.ToString().ToLowerInvariant(),
+                server.Engine,
                 server.Version,
-                RuntimeInformation.FrameworkDescription,
-                RuntimeInformation.RuntimeIdentifier,
-                GCSettings.IsServerGC,
-                Environment.ProcessorCount,
-                telemetry.Started,
-                (long)(DateTime.UtcNow - telemetry.Started).TotalSeconds,
-                telemetry.SharesProcess
+                server.Framework,
+                server.Runtime,
+                server.ServerGc,
+                server.Processors,
+                server.Started,
+                server.UptimeSeconds,
+                server.SharedProcess
             ),
             new TrafficDescription(
-                telemetry.TotalRequests,
-                telemetry.TotalFailed,
-                telemetry.TotalUpgrades,
-                telemetry.OpenSockets
+                traffic.Requests,
+                traffic.Failed,
+                traffic.Upgrades,
+                traffic.OpenSockets
             ),
-            new PlatformDescription(counts.Lambdas, counts.Deployed, counts.Versions),
-            latest,
-            (int)options.TelemetryInterval.TotalSeconds,
-            series,
-            history
+            new PlatformDescription(platform.Lambdas, platform.Online, platform.Versions),
+            snapshot.Latest,
+            snapshot.IntervalSeconds,
+            snapshot.Series,
+            snapshot.Events
         );
     }
 

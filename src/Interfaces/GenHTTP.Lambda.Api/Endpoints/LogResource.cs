@@ -2,17 +2,11 @@ using GenHTTP.Api.Content.Documentation;
 
 using GenHTTP.Lambda.Api.Infrastructure;
 using GenHTTP.Lambda.Api.Model;
-using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Infrastructure;
-using GenHTTP.Lambda.Integrations;
-using GenHTTP.Lambda.Services.Diagnostics;
-using GenHTTP.Lambda.Services.Integrations;
 using GenHTTP.Lambda.Services.Logging;
+using GenHTTP.Lambda.Services.Operator;
 
 using GenHTTP.Modules.Webservices;
-
-// the lines and callers this answers with are the API's own, of the same names
-using LogQuery = GenHTTP.Lambda.Integrations.Logging.LogQuery;
 
 namespace GenHTTP.Lambda.Api;
 
@@ -32,7 +26,7 @@ namespace GenHTTP.Lambda.Api;
          `readable: false` and no lines, and is read there. Behind the token, since it holds whatever a stranger's code
          decided to print - and, where the operator records them, the addresses of callers.
          """)]
-public sealed class LogResource(ILogService log, IRunLog runs, IIntegrationService integrations, LambdaOptions options)
+public sealed class LogResource(IOperatorMonitoring monitoring, ILogService log)
 {
 
     #region Functionality
@@ -52,9 +46,10 @@ public sealed class LogResource(ILogService log, IRunLog runs, IIntegrationServi
         // screenful is its own business
         var wanted = limit ?? (since.HasValue ? 2000 : 1000);
 
-        var read = await log.ReadAsync(new LogQuery(since ?? 0, LogLevelNames.Parse(level), wanted) { PublicKey = Blank(lambda), Client = Blank(client) });
+        var snapshot = await monitoring.ReadLogsAsync(since, lambda, level, client, wanted);
 
-        var capabilities = log.Capabilities;
+        var read = snapshot.Read;
+        var capabilities = snapshot.Capabilities;
 
         return new LogResponse(
             [.. read.Lines.Select(l => new LogEntry(l.Seq, l.At, l.Level, l.Source, l.Lambda, l.Text, l.Detail, l.Client, l.Agent, l.Country, l.Place, l.Repeats, l.Domain))],
@@ -63,17 +58,15 @@ public sealed class LogResource(ILogService log, IRunLog runs, IIntegrationServi
             capabilities.Holds,
             // positions count the lines one by one in a log held in memory
             capabilities.Holds != null ? read.Cursor : null,
-            options.CaptureLambdaOutput,
-            options.LogClientAddress,
-            // a clean stop is not worth saying anything about; one that was not
-            // clean is the first thing an operator wants to know
-            runs.Previous is { Clean: false } last
+            snapshot.CapturesLambdaOutput,
+            snapshot.KeepsAddresses,
+            snapshot.PreviousRun is { } last
                 ? new PreviousRun(last.Started, last.LastSeen, last.Minutes, last.Signalled,
                                   last.Fault, last.WorkingSet, last.Requests, last.Sockets)
                 : null,
             capabilities.Reads,
             capabilities.Callers,
-            integrations.List().FirstOrDefault(i => i.Info.Kind == IntegrationKind.Log)?.Info.Name
+            snapshot.KeptBy
         );
     }
 
@@ -91,8 +84,6 @@ public sealed class LogResource(ILogService log, IRunLog runs, IIntegrationServi
 
         return [.. callers.Select(c => new LogCaller(c.Client, c.Place, c.Country, c.Agent, c.Lines, c.Failed, c.First, c.Last))];
     }
-
-    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     #endregion
 

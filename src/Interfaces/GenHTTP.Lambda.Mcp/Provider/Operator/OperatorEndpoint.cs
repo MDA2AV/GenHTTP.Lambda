@@ -16,14 +16,19 @@ namespace GenHTTP.Lambda.Mcp;
 internal static class OperatorEndpoint
 {
 
-    internal static IHandlerBuilder Create(LambdaOperatorTools lambdas, InstallationOperatorTools installation, MonitoringOperatorTools monitoring,
-                                           SharedFileTools files, BrandingTools? branding)
+    internal static IHandlerBuilder Create(LambdaOperatorTools lambdas, OverviewOperatorTools overview, SecurityOperatorTools security,
+                                           SettingsOperatorTools settings, GuideOperatorTools guide, AgentOperatorTools agent,
+                                           MonitoringOperatorTools monitoring, SharedFileTools files, BrandingTools? branding)
     {
         var tools = Tools.Create()
                          .Server("genhttp-lambda-operator", "1.0.0", "GenHTTP Lambda, for the operator")
                          .Instructions(Instructions)
                          .Add(lambdas)
-                         .Add(installation)
+                         .Add(overview)
+                         .Add(security)
+                         .Add(settings)
+                         .Add(guide)
+                         .Add(agent)
                          .Add(monitoring)
                          .Add(files);
 

@@ -1,4 +1,8 @@
 using GenHTTP.Api.Content.Documentation;
+
+using GenHTTP.Lambda.Api.Infrastructure;
+using GenHTTP.Lambda.Services.Hosting;
+using GenHTTP.Lambda.Services.Operator.Model;
 using GenHTTP.Lambda.Services.Optimization;
 using GenHTTP.Lambda.Services.QuietHours;
 using GenHTTP.Lambda.Services.Telemetry;
@@ -39,4 +43,34 @@ public sealed record AdminLambdaDetail(
     TypicalDay? TypicalDay = null,
     [Summary("What the last optimization of its database did; absent before the first, and where it keeps none")]
     OptimizationRecord? Optimization = null
-);
+)
+{
+
+    public static AdminLambdaDetail Of(OperatorLambdaDetail detail, ILambdaAddresses addresses)
+    {
+        var summary = detail.Summary;
+        var lambda = summary.Lambda;
+        var now = summary.Now;
+
+        return new AdminLambdaDetail(
+            LambdaDescription.Of(lambda),
+            summary.Traffic,
+            [.. summary.Versions.Select(VersionResource.Describe)],
+            [.. summary.Activations.Select(a => new ActivationResponse(a.Version, a.Started, a.Origin, a.Ended, a.EndedBy,
+                                                                        (long)((a.Ended ?? now) - a.Started).TotalSeconds))],
+            detail.Tiers,
+            lambda.Blocked is { } since ? new LambdaBlockResponse(since, lambda.BlockReason) : null,
+            [.. detail.EditorAddresses.Select(e => new EditorAddressResponse(e.Address, e.Range, e.FirstSeen, e.LastSeen, e.Blocked))],
+            detail.Caller,
+            summary.Connects,
+            LambdaSummaries.Describe(summary),
+            AdminLambdaUses.Of(detail.Uses),
+            detail.Showcase is { } entry ? ShowcaseResponse.Of(entry, addresses) : null,
+            detail.Source is { } source ? SourceSettingsResponse.Of(source) : null,
+            [.. detail.Features.Select(FeatureResource.Describe)],
+            detail.TypicalDay,
+            detail.Optimization
+        );
+    }
+
+}

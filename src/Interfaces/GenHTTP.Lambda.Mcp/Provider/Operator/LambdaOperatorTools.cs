@@ -1,28 +1,14 @@
 using System.ComponentModel.DataAnnotations;
-using System.Net;
 
 using GenHTTP.Api.Content.Documentation;
 using GenHTTP.Api.Protocol;
 
-using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Data.Entities;
 using GenHTTP.Lambda.Infrastructure;
-using GenHTTP.Lambda.Services.Blocking;
 using GenHTTP.Lambda.Services.Connectivity;
-using GenHTTP.Lambda.Services.Data;
-using GenHTTP.Lambda.Services.Diagnostics;
-using GenHTTP.Lambda.Services.Features;
-using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Meta;
 using GenHTTP.Lambda.Services.Meta.Model;
-using GenHTTP.Lambda.Services.Optimization;
-using GenHTTP.Lambda.Services.QuietHours;
-using GenHTTP.Lambda.Services.Secrets;
-using GenHTTP.Lambda.Services.Settings;
-using GenHTTP.Lambda.Services.Showcase;
-using GenHTTP.Lambda.Services.Source;
-using GenHTTP.Lambda.Services.Telemetry;
-using GenHTTP.Lambda.Services.Workspace;
+using GenHTTP.Lambda.Services.Operator;
 
 using GenHTTP.Modules.Mcp;
 
@@ -48,11 +34,9 @@ namespace GenHTTP.Lambda.Mcp;
 /// every MCP read is. Answers are bounded: a page of lambdas, the newest
 /// versions and addresses, one file of a version at a time.
 /// </remarks>
-public sealed class LambdaOperatorTools(ILambdaCatalog catalog, ILambdaLookup lambdas, ILambdaHosting hosting, ILambdaVersioning versions, ILambdaBlocking blocking,
-                                        ITelemetryService telemetry, ILimitsService limits, IConnectivityService connectivity,
-                                        IFeatureService features, IShowcaseService showcases, ISourceService sources, IQuietHoursService quietHours,
-                                        IOptimizationService optimization, IAddressBlocks blocks, IWorkspaceService workspace, ISecretService secrets,
-                                        IDataService data, ILogService log, LambdaOptions options, ILogger<LambdaOperatorTools> logger)
+public sealed class LambdaOperatorTools(IOperatorOverview overview, IOperatorLambdas details, ILambdaCatalog catalog, ILambdaLookup lambdas,
+                                        ILambdaHosting hosting, ILambdaVersioning versions, ILambdaBlocking blocking,
+                                        IConnectivityService connectivity, ILogger<LambdaOperatorTools> logger)
 {
 
     #region Shared texts
@@ -170,26 +154,19 @@ public sealed class LambdaOperatorTools(ILambdaCatalog catalog, ILambdaLookup la
     private async ValueTask<object> ListAsync(string? search, string? tier, string? state, List<string>? uses, string? view, int? created, string sort,
                                               bool demos, int page)
     {
-        var query = new LambdaQuery(
-            string.IsNullOrWhiteSpace(search) ? null : search,
-            tier == null ? null : LambdaTierNames.Read(tier),
-            Parse<LambdaState>(state, "state"),
-            uses is { Count: > 0 } ? [.. uses.Select(u => Parse<LambdaFeature>(u, "feature")!.Value)] : null,
-            view != null && EditorViewNames.TryRead(view, out var named) ? named : null,
-            created is > 0 ? TimeSpan.FromDays(created.Value) : null,
-            Parse<LambdaOrder>(sort, "order") ?? LambdaOrder.Newest,
-            demos
-        );
+        var query = LambdaQueryParser.Parse(search, tier, state, uses, view, created, sort, demos);
 
         var result = await catalog.ListAsync(query, (page - 1) * PageSize, PageSize);
 
         var pages = Math.Max(1, (result.Matched + PageSize - 1) / PageSize);
 
+        var enriched = overview.EnrichListing(result.Lambdas);
+
         logger.LogInformation("Listed lambdas page {Page} by operator", page);
 
         return new
         {
-            lambdas = Describe(result.Lambdas),
+            lambdas = enriched.Select(OperatorFormat.Describe).ToList(),
             matched = result.Matched,
             total = result.Total,
             online = result.Deployed,
@@ -199,96 +176,18 @@ public sealed class LambdaOperatorTools(ILambdaCatalog catalog, ILambdaLookup la
         };
     }
 
-    /// <summary>
-    /// A lambda of a listing, with what it has been doing since the server came up.
-    /// </summary>
-    internal static IReadOnlyList<object> Describe(IReadOnlyList<LambdaOverview> lambdas, ITelemetryService telemetry)
-    {
-        // held per lambda in memory, so a lookup rather than a join - and a
-        // lambda nobody has called is simply absent
-        var activity = telemetry.DescribeLambdas().ToDictionary(a => a.PublicKey, StringComparer.Ordinal);
-
-        return [.. lambdas.Select(l =>
-        {
-            var seen = activity.GetValueOrDefault(l.PublicKey);
-
-            return (object)new
-            {
-                publicKey = l.PublicKey,
-                tier = l.Tier,
-                label = l.Policy.Label,
-                created = l.Created,
-                modified = l.Modified,
-                online = l.ActiveVersion,
-                newest = l.LatestVersion,
-                versions = l.Versions,
-                onlineUntil = l.DeployedUntil,
-                keptUntil = l.KeptUntil,
-                domain = l.Domain,
-                blocked = l.Blocked,
-                connectivity = l.Connectivity?.Status is { } status ? ConnectivityStatusNames.Name(status) : null,
-                uses = l.Uses == null ? null : Uses(l.Uses),
-                visited = l.Visited,
-                requests = seen?.Requests ?? 0,
-                failed = seen?.Failed ?? 0,
-                lastRequest = seen?.LastSeen
-            };
-        })];
-    }
-
-    private IReadOnlyList<object> Describe(IReadOnlyList<LambdaOverview> lambdas) => Describe(lambdas, telemetry);
-
-    /// <summary>
-    /// Which of the platform's features a lambda uses, by the names the
-    /// listing's filter takes.
-    /// </summary>
-    private static IReadOnlyList<string> Uses(LambdaUses uses)
-    {
-        (bool Used, string Name)[] all =
-        [
-            (uses.Database, "database"),
-            (uses.Workspace, "workspace"),
-            (uses.Secrets, "secrets"),
-            (uses.AnalyticsSince != null, "analytics"),
-            (uses.Showcase, "showcase"),
-            (uses.Source, "source"),
-            (uses.Drafts > 0, "drafts")
-        ];
-
-        return [.. all.Where(u => u.Used).Select(u => u.Name)];
-    }
-
     private async ValueTask<object> DetailAsync(IRequest request, string publicKey)
     {
         var privateKey = await lambdas.RequirePrivateKeyAsync(publicKey);
 
-        var lambda = await catalog.RequireAsync(privateKey);
+        var detail = await details.ReadAsync(privateKey, request.Client.Address);
 
-        var id = await lambdas.RequireIdAsync(privateKey);
-
-        var allVersions = await versions.GetVersionsAsync(privateKey);
-
-        var activations = await versions.GetActivationsAsync(privateKey);
-
-        var editors = await blocking.GetEditorAddressesAsync(privateKey);
-
-        var drafts = await features.ListAsync(privateKey);
-
-        var uses = await catalog.GetUsesAsync(privateKey);
-
-        var showcase = await showcases.GetAsync(privateKey);
-
-        var source = await sources.GetAsync(privateKey);
-
-        var traffic = telemetry.DescribeLambda(id);
-
-        var now = DateTime.UtcNow;
-
-        // what is online is what the lambda is; one never put online is its newest
-        var described = allVersions.FirstOrDefault(v => v.Version == lambda.ActiveVersion) ?? (allVersions.Count > 0 ? allVersions[0] : null);
-
-        // read off the version once, since it never changes
-        var facts = versions.GetFacts(id, described?.Version);
+        var summary = detail.Summary;
+        var lambda = summary.Lambda;
+        var facts = summary.Facts;
+        var described = summary.Live ?? summary.Latest;
+        var traffic = summary.Traffic;
+        var now = summary.Now;
 
         logger.LogInformation("Read lambda {Lambda} by operator", lambda.PublicKey);
 
@@ -304,31 +203,39 @@ public sealed class LambdaOperatorTools(ILambdaCatalog catalog, ILambdaLookup la
                 tests = facts.Documentation.Tests,
                 files = facts.Documentation.Files
             },
-            keeps = await KeepsAsync(privateKey, id, lambda, described?.Version, facts),
-            problems = (await log.ProblemsAsync(id, 5)).Select(l => new
+            keeps = new
+            {
+                version = summary.MeasuredVersion,
+                codeBytes = facts.CodeBytes,
+                resourceBytes = facts.ResourceBytes,
+                versionAllowance = lambda.Policy.MaxVersionBytes,
+                workspace = summary.Workspace.Enabled ? new { files = summary.Workspace.Files.Count, bytes = summary.Workspace.UsedBytes } : null,
+                database = summary.Database.Enabled ? new { items = summary.Database.Items, bytes = summary.Database.UsedBytes } : null,
+                dataAllowance = lambda.Policy.MaxDataBytes,
+                secrets = summary.Secrets.Enabled ? new { count = summary.Secrets.Secrets.Count, missing = summary.Secrets.Missing } : null
+            },
+            problems = summary.Problems.Select(l => new
             {
                 l.At, l.Level, l.Source,
                 text = EditorKeyMask.Apply(l.Text),
-                detail = EditorKeyMask.Apply(MonitoringOperatorTools.Cut(l.Detail))
+                detail = EditorKeyMask.Apply(OperatorFormat.Cut(l.Detail))
             }),
             created = lambda.Created,
             modified = lambda.Modified,
             view = lambda.View,
             address = lambda.PublicUrl,
-            // the tiers it may be moved to: every one but the demos', which
-            // are the seeder's to hand out
-            tiers = limits.TiersWhere(p => p.Assignable).Select(LambdaTierNames.Name).ToList(),
-            connects = connectivity.Connects(id, lambda.ActiveVersion, lambda.LatestVersion),
+            tiers = detail.Tiers,
+            connects = summary.Connects,
             uses = new
             {
-                database = uses.Database,
-                workspace = uses.Workspace,
-                secrets = uses.Secrets,
-                analyticsSince = uses.AnalyticsSince,
-                showcase = uses.Showcase,
-                source = uses.Source,
-                drafts = uses.Drafts,
-                view = EditorViewNames.Name(uses.View)
+                database = detail.Uses.Database,
+                workspace = detail.Uses.Workspace,
+                secrets = detail.Uses.Secrets,
+                analyticsSince = detail.Uses.AnalyticsSince,
+                showcase = detail.Uses.Showcase,
+                source = detail.Uses.Source,
+                drafts = detail.Uses.Drafts,
+                view = EditorViewNames.Name(detail.Uses.View)
             },
             traffic = new
             {
@@ -340,56 +247,36 @@ public sealed class LambdaOperatorTools(ILambdaCatalog catalog, ILambdaLookup la
             },
             versions = new
             {
-                count = allVersions.Count,
-                newest = allVersions.Take(Newest).Select(v => new { v.Version, v.Created, v.Change, v.Origin, v.Writer, v.Model, v.Effort })
+                count = summary.Versions.Count,
+                newest = summary.Versions.Take(Newest).Select(v => new { v.Version, v.Created, v.Change, v.Origin, v.Writer, v.Model, v.Effort })
             },
             activations = new
             {
-                count = activations.Count,
-                newest = activations.Take(Newest).Select(a => new
+                count = summary.Activations.Count,
+                newest = summary.Activations.Take(Newest).Select(a => new
                 {
                     a.Version, a.Started, a.Origin, a.Ended, endedBy = a.EndedBy,
                     seconds = (long)((a.Ended ?? now) - a.Started).TotalSeconds
                 })
             },
-            drafts = drafts.OrderByDescending(f => f.Modified)
-                           .Select(f => new { f.Name, f.Change, @base = f.Base, f.Created, f.Modified, f.Online, f.Writer, f.Model, f.Effort }),
-            showcase = showcase == null ? null : new { showcase.Title, showcase.Online, showcase.Created, showcase.Updated },
-            source = source is { Published: true } ? new { source.License, source.Stars, source.PublishedAt, source.Updated } : null,
+            drafts = detail.Features.Select(f => new { f.Name, f.Change, @base = f.Base, f.Created, f.Modified, f.Online, f.Writer, f.Model, f.Effort }),
+            showcase = detail.Showcase == null ? null : new { detail.Showcase.Title, detail.Showcase.Online, detail.Showcase.Created, detail.Showcase.Updated },
+            source = detail.Source is { Published: true } ? new { detail.Source.License, detail.Source.Stars, detail.Source.PublishedAt, detail.Source.Updated } : null,
             editorAddresses = new
             {
-                count = editors.Count,
-                newest = editors.OrderByDescending(e => e.LastSeen).Take(Newest).Select(Describe),
-                caller = Caller(request, options)
+                count = detail.EditorAddresses.Count,
+                newest = detail.EditorAddresses.OrderByDescending(e => e.LastSeen).Take(Newest).Select(e => new
+                {
+                    address = e.Address,
+                    range = e.Range,
+                    firstSeen = e.FirstSeen,
+                    lastSeen = e.LastSeen,
+                    blocked = e.Blocked
+                }),
+                caller = detail.Caller
             },
-            usedAt = await quietHours.OfLambdaAsync(id, now),
-            optimized = await optimization.OfLambdaAsync(id)
-        };
-    }
-
-    /// <summary>
-    /// What a lambda keeps against what its tier allows: its version's code
-    /// and resources, and its data - the workspace, the database, the secrets
-    /// by name, with those its code reads that have no value yet.
-    /// </summary>
-    private async ValueTask<object> KeepsAsync(string privateKey, long id, LambdaInfo lambda, int? version, VersionFacts facts)
-    {
-        var files = await workspace.ListAsync(id);
-
-        var kept = await secrets.ListAsync(privateKey);
-
-        var database = await data.GetAsync(privateKey, DataKinds.DatabaseId);
-
-        return new
-        {
-            version,
-            codeBytes = facts.CodeBytes,
-            resourceBytes = facts.ResourceBytes,
-            versionAllowance = lambda.Policy.MaxVersionBytes,
-            workspace = files.Enabled ? new { files = files.Files.Count, bytes = files.UsedBytes } : null,
-            database = database.Enabled ? new { items = database.Items, bytes = database.UsedBytes } : null,
-            dataAllowance = lambda.Policy.MaxDataBytes,
-            secrets = kept.Enabled ? new { count = kept.Secrets.Count, missing = kept.Missing } : null
+            usedAt = detail.TypicalDay,
+            optimized = detail.Optimization
         };
     }
 
@@ -548,50 +435,6 @@ public sealed class LambdaOperatorTools(ILambdaCatalog catalog, ILambdaLookup la
             }
             : null
     };
-
-    private object Describe(EditorAddress editor)
-    {
-        // written by the platform, so always an address
-        var address = IPAddress.Parse(editor.Address);
-
-        return new
-        {
-            address = editor.Address,
-            range = NetworkAddress.Describe(NetworkAddress.RangeOf(address)),
-            firstSeen = editor.FirstSeen,
-            lastSeen = editor.LastSeen,
-            blocked = blocks.Covers(address)
-        };
-    }
-
-    /// <summary>
-    /// The address of whoever calls as a block would cover it - the machine
-    /// the agent runs on - or nothing for one on the installation's own
-    /// networks, which is never blocked.
-    /// </summary>
-    internal static string? Caller(IRequest request, LambdaOptions options)
-        => request.Client.Address is { } address && !NetworkAddress.IsOwn(address, options.UnblockableNetworks)
-         ? NetworkAddress.Describe(NetworkAddress.RangeOf(address))
-         : null;
-
-    /// <summary>
-    /// A value of the listing's query by its name in any case, or a refusal
-    /// that names what there is.
-    /// </summary>
-    private static T? Parse<T>(string? value, string what) where T : struct, Enum
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return null;
-        }
-
-        if (Enum.TryParse<T>(value.Trim(), ignoreCase: true, out var parsed) && Enum.IsDefined(parsed) && !int.TryParse(value, out _))
-        {
-            return parsed;
-        }
-
-        throw LambdaException.Invalid($"There is no {what} '{value}'. There are: {string.Join(", ", Enum.GetNames<T>().Select(n => n.ToLowerInvariant()))}.");
-    }
 
     #endregion
 

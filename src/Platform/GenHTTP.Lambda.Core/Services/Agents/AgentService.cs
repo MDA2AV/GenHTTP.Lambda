@@ -86,16 +86,9 @@ public sealed class AgentService(AgentSettingsStore settings, AgentGate gate, Bu
             : null;
 
         return new AgentOffer(offered, models?.Values ?? [], models?.Default, [.. efforts?.Values.Select(v => v.Name) ?? []], efforts?.Default, policy,
-                              capabilities.ReturnsFiles, WebNameOf(capabilities.Web.Reads), capabilities.Web.Searches, capabilities.Cancels,
+                              capabilities.ReturnsFiles, AgentWebScopeNames.Name(capabilities.Web.Reads), capabilities.Web.Searches, capabilities.Cancels,
                               capabilities.Asks);
     }
-
-    private static string WebNameOf(AgentWebScope scope) => scope switch
-    {
-        AgentWebScope.NamedSites => "named",
-        AgentWebScope.Any => "any",
-        _ => "none"
-    };
 
     private IAgentProvider Require()
         => provider ?? throw new ProviderException(ResponseStatus.NotFound, "This installation does not have an agent.");
