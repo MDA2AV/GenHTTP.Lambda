@@ -1,12 +1,11 @@
 using GenHTTP.Api.Content.Documentation;
 using GenHTTP.Api.Protocol;
 
-using GenHTTP.Lambda.Infrastructure;
 using GenHTTP.Lambda.Api.Infrastructure;
 using GenHTTP.Lambda.Api.Model;
 using GenHTTP.Lambda.Services.Features;
-using GenHTTP.Lambda.Services.Workspace;
 using GenHTTP.Lambda.Services.Meta;
+using GenHTTP.Lambda.Services.Workspace;
 
 using GenHTTP.Modules.Reflection;
 using GenHTTP.Modules.Webservices;
@@ -30,16 +29,14 @@ namespace GenHTTP.Lambda.Api;
 public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspaceService workspace, IMetaService meta, ILogger<FeatureWorkspaceResource> logger)
 {
 
+    private readonly WorkspaceFiles _files = new(workspace, meta, features, logger);
+
     [ResourceMethod("lambdas/:privateKey/features/:feature/workspace")]
     [Summary("Lists the files of a feature's workspace")]
     [Remarks("What the feature's preview reads and writes. The lambda's own workspace is not touched by it.")]
     [return: Summary("The files and folders of the feature's copy")]
     public async ValueTask<WorkspaceListing> List([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature)
-    {
-        var (lambdaId, featureId) = await features.RequireAsync(privateKey, feature, false);
-
-        return await workspace.ListAsync(lambdaId, featureId);
-    }
+        => await _files.ListAsync(await FeatureAsync(privateKey, feature, editable: false));
 
     [ResourceMethod("lambdas/:privateKey/features/:feature/workspace/:path")]
     [Summary("Reads a file of a feature's workspace")]
@@ -49,11 +46,7 @@ public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspac
     [return: Summary("The file, base64 encoded")]
     public async ValueTask<FileResponse> Get([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
                                              [Summary(ApiDocumentation.WorkspacePath)] string path)
-    {
-        var (lambdaId, featureId) = await features.RequireAsync(privateKey, feature, false);
-
-        return await WorkspaceFiles.ReadAsync(workspace, lambdaId, featureId, path, $"/api/v1/lambdas/{{privateKey}}/features/{feature}/workspace");
-    }
+        => await _files.ReadAsync(await FeatureAsync(privateKey, feature, editable: false), path);
 
     [ResourceMethod("lambdas/:privateKey/features/:feature/workspace/:path/content")]
     [Summary("Downloads a file of a feature's workspace")]
@@ -61,11 +54,7 @@ public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspac
     [ResponseHeader(ResponseStatus.Ok, "Content-Disposition", "`attachment`, with the name of the file")]
     public async ValueTask<IResponse> GetContent([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
                                                  [Summary(ApiDocumentation.WorkspacePath)] string path, IRequest request)
-    {
-        var (lambdaId, featureId) = await features.RequireAsync(privateKey, feature, false);
-
-        return await WorkspaceFiles.SendAsync(workspace, lambdaId, featureId, path, request);
-    }
+        => await _files.SendAsync(await FeatureAsync(privateKey, feature, editable: false), path, request);
 
     [ResourceMethod(Method.Put, "lambdas/:privateKey/features/:feature/workspace/:path/content")]
     [Summary("Uploads a file into a feature's workspace")]
@@ -77,11 +66,7 @@ public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspac
     [return: Summary("The file as it was written")]
     public async ValueTask<WorkspaceEntry> PutContent([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
                                                       [Summary(ApiDocumentation.WorkspacePath)] string path, IRequest request)
-    {
-        var (lambdaId, featureId) = await features.RequireAsync(privateKey, feature, true);
-
-        return await WrittenAsync(privateKey, feature, await WorkspaceFiles.ReceiveAsync(workspace, lambdaId, featureId, path, request));
-    }
+        => await _files.ReceiveAsync(await FeatureAsync(privateKey, feature, editable: true), path, request);
 
     [ResourceMethod(Method.Put, "lambdas/:privateKey/features/:feature/workspace/:path")]
     [Summary("Writes a file into a feature's workspace")]
@@ -90,27 +75,16 @@ public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspac
     [Response(ResponseStatus.Conflict, "The lambda's workspace is switched off.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The file as it was written")]
     public async ValueTask<WorkspaceEntry> Put([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
-                                               [Summary(ApiDocumentation.WorkspacePath)] string path, FileRequest request)
-    {
-        var (lambdaId, featureId) = await features.RequireAsync(privateKey, feature, true);
-
-        return await WrittenAsync(privateKey, feature, await workspace.WriteEncodedAsync(lambdaId, path, request.Content, featureId));
-    }
+                                               [Summary(ApiDocumentation.WorkspacePath)] string path, FileRequest request, IRequest call)
+        => await _files.WriteAsync(await FeatureAsync(privateKey, feature, editable: true), path, request, call);
 
     [ResourceMethod(Method.Delete, "lambdas/:privateKey/features/:feature/workspace/:path")]
     [Summary("Deletes from a feature's workspace")]
     [Response(ResponseStatus.NoContent, ApiDocumentation.Deleted)]
     [Response(ResponseStatus.BadRequest, "The path is empty or leads outside of the workspace.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     public async ValueTask Delete([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
-                                  [Summary(ApiDocumentation.WorkspacePath)] string path)
-    {
-        var (lambdaId, featureId) = await features.RequireAsync(privateKey, feature, true);
-
-        await workspace.DeleteAsync(lambdaId, path, featureId);
-
-        logger.LogInformation("Deleted workspace path {Path} of feature '{Feature}' of lambda {Lambda}", path,
-                              await features.NameOfAsync(privateKey, feature), await meta.PublicKeyOfAsync(privateKey));
-    }
+                                  [Summary(ApiDocumentation.WorkspacePath)] string path, IRequest call)
+        => await _files.DeleteAsync(await FeatureAsync(privateKey, feature, editable: true), path, call);
 
     [ResourceMethod(Method.Put, "lambdas/:privateKey/features/:feature/folders/:path")]
     [Summary("Makes a folder in a feature's workspace")]
@@ -120,23 +94,13 @@ public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspac
     [return: Summary("The feature's copy of the workspace afterwards")]
     public async ValueTask<WorkspaceListing> PutFolder([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
                                                        [Summary("Where the folder goes within the workspace, sent as one segment with its slashes encoded")] string path)
+        => await _files.CreateFolderAsync(await FeatureAsync(privateKey, feature, editable: true), path);
+
+    private async ValueTask<WorkspaceFiles.Target> FeatureAsync(string privateKey, string feature, bool editable)
     {
-        var (lambdaId, featureId) = await features.RequireAsync(privateKey, feature, true);
+        var (lambdaId, featureId) = await features.RequireAsync(privateKey, feature, editable);
 
-        var listing = await WorkspaceFiles.CreateFolderAsync(workspace, lambdaId, featureId, path);
-
-        logger.LogInformation("Created workspace folder {Path} of feature '{Feature}' of lambda {Lambda}", path,
-                              await features.NameOfAsync(privateKey, feature), await meta.PublicKeyOfAsync(privateKey));
-
-        return listing;
-    }
-
-    private async ValueTask<WorkspaceEntry> WrittenAsync(string privateKey, string feature, WorkspaceEntry written)
-    {
-        logger.LogInformation("Wrote workspace file {Path} of feature '{Feature}' of lambda {Lambda} size {Size}", written.Path,
-                              await features.NameOfAsync(privateKey, feature), await meta.PublicKeyOfAsync(privateKey), written.Size);
-
-        return written;
+        return new(lambdaId, featureId, privateKey, feature);
     }
 
 }
