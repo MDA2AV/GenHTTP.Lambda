@@ -4,7 +4,7 @@ import { hostOf } from '@genhttp-lambda/kit/address';
 import { ApiError, api, type OwnerLogEntry } from '@genhttp-lambda/kit/api';
 import { IconChevronDown, IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { useEditorT } from '../i18n';
-import type { Control } from './context';
+import { useControl } from './context';
 import { clock, local, preview } from '@genhttp-lambda/kit/ui/format';
 import { Empty, LevelMark, Pills, Section } from '@genhttp-lambda/kit/ui/ui';
 
@@ -25,7 +25,8 @@ type View = 'all' | 'requests' | 'output' | 'problems';
  * Where the installation sends its log elsewhere, nothing can be read here:
  * the section says so, and stops asking.
  */
-export function LogsTab({ control }: { control: Control }) {
+export function LogsTab() {
+  const control = useControl();
   const t = useEditorT();
   const said = t.logs;
   const feature = control.feature?.info.key ?? null;

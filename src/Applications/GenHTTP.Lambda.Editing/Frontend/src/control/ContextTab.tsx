@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { ApiError, api, isActive, isDemo, type LambdaFile } from '@genhttp-lambda/kit/api';
@@ -9,9 +9,10 @@ import { Markdown } from '../components/Markdown';
 import { useToast } from '@genhttp-lambda/kit/components/Toast';
 import { useEditorT } from '../i18n';
 import { ChangeList } from './Changes';
-import type { Control } from './context';
+import { useControl } from './context';
 import { Tree, Viewer, sizeOf } from './FileBrowser';
 import { Section, pill } from '@genhttp-lambda/kit/ui/ui';
+import { useBeforeUnload } from './useBeforeUnload';
 import { AREAS, DECISIONS, PRODUCT, TESTING, othersOf, pagesOf, titleOf, within, type Area } from './written';
 
 /** A page being written: which file, what it was when writing began, and what it is now. */
@@ -44,12 +45,12 @@ interface Writing {
  * is and why - its product page - with a way to have the agent correct it
  * rather than a way to edit it: the owner says, the agent writes.
  */
-export function ContextTab({ control, area, onDirty }: {
-  control: Control;
+export function ContextTab({ area, onDirty }: {
   area: Area;
   /** Says whether a page holds something unsaved, so leaving it can ask first. */
   onDirty: (dirty: boolean) => void;
 }) {
+  const control = useControl();
   const t = useEditorT();
   const said = t.context;
   const words = area === 'docs' ? said.docs : said.tests;
@@ -58,6 +59,8 @@ export function ContextTab({ control, area, onDirty }: {
 
   const { lambda, versions, simple } = control;
   const feature = control.feature?.info ?? null;
+  const featureKey = feature?.key ?? null;
+  const featureRevision = feature?.revision ?? null;
   const demo = isDemo(lambda.tier);
   const { folder } = AREAS[area];
 
@@ -84,12 +87,20 @@ export function ContextTab({ control, area, onDirty }: {
   const [clash, setClash] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const loadRequest = useRef(0);
+
+  useEffect(() => () => {
+    loadRequest.current += 1;
+  }, []);
+
   const load = useCallback(async () => {
+    const request = ++loadRequest.current;
+
     try {
       // its own folder only: the rest of the code may hold any number of files
       const [mine, theirs] = await Promise.all([
-        feature
-          ? api.feature.get(control.privateKey, feature.key, folder).then((content) => content.files)
+        featureKey
+          ? api.feature.get(control.privateKey, featureKey, folder).then((content) => content.files)
           : wanted != null
             ? api.version(control.privateKey, wanted, folder).then((content) => content.files)
             : Promise.resolve([] as LambdaFile[]),
@@ -98,27 +109,35 @@ export function ContextTab({ control, area, onDirty }: {
           : Promise.resolve(null),
       ]);
 
+      if (request !== loadRequest.current) {
+        return;
+      }
+
       setFiles(mine);
       setBefore(theirs);
       setFailure(null);
     } catch (error) {
+      if (request !== loadRequest.current) {
+        return;
+      }
+
       setFailure(error instanceof ApiError ? error.message : said.readFailed);
     }
-  }, [control.privateKey, feature?.key, feature?.revision, wanted, previous, folder, said]);
+  }, [control.privateKey, featureKey, wanted, previous, folder, said]);
+
+  const seenRevision = useRef<number | null>(featureRevision);
 
   useEffect(() => {
     setFiles(null);
-    load();
-    // a save elsewhere - the agent's, most likely - is read again, while nothing here is unsaved
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [control.privateKey, feature?.key, wanted, previous]);
+    void load();
+  }, [load]);
 
   useEffect(() => {
-    if (feature && !writing) {
-      load();
+    if (featureRevision != null && featureRevision !== seenRevision.current && !writing) {
+      seenRevision.current = featureRevision;
+      void load();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [feature?.revision]);
+  }, [featureRevision, writing, load]);
 
   const dirty = writing != null && writing.text !== writing.original;
 
@@ -126,17 +145,7 @@ export function ContextTab({ control, area, onDirty }: {
     onDirty(dirty);
   }, [dirty, onDirty]);
 
-  useEffect(() => {
-    if (!dirty) {
-      return;
-    }
-
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-
-    window.addEventListener('beforeunload', warn);
-
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  useBeforeUnload(dirty);
 
   const all = files ?? [];
 
@@ -387,7 +396,7 @@ export function ContextTab({ control, area, onDirty }: {
       ) : files === null ? (
         <div className="flex items-center gap-2 py-10 text-sm text-slate-500"><IconSpinner /> {said.reading}</div>
       ) : writing ? (
-        <Writer control={control} files={all} writing={writing} shown={shown} onShown={setShown}
+        <Writer files={all} writing={writing} shown={shown} onShown={setShown}
                 onChange={(text) => setWriting({ ...writing, text })} onSave={save} />
       ) : empty ? (
         <Empty
@@ -414,7 +423,7 @@ export function ContextTab({ control, area, onDirty }: {
               </button>
             )}
           </nav>
-          <Viewer control={control} selection={selectedFile ? { group: 'code', path: selectedFile.name } : null} files={all} listing={null} />
+          <Viewer selection={selectedFile ? { group: 'code', path: selectedFile.name } : null} files={all} listing={null} />
         </div>
       ) : current?.file ? (
         <article>
@@ -520,8 +529,7 @@ export function ContextTab({ control, area, onDirty }: {
  * Writing a page: the markdown beside what it will look like on a wide
  * screen, and one or the other on a narrow one.
  */
-function Writer({ control, files, writing, shown, onShown, onChange, onSave }: {
-  control: Control;
+function Writer({ files, writing, shown, onShown, onChange, onSave }: {
   files: LambdaFile[];
   writing: Writing;
   shown: 'write' | 'preview';
@@ -529,6 +537,7 @@ function Writer({ control, files, writing, shown, onShown, onChange, onSave }: {
   onChange: (text: string) => void;
   onSave: () => void;
 }) {
+  const control = useControl();
   const said = useEditorT().context;
 
   return (

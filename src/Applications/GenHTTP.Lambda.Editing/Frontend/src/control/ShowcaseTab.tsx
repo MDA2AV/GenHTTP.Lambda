@@ -8,7 +8,7 @@ import { ShowcaseCard } from '@genhttp-lambda/kit/components/ShowcaseCard';
 import { useToast } from '@genhttp-lambda/kit/components/Toast';
 import { useEditorT } from '../i18n';
 import { Link } from '@genhttp-lambda/kit/i18n/links';
-import type { Control } from './context';
+import { useControl } from './context';
 import { bytes } from '@genhttp-lambda/kit/ui/format';
 import { Section, Switch } from '@genhttp-lambda/kit/ui/ui';
 
@@ -30,7 +30,8 @@ interface Picked {
  * the owner switches it on; the form sits beside the card it produces, so
  * what is written is read the way a visitor will read it.
  */
-export function ShowcaseTab({ control }: { control: Control }) {
+export function ShowcaseTab() {
+  const control = useControl();
   const { privateKey, lambda } = control;
 
   const t = useEditorT();

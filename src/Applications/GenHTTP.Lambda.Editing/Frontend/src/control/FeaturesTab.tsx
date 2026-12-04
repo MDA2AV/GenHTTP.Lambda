@@ -1,7 +1,7 @@
 import { absoluteAddress } from '@genhttp-lambda/kit/address';
 import { IconDraft, IconExternal, IconPlus, IconSpark } from '@genhttp-lambda/kit/components/Icons';
 import { useEditorT } from '../i18n';
-import type { Control } from './context';
+import { useControl } from './context';
 import { AgentMark, Ago, LiveDot, Section } from '@genhttp-lambda/kit/ui/ui';
 
 /**
@@ -14,7 +14,8 @@ import { AgentMark, Ago, LiveDot, Section } from '@genhttp-lambda/kit/ui/ui';
  * them and starts new ones; which version each began from is left out, and
  * only one that has fallen behind the newest says so.
  */
-export function FeaturesTab({ control }: { control: Control }) {
+export function FeaturesTab() {
+  const control = useControl();
   const t = useEditorT();
   const said = t.features;
   const { features, lambda } = control;

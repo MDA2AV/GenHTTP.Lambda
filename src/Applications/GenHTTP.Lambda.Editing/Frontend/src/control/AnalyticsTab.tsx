@@ -9,7 +9,7 @@ import { useToast } from '@genhttp-lambda/kit/components/Toast';
 import { useLanguage } from '@genhttp-lambda/kit/i18n';
 import { useEditorT } from '../i18n';
 import { tagOf } from '@genhttp-lambda/kit/i18n/languages';
-import type { Control } from './context';
+import { useControl } from './context';
 import { count, percent } from '@genhttp-lambda/kit/ui/format';
 import { Section, Sparkline, Switch, pill } from '@genhttp-lambda/kit/ui/ui';
 
@@ -60,7 +60,8 @@ function rememberedBots(): boolean {
  * answers one question at a time - how many came - before the cards below
  * answer the others: to what, from where, on what.
  */
-export function AnalyticsTab({ control }: { control: Control }) {
+export function AnalyticsTab() {
+  const control = useControl();
   const { privateKey, lambda } = control;
 
   const t = useEditorT();

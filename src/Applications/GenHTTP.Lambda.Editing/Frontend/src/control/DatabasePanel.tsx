@@ -10,7 +10,7 @@ import {
 import { useToast } from '@genhttp-lambda/kit/components/Toast';
 import { tagOf, useLanguage } from '@genhttp-lambda/kit/i18n';
 import { useEditorT } from '../i18n';
-import type { Control } from './context';
+import { useControl, type Control } from './context';
 import { bytes } from '@genhttp-lambda/kit/ui/format';
 
 /** How many rows one page shows: enough to read, few enough to be quick on a phone. */
@@ -43,8 +43,7 @@ const NEWEST: Sorting = { order: null, descending: true };
  * table - without the types of the columns, the views, or the history Evolve
  * keeps of its migrations, none of which is anything the app keeps.
  */
-export function DatabasePanel({ control, enabled, readOnly, generation, onChanged }: {
-  control: Control;
+export function DatabasePanel({ enabled, readOnly, generation, onChanged }: {
   /** Whether the lambda has its database switched on. */
   enabled: boolean;
   readOnly: boolean;
@@ -52,6 +51,7 @@ export function DatabasePanel({ control, enabled, readOnly, generation, onChange
   generation: number;
   onChanged: () => Promise<void>;
 }) {
+  const control = useControl();
   const t = useEditorT();
   const said = t.data.database;
   const plain = t.data.simple;

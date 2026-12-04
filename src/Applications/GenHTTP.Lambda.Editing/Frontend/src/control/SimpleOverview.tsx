@@ -6,7 +6,7 @@ import { isActive, isDemo } from '@genhttp-lambda/kit/api';
 import { IconAlert, IconCheck, IconCopy, IconExternal, IconGlobe, IconKey, IconMail, IconPlay, IconSpark, IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { useInstallation } from '@genhttp-lambda/kit/installation';
 import { useEditorT } from '../i18n';
-import type { Control } from './context';
+import { useControl, type Control } from './context';
 import { AskForServices } from './ConnectivityTab';
 import { count, span } from '@genhttp-lambda/kit/ui/format';
 import { Names } from './SecretsPanel';
@@ -24,7 +24,8 @@ import { AgentMark, Ago, Figure, Section, Sparkline } from '@genhttp-lambda/kit/
  * here says version, deployment, file or log: those are the full view's words
  * for the same things.
  */
-export function SimpleOverview({ control }: { control: Control }) {
+export function SimpleOverview() {
+  const control = useControl();
   const said = useEditorT().simple;
   const { lambda, agent } = control;
   // nothing to offer for what nobody can change: a demo, or an app the
@@ -305,7 +306,7 @@ function NeedsServices({ control }: { control: Control }) {
         </button>
       )}
 
-      <AskForServices control={control} open={asking} onClose={() => setAsking(false)} />
+      <AskForServices open={asking} onClose={() => setAsking(false)} />
     </section>
   );
 }

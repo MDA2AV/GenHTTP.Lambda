@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { absoluteAddress } from '@genhttp-lambda/kit/address';
@@ -14,7 +14,7 @@ import { bytes } from '@genhttp-lambda/kit/ui/format';
 import { useProgressWords } from '@genhttp-lambda/kit/workspace/Turns';
 import { useEditorT } from '../i18n';
 import { useOrigin } from '@genhttp-lambda/kit/site';
-import type { Control } from './context';
+import { useControl, type Control } from './context';
 import { span } from '@genhttp-lambda/kit/ui/format';
 import { Section, Switch } from '@genhttp-lambda/kit/ui/ui';
 import { useShared } from '@genhttp-lambda/kit/ui/words';
@@ -40,7 +40,8 @@ type Words = ReturnType<typeof useEditorT>['change'];
  * the feature into the next version once it works and deploys that; told
  * not to, it leaves the draft for the owner to try and put online from here.
  */
-export function ChangeTab({ control }: { control: Control }) {
+export function ChangeTab() {
+  const control = useControl();
   const t = useEditorT();
   const said = t.change;
   const heading = t.frame.sections.change;
@@ -79,9 +80,7 @@ export function ChangeTab({ control }: { control: Control }) {
     }, { replace: true });
 
     window.requestAnimationFrame(() => composer.current?.focus());
-    // the box takes what is typed into it; only a new suggestion replaces that
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [suggested]);
+  }, [suggested, setPrompt, setParams]);
 
   // looking at the section is looking at how the last change ended
   const { seen } = agent;
@@ -216,7 +215,7 @@ function useDraft(lambda: string): [string, (text: string) => void] {
     }
   });
 
-  const keep = (text: string) => {
+  const keep = useCallback((text: string) => {
     setDraft(text);
 
     try {
@@ -228,7 +227,7 @@ function useDraft(lambda: string): [string, (text: string) => void] {
     } catch {
       // nothing kept, nothing lost but the draft
     }
-  };
+  }, [key]);
 
   return [draft, keep];
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { domainAddress } from '@genhttp-lambda/kit/address';
 import { ApiError, api, type DomainState } from '@genhttp-lambda/kit/api';
@@ -7,7 +7,7 @@ import { IconAlert, IconCheck, IconCopy, IconExternal, IconSpinner } from '@genh
 import { LambdaLink } from '@genhttp-lambda/kit/components/LambdaLink';
 import { useToast } from '@genhttp-lambda/kit/components/Toast';
 import { useEditorT } from '../i18n';
-import type { Control } from './context';
+import { useControl } from './context';
 import { Section } from '@genhttp-lambda/kit/ui/ui';
 
 /**
@@ -18,7 +18,8 @@ import { Section } from '@genhttp-lambda/kit/ui/ui';
  * is mostly about DNS - what to set, and whether it has been set - since that
  * is the part only the owner can do.
  */
-export function DomainTab({ control }: { control: Control }) {
+export function DomainTab() {
+  const control = useControl();
   const { privateKey, lambda } = control;
 
   const t = useEditorT();
@@ -35,7 +36,7 @@ export function DomainTab({ control }: { control: Control }) {
   const [checking, setChecking] = useState(false);
   const [removing, setRemoving] = useState(false);
 
-  async function load(quiet = false) {
+  const load = useCallback(async (quiet = false) => {
     if (!quiet) {
       setChecking(true);
     }
@@ -51,13 +52,13 @@ export function DomainTab({ control }: { control: Control }) {
     } finally {
       setChecking(false);
     }
-  }
+  }, [privateKey, said]);
 
   useEffect(() => {
-    load(true);
     // the tier is changed by somebody else, so the frame's refresh is the cue
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [privateKey, lambda.tier]);
+    void lambda.tier;
+    void load(true);
+  }, [load, lambda.tier]);
 
   async function save(event: React.FormEvent) {
     event.preventDefault();

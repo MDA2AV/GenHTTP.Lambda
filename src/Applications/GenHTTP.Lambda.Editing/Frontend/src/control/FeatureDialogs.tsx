@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { ApiError, api, type Diagnostic, type Feature, type FeatureMerge, type LambdaFile } from '@genhttp-lambda/kit/api';
 import { Diagnostics } from '../components/Diagnostics';
 import { Dialog } from '@genhttp-lambda/kit/components/Dialog';
 import { IconAlert, IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { useEditorT } from '../i18n';
-import type { Control } from './context';
+import { useControl } from './context';
 
 /** How long a feature's name may be; the server says the same. */
 const MAX_NAME = 80;
@@ -16,8 +16,7 @@ const MAX_NAME = 80;
  * an older one in the versions; which one is not asked, since starting from
  * anything else only makes a draft that cannot go online as it is.
  */
-export function NewFeatureDialog({ control, open, base, files, onClose, onCreated }: {
-  control: Control;
+export function NewFeatureDialog({ open, base, files, onClose, onCreated }: {
   open: boolean;
   /** The version to start from; the newest when left out. */
   base?: number;
@@ -26,6 +25,7 @@ export function NewFeatureDialog({ control, open, base, files, onClose, onCreate
   onClose: () => void;
   onCreated: (feature: Feature) => void;
 }) {
+  const control = useControl();
   const said = useEditorT().features;
   const { versions, features } = control;
 
@@ -46,7 +46,6 @@ export function NewFeatureDialog({ control, open, base, files, onClose, onCreate
       setError(null);
       setMade(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const newest = versions[0]?.version;
@@ -161,8 +160,7 @@ export function NewFeatureDialog({ control, open, base, files, onClose, onCreate
  * told how to get there instead, since merging it would undo what was saved
  * after it began.
  */
-export function MergeDialog({ control, feature, open, onClose, onMerged, onRebase }: {
-  control: Control;
+export function MergeDialog({ feature, open, onClose, onMerged, onRebase }: {
   feature: Feature;
   open: boolean;
   onClose: () => void;
@@ -170,6 +168,7 @@ export function MergeDialog({ control, feature, open, onClose, onMerged, onRebas
   /** Opens the dialog that moves its base, for a feature behind the newest version. */
   onRebase: () => void;
 }) {
+  const control = useControl();
   const t = useEditorT();
   const said = t.features;
   const plain = t.simple;
@@ -179,14 +178,16 @@ export function MergeDialog({ control, feature, open, onClose, onMerged, onRebas
   const [error, setError] = useState<string | null>(null);
   const [refused, setRefused] = useState<Diagnostic[] | null>(null);
 
+  // a feature changed while the dialog is open keeps what was typed
+  const initialChange = useRef(feature.change ?? '');
+  initialChange.current = feature.change ?? '';
+
   useEffect(() => {
     if (open) {
-      setChange(feature.change ?? '');
+      setChange(initialChange.current);
       setError(null);
       setRefused(null);
     }
-    // a feature changed while the dialog is open keeps what was typed
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const next = (feature.newest ?? feature.base) + 1;
@@ -306,12 +307,12 @@ export function MergeDialog({ control, feature, open, onClose, onMerged, onRebas
 }
 
 /** What a feature is called, what it changes, and what was wanted - the notes the version it becomes keeps. */
-export function NotesDialog({ control, feature, open, onClose }: {
-  control: Control;
+export function NotesDialog({ feature, open, onClose }: {
   feature: Feature;
   open: boolean;
   onClose: () => void;
 }) {
+  const control = useControl();
   const said = useEditorT().features;
 
   const [name, setName] = useState(feature.name);
@@ -320,14 +321,16 @@ export function NotesDialog({ control, feature, open, onClose }: {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const initial = useRef(feature);
+  initial.current = feature;
+
   useEffect(() => {
     if (open) {
-      setName(feature.name);
-      setChange(feature.change ?? '');
-      setSpecification(feature.specification ?? '');
+      setName(initial.current.name);
+      setChange(initial.current.change ?? '');
+      setSpecification(initial.current.specification ?? '');
       setError(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   async function save() {
@@ -387,12 +390,12 @@ export function NotesDialog({ control, feature, open, onClose }: {
  * where that is said, so the feature can be put online. Only ever to the
  * newest, since anything older would leave it just as far from going online.
  */
-export function BaseDialog({ control, feature, open, onClose }: {
-  control: Control;
+export function BaseDialog({ feature, open, onClose }: {
   feature: Feature;
   open: boolean;
   onClose: () => void;
 }) {
+  const control = useControl();
   const said = useEditorT().features;
 
   const to = feature.newest ?? feature.base;
@@ -448,13 +451,13 @@ export function BaseDialog({ control, feature, open, onClose }: {
 }
 
 /** Deleting a feature nobody wants any more - discarding the draft. */
-export function DeleteFeatureDialog({ control, feature, open, onClose, onDeleted }: {
-  control: Control;
+export function DeleteFeatureDialog({ feature, open, onClose, onDeleted }: {
   feature: Feature;
   open: boolean;
   onClose: () => void;
   onDeleted: () => void;
 }) {
+  const control = useControl();
   const said = useEditorT().features;
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);

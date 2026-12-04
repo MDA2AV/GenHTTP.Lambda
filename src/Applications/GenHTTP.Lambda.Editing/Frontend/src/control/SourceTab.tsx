@@ -7,7 +7,7 @@ import { useToast } from '@genhttp-lambda/kit/components/Toast';
 import { useT } from '../i18n';
 import { useEditorT } from '../i18n';
 import { Link } from '@genhttp-lambda/kit/i18n/links';
-import type { Control } from './context';
+import { useControl } from './context';
 import { Section, Switch } from '@genhttp-lambda/kit/ui/ui';
 
 /**
@@ -21,7 +21,8 @@ import { Section, Switch } from '@genhttp-lambda/kit/ui/ui';
  * another is chosen. Everything is in the words of the simple view, so both
  * views share it as it is.
  */
-export function SourceTab({ control, onChanged }: { control: Control; onChanged?: () => void }) {
+export function SourceTab({ onChanged }: { onChanged?: () => void }) {
+  const control = useControl();
   const { privateKey, lambda, simple } = control;
 
   const t = useEditorT();

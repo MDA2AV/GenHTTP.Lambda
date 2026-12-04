@@ -6,7 +6,8 @@ import { CodeEditor } from '../components/CodeEditor';
 import { IconChevronDown, IconDownload, IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { useEditorT } from '../i18n';
 import { languageFor } from '../grammars';
-import type { Control } from './context';
+import { useControl } from './context';
+import { imageType } from './fileRules';
 import { bytes } from '@genhttp-lambda/kit/ui/format';
 import { Ago, pill } from '@genhttp-lambda/kit/ui/ui';
 
@@ -33,27 +34,29 @@ export interface WorkspaceAccess {
 }
 
 /** The workspace a control center shows: the feature's copy while it is opened on one, the lambda's otherwise. */
-export function workspaceOf(control: Control): WorkspaceAccess {
-  const { privateKey } = control;
-  const feature = control.feature?.info.key;
+export function useWorkspace(): WorkspaceAccess {
+  const { privateKey, feature } = useControl();
+  const featureKey = feature?.info.key ?? null;
 
-  if (feature) {
+  return useMemo(() => {
+    if (featureKey) {
+      return {
+        list: () => api.feature.workspace.list(privateKey, featureKey),
+        read: (path) => api.feature.workspace.read(privateKey, featureKey, path),
+        url: (path) => api.feature.workspace.url(privateKey, featureKey, path),
+        upload: (path, content) => api.feature.workspace.upload(privateKey, featureKey, path, content),
+        remove: (path) => api.feature.workspace.remove(privateKey, featureKey, path),
+      };
+    }
+
     return {
-      list: () => api.feature.workspace.list(privateKey, feature),
-      read: (path) => api.feature.workspace.read(privateKey, feature, path),
-      url: (path) => api.feature.workspace.url(privateKey, feature, path),
-      upload: (path, content) => api.feature.workspace.upload(privateKey, feature, path, content),
-      remove: (path) => api.feature.workspace.remove(privateKey, feature, path),
+      list: () => api.files(privateKey),
+      read: (path) => api.readFile(privateKey, path),
+      url: (path) => api.fileUrl(privateKey, path),
+      upload: (path, content) => api.uploadFile(privateKey, path, content),
+      remove: (path) => api.deleteFile(privateKey, path),
     };
-  }
-
-  return {
-    list: () => api.files(privateKey),
-    read: (path) => api.readFile(privateKey, path),
-    url: (path) => api.fileUrl(privateKey, path),
-    upload: (path, content) => api.uploadFile(privateKey, path, content),
-    remove: (path) => api.deleteFile(privateKey, path),
-  };
+  }, [privateKey, featureKey]);
 }
 
 /** Where a selected file lives: in the version, as code or a resource, or in the data. */
@@ -221,19 +224,22 @@ export function Tree({ entries, folders, selected, onSelect, empty, action, mark
 const PREVIEW_BYTES = 2 * 1024 * 1024;
 
 /** What is selected, shown as what it is: code as code, pictures as pictures. */
-export function Viewer({ control, selection, files, listing }: {
-  control: Control;
+export function Viewer({ selection, files, listing }: {
   selection: Selection | null;
   files: LambdaFile[];
   listing: WorkspaceListing | null;
 }) {
+  const control = useControl();
   const said = useEditorT().files;
   const [loaded, setLoaded] = useState<{ path: string; bytes: Uint8Array<ArrayBuffer> } | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
   const entry = selection?.group === 'data' ? listing?.files.find((f) => f.path === selection.path) : undefined;
+  const entryPath = entry?.path;
+  const entryModified = entry?.modified;
+  const entrySize = entry?.size;
 
-  const workspace = workspaceOf(control);
+  const workspace = useWorkspace();
 
   // a data file is read when it is opened, never before: it can be a
   // megabyte, and the tree only needs its name
@@ -241,23 +247,21 @@ export function Viewer({ control, selection, files, listing }: {
     setLoaded(null);
     setFailure(null);
 
-    if (!entry || entry.size > PREVIEW_BYTES) {
+    if (!entryPath || (entrySize ?? 0) > PREVIEW_BYTES) {
       return;
     }
 
     let alive = true;
 
     workspace
-      .read(entry.path)
+      .read(entryPath)
       .then((file) => alive && setLoaded({ path: file.path, bytes: new Uint8Array(decode(file.content)) }))
       .catch((error) => alive && setFailure(error instanceof ApiError ? error.message : said.fileFailed));
 
     return () => {
       alive = false;
     };
-    // the accessor is made again with every render; the feature it reads from is what matters
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [control.privateKey, control.feature?.info.key, entry?.path, entry?.modified, said]);
+  }, [workspace, entryPath, entryModified, entrySize, said]);
 
   const frame = 'surface flex min-h-[20rem] flex-col';
 
@@ -366,21 +370,4 @@ export function Viewer({ control, selection, files, listing }: {
 
 export function sizeOf(file: LambdaFile): number {
   return file.encoding === 'base64' ? Math.floor((file.code.length * 3) / 4) : new TextEncoder().encode(file.code).length;
-}
-
-function imageType(name: string): string | null {
-  const extension = name.split('.').pop()?.toLowerCase();
-
-  return (
-    {
-      png: 'image/png',
-      jpg: 'image/jpeg',
-      jpeg: 'image/jpeg',
-      gif: 'image/gif',
-      webp: 'image/webp',
-      svg: 'image/svg+xml',
-      ico: 'image/x-icon',
-      avif: 'image/avif',
-    }[extension ?? ''] ?? null
-  );
 }

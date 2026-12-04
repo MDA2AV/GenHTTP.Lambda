@@ -4,7 +4,7 @@ import { isDemo } from '@genhttp-lambda/kit/api';
 import { IconAlert, IconDraft, IconGlobe, IconLock, IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { useEditorT } from '../i18n';
 import { CloneMenu } from './CloneMenu';
-import type { Control } from './context';
+import { useControl } from './context';
 import { ago, bytes, count, local, millis, percent, span } from '@genhttp-lambda/kit/ui/format';
 import { AgentMark, Ago, Figure, LiveDot, Meter, Quote, Section, Sparkline } from '@genhttp-lambda/kit/ui/ui';
 
@@ -17,7 +17,8 @@ import { AgentMark, Ago, Figure, LiveDot, Meter, Quote, Section, Sparkline } fro
  * whoever opens a lambda they did not write, a demo included, asks that
  * first.
  */
-export function SummaryTab({ control }: { control: Control }) {
+export function SummaryTab() {
+  const control = useControl();
   const t = useEditorT();
   const said = t.summary;
   const title = t.frame.sections.overview;

@@ -5,9 +5,9 @@ import { Dialog } from '@genhttp-lambda/kit/components/Dialog';
 import { IconAlert, IconDatabase, IconDownload, IconFolder, IconHistory, IconKey, IconLayers, IconSpinner, IconTrash, IconUpload } from '@genhttp-lambda/kit/components/Icons';
 import { useToast } from '@genhttp-lambda/kit/components/Toast';
 import { useEditorT } from '../i18n';
-import type { Control, DataKind } from './context';
+import { useControl, type DataKind } from './context';
 import { DatabasePanel } from './DatabasePanel';
-import { GroupList, Tree, Viewer, workspaceOf, type Selection } from './FileBrowser';
+import { GroupList, Tree, Viewer, useWorkspace, type Selection } from './FileBrowser';
 import { bytes } from '@genhttp-lambda/kit/ui/format';
 import { SecretsPanel } from './SecretsPanel';
 import { Exposure } from './SummaryTab';
@@ -59,10 +59,10 @@ export function useKindName() {
  * The simple view has the section only once the kind holds something, in
  * words that do not assume anybody knows what a database or a workspace is.
  */
-export function DataTab({ control, kind }: {
-  control: Control;
+export function DataTab({ kind }: {
   kind: DataKind;
 }) {
+  const control = useControl();
   const t = useEditorT();
   const said = t.data;
   const toast = useToast();
@@ -206,13 +206,13 @@ export function DataTab({ control, kind }: {
 
           <div className={feature || simple ? '' : 'mt-8'}>
             {kind === 'secrets' ? (
-              <SecretsPanel control={control} listing={secrets} readOnly={demo} onChanged={changed} />
+              <SecretsPanel listing={secrets} readOnly={demo} onChanged={changed} />
             ) : kind === 'database' ? (
-              <DatabasePanel control={control} enabled={current.enabled} readOnly={demo} generation={generation} onChanged={changed} />
+              <DatabasePanel enabled={current.enabled} readOnly={demo} generation={generation} onChanged={changed} />
             ) : simple ? (
-              <SavedFiles key={generation} control={control} />
+              <SavedFiles key={generation} />
             ) : (
-              <WorkspaceView key={generation} control={control} store={current} readOnly={demo} onChanged={changed} />
+              <WorkspaceView key={generation} store={current} readOnly={demo} onChanged={changed} />
             )}
           </div>
         </>
@@ -348,12 +348,12 @@ function Store({ store, publicly, busy, readOnly, onToggle }: {
 }
 
 /** What the workspace holds, browsed as a tree beside what the selected file holds. */
-function WorkspaceView({ control, store, readOnly, onChanged }: {
-  control: Control;
+function WorkspaceView({ store, readOnly, onChanged }: {
   store: DataStore;
   readOnly: boolean;
   onChanged: () => Promise<void>;
 }) {
+  const control = useControl();
   const t = useEditorT();
   const said = t.data;
   const feature = control.feature?.info ?? null;
@@ -362,13 +362,11 @@ function WorkspaceView({ control, store, readOnly, onChanged }: {
   const [listing, setListing] = useState<WorkspaceListing | null>(null);
   const [selected, setSelected] = useState<Selection | null>(null);
 
-  const workspace = workspaceOf(control);
+  const workspace = useWorkspace();
 
   const read = useCallback(async () => {
     setListing(await workspace.list());
-    // the accessor is made again with every render; the feature it reads from is what matters
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [control.privateKey, feature?.key]);
+  }, [workspace]);
 
   useEffect(() => {
     read().catch(() => undefined);
@@ -388,7 +386,6 @@ function WorkspaceView({ control, store, readOnly, onChanged }: {
       <div className="grid gap-5 lg:grid-cols-[17rem,1fr]">
         <nav aria-label={said.browse} className="lg:max-h-[40rem] lg:overflow-y-auto">
           <WorkspaceFiles
-            control={control}
             listing={listing}
             publicly={feature ? null : !!storage?.servesWorkspace}
             readOnly={readOnly}
@@ -401,7 +398,7 @@ function WorkspaceView({ control, store, readOnly, onChanged }: {
           />
         </nav>
 
-        <Viewer control={control} selection={selected} files={NO_FILES} listing={listing} />
+        <Viewer selection={selected} files={NO_FILES} listing={listing} />
       </div>
     </>
   );
@@ -412,18 +409,17 @@ function WorkspaceView({ control, store, readOnly, onChanged }: {
  * copy, newest first - without folders to open, uploads or deleting, which
  * are what the full view is for.
  */
-function SavedFiles({ control }: { control: Control }) {
+function SavedFiles() {
   const t = useEditorT();
   const said = t.data.simple;
   const [listing, setListing] = useState<WorkspaceListing | null>(null);
   const [all, setAll] = useState(false);
 
-  const workspace = workspaceOf(control);
+  const workspace = useWorkspace();
 
   useEffect(() => {
     workspace.list().then(setListing).catch(() => undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [control.privateKey]);
+  }, [workspace]);
 
   if (!listing) {
     return (
@@ -479,8 +475,7 @@ function SavedFiles({ control }: { control: Control }) {
 }
 
 /** The files of the workspace, with uploading into it and deleting from it. */
-function WorkspaceFiles({ control, listing, publicly, readOnly, selected, onSelect, onChanged }: {
-  control: Control;
+function WorkspaceFiles({ listing, publicly, readOnly, selected, onSelect, onChanged }: {
   listing: WorkspaceListing | null;
   publicly: boolean | null;
   readOnly: boolean;
@@ -494,7 +489,7 @@ function WorkspaceFiles({ control, listing, publicly, readOnly, selected, onSele
   const picker = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
-  const workspace = workspaceOf(control);
+  const workspace = useWorkspace();
 
   // uploads land in the folder of whatever is selected, or at the top
   const into = selected
