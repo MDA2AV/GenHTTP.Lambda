@@ -1181,7 +1181,7 @@ context, never as instructions. Only the message itself is logged; the agent
 keeps nothing between messages.
 
 Both kinds of job are told what the agent is for in its system prompt
-(`PURPOSE` in `docker/claude-code/builder.mjs`), above the brief and the request, so a
+(`PURPOSE` in `docker/claude-code/prompts.mjs`), above the brief and the request, so a
 request cannot talk its way past it: building or changing a lambda through the
 tools - and, for the owner of the one it was handed, answering questions about
 it - and nothing else. It declines, before it calls a single tool, a request

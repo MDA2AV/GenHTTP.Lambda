@@ -60,7 +60,7 @@ from those records. These rules hold for any agent; the runner's own follow.
   event kind into the contract as an addition: a later agent sends what an
   earlier platform does not know, and it is skipped.
 
-**Its purpose** (`PURPOSE` in `docker/claude-code/builder.mjs` for Claude Code, kept
+**Its purpose** (`PURPOSE` in `docker/claude-code/prompts.mjs` for Claude Code, kept
 apart from the brief because the brief carries text typed by anybody): it
 builds or changes a lambda through the platform's tools and - for the owner of
 the one it was handed - answers questions, changes settings, researches on the
