@@ -192,3 +192,19 @@ test('addresses that carry an IPv4 address inside an IPv6 one are not public', (
   assert.equal(isPublic('::ffff:0:7f00:1', 6), false);
   assert.equal(isPublic('2606:4700::6810:84e5', 6), true);
 });
+
+test('the fetch tool description composes named and any scopes without contradiction', () => {
+  const { describe } = forTests;
+
+  const named = describe(['example.com']).description;
+  const any = describe(['*']).description;
+
+  assert.match(named, /^Reads a page of one of the sites the request names:/);
+  assert.match(named, /Only those sites are read, at public addresses/);
+  assert.match(named, /HTML comes back as readable text/);
+
+  assert.match(any, /^Reads a page of any public site:/);
+  assert.match(any, /Only public addresses are read; any other is refused/);
+  assert.doesNotMatch(any, /sites the request names|Only those sites/);
+  assert.match(any, /HTML comes back as readable text/);
+});
