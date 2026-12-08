@@ -2,35 +2,35 @@ import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
   eyebrow: 'Gratis hosting voor vibe-coded apps',
-  title: 'Van localhost naar ieders scherm.',
+  title: 'Van localhost naar een live link',
   intro:
-    'Je hebt een app gebouwd met Claude Code, Codex of Cursor, maar hij draait alleen op je eigen computer. Vraag je agent om hem hier online te zetten. Een paar minuten later heeft hij een openbare link die iedereen kan openen, een eigen database en een live verbinding met iedereen die hem open heeft. Mensen kunnen er dus samen spelen, chatten en posten.',
+    'Heb je met Claude Code, Codex of Cursor een app gebouwd die alleen lokaal draait? Koppel je agent en zeg dat hij hem hier moet publiceren. Binnen een paar minuten staat de app live op een openbare URL, met een eigen database en realtime updates voor elke bezoeker.',
   facts: ['Gratis', 'Geen account', 'Geen creditcard', 'Niets te installeren'],
 
   stepsTitle: 'Je app online zetten in drie stappen',
   step: (n) => `Stap ${n}`,
   steps: [
     {
-      title: 'Eén keer koppelen',
-      body: 'Voeg één adres toe, een remote MCP-server, aan Claude Code, Codex, Cursor of welke agent je ook gebruikt. Dat kost minder dan een minuut, en je doet het maar één keer.',
+      title: 'Koppel je agent één keer',
+      body: 'Voeg het adres van onze remote MCP-server toe aan Claude Code, Codex, Cursor of een andere geschikte agent. Instellen duurt nog geen minuut en hoeft maar één keer.',
     },
     {
       title: 'Laat hem publiceren',
-      body: 'Zeg dat hij de app hier online moet zetten. Hij pakt je app in, deployt hem en checkt of hij reageert. Geen GitHub-repo, geen deploy-pipeline, geen Docker.',
+      body: 'Vraag je agent om de app hier online te zetten. Hij past je app aan, deployt hem en controleert of hij reageert — zonder GitHub-repo, CI-pipeline of Docker-configuratie.',
     },
     {
       title: 'Deel de link',
-      body: 'Je krijgt een openbaar adres en een editorlink die alleen voor jou is. Het adres stuur je naar wie je maar wilt. De editorlink houd je zelf: daarmee pas je de app later aan.',
+      body: 'Je krijgt een openbare URL en een persoonlijke editorlink. Deel de openbare link met wie je wilt, en bewaar de editorlink om later wijzigingen aan te brengen.',
     },
   ],
 
-  togetherTitle: 'Niet alleen hosting. Een database en multiplayer, ingebouwd.',
+  togetherTitle: 'Meer dan statische hosting: database en multiplayer ingebouwd',
   together:
-    'De meeste hosts geven elke bezoeker een eigen kopie van je app, en iedereen speelt in zijn eentje: wat de ene browser in localStorage bewaart, ziet de volgende nooit. Hier heeft elke app een eigen database en een live verbinding met iedereen die hem open heeft. Doet iemand een zet, dan zien alle anderen die meteen. En wat ze posten, staat er morgen nog.',
-  sayLike: 'Zeg dan in je project iets als',
+    'Statische hosts sturen elke browser een losse kopie, waardoor alles wat in localStorage wordt opgeslagen op één apparaat blijft. Hier krijgt elke app een eigen database en realtime server-push. Acties zijn voor iedereen direct zichtbaar en gegevens blijven tussen bezoeken bewaard.',
+  sayLike: 'Probeer dan in je project bijvoorbeeld een prompt als',
   asks: [
     'Publiceer deze app op GenHTTP Lambda en stuur me de link.',
-    'Zorg dat de highscores gedeeld worden, zodat iedereen dezelfde ranglijst ziet.',
+    'Zorg dat de highscores gedeeld worden, zodat iedereen dezelfde live ranglijst ziet.',
   ],
 
   questionsTitle: 'Voordat je app online gaat',
@@ -38,68 +38,67 @@ export const ship: Messages['ship'] = {
     [
       'Is het echt gratis?',
       <>
-        Ja. Geen account, geen creditcard en geen proefperiode. Je app blijft online zolang mensen hem gebruiken. Na{' '}
-        {offline} dagen zonder bezoek of wijziging gaat hij offline, en na {removed} dagen wordt hij verwijderd.
+        Ja, zonder registratie, creditcard of proefperiode. Je app blijft online zolang hij gebruikt wordt. Na {offline}{' '}
+        dagen zonder bezoek of wijziging gaat hij offline, en na {removed} dagen wordt hij verwijderd.
       </>,
     ],
     [
-      'Kunnen Claude Code, Codex of Cursor mijn app hier online zetten?',
-      'Ja, en elke andere agent die een remote MCP-server kan toevoegen. Koppel hem één keer met het adres hierboven en vraag hem dan om te publiceren: hij deployt de app, checkt of hij reageert en stuurt je de link.',
+      'Kunnen Claude Code, Codex of Cursor mijn app hier deployen?',
+      'Ja, net als elke andere agent die remote MCP-servers ondersteunt. Voeg het MCP-adres één keer toe en vraag de agent om de app te publiceren. Hij deployt je app, controleert of hij draait en geeft je de link.',
     ],
     [
       'Waarom kunnen mijn vrienden mijn localhost-link niet openen?',
-      'Omdat localhost je eigen computer is: het adres werkt alleen daar, en alleen zolang de app draait. Een tunnel leent hem een openbaar adres zolang je laptop aanstaat. Publiceer je hem hier, dan draait de app op onze servers, met een link die blijft werken als je laptop dicht is.',
+      'Omdat localhost alleen naar je eigen computer verwijst zolang de app daar draait. Tunnels stoppen zodra je je laptop dichtklapt. Als je hier publiceert, draait de app op onze servers zodat de link dag en nacht blijft werken.',
     ],
     [
       'Heb ik een server, een backend of Supabase nodig?',
-      'Nee. Elke app krijgt een eigen database, opslag voor bestanden en een live verbinding met iedereen die hem open heeft. Je huurt geen server en stelt geen tweede dienst in, en aan jouw kant hoeft ook niets te blijven draaien.',
+      'Nee. Elke app heeft standaard een eigen database, bestandsopslag en realtime updates, zonder dat je een extra backenddienst hoeft in te stellen of te betalen.',
     ],
     [
-      'Kan ik mijn game multiplayer maken zonder eigen server?',
-      'Ja. Wat de ene browser in localStorage bewaart, ziet de volgende nooit. Het gedeelde deel moet dus op een server staan, en hier is dat de onze. Vraag je agent om de game multiplayer te maken, en elke zet bereikt iedereen die hem open heeft.',
+      'Kan ik mijn game multiplayer maken zonder zelf een server te draaien?',
+      'Ja. Omdat elke app met een echte backend op onze servers draait, hoef je je agent alleen te vragen je game multiplayer te maken. Zetten en scores worden dan direct gesynchroniseerd in elke geopende browser.',
     ],
     [
-      'Moet mijn app op een bepaalde manier gebouwd zijn?',
-      "Nee, dat regelt je agent. Pagina's, afbeeldingen en stylesheets gaan online zoals ze zijn. Alles wat op de server moet draaien, past je agent aan voor dit platform. Jij beschrijft wat de app moet doen, en de agent doet de vertaalslag.",
+      'Moet mijn app een bepaald framework of een vaste structuur hebben?',
+      'Nee. Je agent zorgt voor de omzetting: frontend-pagina’s, stijlen en afbeeldingen worden direct geüpload, en eventuele serverlogica wordt aangepast zodat die op GenHTTP Lambda draait.',
     ],
     [
-      'Hoe pas ik hem later aan?',
-      'Met de editorlink die je bij het publiceren kreeg. Geef die aan je agent met je volgende wijziging, of open hem in je browser. Elke wijziging wordt een nieuwe versie op hetzelfde adres, en je kunt altijd terug naar een oudere versie.',
+      'Hoe werk ik hem later bij?',
+      'Bewaar de editorlink die je bij het publiceren krijgt. Geef die aan je agent voor vervolgwijzigingen, of open hem in je browser. Elke update maakt een nieuwe versie op dezelfde URL, en je kunt altijd terug naar een eerdere versie.',
     ],
     [
-      'Kan ik er met git naartoe pushen?',
-      'Ja. Elke app is ook een git-repository: kloon hem vanaf het adres onder Klonen in de editor, pas hem aan met je eigen tools of agent en push. Elke commit die je naar main pusht wordt de volgende versie, en een branch die je pusht wordt een concept met een eigen voorvertoning.',
+      'Kan ik wijzigingen pushen met Git?',
+      'Ja. Elke app is ook een Git-repository. Kopieer de kloon-URL uit de editor, breng lokaal wijzigingen aan en push: commits op main maken nieuwe versies aan, en het pushen van een branch maakt een concept met een eigen voorbeeld-URL.',
     ],
     [
       'Waar laat ik mijn API-sleutels?',
-      'Niet in de code. Je agent vraagt om een sleutel bij naam, en jij vult de waarde in de editor in. Niemand leest hem terug, de editor niet en de agent ook niet.',
+      'Nooit in je code. Je agent geeft de naam op van de sleutel die hij nodig heeft, en jij vult de waarde in de editor in. Waarden worden versleuteld opgeslagen en kunnen nooit door de editor of de agent worden uitgelezen.',
     ],
     [
-      'Kan ik mijn code meenemen?',
-      'Ja, hij is van jou. Download hem wanneer je wilt in de editor, als een project dat op zichzelf draait, inclusief database - of kloon hem met git, met alle versies erbij.',
+      'Kan ik mijn code later exporteren?',
+      'Ja, de code is van jou. Download op elk moment een zelfstandig project inclusief database vanuit de editor, of kloon de volledige Git-geschiedenis.',
     ],
     [
       'Kan ik het ook op mijn eigen server hosten?',
       <>
-        Ja. GenHTTP Lambda is open source, en de community-editie is hetzelfde platform als één Docker-container, voor je
-        eigen server en je eigen agent. {selfHosting('Cloud of zelf hosten')} legt uit wat er verschilt.
+        Ja. GenHTTP Lambda is open source, en de community-editie draait hetzelfde platform in één Docker-container op je
+        eigen server. Zie {selfHosting('Cloud vs. zelf hosten')} voor meer informatie.
       </>,
     ],
     [
       'Wie kan mijn app zien?',
       <>
-        Iedereen aan wie je de link geeft. Hij staat nergens vermeld, tenzij je hem zelf aan de {showcase('showcase')}{' '}
-        toevoegt.
+        Iedereen met de link. Je app wordt nergens openbaar getoond, tenzij je hem toevoegt aan de {showcase('showcase')}.
       </>,
     ],
     [
-      'Is er iets wat ik niet mag publiceren?',
+      'Zijn er beperkingen aan wat ik mag publiceren?',
       <>
-        Een paar dingen, zoals alles wat mensen schaadt of misleidt. De {terms('voorwaarden')} zijn kort en in gewone
-        taal.
+        Er gelden standaard veiligheidsregels, zoals geen phishing, malware of schadelijke inhoud. Onze{' '}
+        {terms('gebruiksvoorwaarden')} zijn kort en duidelijk.
       </>,
     ],
   ],
-  noAgent: 'Geen agent? Bouw het hier',
+  noAgent: 'Heb je geen eigen agent? Bouw hem dan hier',
 
 };

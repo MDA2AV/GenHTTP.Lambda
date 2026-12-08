@@ -4,24 +4,24 @@ export const showcase: KitMessages['showcase'] = {
   eyebrow: 'Showcase',
   title: 'Dibuat di sini, online sekarang',
   intro:
-    'Lambda yang dipamerkan oleh pemiliknya. Semuanya online, jadi setiap kartu membuka aplikasi aslinya. Yang baru-baru ini dipakai muncul lebih dulu.',
+    'Aplikasi publik yang dibagikan oleh pembuatnya. Semuanya sedang online, jadi mengklik kartu akan langsung membuka aplikasinya. Aplikasi yang paling baru aktif ditampilkan lebih dulu.',
   counted: (total) => `${total} lambda`,
-  failed: 'Showcase gagal dimuat.',
+  failed: 'Gagal memuat Showcase.',
   loadingMore: 'Memuat lebih banyak…',
   showMore: 'Tampilkan lebih banyak',
-  nothingTitle: 'Belum ada yang dipamerkan',
+  nothingTitle: 'Belum ada aplikasi di Showcase',
   nothing: (tab) => (
     <>
-      Sudah membuat sesuatu yang jalan? Buka pusat kontrolnya, pilih {tab('Showcase')}, lalu tambahkan judul, sedikit
-      deskripsi, dan gambar. Aplikasinya akan muncul di sini selama online.
+      Sudah membuat sesuatu yang layak dibagikan? Buka editor aplikasi Anda, masuk ke {tab('Showcase')}, lalu tambahkan
+      judul, deskripsi singkat, dan tangkapan layar. Aplikasi akan tampil di sini selama online.
     </>
   ),
   buildOne: 'Buat aplikasi',
-  yoursTitle: 'Mau aplikasi Anda tampil di sini?',
+  yoursTitle: 'Ingin menampilkan aplikasi Anda?',
   yours: (tab) => (
     <>
-      Buka pusat kontrol lambda Anda dan pilih {tab('Showcase')}, atau minta agen yang membuatnya untuk memamerkannya.
-      Hanya pemegang kunci editor yang bisa melakukannya, dan aplikasinya bisa ditarik lagi kapan saja.
+      Buka editor aplikasi Anda lalu masuk ke {tab('Showcase')}, atau minta agen Anda untuk menambahkannya. Hanya
+      pemegang kunci editor yang dapat memublikasikannya, dan Anda dapat menghapusnya kapan saja.
     </>
   ),
   buildSomething: 'Buat aplikasi',
@@ -30,6 +30,6 @@ export const showcase: KitMessages['showcase'] = {
 export const card: KitMessages['card'] = {
   noPicture: 'Belum ada gambar',
   title: 'Judul',
-  description: 'Apa yang bisa dilakukan pengunjung di sini.',
+  description: 'Deskripsi singkat tentang fungsi aplikasi ini.',
   opens: (title, address) => `${title}, membuka ${address} di tab baru`,
 };

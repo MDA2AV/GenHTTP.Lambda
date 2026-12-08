@@ -10,17 +10,17 @@ import { FEATURES } from './uses';
 
 /** What each kind of event is called, and what it counts. */
 const EVENTS: { kind: string; label: string; note: string }[] = [
-  { kind: 'created', label: 'Created', note: 'Lambdas people have made, demos excluded. Counted from the beginning: the older half of this was recovered from the timestamps already stored rather than started from zero when the counting began.' },
-  { kind: 'saved', label: 'Saved', note: 'Versions written. One per save, so a lambda worked on all afternoon contributes many.' },
-  { kind: 'deployed', label: 'Deployed', note: 'Times something was put online, including redeployments of the same lambda. Only this one and the two after it begin from the day they started being recorded - a redeploy used to overwrite the timestamp of the one before it.' },
-  { kind: 'undeployed', label: 'Undeployed', note: 'Times something was taken offline by hand, rather than by expiring.' },
-  { kind: 'deleted', label: 'Deleted', note: 'Lambdas removed. The lambda is gone; the fact that it existed is not.' },
+  { kind: 'created', label: 'Created', note: 'Total lambdas created (excluding demos), including historical records backfilled from timestamps.' },
+  { kind: 'saved', label: 'Saved', note: 'Total versions saved across all lambdas.' },
+  { kind: 'deployed', label: 'Deployed', note: 'Total deployments, including redeployments of existing lambdas.' },
+  { kind: 'undeployed', label: 'Undeployed', note: 'Manual take-offline actions (excluding automatic expiration).' },
+  { kind: 'deleted', label: 'Deleted', note: 'Total lambdas permanently deleted.' },
 ];
 
 const RANGES = [
   { days: 30, label: '30 days' },
   { days: 90, label: '90 days' },
-  { days: 365, label: 'A year' },
+  { days: 365, label: '12 months' },
 ];
 
 /** Where the versions came from, in the order the bar shows them; the rest is other. */
@@ -32,10 +32,10 @@ const inOrder = (names: string[], order: string[]) =>
 const AGENT_COLORS = [BLUE, PURPLE, GREEN, ORANGE, GREY];
 
 const ORIGINS = [
-  { origin: 'agent', label: 'An agent, over MCP', color: BLUE },
-  { origin: 'api', label: 'The REST API', color: ORANGE },
-  { origin: 'git', label: 'Pushed with git', color: PURPLE },
-  { origin: 'template', label: 'A new lambda’s first', color: GREEN },
+  { origin: 'agent', label: 'Agent via MCP', color: BLUE },
+  { origin: 'api', label: 'REST API', color: ORANGE },
+  { origin: 'git', label: 'Git push', color: PURPLE },
+  { origin: 'template', label: 'Starter template', color: GREEN },
 ];
 
 /**
@@ -93,25 +93,25 @@ export function StatisticsSection({ access }: { access: Access }) {
   return (
     <Section
       title="Statistics"
-      hint="The lambdas of this installation, counted as of now. The demos are counted apart and in nothing else: every installation has the same ones. The requests are counted in memory, since the server came up."
+      hint="Current counts across all lambdas on this installation. Demos are counted separately. Request counts are tracked in memory since the last server restart."
     >
       <Tiles columns={5}>
-        <Tile label="Lambdas" value={count(lambdas.total)} to="/admin/lambdas" detail={`and ${plural(lambdas.demos, 'demo')}`} />
-        <Tile label="Online" value={count(lambdas.online)} to={lambdasWhere({ state: 'online' })} detail={`${share(lambdas.online, lambdas.total)} of them`} />
-        <Tile label="Created, 30 days" value={count(lambdas.createdMonth)} to={lambdasWhere({ created: '30' })} detail={`${count(lambdas.createdWeek)} in the last week`} />
-        <Tile label="Active, 30 days" value={count(lambdas.activeMonth)} detail="changed or visited" title="Changed, or visited as the platform last wrote it down" />
-        <Tile label="Versions kept" value={count(lambdas.versions)} detail={`${(lambdas.versions / Math.max(1, lambdas.total)).toFixed(1)} a lambda`} />
+        <Tile label="Lambdas" value={count(lambdas.total)} to="/admin/lambdas" detail={`+ ${plural(lambdas.demos, 'demo')}`} />
+        <Tile label="Online" value={count(lambdas.online)} to={lambdasWhere({ state: 'online' })} detail={`${share(lambdas.online, lambdas.total)} of total`} />
+        <Tile label="Created (30d)" value={count(lambdas.createdMonth)} to={lambdasWhere({ created: '30' })} detail={`${count(lambdas.createdWeek)} in last 7d`} />
+        <Tile label="Active (30d)" value={count(lambdas.activeMonth)} detail="edited or visited" title="Modified or visited within the last 30 days" />
+        <Tile label="Versions stored" value={count(lambdas.versions)} detail={`${(lambdas.versions / Math.max(1, lambdas.total)).toFixed(1)} avg / lambda`} />
       </Tiles>
 
       <div className="mt-6">
         {events === null ? (
-          <Card title="What people did">
-            <Reading what="what people did" />
+          <Card title="Daily activity">
+            <Reading what="activity" />
           </Card>
         ) : (
           <Chart
-            title="What people did"
-            hint="Per day, drawn as steps: each value counts a whole day. Deployed counts every time something went online, so a lambda redeployed five times in an afternoon appears five times."
+            title="Daily activity"
+            hint="Daily event totals. Deployments count every deploy, including redeployments."
             toolbar={<Pills label="Range" value={days} onChange={setDays} options={RANGES.map((r) => ({ value: r.days, label: r.label }))} />}
             labels={events.days.map((d) => d.slice(5))}
             dark={dark}
@@ -131,7 +131,7 @@ export function StatisticsSection({ access }: { access: Access }) {
           only the events remember last week */}
       {events !== null && (
         <div className="mt-6">
-          <h2 className="mb-2 text-sm font-medium">Since the installation began</h2>
+          <h2 className="mb-2 text-sm font-medium">All-time totals</h2>
           <Tiles columns={5}>
             {EVENTS.map((event) => (
               <Tile key={event.kind} label={event.label} title={event.note} value={count(events.series.find((s) => s.kind === event.kind)?.total ?? 0)} />
@@ -141,9 +141,9 @@ export function StatisticsSection({ access }: { access: Access }) {
       )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card title="State" hint="Whether they are online. A sandbox lambda goes offline by itself once unused.">
+        <Card title="Status" hint="Online vs. offline and blocked lambdas. Inactive Sandbox lambdas go offline automatically.">
           <Segments
-            label="State"
+            label="Status"
             dark={dark}
             parts={[
               { label: 'Online', value: lambdas.online, color: BLUE, to: lambdasWhere({ state: 'online' }) },
@@ -153,23 +153,23 @@ export function StatisticsSection({ access }: { access: Access }) {
           />
         </Card>
 
-        <Card title="Tiers" hint={`What they are for. The ${plural(lambdas.demos, 'demo')} are left out.`}>
+        <Card title="Tiers" hint={`Distribution by tier (${plural(lambdas.demos, 'demo')} excluded).`}>
           <Segments
             label="Tiers"
             dark={dark}
             parts={[
-              { label: 'Sandbox', value: lambdas.tiers.Sandbox ?? 0, color: GREY, to: lambdasWhere({ tier: 'Sandbox' }), hint: 'trying something' },
-              { label: 'Production', value: lambdas.tiers.Production ?? 0, color: BLUE, to: lambdasWhere({ tier: 'Production' }), hint: 'an app people use' },
-              { label: 'System', value: lambdas.tiers.System ?? 0, color: PURPLE, to: lambdasWhere({ tier: 'System' }), hint: 'what the installation depends on' },
+              { label: 'Sandbox', value: lambdas.tiers.Sandbox ?? 0, color: GREY, to: lambdasWhere({ tier: 'Sandbox' }), hint: 'trial & experiments' },
+              { label: 'Production', value: lambdas.tiers.Production ?? 0, color: BLUE, to: lambdasWhere({ tier: 'Production' }), hint: 'live apps' },
+              { label: 'System', value: lambdas.tiers.System ?? 0, color: PURPLE, to: lambdasWhere({ tier: 'System' }), hint: 'core platform apps' },
             ]}
           />
         </Card>
 
-        <Card title="What they use" hint="Of the platform's features, by how many lambdas use each. The workspace comes switched on.">
+        <Card title="Feature usage" hint="Number of lambdas using each platform feature. Workspace storage is enabled by default.">
           <Ranked
             limit={FEATURES.length}
             of={lambdas.total}
-            empty="There are no lambdas yet."
+            empty="No lambdas yet."
             rows={FEATURES.map((f) => ({
               key: f.id,
               label: f.label,
@@ -181,7 +181,7 @@ export function StatisticsSection({ access }: { access: Access }) {
         </Card>
 
         <div className="space-y-6">
-          <Card title="Who they are for" hint="The view their editor opens in: the simple one for an owner who does not write code - what the build agent makes - the full one for developers.">
+          <Card title="Default editor views" hint="Simple view for no-code users (default for build agent apps) vs. Full view for developers.">
             <Segments
               label="Views"
               dark={dark}
@@ -192,21 +192,21 @@ export function StatisticsSection({ access }: { access: Access }) {
             />
           </Card>
 
-          <Card title="How their versions are made" hint="The versions saved in the last thirty days, by where they came from.">
+          <Card title="Version origins (30 days)" hint="How versions were created over the last 30 days.">
             <Segments
               label="Origins"
               dark={dark}
               parts={[
                 ...ORIGINS.map((o) => ({ label: o.label, value: lambdas.saved[o.origin] ?? 0, color: o.color })),
-                { label: 'Other', value: other, color: GREY, hint: 'the operator, the platform' },
+                { label: 'Other', value: other, color: GREY, hint: 'operator or platform' },
               ]}
             />
           </Card>
 
           {written > 0 && (
             <Card
-              title="What the build agent writes"
-              hint="Of those, what the agent running on this server wrote - through MCP, or as a draft of its own that was put online - by each of its options it ran on."
+              title="Built-in agent usage"
+              hint="Versions written by this installation’s built-in agent, broken down by model and option."
             >
               {inOrder(Object.keys(agentOptions), agentOptionsOffered.map((o) => o.name)).map((option, index) => {
                 const offered = agentOptionsOffered.find((o) => o.name === option);
@@ -230,23 +230,23 @@ export function StatisticsSection({ access }: { access: Access }) {
           )}
         </div>
 
-        <Card title="Busiest since the server came up" hint="Requests answered, counted in memory." more={{ to: '/admin/server', label: 'Server' }}>
+        <Card title="Busiest lambdas (since restart)" hint="In-memory request counts since the last server restart." more={{ to: '/admin/server', label: 'Server' }}>
           {activity === null ? (
-            <Reading what="the traffic" />
+            <Reading what="traffic" />
           ) : (
             <Ranked
-              empty="Nothing was called yet."
+              empty="No requests recorded yet."
               rows={activity.lambdas.filter((a) => a.requests > 0).map((a) => ({ key: a.publicKey, label: a.publicKey, value: a.requests, to: lambdaPage(a.publicKey), mono: true }))}
             />
           )}
         </Card>
 
-        <Card title="Most server errors since the server came up" hint="Requests answered with a server error, counted in memory." more={{ to: '/admin/log?level=error', label: 'Log' }}>
+        <Card title="Most server errors (since restart)" hint="In-memory server error counts since the last server restart." more={{ to: '/admin/log?level=error', label: 'Log' }}>
           {activity === null ? (
-            <Reading what="the traffic" />
+            <Reading what="traffic" />
           ) : (
             <Ranked
-              empty="No lambda answered with a server error."
+              empty="No server errors recorded."
               rows={activity.lambdas
                 .filter((a) => a.failed > 0)
                 .sort((a, b) => b.failed - a.failed)
@@ -255,28 +255,28 @@ export function StatisticsSection({ access }: { access: Access }) {
           )}
         </Card>
 
-        <Card title="Largest" hint="What each takes on the volume: its data, versions, drafts and what is kept for it." more={{ to: '/admin/storage', label: 'Storage' }}>
+        <Card title="Largest lambdas" hint="Total disk usage including data, versions, drafts, and cached files." more={{ to: '/admin/storage', label: 'Storage' }}>
           {storage === null ? (
-            <Reading what="the room" />
+            <Reading what="storage" />
           ) : (
             <Ranked
-              empty="Nothing was measured yet."
+              empty="Not scanned yet."
               rows={storage.largest.map((l) => ({ key: l.publicKey, label: l.publicKey, value: l.totalBytes, said: bytes(l.totalBytes), to: lambdaPage(l.publicKey), mono: true }))}
             />
           )}
         </Card>
 
-        <Card title="Expiring" hint="Lambdas of a tier that is not kept while unused - the sandbox - that go within seven days unless they are visited or changed."
+        <Card title="Expiring soon" hint="Inactive Sandbox lambdas scheduled to go offline or be deleted within 7 days."
               more={lambdas.expiring > 0 ? { to: lambdasWhere({ state: 'expiring' }), label: `All ${count(lambdas.expiring)}` } : undefined}>
           {lambdas.expiring === 0 ? (
-            <p className="py-3 text-[13px] text-slate-500">Nothing expires this week.</p>
+            <p className="py-3 text-[13px] text-slate-500">No lambdas expiring this week.</p>
           ) : (
             <Ranked
               empty=""
               of={Math.max(lambdas.goingOffline, lambdas.removed, 1)}
               rows={[
-                { key: 'offline', label: 'Go offline', value: lambdas.goingOffline, to: lambdasWhere({ state: 'expiring' }) },
-                { key: 'removed', label: 'Are removed', value: lambdas.removed, to: lambdasWhere({ state: 'expiring' }) },
+                { key: 'offline', label: 'Going offline', value: lambdas.goingOffline, to: lambdasWhere({ state: 'expiring' }) },
+                { key: 'removed', label: 'Scheduled for deletion', value: lambdas.removed, to: lambdasWhere({ state: 'expiring' }) },
               ]}
             />
           )}

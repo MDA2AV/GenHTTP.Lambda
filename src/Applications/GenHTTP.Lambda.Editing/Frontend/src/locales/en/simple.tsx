@@ -12,136 +12,134 @@ export const simple = {
   view: 'View',
   simple: 'Simple',
   full: 'Full',
-  simpleTitle: 'Your app, how it is doing, and a box to ask for changes',
-  fullTitle: 'Every section: the code, the documentation, the tests, the data, the versions and the logs',
-  simpleNote: 'Your app and a box to ask for changes.',
-  fullNote: 'Every section, the code included.',
-  toFull: 'Show every section',
+  simpleTitle: 'Overview of your app and a simple way to request changes',
+  fullTitle: 'All sections, including code, documentation, tests, data, versions, and logs',
+  simpleNote: 'Your app and a simple way to ask for changes.',
+  fullNote: 'All sections, including code and logs.',
+  toFull: 'Show all sections',
   /** The documentation, in the simple view: what the app is for. */
   about: 'About',
   aboutMore: 'More about your app',
 
-  outsideTitle: 'This is part of the full view',
-  outsideText: 'The simple view leaves out the code, the tests and the logs. Show every section to work with them here.',
+  outsideTitle: 'Available in the full view',
+  outsideText: 'The simple view hides code, tests, and logs. Switch to the full view to access them.',
   back: 'Back to your app',
 
   title: 'Your app',
   online: 'Your app is online',
   onlineFor: (span: Node) => <>Online for {span}.</>,
-  onlineNow: 'Anyone with the address can open it.',
+  onlineNow: 'Anyone with the link can open it.',
   offline: 'Your app is offline',
-  offlineText: 'Nobody can open it right now. Put it back online whenever you like.',
-  putOnline: 'Put it online',
-  openApp: 'Open your app',
-  copy: 'Copy the address',
+  offlineText: 'Nobody can open it right now. You can put it back online whenever you’re ready.',
+  putOnline: 'Put online',
+  openApp: 'Open app',
+  copy: 'Copy link',
   copied: 'Copied',
   badge: 'Online',
   pending: 'A change is ready, but not online yet',
-  pendingText: 'Your visitors still see your app as it was before it.',
+  pendingText: 'Visitors still see your app as it was before this change.',
 
-  askOnline: 'Once it works, it goes online by itself.',
-  askDraft: 'It stays a draft for you to try first.',
+  askOnline: 'Working changes go online automatically.',
+  askDraft: 'Changes are saved as a draft so you can try them first.',
 
-
-  problems: 'Something went wrong for visitors recently',
-  problemsText: 'The agent can look into what happened and fix it.',
+  problems: 'Visitors ran into errors recently',
+  problemsText: 'The agent can check what happened and fix it for you.',
   fix: 'Ask the agent to fix it',
 
-  needsKey: (count: number): string => (count === 1 ? 'Your app needs a key to work' : 'Your app needs a few keys to work'),
+  needsKey: (count: number): string => (count === 1 ? 'Your app needs a key to work' : 'Your app needs keys to work'),
   needsKeyText: (names: Node) => (
-    <>It is waiting for {names}. Enter it once - nobody can see it afterwards, not you and not the agent.</>
+    <>Waiting for {names}. Enter the value once; it can’t be viewed again, not even by you or the agent.</>
   ),
-  enterKey: 'Enter it',
+  enterKey: 'Enter value',
 
   /**
    * The tile that asks for the app to use other services - an API on the
    * internet the agent wrote it to call - which the operator of the site
    * allows, app by app.
    */
-  servicesTitle: 'Your app wants to use other services',
+  servicesTitle: 'Your app needs external services',
   servicesText:
-    'It fetches from other services on the internet, which apps here may only do once the operator of this site allows it. Ask for it, and say what for.',
-  servicesAsk: 'Ask for permission',
+    'Your app connects to other services on the internet, which requires approval from the site operator. Send a short request explaining what it’s for.',
+  servicesAsk: 'Request permission',
   servicesWaiting: 'Waiting for permission to use other services',
-  servicesWaitingText: 'The operator of this site decides. Until then, what your app needs them for does not work.',
+  servicesWaitingText: 'The site operator will review your request. Features using those services won’t work until it’s approved.',
   servicesDeclined: 'Permission to use other services was declined',
-  servicesDeclinedText: 'You can ask again, saying more about what your app needs them for.',
-  servicesAskAgain: 'Ask again',
+  servicesDeclinedText: 'You can send another request with more detail on what your app needs them for.',
+  servicesAskAgain: 'Request again',
   /** Above what the owner said, in the tile. */
-  servicesYouSaid: 'You said',
+  servicesYouSaid: 'Your request',
   /** Above the note of the operator, in the tile. */
-  servicesTheySaid: 'The operator said',
-  servicesDialog: 'Ask to use other services',
-  servicesPurpose: 'What does your app use them for?',
-  servicesPurposeHint: 'Name the services if you know them. The operator of this site reads it to decide.',
-  servicesExample: 'The weather forecast on the front page, from open-meteo.com',
-  servicesSend: 'Ask',
+  servicesTheySaid: 'Operator note',
+  servicesDialog: 'Request access to other services',
+  servicesPurpose: 'What does your app need them for?',
+  servicesPurposeHint: 'Include the service names if you know them. The site operator reviews this to decide.',
+  servicesExample: 'Weather forecast on the home page, using open-meteo.com',
+  servicesSend: 'Send request',
   servicesCancel: 'Cancel',
-  servicesAsked: 'Asked. The operator of this site decides.',
-  servicesFailed: 'The request could not be sent.',
+  servicesAsked: 'Request sent. The site operator will review it.',
+  servicesFailed: 'Could not send the request. Please try again.',
   /** In the dialog that says a change did not go online, when the reason is that it uses other services. */
-  servicesRefused: 'Your change uses other services',
-  servicesRefusedText: 'Your app may not do that yet. Ask for permission, and the operator of this site decides.',
+  servicesRefused: 'Your change uses external services',
+  servicesRefusedText: 'Your app doesn’t have permission for that yet. Request approval from the site operator first.',
 
   activity: 'Today',
-  hits: 'Hits today',
-  hitsTitle: 'Every page, picture and request your app answered today',
+  hits: 'Requests today',
+  hitsTitle: 'Total pages, images, and requests served by your app today',
   lastVisit: 'Last visit',
   noVisit: 'None yet',
   latest: 'Latest change',
   allChanges: 'All changes',
-  askCta: 'Ask for a change',
+  askCta: 'Request a change',
 
   /**
    * The tile that offers hosting it professionally, while the app is in a tier
    * with one above it. Its chip is that tier's name - "Production", or what
    * the installation calls it.
    */
-  premiumHeading: 'When it catches on',
-  premiumTitle: 'Host it professionally',
-  premiumText: 'Your app at an address of your own, like yourapp.com, with more room for everything it stores.',
-  premiumAsk: 'Write to us',
+  premiumHeading: 'Ready to grow?',
+  premiumTitle: 'Use your own domain',
+  premiumText: 'Run your app on a custom domain like yourapp.com with higher storage limits.',
+  premiumAsk: 'Contact us',
   /** The subject of the mail, with the name of the tier the app would move to - "Production", or what the installation calls it. */
-  premiumSubject: (tier: string) => `${tier} hosting for my app`,
-  premiumBody: (address: string) => `Hello,\n\nI would like to host my app professionally: ${address}\n\n`,
+  premiumSubject: (tier: string) => `${tier} hosting inquiry`,
+  premiumBody: (address: string) => `Hello,\n\nI’d like to move my app to production hosting: ${address}\n\n`,
 
-  historyHint: 'Every change your app went through, newest first. Go back to an earlier one whenever you like - what your app has stored stays as it is.',
-  noNote: 'A change without a description',
-  created: 'Your app was created',
+  historyHint: 'Every change to your app, newest first. Switch back to an earlier point anytime without losing saved data.',
+  noNote: 'Change without a description',
+  created: 'App created',
   isOnline: 'online',
-  goBack: 'Go back to this',
-  putThisOnline: 'Put this online',
-  goBackTitle: 'Go back to this?',
-  goBackText: 'Your app goes back to how it was after this change. What it has stored stays as it is, and the newer changes stay here for you to come back to.',
+  goBack: 'Restore this',
+  putThisOnline: 'Put online',
+  goBackTitle: 'Restore this change?',
+  goBackText: 'Your app will switch back to how it worked after this change. All saved data stays intact, and newer changes remain in your history.',
   putOnlineTitle: 'Put this online?',
-  putOnlineText: 'Your visitors see your app as it is after this change. What it has stored stays as it is.',
-  goBackConfirm: 'Go back',
-  putOnlineConfirm: 'Put it online',
+  putOnlineText: 'Visitors will see your app as it was after this change. All saved data stays intact.',
+  goBackConfirm: 'Restore',
+  putOnlineConfirm: 'Put online',
   cancel: 'Cancel',
 
-
-  publish: 'Put the latest change online',
-  deployed: 'Done - that is what your visitors see now.',
-  refused: 'The change did not go online',
-  refusedText: 'It has a problem that keeps it from running. Whatever was online before is still online.',
-  fixRefused: 'Fix what keeps the newest change from running, and put it online.',
+  publish: 'Put latest change online',
+  deployed: 'Done. Visitors now see the latest change.',
+  refused: 'Change could not go online',
+  refusedText: 'There is a problem preventing it from running. What was online before is still live.',
+  fixRefused: 'Fix the issue preventing the latest change from running, and put it online.',
 
   results: {
     online: (_version: number) => 'Your change is online',
     ready: (_version: number) => 'Your change is ready',
-    readyNote: 'Put it online when you are happy with it.',
+    readyNote: 'Put it online whenever you’re ready.',
     saved: (_version: number) => 'Your change is saved',
-    broken: (_version: number) => 'The change is saved, but it does not work yet',
-    stillOnline: (_version: number) => 'What was online before is still online.',
-    stoppedSaved: (_version: number) => 'What it did until then is saved.',
+    broken: (_version: number) => 'Change saved, but it isn’t working yet',
+    stillOnline: (_version: number) => 'What was online before is still live.',
+    stoppedSaved: (_version: number) => 'Progress made so far was saved.',
   },
-  deploy: 'Put it online',
-  undo: 'Undo the change',
-  undoTitle: 'What was online before goes back online.',
+  deploy: 'Put online',
+  undo: 'Undo change',
+  undoTitle: 'Put what was online before back online.',
 
-  behindText: 'Your app changed after this draft began. It has to be brought up to date before it can go online - the agent can do that for you.',
-  mergeText: 'It replaces what is online now. What your app has stored stays as it is.',
-  mergeUndo: 'You can go back to what was online before from the overview.',
+  behindText: 'Your app changed after this draft was started. Update the draft first so it includes the latest changes. The agent can do this for you.',
+  mergeText: 'This replaces what’s currently online. All saved data stays intact.',
+  mergeUndo: 'You can always switch back from the overview.',
 
   /**
    * The tile that offers hosting it professionally, on the public platform
@@ -152,9 +150,9 @@ export const simple = {
   profiles: {
     cloud: {
       premiumText:
-        'Your app at an address of your own, with more room for everything it stores. For a non-profit - a club, an association, an open source project - it is available on request, at an address like yourclub.org that you register yourself. For a company, we agree on the terms together.',
+        'Run your app on your own domain with higher storage limits. Available on request for non-profits (clubs, associations, open source projects) using a domain you register, or by agreement for companies.',
       premiumBody: (address: string) =>
-        `Hello,\n\nI would like to host my app professionally: ${address}\n\nIt is for (a club, an association, an open source project, a company): \n\n`,
+        `Hello,\n\nI’d like to move my app to production hosting: ${address}\n\nOrganization type (club, association, open source project, or company): \n\n`,
     },
   },
 };

@@ -1,7 +1,7 @@
 import type { KitMessages } from '../en';
 
 export const shell: KitMessages['shell'] = {
-  main: 'Hoofdmenu',
+  main: 'Home',
   build: 'App maken',
   ship: 'Publiceren',
   showcase: 'Showcase',
@@ -16,7 +16,7 @@ export const shell: KitMessages['shell'] = {
   terms: 'Gebruiksvoorwaarden',
   privacy: 'Privacybeleid',
   imprint: 'Colofon',
-  writeCode: 'Schrijf de code zelf',
+  writeCode: 'Zelf code schrijven',
   contact: 'Contact',
 };
 
@@ -24,10 +24,10 @@ export const common: KitMessages['common'] = {
   loading: 'Laden…',
   loadingEditor: 'Editor laden…',
   editorFailed: 'De editor kon niet worden geladen',
-  pageFailed: 'De pagina kon niet worden geladen',
-  editorFailedWhy: 'Meestal komt dit doordat de site is bijgewerkt terwijl dit tabblad openstond.',
+  pageFailed: 'Deze pagina kon niet worden geladen',
+  editorFailedWhy: 'Waarschijnlijk is de site bijgewerkt terwijl dit tabblad openstond.',
   reload: 'Pagina herladen',
-  backToStart: 'Terug naar de startpagina',
+  backToStart: 'Terug naar home',
   tryAgain: 'Opnieuw proberen',
   copy: 'Kopiëren',
   copied: 'Gekopieerd',
@@ -40,29 +40,29 @@ export const common: KitMessages['common'] = {
 export const notFound: KitMessages['notFound'] = {
   title: 'Pagina niet gevonden',
   heading: 'Deze pagina bestaat niet',
-  text: 'Misschien is de link verouderd. Of de lambda waar hij naar verwees, is verwijderd.',
+  text: 'De link is mogelijk verouderd, of de lambda waar hij naar verwees is verwijderd.',
 };
 
 export const abuse: KitMessages['abuse'] = {
   report: 'Misbruik melden',
   title: 'Een lambda melden',
-  write: 'Mail ons',
+  write: 'Melding versturen',
   subject: 'Misbruikmelding',
   intro:
-    'Iedereen kan hier code online zetten. Soms zet iemand dus iets online wat niet mag. Probeert een pagina hier mensen te misleiden, valt hij iets aan of gebruikt hij materiaal waar hij geen recht op heeft? Laat het ons weten, dan halen we hem weg.',
+    'Omdat iedereen hier apps kan hosten, kan er misbruik plaatsvinden. Doet een pagina op dit platform aan phishing, voert hij een aanval uit of schendt hij auteursrechten? Laat het ons weten, dan halen we hem offline.',
   how: (mailbox, strong, path) => (
     <>
-      Mail naar {mailbox} met {strong('het adres van de pagina')} (dat ziet eruit als {path}) en een zin over wat er
-      mis is. Een screenshot helpt. Je hebt geen account nodig en je hoeft deze site niet zelf te gebruiken.
+      Mail naar {mailbox} met {strong('het adres van de pagina')} (bijvoorbeeld {path}) en een korte toelichting op het
+      probleem. Een screenshot helpt. Je hebt geen account nodig om een melding te doen.
     </>
   ),
   next: (strong, terms) => (
     <>
-      {strong('Wat er daarna gebeurt.')} Een mens leest je melding. Overtreedt de lambda de{' '}
-      {terms('gebruiksvoorwaarden')}, dan halen we hem offline, meestal binnen een dag. We vertellen niet wie hem
-      online heeft gezet. En we kunnen niet beloven dat we op elke melding reageren. Maar we lezen ze allemaal.
+      {strong('Wat er daarna gebeurt:')} We bekijken elke melding persoonlijk. Als de pagina onze{' '}
+      {terms('gebruiksvoorwaarden')} schendt, halen we hem offline, meestal binnen een dag. We delen niet wie hem heeft
+      gepubliceerd en kunnen niet op elk bericht reageren, maar elke melding wordt gelezen.
     </>
   ),
   danger:
-    'Is iemand in direct gevaar, of wordt er een misdrijf gepleegd? Neem dan ook contact op met de politie of andere instanties. Wij kunnen een pagina weghalen, maar verder niets.',
+    'Is iemand in direct gevaar of wordt er een misdrijf gepleegd? Neem dan ook contact op met de lokale autoriteiten. Wij kunnen alleen gehoste pagina’s verwijderen.',
 };

@@ -2,9 +2,9 @@ import type { KitMessages } from '../en';
 
 export const showcase: KitMessages['showcase'] = {
   eyebrow: 'Vitrine',
-  title: 'Feito aqui, rodando agora',
+  title: 'Criado aqui, no ar agora',
   intro:
-    'Lambdas que os donos escolheram mostrar. Todas estão no ar, então cada card abre o app de verdade. As mais usadas ultimamente vêm primeiro.',
+    'Apps públicos compartilhados por seus criadores. Todos estão no ar, então clicar em um card abre o app em funcionamento. Os apps com atividade mais recente aparecem primeiro.',
   counted: (total) => (total === 1 ? '1 lambda' : `${total} lambdas`),
   failed: 'Não foi possível carregar a vitrine.',
   loadingMore: 'Carregando mais…',
@@ -12,24 +12,24 @@ export const showcase: KitMessages['showcase'] = {
   nothingTitle: 'Nada na vitrine ainda',
   nothing: (tab) => (
     <>
-      Criou algo que funciona? Abra o painel de controle, escolha {tab('Vitrine')} e adicione um título, uma descrição
-      curta e uma imagem. O app aparece aqui enquanto estiver no ar.
+      Criou algo que vale a pena compartilhar? Abra o editor do seu app, acesse {tab('Vitrine')} e adicione um título,
+      uma breve descrição e uma captura de tela. Ele aparecerá aqui enquanto estiver no ar.
     </>
   ),
   buildOne: 'Criar um app',
-  yoursTitle: 'Quer o seu aqui?',
+  yoursTitle: 'Quer destacar seu app?',
   yours: (tab) => (
     <>
-      Abra o painel de controle da sua lambda e escolha {tab('Vitrine')}, ou peça ao agente que criou o app para
-      colocar na vitrine. Só quem tem a chave de edição pode fazer isso, e dá para tirar a qualquer momento.
+      Abra o editor do seu app e acesse {tab('Vitrine')}, ou peça ao seu agente para listá-lo. Apenas quem possui a chave
+      de edição pode publicar na vitrine, e você pode remover o app a qualquer momento.
     </>
   ),
-  buildSomething: 'Criar algo',
+  buildSomething: 'Criar um app',
 };
 
 export const card: KitMessages['card'] = {
   noPicture: 'Sem imagem ainda',
   title: 'Título',
-  description: 'O que um visitante pode fazer com o app.',
+  description: 'Breve descrição do que o app faz.',
   opens: (title, address) => `${title}, abre ${address} em uma nova aba`,
 };

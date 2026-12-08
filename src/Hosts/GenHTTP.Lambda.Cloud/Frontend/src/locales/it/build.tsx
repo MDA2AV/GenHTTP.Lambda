@@ -1,21 +1,21 @@
 import type { Messages } from '../en';
 
 export const build: Messages['build'] = {
-  title: 'Creare un sito web con l’AI.',
+  title: 'Creare un sito web con l’AI',
   intro:
-    'Descriva con parole Sue il sito web o l’app che ha in mente. L’AI lo crea per Lei, noi lo ospitiamo ed è online in pochi minuti, con un link da inviare a chiunque. Gratis, senza programmare, senza registrazione.',
+    'Descriva il sito web o l’app che desidera: ci occupiamo noi di creazione e hosting. In pochi minuti riceve un link già online da condividere, gratis e senza registrazione.',
   points: [
     {
       title: 'Senza saper programmare',
-      text: 'Dica con parole Sue cosa deve fare il Suo sito, come lo spiegherebbe a un amico. L’AI lo crea per Lei, senza bisogno di conoscenze tecniche.',
+      text: 'Descriva con parole semplici cosa deve fare il Suo sito. La nostra AI lo crea per Lei, senza nessuna configurazione tecnica.',
     },
     {
       title: 'Hosting gratuito incluso',
-      text: 'Il Suo sito funziona sui nostri server. Nessun piano di hosting, nessun server e nessun dominio da comprare, niente da installare: di sicurezza e aggiornamenti ci occupiamo noi.',
+      text: 'Il Suo sito funziona sui nostri server, con sicurezza e aggiornamenti gestiti in automatico. Non servono piani di hosting, server né domini.',
     },
     {
       title: 'Online in pochi minuti',
-      text: 'Riceve subito un link da condividere. Il sito ricorda ciò che le persone inseriscono (iscrizioni, voti, messaggi, punteggi), così tutti vedono le stesse cose.',
+      text: 'Condivida subito il link. Il sito salva ciò che i visitatori inviano, come iscrizioni, voti, messaggi e punteggi, così tutti vedono sempre gli stessi dati aggiornati.',
     },
   ],
 
@@ -23,27 +23,27 @@ export const build: Messages['build'] = {
   questions: (offline, removed) => [
     [
       'L’AI può davvero creare un sito web gratis per me?',
-      `Sì. Lo descriva con parole Sue: l’AI lo crea, lo mette online e Le dà il link. Senza registrazione, senza carta di credito, senza periodo di prova. Resta online finché viene usato: dopo ${offline} giorni senza visite né modifiche va offline e dopo ${removed} giorni viene eliminato.`,
+      `Sì. Descriva ciò che desidera: la nostra AI lo crea, lo ospita e Le fornisce un link già online. Non servono registrazione, carta di credito né periodi di prova. Il sito resta online finché viene usato: dopo ${offline} giorni senza visite né modifiche viene messo offline, e dopo ${removed} giorni viene eliminato.`,
     ],
     [
-      'Mi serve un hosting, un server o un dominio?',
-      'No. Il Suo sito funziona sui nostri server, con hosting, sicurezza e aggiornamenti inclusi. Riceve subito un link, quindi non deve comprare nemmeno un dominio.',
+      'Mi servono un hosting, un server o un dominio?',
+      'No. Il Suo sito funziona sui nostri server con hosting, sicurezza e aggiornamenti inclusi. Riceve subito un link pronto da condividere, quindi non serve nemmeno acquistare un dominio.',
     ],
     [
       'Posso creare un’app senza saper programmare?',
-      'Sì. Non vedrà mai una riga di codice. Dica cosa deve fare, come lo spiegherebbe a un amico, e l’AI fa il resto: un sito web, una piccola app o un gioco.',
+      'Sì. Non dovrà mai mettere mano al codice. Le basta descrivere cosa deve fare il sito web, l’app o il gioco, e l’AI pensa al resto.',
     ],
     [
-      'Le persone possono iscriversi, votare, lasciare messaggi?',
-      'Sì. Il Suo sito ricorda ciò che le persone inseriscono, così chiunque apra il link vede le stesse iscrizioni, gli stessi voti e punteggi.',
+      'I visitatori possono inviare iscrizioni, voti o messaggi?',
+      'Sì. Il Suo sito salva ciò che le persone inseriscono, così chiunque apra il link vede sempre le stesse iscrizioni, gli stessi voti e gli stessi punteggi.',
     ],
     [
-      'Come lo aprono gli altri?',
-      'Con il link, in qualsiasi browser, da telefono o da computer. Non c’è niente da installare e nessun app store di mezzo.',
+      'Come lo aprono le altre persone?',
+      'Basta inviare loro il link. Si apre in qualsiasi browser, da telefono o computer, senza nulla da installare e senza passare da un app store.',
     ],
     [
-      'Come lo modifico in seguito?',
-      'Proprio qui: il Suo sito resta nell’elenco di questa pagina, quindi descrive cosa deve cambiare allo stesso modo, oppure chiede come sta andando. Da un altro dispositivo, apra il link di modifica che riceve con il sito. Se una modifica non Le piace, può tornare a com’era prima.',
+      'Come posso modificarlo in seguito?',
+      'Il Suo sito resta nell’elenco in questa pagina, così può chiedere modifiche o verificare come sta andando direttamente da qui. Per modificarlo da un altro dispositivo, usi il link di modifica. Se una modifica non La convince, può tornare a una versione precedente in qualsiasi momento.',
     ],
   ],
 

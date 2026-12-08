@@ -1,35 +1,35 @@
 import type { EditorMessages } from '../en';
 
 export const logs: EditorMessages['logs'] = {
-  readFailed: 'Não foi possível ler o log.',
+  readFailed: 'Não foi possível carregar os logs.',
   hint: (capturing, memory) =>
-    'Pedidos, o que a lambda escreveu na consola e o que correu mal, em tempo real.' +
-    (capturing ? '' : ' Esta instalação não guarda o que as lambdas escrevem na consola, por isso só aparecem pedidos e erros.') +
-    (memory ? ' Fica em memória e é partilhado por todas as lambdas daqui, por isso recua entre alguns minutos e algumas horas, e fica vazio depois de um reinício.' : '') +
-    ' Os endereços dos visitantes não são mostrados.',
+    'Fluxo em tempo real de pedidos, saída da consola e erros.' +
+    (capturing ? '' : ' A captura da saída da consola está desativada nesta instalação, por isso só são mostrados pedidos e erros.') +
+    (memory ? ' Guardado num buffer circular em memória partilhado que abrange os últimos minutos a horas, limpo ao reiniciar o servidor.' : '') +
+    ' Os endereços IP dos visitantes são ocultados.',
   featureHint: (capturing, memory) =>
-    'O que a pré-visualização deste rascunho respondeu, escreveu na consola e lançou, em tempo real.' +
-    (capturing ? '' : ' Esta instalação não guarda o que as lambdas escrevem na consola, por isso só aparecem pedidos e erros.') +
-    ' Fica separado do log da própria lambda, que nunca mostra a pré-visualização.' +
-    (memory ? ' Fica em memória, por isso recua entre alguns minutos e algumas horas.' : ''),
+    'Fluxo em tempo real de pedidos, saída e erros da pré-visualização deste rascunho.' +
+    (capturing ? '' : ' A captura da saída da consola está desativada nesta instalação, por isso só são mostrados pedidos e erros.') +
+    ' Mantido separado dos logs da tua app online.' +
+    (memory ? ' Guardado em memória, abrangendo os últimos minutos a horas.' : ''),
   elsewhere:
-    'Esta instalação envia o seu log para um sistema de logs próprio, por isso não pode ser lido aqui: quem gere a instalação lê-o lá. Para ver se a tua app funciona, abre-a - e pergunta a essa pessoa quando algo correr mal.',
-  nothingPreview: 'Ainda nada. Abre a pré-visualização do rascunho e os pedidos aparecem aqui.',
+    'Esta instalação encaminha os logs para um serviço de logs externo, pelo que não estão visíveis aqui. Testa a tua app diretamente ou pergunta ao operador do site se precisares de detalhes sobre erros.',
+  nothingPreview: 'Ainda sem entradas no log. Abre a pré-visualização do rascunho para veres os pedidos aparecerem aqui.',
   search: 'Pesquisar',
-  searchLabel: 'Pesquisar no log',
-  resume: 'Mostrar as novas linhas à medida que chegam',
-  pause: 'Parar de acrescentar linhas enquanto lês',
+  searchLabel: 'Pesquisar nos logs',
+  resume: 'Retomar atualizações em tempo real',
+  pause: 'Pausar atualizações em tempo real',
   paused: 'Em pausa',
   live: 'Em direto',
-  show: 'Mostrar',
+  show: 'Filtrar',
   all: 'Tudo',
   requests: 'Pedidos',
-  output: 'Consola',
-  problems: 'Problemas',
-  reading: 'A ler o log…',
-  noProblems: 'Nada correu mal, pelo menos que o log ainda se lembre.',
-  nothing: 'Ainda nada. Abre o endereço da lambda e os pedidos aparecem aqui.',
-  noMatch: 'Nenhum resultado.',
+  output: 'Saída',
+  problems: 'Erros',
+  reading: 'A carregar os logs…',
+  noProblems: 'Sem erros recentes no log.',
+  nothing: 'Ainda sem entradas no log. Abre o endereço da tua lambda para veres os pedidos aparecerem aqui.',
+  noMatch: 'Nenhuma entrada de log correspondente.',
   identical: (count) => `${count} linhas idênticas`,
   at: (domain) => `, em ${domain}`,
   from: (country) => `, de ${country}`,

@@ -6,81 +6,80 @@ export const privacy: Messages['privacy'] = {
     <>Questa traduzione è solo informativa. Fa fede la {english('versione inglese')} di questa pagina.</>
   ),
   intro:
-    'Cosa sa di te questo sito, cosa ne fa, per quanto tempo lo conserva e chi altro può vederlo. In breve: niente account, niente pubblicità e nessun tracciamento. Il server annota chi gli ha chiesto cosa, per restare in funzione e poter risalire agli abusi, e quello che chiedi al nostro agente viene inviato ad Anthropic, il cui modello scrive l’app.',
+    'Questa informativa spiega quali dati raccoglie questo sito, come vengono utilizzati, per quanto tempo vengono conservati e chi li riceve. In breve: non ci sono account utente, pubblicità né tracciamento di terze parti. Il server registra le richieste per mantenere attivo il servizio e prevenire abusi, mentre i prompt inviati all’agente di creazione integrato vengono elaborati da Anthropic.',
   sections: {
-    whoTitle: 'Chi è il titolare del trattamento',
-    who: 'Questo sito è gestito dalla persona indicata qui sotto, che è titolare del trattamento dei dati personali ai sensi del Regolamento generale sulla protezione dei dati dell’UE (GDPR). Per qualsiasi cosa riguardi questa pagina, scrivi a questo indirizzo:',
+    whoTitle: 'Titolare del trattamento',
+    who: 'La persona indicata di seguito gestisce questo sito ed è responsabile del trattamento dei dati personali ai sensi del Regolamento generale sulla protezione dei dati dell’UE (GDPR). Per qualsiasi domanda sulla privacy, contatta questo indirizzo:',
 
-    requestsTitle: 'Cosa annota il server a ogni richiesta',
+    requestsTitle: 'Log delle richieste del server',
     requests: [
-      'Ogni richiesta a questo sito, e a ogni lambda ospitata qui, viene scritta nel log del server: l’indirizzo IP da cui arriva e, se è stata inoltrata, l’indirizzo originale che dichiara, il browser o il programma che l’ha inviata, l’indirizzo richiesto, quando e con quale risposta. Il server cerca anche a quale paese, città e rete appartiene l’indirizzo IP, in un database che gestisce da sé, senza chiedere a nessun altro.',
-      'Serve a trovare i problemi, a capire cosa sta sovraccaricando il server e a rintracciare gli abusi che ci vengono segnalati. L’indirizzo IP viene usato anche, solo in memoria, per limitare quante richieste può fare e quante app può creare un singolo visitatore. Senza questi dati non si può rispondere a una richiesta. La base giuridica è il nostro legittimo interesse a gestire il servizio e a mantenerlo sicuro (art. 6, par. 1, lett. f) GDPR).',
-      'Gli amministratori possono vedere tutto. Il proprietario di una lambda vede il paese e il browser di ogni richiesta alla sua lambda, ma non l’indirizzo IP.',
-      'Gli indirizzi IP da cui una lambda viene creata o modificata con il suo link di modifica vengono conservati anche insieme a quella lambda, nel database, per 30 giorni dall’ultima modifica fatta da uno di essi. Se la lambda risulta violare i termini, gli amministratori possono bloccarla e rifiutare per due settimane le richieste da questi indirizzi; un indirizzo bloccato viene conservato per quelle due settimane e poi eliminato. Gli indirizzi delle reti del server stesso, da cui lavora l’agente di build, non vengono mai conservati a questo scopo. La base giuridica è il nostro legittimo interesse a mantenere il servizio sicuro (art. 6, par. 1, lett. f) GDPR).',
+      'Ogni richiesta a questo sito e alle lambda ospitate viene registrata nel log del server: indirizzo IP di origine, header IP inoltrato (se presente), user agent, URL richiesto, data e ora e stato della risposta. Il server ricava inoltre paese, città e rete dell’indirizzo IP tramite un database locale, senza contattare servizi esterni.',
+      'Usiamo questi log per diagnosticare gli errori, gestire i sovraccarichi ed esaminare le segnalazioni di abuso. Gli indirizzi IP vengono utilizzati anche in memoria per applicare i limiti di frequenza alle richieste e alle creazioni di app. Il trattamento di questi dati è necessario per rispondere alle richieste e garantire il funzionamento sicuro del servizio (art. 6, par. 1, lett. f) GDPR).',
+      'Gli amministratori possono consultare i log completi delle richieste. Il proprietario di una lambda può vedere soltanto il paese e il browser delle richieste dirette alla propria lambda, mai l’indirizzo IP dei visitatori.',
+      'Gli indirizzi IP usati per creare o modificare una lambda tramite il suo link di modifica vengono conservati insieme a quella lambda nel database per 30 giorni dall’ultima modifica effettuata da quell’indirizzo. Se una lambda viola i nostri termini, gli amministratori possono bloccarla e respingere su tutto il sito le richieste provenienti da quegli indirizzi IP per due settimane, trascorse le quali l’indirizzo bloccato viene eliminato. Gli indirizzi delle reti interne del server usati dall’agente di creazione non vengono mai salvati per questo scopo. La base giuridica è il nostro legittimo interesse a mantenere sicuro il servizio (art. 6, par. 1, lett. f) GDPR).',
     ],
-    analyticsTitle: 'Visite contate per il proprietario di una lambda',
+    analyticsTitle: 'Statistiche di visita facoltative per i proprietari di lambda',
     analytics: [
-      'Il proprietario di una lambda può attivare Analytics per quella lambda. Da quel momento il server conta le visite alla lambda giorno per giorno: quante richieste e visualizzazioni di pagina ci sono state, per quali pagine, il sito da cui è arrivato un visitatore (solo il nome, non l’indirizzo della pagina), il paese dell’indirizzo IP del visitatore e il tipo di dispositivo, browser e sistema operativo indicato dal browser. Si conservano solo questi conteggi, non l’indirizzo IP né altro che identifichi un visitatore, in un database sul server, per un anno. Il proprietario della lambda li vede nel suo editor e gli amministratori possono leggerli.',
-      'Per contare ogni visitatore una volta al giorno, l’indirizzo IP e il browser vengono trasformati in un codice che non si può invertire, con una chiave generata a caso per ogni giorno e per ogni lambda. I codici e le chiavi restano solo in memoria, non vengono mai scritti e dopo un giorno vengono dimenticati. Non viene impostato alcun cookie e nel browser del visitatore non viene memorizzato nulla. Quando una visita dichiara di provenire dal crawler di Google, Bing, OpenAI, Apple o Perplexity, il suo indirizzo IP viene confrontato, in memoria, con gli indirizzi che questi pubblicano per i propri crawler. Per distinguere i crawler dalle persone, il server scarica una volta al giorno un elenco pubblico di crawler e questi indirizzi pubblicati; per questo non viene inviato altrove nulla sui visitatori. La base giuridica è il legittimo interesse del proprietario a sapere come viene usata la sua lambda (art. 6, par. 1, lett. f GDPR).',
+      'Il proprietario di una lambda può attivare Analytics per la propria app. Quando è attivo, il server registra conteggi giornalieri aggregati: richieste, visualizzazioni di pagina, percorsi richiesti, domini di provenienza (solo il nome del dominio, non l’URL completo), paesi dei visitatori e categorie di dispositivo, browser e sistema operativo. Nel database del server vengono conservati per un anno solo questi conteggi aggregati; non viene salvato alcun indirizzo IP né altro dato identificativo personale. Il proprietario della lambda può consultarli nell’editor e gli amministratori possono accedervi.',
+      'Per contare i visitatori unici giornalieri, l’indirizzo IP e lo user agent vengono trasformati in un hash irreversibile utilizzando un salt casuale generato ogni giorno per ciascuna lambda. Gli hash e i salt esistono solo in memoria e vengono eliminati dopo un giorno. Non viene impostato alcun cookie e nulla viene memorizzato nel browser del visitatore. Se una richiesta dichiara di provenire dai crawler di Google, Bing, OpenAI, Apple o Perplexity, il relativo indirizzo IP viene verificato in memoria confrontandolo con gli intervalli IP pubblicati da questi servizi. Il server aggiorna una volta al giorno un elenco pubblico di crawler e tali intervalli IP senza inviare alcun dato sui visitatori all’esterno. La base giuridica è il legittimo interesse del proprietario a comprendere come viene utilizzata la propria lambda (art. 6, par. 1, lett. f) GDPR).',
     ],
 
-    logsTitle: 'Per quanto tempo si conserva il log',
-    logs: 'Il log si trova in due posti: nella memoria del server, che si svuota a ogni riavvio, e nell’output della console del server, che viene cancellato a ogni aggiornamento. Entrambi hanno una dimensione fissa, quindi ogni nuova riga spinge fuori la più vecchia, e quanto dura una riga dipende da quanto è trafficato il sito. Nessuna parte del log viene archiviata.',
+    logsTitle: 'Conservazione dei log',
+    logs: 'I log del server si trovano in due buffer a dimensione fissa: nella memoria del server (svuotata a ogni riavvio) e nell’output della console del server (cancellato a ogni aggiornamento). Una volta pieni, le nuove registrazioni sovrascrivono quelle più vecchie, quindi il periodo di conservazione dipende dal traffico del sito. I log non vengono archiviati.',
 
-    contentTitle: 'Quello che metti qui',
+    contentTitle: 'App e contenuti ospitati',
     content: (days) =>
-      `Una lambda è il suo codice, i suoi file, le sue impostazioni e le note salvate con le sue versioni su cosa è stato chiesto e cosa è cambiato. Tutto questo è conservato sul server per poterla eseguire e modificare. Una lambda in sandbox viene eliminata con tutte le sue versioni circa ${days} giorni dopo l’ultima modifica o visita, e subito se chi ha il suo link di modifica la elimina. Chiunque abbia il link di modifica può leggere tutto, quello che metti in vetrina lo vedono tutti, e gli amministratori guardano una lambda quando serve, per gestire una segnalazione o proteggere il server. La base giuridica è la fornitura del servizio che hai richiesto (art. 6, par. 1, lett. b) GDPR).`,
+      `Una lambda è composta dal proprio codice, dai file, dalle impostazioni e dalle note di versione. Questi dati sono conservati sul server per consentire l’esecuzione e la modifica dell’app. Le lambda in sandbox e tutte le relative versioni vengono eliminate circa ${days} giorni dopo l’ultima visita o modifica, oppure immediatamente quando vengono eliminate tramite il link di modifica. Chiunque disponga del link di modifica può visualizzare e modificare la lambda, le app pubblicate in Vetrina sono visibili a tutti e gli amministratori possono esaminare una lambda quando necessario per gestire segnalazioni di abuso o proteggere la piattaforma. La base giuridica è l’esecuzione del servizio richiesto (art. 6, par. 1, lett. b) GDPR).`,
 
-    agentTitle: 'Cosa chiedi al nostro agente',
+    agentTitle: 'Uso dell’agente di creazione integrato',
     agent: (policy) => (
       <>
-        Quello che scrivi nella pagina di creazione, o nella sezione Modifica dell’editor di una lambda, insieme ai file
-        che invii, viene inviato ad Anthropic PBC, negli Stati Uniti, che gestisce Claude, il modello che scrive l’app -
-        insieme agli ultimi messaggi sulla stessa app e alle risposte dell’agente, così che capisca cosa intendi. Per
-        rispondere o fare una modifica, l’agente legge anche la lambda (il codice, le note delle sue versioni, il suo
-        log, che contiene le richieste e quello che ha stampato, ma non gli indirizzi IP dei visitatori, e, se glielo
-        chiedi, le sue voci e i conteggi dei suoi visitatori), e anche quello che legge viene inviato lì. Per capire di
-        cosa ha bisogno la tua app, può cercare sul web con la ricerca di Anthropic e leggere le pagine di siti web - uno
-        che indichi tu, oppure uno che ha trovato - da questo server, quindi il sito vede il nostro indirizzo, non il
-        tuo; anche queste vengono inviate lì allo stesso modo. Cosa ne fa
-        Anthropic lo stabilisce {policy('la sua informativa sulla privacy')}. Gli Stati Uniti non proteggono i dati
-        personali come l’UE. La tua richiesta viene inviata lì perché serve a creare o modificare quello che hai chiesto
-        (artt. 6, par. 1, lett. b) e 49, par. 1, lett. b) GDPR), quindi non scriverci niente che non vorresti
-        condividere.
+        Le richieste che inserisci nella pagina di creazione o nella sezione Modifica dell’editor, insieme ai file
+        allegati e alla cronologia recente della conversazione per quell’app, vengono inviate ad Anthropic PBC negli Stati
+        Uniti, che fornisce i modelli Claude. Per rispondere alle domande o applicare aggiornamenti, l’agente può anche
+        leggere il codice della tua lambda, le note di versione, i log (che non includono gli indirizzi IP dei
+        visitatori) e, quando pertinente alla richiesta, le voci e le statistiche dei visitatori. L’agente può inoltre
+        effettuare ricerche sul web tramite il servizio di ricerca di Anthropic o recuperare pagine web che hai indicato
+        o che ha trovato dal nostro server (così i siti esterni vedono l’IP del nostro server e non il tuo), trasmettendo
+        anche tali contenuti ad Anthropic. Il trattamento da parte di Anthropic è disciplinato
+        dall’{policy('informativa sulla privacy di Anthropic')}. Gli Stati Uniti non garantiscono un livello di
+        protezione dei dati equivalente a quello dell’UE. La tua richiesta viene trasferita perché necessaria per eseguire
+        ciò che hai richiesto (art. 6, par. 1, lett. b) e art. 49, par. 1, lett. b) GDPR), quindi ti invitiamo a non
+        inserire dati personali sensibili nelle tue richieste.
       </>
     ),
     agentKept:
-      'Il server conserva ogni richiesta che invii all’agente - con i file che hai allegato, la risposta dell’agente, i passaggi che ha fatto e i file che ti ha consegnato - per 30 giorni dopo la sua conclusione, così che la pagina di creazione e l’editor possano mostrarla di nuovo e l’agente possa leggere i messaggi precedenti sulla stessa app; un file che carichi ma non invii viene eliminato dopo un’ora, e tutto viene eliminato insieme all’app quando l’app viene eliminata. Gli amministratori possono leggere le richieste e aprire i file, come possono leggere il log del server. La richiesta viene inoltre scritta per intero nel log del server, e le prime centinaia di caratteri nel log del servizio di creazione, che annota anche i nomi dei siti web di cui l’agente ha letto le pagine; entrambi hanno una dimensione fissa. L’agente salva la tua richiesta, spesso riformulata con parole sue, come nota della versione che scrive. La pagina di creazione conserva inoltre i link di modifica delle tue app e la conversazione su ciascuna nella memoria del tuo browser, dove chiunque usi lo stesso browser può aprirle. La base giuridica è la stessa dell’invio. Se invece usi un tuo agente, come Claude o Claude Code, quello che gli dici va al fornitore di quell’agente, non a noi: noi riceviamo solo il codice e le note che manda qui.',
+      'Il server conserva ogni richiesta inviata all’agente di creazione (inclusi i file allegati, le risposte, i passaggi eseguiti e i file generati) per 30 giorni, in modo che la pagina di creazione e l’editor possano mostrare la cronologia e mantenere il contesto. I file caricati ma mai inviati vengono eliminati dopo un’ora e tutti i dati di esecuzione vengono eliminati se l’app viene cancellata. Gli amministratori possono consultare le richieste e gli allegati allo stesso modo dei log del server. Le richieste vengono inoltre registrate per intero nel log del server, mentre estratti troncati e i nomi host dei siti web visitati compaiono nel log del servizio di creazione (entrambi a dimensione fissa). L’agente riassume anche la tua richiesta nelle note di versione. Inoltre, la pagina di creazione salva l’elenco delle tue app, i link di modifica e la cronologia della chat nella memoria locale del browser, accessibile a chiunque utilizzi quel profilo browser. Se colleghi un tuo agente esterno (come Claude o Claude Code), le tue richieste vengono inviate direttamente a quel fornitore e noi riceviamo soltanto il codice e i metadati trasmessi dal tuo agente.',
 
-    lambdasTitle: 'Cosa fa una lambda lo decide il suo proprietario',
+    lambdasTitle: 'Responsabilità per le lambda ospitate',
     lambdas:
-      'Una lambda la scrive chi ha il suo link di modifica, non noi. Cosa chiede ai suoi visitatori e cosa ne fa lo decide quella persona, e questa pagina non lo copre, a parte il log delle richieste descritto sopra, che il server tiene per ogni lambda, e le visite che conta per il proprietario che ha attivato Analytics. I termini di servizio non consentono di usare una lambda per raccogliere dati personali di altre persone: se ne trovi una che lo fa, segnalacela.',
+      'Le lambda sono create e gestite dai rispettivi proprietari, non da noi. Ciò che una lambda chiede di inserire ai visitatori e il modo in cui utilizza tali dati rientrano nella responsabilità del proprietario e non sono coperti dalla presente informativa (fatta eccezione per i log delle richieste del server e per le statistiche aggregate facoltative descritte sopra). I nostri termini vietano di usare le lambda per raccogliere dati personali di altre persone; ti preghiamo di segnalare qualsiasi app che lo faccia.',
 
-    mailTitle: 'Quando ci scrivi',
-    mail: 'Se ci scrivi, per segnalare un abuso o per qualsiasi altro motivo, usiamo il tuo indirizzo email e il tuo messaggio per risponderti e occuparci di quello che ci hai scritto, e li cancelliamo quando non servono più a questo (art. 6, par. 1, lett. f) GDPR).',
+    mailTitle: 'Richieste via email',
+    mail: 'Se ci scrivi via email per segnalare un abuso o porre una domanda, utilizziamo il tuo indirizzo e il tuo messaggio esclusivamente per risponderti e gestire la richiesta, eliminandoli quando non sono più necessari (art. 6, par. 1, lett. f) GDPR).',
 
-    storageTitle: 'I cookie e il tuo browser',
+    storageTitle: 'Cookie e memoria del browser',
     storage:
-      'C’è un solo cookie, che si chiama lang. Ricorda la lingua che hai scelto, così gli indirizzi che non ne indicano una si aprono in quella lingua, e dura un anno. La memoria locale del browser ricorda il tema chiaro o scuro, alcune impostazioni delle pagine che usi, le app elencate nella pagina di creazione con i loro link di modifica e le conversazioni e, per gli amministratori, il loro token. Niente di tutto questo serve a seguirti e niente va a qualcun altro: nessuno strumento di analisi di questo sito, niente pubblicità, e niente viene caricato da altri siti, nemmeno i font. Visto che tutto serve solo a fare quello che hai chiesto tu, non serve il consenso (§ 25, comma 2, n. 2 della legge tedesca TDDDG).',
+      'Questo sito imposta un solo cookie funzionale, lang, che ricorda la lingua scelta per un anno. La memoria locale del browser salva la preferenza del tema, le impostazioni dell’interfaccia, l’elenco delle tue app nella pagina di creazione (inclusi i link di modifica e la cronologia della chat) e (per gli amministratori) il token di amministrazione. Nessuno di questi dati viene utilizzato per il tracciamento o condiviso con terze parti: questo sito non usa strumenti di analisi di terze parti, pubblicità o risorse esterne (inclusi i font). Poiché questa memorizzazione è strettamente necessaria per le funzionalità che richiedi, non è necessario alcun banner di consenso (§ 25, par. 2, n. 2 TDDDG).',
 
-    hostingTitle: 'Dove sono conservati i dati',
+    hostingTitle: 'Ubicazione dei dati',
     hosting:
-      'Il server su cui gira tutto questo è preso in affitto da un fornitore di hosting nell’Unione europea, e quello che descrive questa pagina è conservato lì.',
+      'Tutti i dati della piattaforma descritti in questa pagina sono conservati su server gestiti da un fornitore di hosting all’interno dell’Unione europea.',
 
     rightsTitle: 'I tuoi diritti',
     rights: (mailbox) => (
       <>
-        Puoi chiederci quali dati abbiamo su di te e averne una copia, farli correggere, cancellare o limitarne l’uso, e
-        opporti a qualsiasi cosa facciamo in base al nostro legittimo interesse (artt. da 15 a 21 GDPR). Scrivi a{' '}
-        {mailbox}. Non ci sono account, quindi possiamo trovare quello che ti riguarda solo se ci dici come: l’indirizzo
-        IP che hai usato e più o meno quando, oppure l’indirizzo della tua lambda. Nessuna decisione che produca effetti
-        giuridici su di te o che ti riguardi in modo altrettanto significativo viene presa in modo automatizzato (art. 22
-        GDPR).
+        Ai sensi del GDPR, hai il diritto di accedere ai tuoi dati personali, chiederne la rettifica, la cancellazione
+        o la limitazione del trattamento, nonché di opporti al trattamento basato sul legittimo interesse (artt. da 15 a
+        21 GDPR). Contatta {mailbox}. Poiché non esistono account utente, indica l’indirizzo IP e l’orario
+        approssimativo di accesso, oppure l’indirizzo della tua lambda, così da permetterci di individuare i dati
+        pertinenti. Non effettuiamo processi decisionali automatizzati che producano effetti giuridici o incidano in modo
+        analogo significativamente sulla tua persona (art. 22 GDPR).
       </>
     ),
     complaint:
-      'Puoi anche presentare un reclamo a un’autorità di controllo per la protezione dei dati, dove vivi o dove siamo noi. Per noi è competente il Commissario per la protezione dei dati e la libertà d’informazione del Land tedesco Baden-Württemberg (LfDI Baden-Württemberg).',
+      'Hai inoltre il diritto di proporre reclamo a un’autorità di controllo per la protezione dei dati nel luogo in cui vivi o in cui operiamo. La nostra autorità di controllo competente è il Commissario statale per la protezione dei dati e la libertà d’informazione del Baden-Württemberg (LfDI Baden-Württemberg).',
   },
-  change: 'Questa informativa cambia quando cambia il sito. Vale la versione pubblicata in questa pagina.',
-  updated: 'Ultima modifica: 30 settembre 2026.',
+  change: 'Aggiorniamo questa informativa ogni volta che il sito cambia. Fa sempre fede la versione attuale pubblicata in questa pagina.',
+  updated: 'Ultimo aggiornamento: 30 settembre 2026.',
 };

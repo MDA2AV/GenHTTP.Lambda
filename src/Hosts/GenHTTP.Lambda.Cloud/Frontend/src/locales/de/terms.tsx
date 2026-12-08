@@ -6,31 +6,31 @@ export const terms: Messages['terms'] = {
     <>Diese Übersetzung dient nur zur Information. Verbindlich ist die {english('englische Fassung')}.</>
   ),
   intro:
-    'Dies ist ein kostenloser Dienst zum Ausprobieren. Er führt Code von Fremden auf gemeinsam genutzter Infrastruktur aus. Das funktioniert nur, wenn sich alle an ein paar Regeln halten.',
+    'Dies ist eine kostenlose Plattform zum Erstellen und Ausprobieren von Web-Apps auf gemeinsam genutzter Infrastruktur. Damit sie offen und zuverlässig bleibt, müssen alle einige einfache Regeln einhalten.',
   sections: {
-    forbiddenTitle: 'Was hier nicht erlaubt ist',
+    forbiddenTitle: 'Unzulässige Nutzung',
     forbidden: [
-      'Keine Malware, kein Phishing, keine Krypto-Miner. Nichts, was andere Systeme angreift, scannt, überlastet oder anderweitig stört – hier oder anderswo. Nichts, was Menschen belästigt. Nichts, was Sie nicht veröffentlichen dürfen – dazu gehören fremder Code, fremde Texte, Bilder und Marken.',
-      'Speichern oder übermitteln Sie mit einem Lambda keine personenbezogenen Daten anderer Menschen. Eine öffentliche Adresse ist nicht privat, und diese Plattform bietet keine Möglichkeit, solche Daten zu schützen.',
+      'Hosten Sie keine Malware, Phishing-Seiten oder Krypto-Miner. Betreiben Sie nichts, das andere Systeme angreift, scannt, überlastet oder stört, Menschen belästigt oder Code, Texte, Bilder beziehungsweise Marken verwendet, zu deren Veröffentlichung Sie nicht berechtigt sind.',
+      'Nutzen Sie kein Lambda, um personenbezogene Daten anderer Personen zu erheben, zu speichern oder weiterzuleiten. Öffentliche Links sind nicht privat, und diese Plattform ist nicht für den Schutz personenbezogener Daten ausgelegt.',
     ],
-    actionTitle: 'Was wir dagegen tun dürfen',
+    actionTitle: 'Maßnahmen bei Verstößen',
     action:
-      'Alles, was hier deployt ist, kann jederzeit offline genommen oder gelöscht werden – ohne Ankündigung und ohne dass wir es begründen müssen. In der Praxis passiert das, wenn etwas gegen die Regeln oben verstößt, wenn es den gemeinsam genutzten Server gefährdet oder wenn jemand es meldet und recht hat. Ein Lambda kann auch gesperrt werden: Es bleibt offline und lässt sich nicht mehr ändern, und die Adressen, von denen aus es geändert wurde, können von der gesamten Seite zwei Wochen lang abgelehnt werden.',
-    lastingTitle: 'Wie lange etwas bleibt',
+      'Wir können jedes Lambda jederzeit ohne vorherige Ankündigung und ohne Angabe von Gründen offline nehmen oder löschen. In der Praxis geschieht dies, wenn eine App gegen diese Regeln verstößt, die Stabilität der gemeinsam genutzten Infrastruktur gefährdet oder eine bestätigte Missbrauchsmeldung eingeht. Zudem können wir ein Lambda sperren, sodass es offline und schreibgeschützt bleibt, und die für Änderungen verwendeten IP-Adressen für zwei Wochen plattformweit sperren.',
+    lastingTitle: 'Aufbewahrung und Verfügbarkeit',
     lasting: (hours, days) =>
-      `Ein Deployment bleibt etwa ${hours} Stunden erreichbar. Ein Lambda, das Sie nicht mehr öffnen, wird samt allen Versionen seines Codes etwa ${days} Tage nach Ihrer letzten Bearbeitung gelöscht. Speichern und Deployen zählen als Bearbeitung – woran Sie arbeiten, bleibt also erhalten. Nichts hier ist ein Backup: Bewahren Sie eine eigene Kopie von Code auf, der Ihnen wichtig ist.`,
-    keyTitle: 'Ihr Editor-Link ist Ihr Passwort',
-    key: 'Wer den Editor-Link hat, kann das Lambda lesen und ändern – ein Konto oder Passwort gibt es dahinter nicht. Veröffentlichen Sie den Link, kann also jeder das Lambda ändern. Ein verlorener Link lässt sich nicht wiederherstellen.',
+      `Ein Deployment bleibt ohne Zugriffe etwa ${hours} Stunden aktiv, und ein ungenutztes Lambda wird samt allen Versionen ungefähr ${days} Tage nach dem letzten Aufruf oder der letzten Bearbeitung gelöscht. Speichern oder Deployen setzt die Frist zurück. Diese Plattform ist kein Backup-Dienst – bewahren Sie daher stets eine eigene Kopie von Code auf, der Ihnen wichtig ist.`,
+    keyTitle: 'Ihr Editor-Link ist Ihr Zugangsschlüssel',
+    key: 'Jeder, der den Editor-Link eines Lambdas besitzt, kann es einsehen und ändern; ein separates Konto oder Passwort gibt es nicht. Behandeln Sie den Link wie ein Passwort: Wenn Sie ihn öffentlich teilen, kann jeder Ihre App bearbeiten, und verlorene Links lassen sich nicht wiederherstellen.',
     warrantyTitle: 'Keine Gewährleistung',
     warranty:
-      'Der Dienst wird bereitgestellt, wie er ist – ohne Garantie, dass er funktioniert, weiter funktioniert oder behält, was Sie darin ablegen. Er kann jederzeit neu gestartet, geändert oder abgeschaltet werden. Bauen Sie darauf nichts, was Ihnen oder anderen wichtig ist.',
-    reportTitle: 'Etwas melden',
+      'Dieser Dienst wird wie besehen bereitgestellt, ohne Gewährleistung jeglicher Art hinsichtlich Verfügbarkeit, Funktionsfähigkeit oder Datenspeicherung. Er kann jederzeit neu gestartet, geändert oder eingestellt werden. Nutzen Sie ihn nicht für kritische oder sensible Anwendungen.',
+    reportTitle: 'Missbrauch melden',
     report: (mailbox, front) => (
       <>
-        Tut ein hier gehostetes Lambda etwas, was es nicht soll, schreiben Sie mit seiner Adresse an {mailbox}. Was die
-        Meldung enthalten sollte, steht auf der {front('Startseite')}.
+        Verstößt ein hier gehostetes Lambda gegen diese Bedingungen, schreiben Sie bitte eine E-Mail mit dessen Adresse an{' '}
+        {mailbox}. Welche Angaben die Meldung enthalten sollte, steht auf der {front('Startseite')}.
       </>
     ),
   },
-  change: 'Diese Bedingungen können sich ändern. Es gilt die Fassung auf dieser Seite.',
+  change: 'Wir können diese Bedingungen jederzeit aktualisieren. Es gilt jeweils die auf dieser Seite veröffentlichte Fassung.',
 };

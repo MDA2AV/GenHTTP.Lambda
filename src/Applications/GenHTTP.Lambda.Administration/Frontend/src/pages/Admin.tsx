@@ -50,31 +50,31 @@ type SectionId = 'dashboard' | 'statistics' | 'lambdas' | 'connectivity' | 'bloc
  */
 const GROUPS: { id: string; label: string | null; sections: { id: SectionId; label: string; note: string }[] }[] = [
   { id: 'start', label: null, sections: [
-    { id: 'dashboard', label: 'Dashboard', note: 'What waits for you, and how the installation is doing' },
+    { id: 'dashboard', label: 'Dashboard', note: 'Pending actions and overall system status' },
   ] },
   { id: 'lambdas', label: 'Lambdas', sections: [
-    { id: 'statistics', label: 'Statistics', note: 'The lambdas counted: their states, tiers and what they use' },
-    { id: 'lambdas', label: 'All lambdas', note: 'Every lambda on the installation, to narrow and open' },
+    { id: 'statistics', label: 'Statistics', note: 'Counts by state, tier, and enabled features' },
+    { id: 'lambdas', label: 'All lambdas', note: 'Browse, filter, and inspect every lambda' },
   ] },
   { id: 'security', label: 'Security', sections: [
-    { id: 'connectivity', label: 'Connectivity', note: 'Lambdas asking to connect to other servers' },
-    { id: 'blocks', label: 'Blocked addresses', note: 'Addresses refused before anything else, for two weeks' },
+    { id: 'connectivity', label: 'Connectivity', note: 'Outbound network access requests from lambdas' },
+    { id: 'blocks', label: 'Blocked addresses', note: 'IP ranges blocked site-wide for two weeks' },
   ] },
   { id: 'performance', label: 'Performance', sections: [
-    { id: 'server', label: 'Server', note: 'Memory, connections and what the engine is doing' },
-    { id: 'storage', label: 'Storage', note: 'The room left, and what takes it' },
-    { id: 'log', label: 'Log', note: 'What the server and the lambdas are printing, live' },
+    { id: 'server', label: 'Server', note: 'Memory, connections, and engine metrics' },
+    { id: 'storage', label: 'Storage', note: 'Available disk space and storage breakdown' },
+    { id: 'log', label: 'Log', note: 'Live server and lambda log stream' },
   ] },
   { id: 'platform', label: 'Platform', sections: [
-    { id: 'branding', label: 'Branding', note: 'The name, the logo, the colours and the fonts of the pages' },
-    { id: 'shared', label: 'Shared files', note: 'Fonts, pictures and texts for the branding, the guide and the apps' },
-    { id: 'guide', label: 'Guide', note: 'What agents read first, with rules of your own' },
-    { id: 'agent', label: 'Build agent', note: 'Whether it builds and changes apps here, on what, and how it was used' },
-    { id: 'settings', label: 'Settings', note: 'What the platform does by itself, switched without a restart' },
-    { id: 'limits', label: 'Limits', note: 'What a lambda may have in its tier, and for every lambda' },
-    { id: 'integrations', label: 'Integrations', note: 'What keeps the database, the files and the secrets, where the log goes, and which agent builds apps' },
-    { id: 'quiet', label: 'Quiet hours', note: 'When the installation is usually quiet, by the hour of a typical day' },
-    { id: 'usage', label: 'Usage report', note: 'What the installation reports about itself once a day' },
+    { id: 'branding', label: 'Branding', note: 'Site name, logo, colors, and fonts' },
+    { id: 'shared', label: 'Shared files', note: 'Fonts, images, and static files for branding, guides, and apps' },
+    { id: 'guide', label: 'Guide', note: 'Platform guide for agents with your custom rules' },
+    { id: 'agent', label: 'Build agent', note: 'Build agent settings, models, and usage' },
+    { id: 'settings', label: 'Settings', note: 'Runtime platform settings applied without a restart' },
+    { id: 'limits', label: 'Limits', note: 'Per-tier and global lambda resource limits' },
+    { id: 'integrations', label: 'Integrations', note: 'Configured database, storage, secrets, logging, and agent providers' },
+    { id: 'quiet', label: 'Quiet hours', note: 'Typical daily traffic pattern and low-activity windows' },
+    { id: 'usage', label: 'Usage report', note: 'Daily anonymous installation summary' },
   ] },
 ];
 
@@ -202,8 +202,8 @@ export function Admin({ theme }: { theme: Theme }) {
                 type="button"
                 onClick={() => setToken('')}
                 className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-ink-850 dark:hover:text-slate-100"
-                aria-label="Lock again"
-                title="Lock again"
+                aria-label="Lock panel"
+                title="Lock panel"
               >
                 <IconLock className="h-4 w-4" />
               </button>
@@ -284,21 +284,21 @@ function mark(id: SectionId, overview: AdminOverview | null): Pick<NavEntry, 'ma
   switch (id) {
     case 'connectivity':
       return attention.connectivityWaiting > 0
-        ? { calls: 'wanted', marker: <Count tone="wanted" title={`${attention.connectivityWaiting} waiting for a decision`}>{attention.connectivityWaiting}</Count> }
+        ? { calls: 'wanted', marker: <Count tone="wanted" title={`${attention.connectivityWaiting} pending approval`}>{attention.connectivityWaiting}</Count> }
         : {};
     case 'blocks':
       return attention.youAreBlocked
-        ? { calls: 'problem', marker: <Dot tone="problem" title="Your own address is blocked" /> }
+        ? { calls: 'problem', marker: <Dot tone="problem" title="Your IP address is blocked" /> }
         : {};
     case 'storage': {
       const state = diskState(overview.disk);
 
-      return state ? { calls: state === 'bad' ? 'problem' : 'wanted', marker: <Dot tone={state === 'bad' ? 'problem' : 'wanted'} title="The volume is running out of room" /> } : {};
+      return state ? { calls: state === 'bad' ? 'problem' : 'wanted', marker: <Dot tone={state === 'bad' ? 'problem' : 'wanted'} title="Low disk space" /> } : {};
     }
     case 'usage':
-      return attention.usageReportFailure ? { calls: 'wanted', marker: <Dot tone="wanted" title="The last report did not arrive" /> } : {};
+      return attention.usageReportFailure ? { calls: 'wanted', marker: <Dot tone="wanted" title="Last usage report failed" /> } : {};
     case 'log':
-      return failing.length > 0 ? { calls: 'problem', marker: <Dot tone="problem" title="Lambdas answered with server errors in the last hour" /> } : {};
+      return failing.length > 0 ? { calls: 'problem', marker: <Dot tone="problem" title="Lambdas returned server errors in the last hour" /> } : {};
     default:
       return {};
   }
@@ -327,7 +327,7 @@ function Unlock({ refused, onUnlocked }: { refused: boolean; onUnlocked: (token:
   const [entered, setEntered] = useState('');
   const [working, setWorking] = useState(false);
   const [problem, setProblem] = useState<string | null>(
-    refused ? 'That token is no longer accepted. Enter it again.' : null,
+    refused ? 'Your admin token is no longer valid. Please enter it again.' : null,
   );
 
   const field = useRef<HTMLInputElement>(null);
@@ -354,10 +354,10 @@ function Unlock({ refused, onUnlocked }: { refused: boolean; onUnlocked: (token:
     } catch (error) {
       setProblem(
         error instanceof ApiError && error.status === 404
-          ? 'This installation has no administration: it was started without an admin token.'
+          ? 'Administration is disabled: this installation was started without an admin token.'
           : refusedToken(error)
-            ? 'That token was not accepted.'
-            : 'The server could not be asked. Try again in a moment.',
+            ? 'Invalid admin token.'
+            : 'Could not reach the server. Please try again.',
       );
     } finally {
       setWorking(false);
@@ -374,9 +374,9 @@ function Unlock({ refused, onUnlocked }: { refused: boolean; onUnlocked: (token:
         <h1 className="mt-5 text-2xl font-bold tracking-tight">Administration</h1>
 
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-          The server figures, the log and the lambdas of other people are behind this. It is the token the host
-          was started with, and this browser keeps it until it is locked again - for this tab only, where the
-          lambdas answer on this address.
+          Enter the admin token configured for this server to access metrics, logs, and hosted lambdas. The token is
+          stored in your browser until you lock the panel (or for this tab only when lambdas are served on the same
+          origin).
         </p>
 
         <input

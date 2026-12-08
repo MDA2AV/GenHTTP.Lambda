@@ -1,21 +1,22 @@
 import type { KitMessages } from '../en';
 
 export const connect: KitMessages['connect'] = {
-  address: 'Adresse pour votre agent',
-  editorLink: 'Lien d’édition : pour votre agent, et pour personne d’autre',
+  address: 'Adresse du serveur MCP',
+  editorLink: 'Lien d’édition (à partager uniquement avec votre agent)',
   yourAgent: 'Votre agent',
   terminal: 'Terminal',
   setups: {
-    claudeCode: 'Exécutez cette commande une fois dans un terminal. Ensuite, Claude Code peut créer et modifier des apps ici depuis n’importe quel projet.',
+    claudeCode: 'Exécutez cette commande une fois dans votre terminal. Claude Code pourra ensuite créer et mettre à jour des applications ici depuis n’importe quel projet.',
     claude: (strong) => (
       <>
-        Dans Claude sur le web ou sur ordinateur, ouvrez les {strong('Paramètres')}, puis {strong('Connectors')}, et
-        choisissez {strong('Add custom connector')}. Collez l’adresse ci-dessus et enregistrez. C’est tout.
+        Dans Claude sur le web ou sur ordinateur, ouvrez {strong('Paramètres')}, accédez à {strong('Connecteurs')} et
+        sélectionnez {strong('Ajouter un connecteur personnalisé')}. Collez l’adresse ci-dessus et enregistrez. Aucune
+        clé API ni connexion n’est nécessaire.
       </>
     ),
     cursor: 'Ajoutez ceci aux paramètres MCP de Cursor, ou au fichier ci-dessous, puis rechargez.',
-    vscode: 'Enregistrez ce fichier dans votre projet, puis démarrez le serveur depuis la vue MCP de Copilot Chat.',
+    vscode: 'Enregistrez ce fichier dans votre projet, puis démarrez le serveur depuis la vue MCP dans Copilot Chat.',
   },
   elsewhere:
-    'Vous utilisez autre chose ? Windsurf, Codex, Zed et la plupart des autres agents peuvent ajouter un serveur MCP distant dans leurs paramètres. Donnez-leur l’adresse ci-dessus.',
+    'Vous utilisez un autre outil ? Windsurf, Codex, Zed et la plupart des autres agents prennent en charge les serveurs MCP distants dans leurs paramètres à l’aide de l’adresse ci-dessus.',
 };

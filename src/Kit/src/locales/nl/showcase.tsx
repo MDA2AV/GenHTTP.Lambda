@@ -4,32 +4,32 @@ export const showcase: KitMessages['showcase'] = {
   eyebrow: 'Showcase',
   title: 'Hier gebouwd, nu live',
   intro:
-    "Lambda's die hun eigenaars graag laten zien. Ze staan allemaal online, dus elke kaart opent de echte app. Wat onlangs nog gebruikt is, staat vooraan.",
+    'Openbare apps gedeeld door hun makers. Elke app is live, dus als je op een kaart klikt open je de werkende app. De meest recent actieve apps staan bovenaan.',
   counted: (total) => (total === 1 ? '1 lambda' : `${total} lambda's`),
-  failed: 'De showcase kon niet worden geladen.',
+  failed: 'De Showcase kon niet worden geladen.',
   loadingMore: 'Meer laden…',
   showMore: 'Meer tonen',
-  nothingTitle: 'Nog niets te zien',
+  nothingTitle: 'Nog niets in de Showcase',
   nothing: (tab) => (
     <>
-      Iets gebouwd dat werkt? Open het dashboard, kies {tab('Showcase')} en voeg een titel, een paar woorden en een
-      afbeelding toe. Zolang je app online is, staat hij hier.
+      Iets gebouwd dat de moeite waard is om te delen? Open de editor van je app, ga naar {tab('Showcase')} en voeg een
+      titel, een korte beschrijving en een screenshot toe. Zolang hij online is, verschijnt hij hier.
     </>
   ),
-  buildOne: 'App maken',
-  yoursTitle: 'Jouw app hier?',
+  buildOne: 'App bouwen',
+  yoursTitle: 'Wil je jouw app hier tonen?',
   yours: (tab) => (
     <>
-      Open het dashboard van je lambda en kies {tab('Showcase')}, of vraag de agent die hem bouwde om hem hier te
-      zetten. Alleen wie de editorsleutel heeft, kan dat. En je kunt hem er altijd weer af halen.
+      Open de editor van je app en ga naar {tab('Showcase')}, of vraag je agent om hem toe te voegen. Alleen wie de
+      editorsleutel heeft kan een vermelding publiceren, en je kunt hem op elk moment weer verwijderen.
     </>
   ),
-  buildSomething: 'Maak een app',
+  buildSomething: 'App maken',
 };
 
 export const card: KitMessages['card'] = {
   noPicture: 'Nog geen afbeelding',
   title: 'Titel',
-  description: 'Wat een bezoeker ermee kan doen.',
+  description: 'Korte beschrijving van wat de app doet.',
   opens: (title, address) => `${title}, opent ${address} in een nieuw tabblad`,
 };

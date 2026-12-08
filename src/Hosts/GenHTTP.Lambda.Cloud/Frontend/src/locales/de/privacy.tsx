@@ -6,83 +6,79 @@ export const privacy: Messages['privacy'] = {
     <>Diese Übersetzung dient nur zur Information. Verbindlich ist die {english('englische Fassung')}.</>
   ),
   intro:
-    'Was diese Seite über Sie erfährt, was sie damit macht, wie lange sie es behält und wer es sonst noch sehen kann. Kurz gesagt: Es gibt keine Konten, keine Werbung und kein Tracking. Der Server notiert, wer was bei ihm abgerufen hat. So bleibt er am Laufen, und Missbrauch lässt sich zurückverfolgen. Was Sie beim Build-Agenten in Auftrag geben, geht an Anthropic – dessen Modell schreibt die App.',
+    'Diese Datenschutzerklärung erläutert, welche Daten diese Website erhebt, wie sie verwendet werden, wie lange sie gespeichert bleiben und wer sie erhält. Kurz gesagt: Es gibt keine Benutzerkonten, keine Werbung und kein Tracking durch Dritte. Der Server protokolliert Anfragen, um den Betrieb sicherzustellen und Missbrauch zu verhindern; Eingaben an den integrierten Build-Agenten werden von Anthropic verarbeitet.',
   sections: {
-    whoTitle: 'Wer verantwortlich ist',
-    who: 'Die unten genannte Person betreibt diese Seite und ist nach der Datenschutz-Grundverordnung der EU (DSGVO) für die personenbezogenen Daten verantwortlich, die dabei verarbeitet werden. Schreiben Sie bei allen Fragen zu dieser Seite an diese Adresse:',
+    whoTitle: 'Verantwortliche Stelle',
+    who: 'Die unten genannte Person betreibt diese Website und ist nach der Datenschutz-Grundverordnung der EU (DSGVO) für die Verarbeitung personenbezogener Daten verantwortlich. Bei Fragen zum Datenschutz wenden Sie sich bitte an diese Adresse:',
 
-    requestsTitle: 'Was der Server bei jeder Anfrage notiert',
+    requestsTitle: 'Server-Protokolle',
     requests: [
-      'Jede Anfrage an diese Seite und an jedes hier gehostete Lambda landet im Log des Servers: die IP-Adresse, von der sie kam, die Adresse, für die sie nach eigener Angabe weitergeleitet wurde, der Browser oder das Programm, das sie geschickt hat, die aufgerufene Adresse, der Zeitpunkt und die Antwort des Servers. Außerdem schlägt der Server nach, zu welchem Land, welchem Ort und welchem Netz die IP-Adresse gehört – in einer Datenbank, die er selbst vorhält. Niemand sonst wird dafür gefragt.',
-      'So finden wir Fehler, so führen wir einen überlasteten Server auf die Ursache zurück, und so gehen wir Missbrauch nach, der uns gemeldet wird. Außerdem nutzt der Server die IP-Adresse, nur im Arbeitsspeicher, um zu begrenzen, wie viele Anfragen und Builds eine Person auslösen kann. Ohne diese Angaben lässt sich eine Anfrage nicht beantworten. Rechtsgrundlage ist unser berechtigtes Interesse daran, den Dienst zu betreiben und sicher zu halten (Art. 6 Abs. 1 lit. f DSGVO).',
-      'Administratoren können alles davon lesen. Wer ein Lambda besitzt, sieht bei jeder Anfrage an dieses Lambda das Land und den Browser, aber nicht die IP-Adresse.',
-      'Die IP-Adressen, von denen aus ein Lambda mit seinem Editor-Link erstellt oder geändert wird, werden zusätzlich bei diesem Lambda in der Datenbank gespeichert, und zwar 30 Tage nach der letzten Änderung von einer solchen Adresse aus. Stellt sich heraus, dass das Lambda gegen die Bedingungen verstößt, können Administratoren es sperren und Anfragen von diesen Adressen zwei Wochen lang ablehnen; eine gesperrte Adresse wird nur für diese zwei Wochen gespeichert und danach gelöscht. Adressen der eigenen Netze des Servers, von denen aus der Build-Agent arbeitet, werden dafür nie gespeichert. Rechtsgrundlage ist unser berechtigtes Interesse daran, den Dienst sicher zu halten (Art. 6 Abs. 1 lit. f DSGVO).',
+      'Jede Anfrage an diese Website und an gehostete Lambdas wird im Server-Log protokolliert: Quell-IP-Adresse, Forwarded-IP-Header (sofern vorhanden), User-Agent, aufgerufene URL, Zeitstempel und Antwortstatus. Zudem ermittelt der Server anhand einer lokalen Datenbank Land, Stadt und Netzwerk der IP-Adresse, ohne externe Dienste zu kontaktieren.',
+      'Wir nutzen diese Logs zur Fehleranalyse, zur Abwehr von Überlastungen und zur Prüfung von Missbrauchsmeldungen. IP-Adressen werden außerdem im Arbeitsspeicher verwendet, um Ratenbegrenzungen für Anfragen und Builds durchzusetzen. Die Verarbeitung dieser Angaben ist erforderlich, um Anfragen zu beantworten und den Dienst sicher zu betreiben (Art. 6 Abs. 1 lit. f DSGVO).',
+      'Administratoren können die vollständigen Anfrage-Logs einsehen. Inhaber eines Lambdas sehen bei Anfragen an ihr Lambda nur Land und Browser, niemals die IP-Adresse der Besucher.',
+      'IP-Adressen, über die ein Lambda per Editor-Link erstellt oder geändert wird, werden 30 Tage lang ab der letzten Änderung von dieser Adresse beim jeweiligen Lambda in der Datenbank gespeichert. Verstößt ein Lambda gegen unsere Nutzungsbedingungen, können Administratoren es sperren und Anfragen dieser IP-Adressen auf der gesamten Website für zwei Wochen ablehnen; danach wird die gesperrte Adresse gelöscht. Interne Server-Netzwerkadressen, die der Build-Agent nutzt, werden zu diesem Zweck nie gespeichert. Rechtsgrundlage ist unser berechtigtes Interesse am sicheren Betrieb des Dienstes (Art. 6 Abs. 1 lit. f DSGVO).',
     ],
-    analyticsTitle: 'Besuche, die für den Inhaber eines Lambdas gezählt werden',
+    analyticsTitle: 'Optionale Besucheranalyse für Lambda-Inhaber',
     analytics: [
-      'Der Inhaber eines Lambdas kann dafür die Analyse einschalten. Dann zählt der Server die Besuche dieses Lambdas pro Tag: wie viele Requests und Seitenaufrufe es gab, für welche Seiten sie waren, von welcher Website ein Besucher kam (nur deren Name, nicht die Adresse der Seite), das Land der IP-Adresse des Besuchers sowie die Art des Geräts, des Browsers und des Betriebssystems, die der Browser angibt. Nur diese Zahlen werden gespeichert – nicht die IP-Adresse und nichts anderes, das einen Besucher benennt – in einer Datenbank auf dem Server, für ein Jahr. Der Inhaber des Lambdas sieht sie in seinem Editor, und Administratoren können sie lesen.',
-      'Um jeden Besucher einmal pro Tag zu zählen, werden die IP-Adresse und der Browser mit einem Schlüssel, der für jeden Tag und jedes Lambda zufällig erzeugt wird, in einen Code umgewandelt, der sich nicht zurückrechnen lässt. Die Codes und die Schlüssel liegen nur im Arbeitsspeicher, werden nie aufgeschrieben und nach einem Tag vergessen. Es wird kein Cookie gesetzt und nichts im Browser des Besuchers gespeichert. Gibt ein Besuch an, vom Crawler von Google, Bing, OpenAI, Apple oder Perplexity zu stammen, wird seine IP-Adresse im Arbeitsspeicher mit den Adressen verglichen, die diese für ihre Crawler veröffentlichen. Um Crawler von Menschen zu unterscheiden, ruft der Server einmal pro Tag eine öffentliche Liste von Crawlern und diese veröffentlichten Adressen ab; dafür wird nichts über Besucher irgendwohin gesendet. Rechtsgrundlage ist das berechtigte Interesse des Inhabers, zu wissen, wie sein Lambda genutzt wird (Art. 6 Abs. 1 lit. f DSGVO).',
+      'Inhaber eines Lambdas können die Analyse für ihre App aktivieren. Ist sie aktiviert, erfasst der Server täglich aggregierte Kennzahlen: Anfragen, Seitenaufrufe, aufgerufene Pfade, verweisende Domains (nur der Domainname, nicht die vollständige URL), Länder der Besucher sowie Geräte-, Browser- und Betriebssystemkategorien. In der Serverdatenbank werden ausschließlich diese aggregierten Zahlen für ein Jahr gespeichert; IP-Adressen oder personenbezogene Kennungen werden nicht aufbewahrt. Die Inhaber des Lambdas können die Auswertung im Editor einsehen, und Administratoren haben Zugriff darauf.',
+      'Um eindeutige Besucher pro Tag zu zählen, werden IP-Adresse und User-Agent mit einem täglich pro Lambda zufällig erzeugten Salt in einen nicht umkehrbaren Hash umgewandelt. Hashes und Salts liegen ausschließlich im Arbeitsspeicher und werden nach einem Tag verworfen. Es werden keine Cookies gesetzt und keine Daten im Browser der Besucher gespeichert. Gibt sich eine Anfrage als Crawler von Google, Bing, OpenAI, Apple oder Perplexity aus, wird ihre IP-Adresse im Arbeitsspeicher mit den von diesen Anbietern veröffentlichten IP-Bereichen abgeglichen. Der Server aktualisiert einmal täglich eine öffentliche Crawler-Liste sowie diese IP-Bereiche, ohne Besucherdaten an Dritte zu übermitteln. Rechtsgrundlage ist das berechtigte Interesse der Inhaber, die Nutzung ihres Lambdas nachzuvollziehen (Art. 6 Abs. 1 lit. f DSGVO).',
     ],
 
-    logsTitle: 'Wie lange das Log aufbewahrt wird',
-    logs: 'Das Log liegt an zwei Stellen: im Arbeitsspeicher des Servers, der bei jedem Neustart geleert wird, und in der Konsolenausgabe des Servers, die bei jedem Update gelöscht wird. Beide haben eine feste Größe. Jede neue Zeile verdrängt also die älteste, und wie lange eine Zeile erhalten bleibt, hängt davon ab, wie viel auf der Seite los ist. Nichts aus dem Log wird archiviert.',
+    logsTitle: 'Speicherdauer der Logs',
+    logs: 'Server-Logs werden in zwei Puffern fester Größe vorgehalten: im Arbeitsspeicher des Servers (wird bei jedem Neustart geleert) und in der Konsolenausgabe des Servers (wird bei jedem Update gelöscht). Sobald ein Puffer voll ist, überschreiben neue Einträge die ältesten; die tatsächliche Speicherdauer hängt daher vom Aufkommen auf der Website ab. Logs werden nicht archiviert.',
 
-    contentTitle: 'Was Sie hier ablegen',
+    contentTitle: 'Gehostete Apps und Inhalte',
     content: (days) =>
-      `Ein Lambda besteht aus seinem Code, seinen Dateien, seinen Einstellungen und den Notizen, die mit seinen Versionen gespeichert werden: was gewünscht war und was sich geändert hat. All das liegt auf dem Server, damit das Lambda laufen und bearbeitet werden kann. Ein Lambda in der Sandbox wird samt allen Versionen etwa ${days} Tage nach der letzten Änderung oder dem letzten Besuch gelöscht – und sofort, wenn jemand mit dem Editor-Link es löscht. Wer den Editor-Link hat, kann alles davon lesen. Was Sie in den Showcase stellen, sehen alle. Und Administratoren sehen sich ein Lambda an, wenn es nötig ist, etwa um einer Meldung nachzugehen oder den Server zu schützen. Rechtsgrundlage ist, dass wir den Dienst erbringen, den Sie angefordert haben (Art. 6 Abs. 1 lit. b DSGVO).`,
+      `Ein Lambda besteht aus seinem Code, seinen Dateien, Einstellungen und Versionsnotizen. Diese Daten werden auf dem Server gespeichert, damit die App ausgeführt und bearbeitet werden kann. Lambdas in der Sandbox sowie alle ihre Versionen werden etwa ${days} Tage nach dem letzten Besuch oder der letzten Änderung gelöscht – oder sofort, wenn sie über den Editor-Link gelöscht werden. Wer über den Editor-Link verfügt, kann das Lambda einsehen und bearbeiten; Veröffentlichungen im Showcase sind öffentlich, und Administratoren können ein Lambda einsehen, wenn dies zur Bearbeitung von Missbrauchsmeldungen oder zum Schutz der Plattform erforderlich ist. Rechtsgrundlage ist die Erbringung des angeforderten Dienstes (Art. 6 Abs. 1 lit. b DSGVO).`,
 
-    agentTitle: 'Was Sie dem Build-Agenten sagen',
+    agentTitle: 'Nutzung des integrierten Build-Agenten',
     agent: (policy) => (
       <>
-        Was Sie auf der Seite „App bauen“ oder im Bereich „Ändern“ im Editor eines Lambdas eintippen, und die Dateien, die
-        Sie dabei mitschicken, gehen an Anthropic PBC in den USA. Anthropic betreibt Claude, das Modell, das die App
-        schreibt – zusammen mit den letzten Nachrichten zur selben App und dem, was der Agent geantwortet hat, damit er
-        versteht, was Sie meinen. Um zu antworten oder eine Änderung vorzunehmen, liest der Agent außerdem das Lambda –
-        seinen Code, die Notizen zu seinen Versionen, sein Log, das seine Requests und seine Ausgaben enthält, aber nicht
-        die IP-Adressen seiner Besucher, und, wenn Sie danach fragen, seine Einträge und die Zahlen seiner Besucher. Auch
-        was er dabei liest, wird dorthin geschickt. Um herauszufinden, was Ihre App braucht, kann er mit der eigenen Suche
-        von Anthropic im Web suchen und Seiten von Websites lesen – von einer, die Sie nennen, oder von einer, die er
-        gefunden hat – und zwar von diesem Server aus, die Website sieht also unsere Adresse und nicht Ihre. Auch diese
-        Seiten werden auf dieselbe Weise dorthin geschickt.
-        Was Anthropic damit macht, steht in{' '}
-        {policy('der Datenschutzerklärung von Anthropic')}. Die USA schützen personenbezogene Daten nicht so wie die EU.
-        Ihre Anfrage wird dorthin geschickt, weil das nötig ist, um zu bauen oder zu ändern, was Sie möchten
-        (Art. 6 Abs. 1 lit. b und Art. 49 Abs. 1 lit. b DSGVO). Schreiben Sie also nichts hinein, was Sie nicht
-        weitergeben möchten.
+        Eingaben auf der Build-Seite oder im Bereich „Ändern“ des Editors werden zusammen mit angehängten Dateien und dem
+        jüngsten Gesprächsverlauf zur jeweiligen App an Anthropic PBC in den USA übermittelt, den Anbieter der
+        Claude-Modelle. Um Fragen zu beantworten oder Änderungen umzusetzen, kann der Agent zudem Code, Versionsnotizen
+        und Logs Ihres Lambdas (ohne IP-Adressen der Besucher) sowie – sofern für Ihre Anfrage relevant – dessen Einträge
+        und Besucherstatistiken lesen. Darüber hinaus kann der Agent über den Suchdienst von Anthropic im Web suchen oder
+        von Ihnen genannte bzw. gefundene Webseiten über unseren Server abrufen (sodass externe Websites unsere
+        Server-IP sehen, nicht Ihre) und diese Inhalte ebenfalls an Anthropic weitergeben. Für die Verarbeitung durch
+        Anthropic gilt {policy('die Datenschutzerklärung von Anthropic')}. Die USA bieten kein der EU gleichwertiges
+        Datenschutzniveau. Die Übermittlung erfolgt, weil sie zur Umsetzung Ihrer Anfrage erforderlich ist
+        (Art. 6 Abs. 1 lit. b und Art. 49 Abs. 1 lit. b DSGVO); geben Sie daher bitte keine sensiblen personenbezogenen
+        Daten in Ihre Eingaben ein.
       </>
     ),
     agentKept:
-      'Der Server speichert jede Anfrage, die Sie dem Agenten schicken – mit den Dateien, die Sie mitgeschickt haben, den Antworten des Agenten, den Schritten, die er unternommen hat, und den Dateien, die er Ihnen übergeben hat –, bis 30 Tage nach ihrem Ende, damit die Bauen-Seite und der Editor sie erneut anzeigen können und der Agent die früheren Nachrichten zur selben App lesen kann. Eine Datei, die Sie hochladen, aber nie absenden, wird nach einer Stunde gelöscht, und alles wird mit der App gelöscht, wenn die App gelöscht wird. Administratoren können die Anfragen lesen und die Dateien öffnen, so wie sie das Log des Servers lesen können. Die Anfrage wird außerdem vollständig in das Log des Servers geschrieben, ihre ersten paar hundert Zeichen zusätzlich in das Log des Build-Dienstes, das auch die Namen der Websites vermerkt, von denen der Agent Seiten gelesen hat; beide haben eine feste Größe. Der Agent speichert Ihre Anfrage – oft in eigenen Worten – als Notiz zu der Version, die er schreibt. Die Bauen-Seite bewahrt außerdem die Editor-Links Ihrer Apps und das Gespräch zu jeder im eigenen Speicher Ihres Browsers auf, wo jeder, der denselben Browser nutzt, sie öffnen kann. Die Rechtsgrundlage ist dieselbe wie für das Senden. Nutzen Sie stattdessen Ihren eigenen Agenten, etwa Claude oder Claude Code, geht das, was Sie ihm sagen, an dessen Anbieter und nicht an uns. Wir bekommen nur den Code und die Notizen, die er hierher schickt.',
+      'Der Server speichert jede Anfrage an den Build-Agenten (einschließlich angehängter Dateien, Antworten, durchgeführter Schritte und erzeugter Dateien) 30 Tage lang, damit die Build-Seite und der Editor den Verlauf anzeigen und den Kontext beibehalten können. Hochgeladene, aber nie abgesendete Dateien werden nach einer Stunde gelöscht; beim Löschen der App werden sämtliche zugehörigen Ausführungsdaten mitgelöscht. Administratoren können Anfragen und Anhänge ebenso einsehen wie Server-Logs. Eingaben werden zudem vollständig im Server-Log protokolliert; gekürzte Auszüge sowie die Hostnamen abgerufener Websites erscheinen im Log des Build-Dienstes (beide mit fester Größe). Der Agent fasst Ihre Anfrage außerdem in den Versionsnotizen zusammen. Darüber hinaus speichert die Build-Seite Ihre App-Liste, Editor-Links und den Chatverlauf im lokalen Speicher Ihres Browsers, auf den alle Personen mit Zugriff auf dieses Browserprofil zugreifen können. Wenn Sie Ihren eigenen externen Agenten verbinden (z. B. Claude oder Claude Code), gehen Ihre Eingaben direkt an dessen Anbieter; wir erhalten lediglich den Code und die Metadaten, die Ihr Agent übermittelt.',
 
-    lambdasTitle: 'Was ein Lambda tut, entscheidet sein Besitzer',
+    lambdasTitle: 'Verantwortlichkeit für gehostete Lambdas',
     lambdas:
-      'Ein Lambda wird von der Person geschrieben, die den Editor-Link hat – nicht von uns. Was es von seinen Besuchern wissen will und was es damit macht, entscheidet diese Person. Diese Erklärung gilt dafür nicht, mit Ausnahme des Anfrage-Logs oben, das der Server für jedes Lambda führt, und der Besuche, die er für Inhaber zählt, die die Analyse eingeschaltet haben. Die Nutzungsbedingungen verbieten, mit einem Lambda personenbezogene Daten anderer Menschen zu sammeln. Wenn Sie auf eines stoßen, das es trotzdem tut, melden Sie es bitte.',
+      'Lambdas werden von ihren jeweiligen Inhabern erstellt und betrieben, nicht von uns. Welche Eingaben ein Lambda von seinen Besuchern abfragt und wie diese Daten verwendet werden, liegt in der Verantwortung der Inhaber und ist nicht Gegenstand dieser Datenschutzerklärung (abgesehen von den oben beschriebenen Server-Anfrage-Logs und der optionalen aggregierten Analyse). Unsere Nutzungsbedingungen untersagen es, über Lambdas personenbezogene Daten anderer Personen zu erheben; bitte melden Sie jede App, die dagegen verstößt.',
 
-    mailTitle: 'Wenn Sie uns schreiben',
-    mail: 'Wenn Sie uns schreiben – um Missbrauch zu melden oder aus einem anderen Grund –, nutzen wir Ihre Adresse und Ihre Nachricht, um Ihnen zu antworten und Ihr Anliegen zu bearbeiten. Sobald wir sie dafür nicht mehr brauchen, löschen wir sie (Art. 6 Abs. 1 lit. f DSGVO).',
+    mailTitle: 'Anfragen per E-Mail',
+    mail: 'Wenn Sie uns per E-Mail schreiben, um Missbrauch zu melden oder eine Frage zu stellen, verwenden wir Ihre E-Mail-Adresse und Ihre Nachricht ausschließlich zur Beantwortung und Bearbeitung Ihres Anliegens und löschen sie, sobald sie dafür nicht mehr benötigt werden (Art. 6 Abs. 1 lit. f DSGVO).',
 
-    storageTitle: 'Cookies und Ihr Browser',
+    storageTitle: 'Cookies und Browser-Speicher',
     storage:
-      'Es gibt ein einziges Cookie. Es heißt lang, merkt sich die Sprache, die Sie gewählt haben, damit sich Adressen ohne Sprachangabe in dieser Sprache öffnen, und hält ein Jahr. Im Speicher Ihres Browsers liegen außerdem das helle oder dunkle Design, ein paar Einstellungen der Seiten, die Sie nutzen, die Apps auf der Bauen-Seite mit ihren Editor-Links und Gesprächen und bei Administratoren ihr Token. Nichts davon dient dazu, Sie zu verfolgen, und nichts davon geht an andere: Es gibt keine Analyse dieser Website, keine Werbung, und nichts wird von fremden Seiten geladen, nicht einmal Schriftarten. Weil all das nur tut, was Sie selbst wollen, ist keine Einwilligung nötig (§ 25 Abs. 2 Nr. 2 TDDDG).',
+      'Diese Website setzt ein einziges funktionales Cookie namens lang, das die gewählte Sprache für ein Jahr speichert. Im lokalen Speicher Ihres Browsers werden Ihre Darstellungseinstellung (hell/dunkel), Oberflächeneinstellungen, Ihre App-Liste der Build-Seite (einschließlich Editor-Links und Chatverlauf) sowie – für Administratoren – das Admin-Token abgelegt. Keine dieser Daten wird zu Tracking-Zwecken genutzt oder an Dritte weitergegeben: Diese Website verwendet weder externe Analysedienste noch Werbung oder fremde Ressourcen (auch keine Schriftarten). Da diese Speicherung für die von Ihnen gewünschten Funktionen zwingend erforderlich ist, ist kein Einwilligungsbanner nötig (§ 25 Abs. 2 Nr. 2 TDDDG).',
 
-    hostingTitle: 'Wo die Daten liegen',
+    hostingTitle: 'Speicherort der Daten',
     hosting:
-      'Der Server, auf dem all das läuft, ist bei einem Hosting-Anbieter in der Europäischen Union gemietet. Dort wird gespeichert, was diese Seite beschreibt.',
+      'Alle auf dieser Seite beschriebenen Plattformdaten werden auf Servern eines Hosting-Anbieters innerhalb der Europäischen Union gespeichert.',
 
     rightsTitle: 'Ihre Rechte',
     rights: (mailbox) => (
       <>
-        Sie können fragen, was wir über Sie gespeichert haben, und eine Kopie davon verlangen. Sie können verlangen, dass
-        es berichtigt, gelöscht oder nur noch eingeschränkt genutzt wird, und allem widersprechen, was wir aufgrund
-        unseres berechtigten Interesses tun (Art. 15 bis 21 DSGVO). Schreiben Sie dazu an {mailbox}. Da es keine Konten
-        gibt, finden wir Ihre Daten nur, wenn Sie uns sagen, wie: mit der IP-Adresse, die Sie genutzt haben, und dem
-        ungefähren Zeitpunkt, oder mit der Adresse Ihres Lambdas. Keine Entscheidung, die rechtliche oder ähnlich
-        erhebliche Folgen für Sie hat, wird automatisch getroffen (Art. 22 DSGVO).
+        Nach der DSGVO haben Sie das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung Ihrer
+        personenbezogenen Daten sowie auf Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen
+        (Art. 15 bis 21 DSGVO). Wenden Sie sich dazu an {mailbox}. Da es keine Benutzerkonten gibt, nennen Sie uns bitte
+        die verwendete IP-Adresse und den ungefähren Zeitpunkt des Zugriffs oder die Adresse Ihres Lambdas, damit wir die
+        zugehörigen Daten auffinden können. Eine automatisierte Entscheidungsfindung mit rechtlicher oder ähnlich
+        erheblicher Wirkung findet nicht statt (Art. 22 DSGVO).
       </>
     ),
     complaint:
-      'Sie können sich auch bei einer Datenschutz-Aufsichtsbehörde beschweren – dort, wo Sie wohnen, oder dort, wo wir sitzen. Für uns zuständig ist der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg (LfDI Baden-Württemberg).',
+      'Zudem haben Sie das Recht, sich bei einer Datenschutz-Aufsichtsbehörde an Ihrem Wohnort oder an unserem Sitz zu beschweren. Die für uns zuständige Aufsichtsbehörde ist der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg (LfDI Baden-Württemberg).',
   },
-  change: 'Diese Erklärung ändert sich, wenn sich die Seite ändert. Es gilt die Fassung auf dieser Seite.',
-  updated: 'Zuletzt geändert am 30. September 2026.',
+  change: 'Wir aktualisieren diese Datenschutzerklärung, sobald sich die Website ändert. Es gilt stets die aktuelle Fassung auf dieser Seite.',
+  updated: 'Zuletzt aktualisiert am 30. September 2026.',
 };

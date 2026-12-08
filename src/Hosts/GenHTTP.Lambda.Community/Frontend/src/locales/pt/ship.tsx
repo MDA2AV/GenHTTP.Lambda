@@ -2,56 +2,56 @@ import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
   eyebrow: 'Conecte seu agente',
-  title: 'Publique a partir do agente que você já usa.',
+  title: 'Publique a partir do agente que você já usa',
   intro:
-    'O Claude Code, o Codex, o Cursor ou qualquer agente que fale MCP recebe esta instalação como ferramentas: ele cria um app, testa uma mudança em um rascunho, a coloca no ar e lê os logs. Cada app responde em um endereço próprio, com o seu próprio banco de dados.',
-  stepsTitle: 'Três passos para um app no ar',
+    'Conecte o Claude Code, o Codex, o Cursor ou qualquer agente compatível com MCP a esta instalação. O seu agente pode criar apps, testar mudanças em rascunhos, fazer deploy de atualizações e ler logs, com cada app recebendo sua própria URL e banco de dados.',
+  stepsTitle: 'Três passos para publicar um app',
   step: (n) => `Passo ${n}`,
   steps: [
     {
       title: 'Conecte uma vez',
-      body: 'Adicione ao seu agente o endereço do servidor MCP desta instalação. Ele não precisa de chave: quem tem a chave de edição de um app pode mudar esse app, e nada além dele.',
+      body: 'Adicione o endereço do servidor MCP desta instalação ao seu agente. Nenhuma chave de API é necessária: cada app é protegido por sua própria chave de edição.',
     },
     {
       title: 'Peça para criar ou publicar',
-      body: 'Descreva um app novo, ou peça para publicar o que está no seu projeto. Ele escreve o código, confere se compila e o coloca no ar.',
+      body: 'Descreva um novo app ou peça ao seu agente para publicar um projeto existente. Ele escreve o código, verifica a compilação e coloca o app no ar.',
     },
     {
       title: 'Guarde o link de edição',
-      body: 'Você recebe o endereço do app e o link de edição dele. O endereço é para todo mundo; o link de edição é como você - ou o seu agente - muda o app depois.',
+      body: 'Você recebe uma URL pública para o app e um link de edição privado. Compartilhe a URL do app com os usuários e guarde o link de edição para atualizações futuras.',
     },
   ],
-  sayLike: 'Depois diga algo como',
-  asks: ['Crie um livro de visitas, com uma página onde eu aprovo as mensagens.', 'Publique este app aqui e me envie o link.'],
-  noAgent: 'Sem agente? Use o agente de criação',
+  sayLike: 'Depois, experimente um prompt como',
+  asks: ['Crie um livro de visitas com uma página de aprovação para novas mensagens.', 'Publique este app aqui e me envie o link.'],
+  noAgent: 'Não tem um agente próprio? Use o agente de criação',
 
   questionsTitle: 'Bom saber',
   questions: (create) => [
     [
       'Quais agentes podem se conectar?',
-      'Qualquer agente que consiga adicionar um servidor MCP remoto via HTTP: Claude Code, Claude, Codex, Cursor, VS Code e outros, no endereço acima.',
+      'Qualquer agente com suporte a servidores MCP remotos via HTTP, incluindo Claude Code, Claude, Codex, Cursor e VS Code.',
     ],
     [
-      'Como mudo um app depois?',
-      'Dê ao seu agente o link de edição do app junto com a próxima mudança, ou abra você mesmo o link: o editor mostra as versões, o código, os registros e os logs. Uma mudança é testada em um rascunho, com uma cópia dos dados, antes de ir ao ar.',
+      'Como atualizo um app depois?',
+      'Informe o link de edição do app ao seu agente para a próxima mudança, ou abra-o no editor para ver versões, código, registros e logs. As mudanças podem ser testadas em um rascunho com dados de teste antes de irem ao ar.',
     ],
     [
-      'Posso trabalhar em um app com git?',
-      'Sim. Todo app é um repositório git: clone-o pelo editor, faça push de um commit para main para salvar uma versão, ou faça push de um branch para iniciar um rascunho com uma prévia própria.',
+      'Posso trabalhar em um app com Git?',
+      'Sim. Todo app é um repositório Git: clone-o pelo editor, faça push de commits para main para criar novas versões ou faça push de um branch para criar um rascunho com prévia própria.',
     ],
     [
       'Onde ficam as chaves de API e as senhas?',
-      'Não no código. O agente as lê pelo nome, e você digita os valores no editor, onde ninguém os lê de volta - nem o agente.',
+      'Nunca no código. O seu agente declara os nomes dos segredos de que precisa, e você informa os valores no editor. Os valores ficam armazenados criptografados e nunca podem ser lidos de volta, nem mesmo pelo agente.',
     ],
     [
       'Posso escrever um app sem um agente?',
-      <>Sim: {create('escreva o código você mesmo')}, a partir de uma das demos. Um app é um handler C# do GenHTTP, compilado neste servidor.</>,
+      <>Sim. Você pode {create('escrever o código por conta própria')} a partir de uma das demos. Cada app é um handler GenHTTP em C# compilado diretamente neste servidor.</>,
     ],
   ],
   profiles: {
     enterprise: {
       asks: [
-        'Crie um formulário para solicitar férias, com uma página onde o líder da equipe aprova cada solicitação.',
+        'Crie um formulário para solicitar folga com uma página de aprovação para o líder da equipe.',
         'Publique este app aqui e me envie o link.',
       ],
     },

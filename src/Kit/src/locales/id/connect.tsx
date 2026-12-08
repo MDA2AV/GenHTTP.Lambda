@@ -1,21 +1,21 @@
 import type { KitMessages } from '../en';
 
 export const connect: KitMessages['connect'] = {
-  address: 'Alamat untuk agen Anda',
-  editorLink: 'Link editor: hanya untuk agen Anda, jangan dibagikan ke orang lain',
+  address: 'Alamat server MCP',
+  editorLink: 'Link editor (hanya bagikan ke agen Anda)',
   yourAgent: 'Agen Anda',
   terminal: 'Terminal',
   setups: {
-    claudeCode: 'Jalankan ini sekali di terminal. Setelah itu, Claude Code bisa membuat dan mengubah aplikasi di sini dari proyek mana pun.',
+    claudeCode: 'Jalankan perintah ini sekali di terminal Anda. Setelah itu, Claude Code dapat membuat dan memperbarui aplikasi di sini dari proyek mana pun.',
     claude: (strong) => (
       <>
-        Di Claude versi web atau desktop, buka {strong('Pengaturan')}, lalu {strong('Connectors')}, dan pilih{' '}
-        {strong('Add custom connector')}. Tempel alamat di atas, lalu simpan. Selesai.
+        Di Claude versi web atau desktop, buka {strong('Settings')}, masuk ke {strong('Connectors')}, lalu pilih{' '}
+        {strong('Add custom connector')}. Tempel alamat di atas dan simpan. Tidak perlu kunci API atau masuk akun.
       </>
     ),
-    cursor: 'Tambahkan ini ke pengaturan MCP di Cursor, atau ke file di bawah, lalu muat ulang.',
-    vscode: 'Simpan ini di proyek Anda, lalu jalankan server dari tampilan MCP di Copilot Chat.',
+    cursor: 'Tambahkan ini ke pengaturan MCP Cursor Anda, atau ke file di bawah, lalu muat ulang.',
+    vscode: 'Simpan ini di proyek Anda, lalu mulai server dari tampilan MCP di Copilot Chat.',
   },
   elsewhere:
-    'Pakai tool lain? Windsurf, Codex, Zed, dan kebanyakan agen lain bisa menambahkan server MCP remote di pengaturannya. Berikan alamat di atas.',
+    'Menggunakan alat lain? Windsurf, Codex, Zed, dan sebagian besar agen lain mendukung server MCP remote di pengaturannya dengan alamat di atas.',
 };

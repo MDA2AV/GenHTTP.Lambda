@@ -2,59 +2,59 @@ import type { ReactNode } from 'react';
 
 export const create = {
   title: 'Create a Lambda',
-  whatTitle: 'What would you like to build?',
+  whatTitle: 'Choose a starting point',
   whatText:
-    'Pick the closest one and you start with a copy of something that already works - yours to change. Or start from nothing.',
-  seeIt: 'See it running',
-  startFrom: 'Start from this',
+    'Start from a working template you can customize, or begin with a blank lambda.',
+  seeIt: 'Live demo',
+  startFrom: 'Use template',
   /**
    * What each starter is called, by its id - the server names them in
    * English, and a starter it adds later is shown as the server names it.
    */
   starters: {
     'demo-crud': {
-      title: 'Keep track of things',
-      description: 'A list people can add to, change and tick off - tasks, notes, bookmarks or a small inventory.',
+      title: 'Lists & records',
+      description: 'A database-backed app where visitors can add, edit, and check off items such as tasks, notes, or inventory.',
     },
     'demo-registration': {
-      title: 'Let people sign up',
-      description: 'Accounts people register and sign in with, and pages only they get to see.',
+      title: 'User sign-up & login',
+      description: 'Account registration, sign-in, and protected pages visible only to signed-in users.',
     },
     'demo-game': {
-      title: 'A game to play together',
-      description: 'Something several people play at the same time, live in their browsers.',
+      title: 'Multiplayer game',
+      description: 'Real-time multiplayer in the browser with shared live state across players.',
     },
     'demo-files': {
-      title: 'Share files and pictures',
-      description: 'People upload pictures or documents, and everybody else can see them.',
+      title: 'File & image sharing',
+      description: 'Upload images or documents to workspace storage and share them with visitors.',
     },
     'demo-live': {
-      title: 'Show things as they happen',
-      description: 'A page that updates by itself the moment something changes - votes, scores, a dashboard.',
+      title: 'Live updates',
+      description: 'Pages that update automatically in real time as data changes, such as polls, scores, or dashboards.',
     },
     empty: {
-      title: 'Something else',
-      description: 'Start from an empty lambda and build whatever you have in mind.',
+      title: 'Blank lambda',
+      description: 'Start from an empty project and build whatever you want from scratch.',
     },
   } as Record<string, { title: string; description: string }>,
 
-  addressTitle: 'Give it an address',
+  addressTitle: 'Choose an address',
   fromDemo: (title: ReactNode) => (
-    <>{title} - your lambda starts as a copy of the demo, and everything in it is yours to change.</>
+    <>{title}: your lambda starts as an editable copy of this demo.</>
   ),
-  fromNothing: 'Your lambda starts empty, ready for whatever you have in mind.',
-  pickAgain: 'Pick something else',
+  fromNothing: 'Your lambda starts blank, ready for your own code.',
+  pickAgain: 'Choose a different template',
   publicKey: 'Public key',
-  free: (key: string) => `"${key}" is free.`,
-  keyHint: 'Lower case letters, digits and dashes. Three characters or more. Leave it empty for a random one.',
+  free: (key: string) => `“${key}” is available.`,
+  keyHint: 'At least 3 characters using lowercase letters, digits, and hyphens. Leave empty for a generated key.',
   accept: 'I accept the terms of service',
   fullTerms: 'Read the full terms of service',
   back: 'Back',
   creating: 'Creating…',
-  submit: 'Create my lambda',
-  keepLink: 'The next screen shows your editor link. It is the only way back in, so keep it.',
-  failed: 'The lambda could not be created.',
+  submit: 'Create lambda',
+  keepLink: 'The next page shows your editor link. Save it somewhere safe, as it’s the only way back in.',
+  failed: 'Could not create lambda.',
   /** The terms in short, beside the box that accepts them - where the installation has terms. */
   termsShort:
-    'Lambdas run on shared infrastructure. By creating one you agree not to deploy malware, phishing pages, crypto miners, or anything that attacks, scans or floods other systems, and not to publish content you have no right to publish. Anyone who knows the editor link can change your lambda, so treat it as a password. Lambdas in the sandbox stay online for as long as they are used: one that nobody visits and nobody edits for a month is taken offline, and removed if nothing happens for two months after that. Anything you deploy may be removed at any time.',
+    'Lambdas run on shared infrastructure. By creating one, you agree not to host malware, phishing pages, crypto miners, or anything that attacks, scans, or disrupts other systems, and not to publish content you do not have the right to use. Anyone with the editor link can edit your lambda, so treat it like a password. Sandbox lambdas stay online while active; unused apps go offline after a month and are removed two months later. Hosted apps may be removed at any time.',
 };

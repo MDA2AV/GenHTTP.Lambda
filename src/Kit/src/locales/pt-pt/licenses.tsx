@@ -1,13 +1,13 @@
 import type { KitMessages } from '../en';
 
 export const licenses: KitMessages['licenses'] = {
-  MIT: 'Qualquer pessoa o pode usar, alterar e redistribuir, em qualquer coisa, desde que a licença e o aviso de copyright o acompanhem.',
-  'Apache-2.0': 'Como a MIT, com uma licença de patentes de todos os que contribuíram, e as alterações assinaladas como tal.',
-  'BSD-3-Clause': 'Como a MIT, e ninguém pode usar o nome dos autores para promover o que fez a partir do código.',
-  'MPL-2.0': 'As alterações a estes ficheiros ficam sob a mesma licença; podem ser combinados com código sob qualquer outra.',
-  'GPL-3.0-or-later': 'Quem o redistribuir, alterado ou não, redistribui também o código-fonte sob a mesma licença.',
-  'AGPL-3.0-or-later': 'Como a GPL, e disponibilizar uma cópia alterada a pessoas através da rede conta como redistribuí-la.',
-  Unlicense: 'Cedido ao domínio público: qualquer pessoa pode fazer o que quiser com ele, sem condições.',
+  MIT: 'Qualquer pessoa pode usar, modificar e redistribuir o código para qualquer fim, desde que a licença e o aviso de copyright permaneçam intactos.',
+  'Apache-2.0': 'Semelhante à MIT, com uma concessão explícita de patentes dos contribuidores e a obrigação de indicar alterações significativas.',
+  'BSD-3-Clause': 'Semelhante à MIT, mas os nomes dos autores não podem ser usados para aprovar ou promover produtos derivados.',
+  'MPL-2.0': 'As alterações a estes ficheiros têm de permanecer sob a mesma licença, podendo o código ser combinado com ficheiros sob outras licenças.',
+  'GPL-3.0-or-later': 'Quem distribuir o código, modificado ou não, tem de disponibilizar o código-fonte sob a mesma licença.',
+  'AGPL-3.0-or-later': 'Como a GPL, e disponibilizar uma versão modificada através de uma rede também obriga a partilhar o código-fonte.',
+  Unlicense: 'Dedicado ao domínio público para que qualquer pessoa possa usar o código livremente, sem condições.',
 };
 
 export const kinds: KitMessages['kinds'] = {

@@ -35,7 +35,7 @@ export function BlocksSection({ access }: { access: Access }) {
       if (refusedToken(error)) {
         deny();
       } else {
-        setFailure('The blocks could not be read.');
+        setFailure('Could not load blocked addresses.');
       }
     }
   }, [token, deny]);
@@ -55,13 +55,13 @@ export function BlocksSection({ access }: { access: Access }) {
 
     try {
       await api.admin.removeBlock(token, block.id);
-      toast(`${block.address} is no longer blocked.`, 'success');
+      toast(`Removed block for ${block.address}.`, 'success');
       await load();
     } catch (error) {
       if (refusedToken(error) && !(error as ApiError).kind) {
         deny();
       } else {
-        toast(error instanceof ApiError ? error.message : 'The block could not be lifted.', 'error');
+        toast(error instanceof ApiError ? error.message : 'Could not remove block.', 'error');
         await load();
       }
     } finally {
@@ -76,12 +76,12 @@ export function BlocksSection({ access }: { access: Access }) {
   return (
     <Section
       title="Blocked addresses"
-      hint="Refused before anything else, on the platform and at every lambda, for two weeks each. This panel stays reachable from a blocked address. The counts are kept in memory since the server came up."
+      hint="Blocked IP ranges receive 403 responses across the platform and all lambdas for two weeks. This admin panel stays reachable so you can unblock yourself. Refusal counts are tracked in memory since the last restart."
     >
       {yours && (
         <div className="mb-5">
-          <Notice tone="problem" title="Your own address is blocked">
-            This panel still answers you; nothing else on this server does until you lift its block, marked below.
+          <Notice tone="problem" title="Your IP address is blocked">
+            You can still access this panel, but all other routes on this server are blocked until you remove the matching block below.
           </Notice>
         </div>
       )}
@@ -90,10 +90,10 @@ export function BlocksSection({ access }: { access: Access }) {
         failure ? (
           <p className="text-sm text-slate-500">{failure}</p>
         ) : (
-          <div className="flex items-center gap-2 text-sm text-slate-500"><IconSpinner /> Reading the blocks…</div>
+          <div className="flex items-center gap-2 text-sm text-slate-500"><IconSpinner /> Loading blocked addresses…</div>
         )
       ) : blocks.length === 0 ? (
-        <Empty>No address is blocked. Addresses are blocked with a lambda, from its page.</Empty>
+        <Empty>No IP addresses are currently blocked. You can block editor addresses when blocking a lambda.</Empty>
       ) : (
         <ul className="surface divide-y divide-slate-100 dark:divide-ink-850">
           {blocks.map((block) => (
@@ -154,19 +154,19 @@ export function BlocksSection({ access }: { access: Access }) {
       )}
 
       <Dialog
-        title={`Lift the block of ${lifting?.address}?`}
+        title={`Remove block for ${lifting?.address}?`}
         open={lifting !== null}
         onClose={() => setLifting(null)}
         footer={
           <>
-            <button type="button" onClick={() => setLifting(null)} className="btn-ghost">Keep it</button>
-            <button type="button" onClick={() => lifting && lift(lifting)} className="btn-primary">Lift it</button>
+            <button type="button" onClick={() => setLifting(null)} className="btn-ghost">Cancel</button>
+            <button type="button" onClick={() => lifting && lift(lifting)} className="btn-primary">Remove block</button>
           </>
         }
       >
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Requests from it are answered again from the next one on.
-          {lifting?.lambda && <> The lambda it was blocked for, <span className="font-mono">{lifting.lambda}</span>, stays as it is.</>}
+          Requests from this address will be allowed immediately.
+          {lifting?.lambda && <> The associated lambda, <span className="font-mono">{lifting.lambda}</span>, remains blocked until unblocked separately.</>}
         </p>
       </Dialog>
     </Section>

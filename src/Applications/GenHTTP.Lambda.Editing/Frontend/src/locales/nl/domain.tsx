@@ -1,64 +1,65 @@
 import type { EditorMessages } from '../en';
 
 export const domain: EditorMessages['domain'] = {
-  readFailed: 'Het domein kon niet worden gelezen.',
-  reaching: (domain) => `Requests naar ${domain} komen nu bij deze lambda uit.`,
-  saveFailed: 'Het domein kon niet worden opgeslagen.',
-  removed: 'Het domein is verwijderd. De lambda reageert hier weer op zijn adres.',
-  removeFailed: 'Het domein kon niet worden verwijderd.',
+  readFailed: 'Kon domeininstellingen niet laden.',
+  reaching: (domain) => `Requests naar ${domain} gaan nu naar deze lambda.`,
+  saveFailed: 'Kon domein niet opslaan.',
+  removed: 'Eigen domein verwijderd. Deze lambda is nu weer bereikbaar via het standaardadres.',
+  removeFailed: 'Kon domein niet verwijderen.',
   hint:
-    'Het pakket van deze lambda staat toe dat hij op een eigen domein draait, helemaal vanaf de root. Laat het domein eerst naar deze server wijzen en vul het daarna hier in: vanaf dan komen requests naar dat domein bij de lambda uit, en stuurt het adres hier bezoekers door naar dat domein.',
+    'Je pakket ondersteunt een eigen domein voor deze lambda. Laat je DNS-records eerst naar deze server wijzen en vul het domein hieronder in. Verkeer naar de oude gehoste URL wordt automatisch doorgestuurd.',
   loading: 'Laden…',
   example: 'jouw-domein.nl',
   open: (domain) => `${domain} openen`,
-  label: 'Het domein waarop hij reageert',
-  serving: (domain) => <>Draait nu op {domain}. Het adres hier stuurt bezoekers door.</>,
-  none: 'Nog geen. Een subdomein zoals shop.example.com, of een heel domein zoals example.com.',
+  label: 'Eigen domein',
+  serving: (domain) => <>Actief op {domain}. Het standaardadres stuurt automatisch hierheen door.</>,
+  none: 'Nog geen eigen domein ingesteld. Vul een subdomein (shop.example.com) of een hoofddomein (example.com) in.',
   change: 'Wijzigen',
-  use: 'Dit domein gebruiken',
+  use: 'Domein opslaan',
   remove: 'Verwijderen',
-  confirm: 'Domein verwijderen?',
-  keep: 'Laten staan',
+  confirm: 'Eigen domein verwijderen?',
+  keep: 'Domein behouden',
   confirmText: (domain) => (
     <>
-      Requests naar {domain} komen meteen niet meer bij deze lambda uit, en het adres hier antwoordt weer zelf in plaats
-      van bezoekers door te sturen. De DNS-instellingen van het domein blijven zoals ze zijn.
+      Requests naar {domain} gaan direct niet meer naar deze lambda en het standaardadres bedient de app weer
+      rechtstreeks. De DNS-records bij je provider blijven ongewijzigd.
     </>
   ),
-  point: 'Laat het domein naar deze server wijzen',
-  check: 'Opnieuw controleren',
+  point: 'Laat je domein naar deze server wijzen',
+  check: 'DNS opnieuw controleren',
   records:
-    'Voeg deze records toe bij de partij die de DNS van het domein beheert. Laat de AAAA-records weg als je liever niet via IPv6 bereikbaar bent.',
+    'Voeg deze DNS-records toe bij je domeinprovider. Je kunt de AAAA-records weglaten als je geen IPv6 nodig hebt.',
   www: (www, domain) => (
     <>
-      Bezoekers die {www} intypen, worden doorgestuurd naar {domain}, zodat zoekmachines één adres houden. De bijbehorende records zijn optioneel.
+      Requests naar {www} worden doorgestuurd naar {domain}, zodat zoekmachines één canonieke URL indexeren. De
+      www-records zijn optioneel.
     </>
   ),
   noTarget:
-    'Deze server heeft nog geen openbaar adres waar een domein naartoe kan wijzen. Vraag aan wie de server beheert, waar het domein naartoe moet wijzen.',
+    'Voor deze installatie is nog geen openbaar DNS-doel ingesteld. Vraag je beheerder waar je domein naartoe moet wijzen.',
   type: 'Type',
   name: 'Naam',
   value: 'Waarde',
-  pointsHere: (domain) => <>{domain} wijst hierheen.</>,
+  pointsHere: (domain) => <>{domain} wijst naar deze server.</>,
   alsoElsewhere: (addresses) =>
-    ` Het verwijst ook naar ${addresses}, en dat is niet deze server. Bezoekers die daar terechtkomen, bereiken de lambda niet.`,
-  elsewhere: (addresses) => `Het verwijst naar ${addresses}, en dat is nog niet deze server.`,
-  wait: 'Het kan even duren voordat een wijziging overal zichtbaar is, maximaal de TTL van het oude record.',
+    ` Het verwijst ook naar ${addresses}, wat van een andere server is; bezoekers die daar uitkomen, bereiken deze lambda niet.`,
+  elsewhere: (addresses) => `Verwijst nu naar ${addresses}, wat nog niet overeenkomt met deze server.`,
+  wait: 'Het kan even duren voordat DNS-wijzigingen overal actief zijn, maximaal tot de TTL van het vorige record.',
   cname: 'Een CNAME-record gebruiken',
   cnameText: (target) => (
     <>
-      Een subdomein kan ook met een CNAME-record naar {target} wijzen. Dan volgt het deze server als zijn adressen
-      ooit veranderen. Er zitten wel nadelen aan:
+      Voor een subdomein kun je een CNAME-record naar {target} laten wijzen, zodat IP-wijzigingen van de server
+      automatisch worden gevolgd. Houd rekening met een paar nadelen:
     </>
   ),
   cnameRoot: (example) => (
     <>
-      Het werkt niet voor een heel domein ({example} zelf): de standaard staat geen CNAME toe naast de records die
-      elk domein op zijn root heeft. Sommige providers bieden daar een ALIAS-, ANAME- of ‘flattened’ record voor.
+      CNAME-records zijn niet toegestaan op de root van een domein ({example}) naast standaard apex-records. Sommige
+      DNS-providers bieden ALIAS, ANAME of CNAME-flattening als alternatief.
     </>
   ),
-  cnameAlone: 'Er kan niets anders op dezelfde naam staan: geen MX-record voor mail, geen TXT-record voor verificaties.',
-  cnameLookup: 'De resolvers van bezoekers doen één lookup extra voordat ze aankomen.',
+  cnameAlone: 'Een hostnaam met een CNAME kan geen andere records hebben, zoals MX (e-mail) of TXT (verificatie).',
+  cnameLookup: 'Clients doen één extra DNS-lookup bij het verbinden.',
   copy: 'Kopiëren',
   copyValue: (value) => `${value} kopiëren`,
 };

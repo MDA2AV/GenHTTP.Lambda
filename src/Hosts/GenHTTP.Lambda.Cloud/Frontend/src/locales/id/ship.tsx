@@ -2,105 +2,105 @@ import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
   eyebrow: 'Hosting gratis untuk vibe coding',
-  title: 'Dari localhost ke layar semua orang.',
+  title: 'Dari localhost ke link online',
   intro:
-    'Anda sudah membuat aplikasi dengan Claude Code, Codex, atau Cursor, tapi baru bisa jalan di komputer Anda sendiri. Minta agen Anda men-deploy-nya di sini. Beberapa menit kemudian, aplikasinya punya link publik untuk siapa saja, database sendiri, dan koneksi live ke semua orang yang sedang membukanya, jadi orang bisa main, chat, dan posting bersama di dalamnya.',
+    'Sudah membuat aplikasi dengan Claude Code, Codex, atau Cursor yang baru berjalan secara lokal? Hubungkan agen Anda dan minta untuk memublikasikannya di sini. Dalam beberapa menit, aplikasi Anda langsung online di URL publik lengkap dengan database sendiri dan pembaruan real-time untuk setiap pengunjung.',
   facts: ['Gratis', 'Tanpa daftar', 'Tanpa kartu kredit', 'Tanpa instalasi'],
 
   stepsTitle: 'Tiga langkah dari localhost ke link publik',
   step: (n) => `Langkah ${n}`,
   steps: [
     {
-      title: 'Hubungkan sekali',
-      body: 'Tambahkan satu alamat, yaitu MCP server remote, ke Claude Code, Codex, Cursor, atau agen apa pun yang Anda pakai. Kurang dari semenit, dan cukup sekali saja.',
+      title: 'Hubungkan agen Anda sekali saja',
+      body: 'Tambahkan alamat server MCP remote kami ke Claude Code, Codex, Cursor, atau agen lain yang kompatibel. Pengaturannya kurang dari semenit dan hanya perlu dilakukan sekali.',
     },
     {
       title: 'Minta dipublikasikan',
-      body: 'Minta agen Anda membuat aplikasinya online di sini. Agen akan mengemasnya, men-deploy-nya, lalu mengecek apakah aplikasinya sudah merespons. Tanpa repo GitHub, tanpa pipeline deploy, tanpa Docker.',
+      body: 'Minta agen Anda untuk menjadikan aplikasi online di sini. Agen akan menyesuaikan, men-deploy, dan memastikan aplikasi merespons, tanpa repo GitHub, pipeline CI, atau konfigurasi Docker.',
     },
     {
       title: 'Bagikan link-nya',
-      body: 'Anda mendapat alamat publik dan link editor privat. Kirim yang pertama ke siapa saja. Simpan yang kedua, karena lewat link itulah Anda bisa mengubah aplikasinya nanti.',
+      body: 'Anda akan mendapatkan URL publik dan link editor privat. Bagikan link publik ke siapa saja, dan simpan link editor untuk memperbarui aplikasi di kemudian hari.',
     },
   ],
 
-  togetherTitle: 'Bukan sekadar hosting. Database dan multiplayer sudah termasuk.',
+  togetherTitle: 'Lebih dari sekadar hosting statis: database dan multiplayer bawaan',
   together:
-    'Kebanyakan hosting memberi setiap pengunjung salinan aplikasi sendiri-sendiri, jadi semua orang main sendirian: apa yang disimpan satu browser di localStorage tidak pernah terlihat oleh browser lain. Di sini, setiap aplikasi punya database sendiri dan koneksi live ke semua orang yang sedang membukanya. Apa yang dilakukan satu orang langsung terlihat oleh yang lain, dan apa yang mereka posting masih ada besok.',
-  sayLike: 'Lalu, di proyek Anda, tinggal bilang seperti ini',
+    'Hosting statis menyajikan salinan terpisah untuk setiap browser, sehingga data di localStorage hanya tersimpan di satu perangkat. Di sini, setiap aplikasi dilengkapi database sendiri dan pembaruan server secara real-time. Setiap aksi langsung terlihat oleh semua orang, dan data tetap tersimpan di setiap kunjungan.',
+  sayLike: 'Lalu, di dalam proyek Anda, coba prompt seperti',
   asks: [
     'Publikasikan aplikasi ini di GenHTTP Lambda, lalu kirim link-nya ke saya.',
-    'Buat skor tertingginya tersimpan bersama, jadi semua orang melihat papan peringkat yang sama.',
+    'Jadikan skor tertinggi tersimpan bersama agar semua orang melihat papan peringkat live yang sama.',
   ],
 
   questionsTitle: 'Sebelum men-deploy',
   questions: (offline, removed, showcase, terms, selfHosting) => [
     [
-      'Benar-benar gratis?',
+      'Apakah benar-benar gratis?',
       <>
-        Ya. Tanpa daftar, tanpa kartu kredit, tanpa masa percobaan. Aplikasi Anda tetap online selama masih dipakai. Setelah{' '}
-        {offline} hari tanpa satu pun kunjungan atau perubahan, aplikasinya dimatikan, dan setelah {removed} hari
+        Ya, tanpa pendaftaran, kartu kredit, atau masa uji coba. Aplikasi Anda tetap online selama masih digunakan.
+        Setelah {offline} hari tanpa kunjungan atau pembaruan, aplikasi akan dimatikan, dan setelah {removed} hari akan
         dihapus.
       </>,
     ],
     [
       'Bisakah Claude Code, Codex, atau Cursor men-deploy aplikasi saya di sini?',
-      'Bisa, begitu juga agen lain yang bisa menambahkan MCP server remote. Hubungkan sekali dengan alamat di atas, lalu minta agen memublikasikannya: agen akan men-deploy aplikasinya, mengecek apakah sudah merespons, dan mengirim link-nya ke Anda.',
+      'Bisa, termasuk agen lain yang mendukung server MCP remote. Tambahkan alamat MCP sekali saja, lalu minta agen untuk memublikasikannya. Agen Anda akan men-deploy aplikasi, memastikan aplikasi berjalan, lalu memberikan link-nya.',
     ],
     [
-      'Teman saya tidak bisa membuka link localhost saya. Bagaimana cara mengonlinekannya?',
-      'Localhost adalah komputer Anda sendiri: alamat itu hanya berfungsi di sana, dan hanya selama aplikasinya berjalan. Tunnel meminjamkan alamat publik selama laptop Anda menyala. Kalau di-deploy di sini, aplikasinya berjalan di server kami, dengan link yang tetap bisa dibuka saat laptop Anda tertutup.',
+      'Mengapa teman saya tidak bisa membuka link localhost saya?',
+      'Karena localhost hanya mengarah ke komputer Anda sendiri selama aplikasi dijalankan. Tunnel juga berhenti bekerja begitu laptop Anda ditutup. Dengan memublikasikannya di sini, aplikasi Anda berjalan di server kami sehingga link-nya tetap aktif sepanjang waktu.',
     ],
     [
-      'Apakah saya butuh server, backend, atau Supabase?',
-      'Tidak. Setiap aplikasi punya database sendiri, penyimpanan file, dan koneksi live ke semua orang yang sedang membukanya. Tidak ada server yang perlu disewa, tidak ada layanan kedua yang perlu disiapkan, dan tidak ada yang perlu tetap berjalan di sisi Anda.',
+      'Apakah saya perlu server, backend, atau Supabase?',
+      'Tidak. Setiap aplikasi sudah dilengkapi database sendiri, penyimpanan file, dan pembaruan real-time sejak awal, tanpa perlu menyiapkan atau membayar layanan backend tambahan.',
     ],
     [
-      'Bisakah game saya jadi multiplayer tanpa menjalankan server sendiri?',
-      'Bisa. Apa yang disimpan satu browser di localStorage tidak pernah terlihat oleh browser lain, jadi bagian yang dipakai bersama harus ada di server, dan di sini server-nya milik kami. Minta agen Anda membuat game-nya multiplayer, maka setiap langkah sampai ke semua orang yang sedang membukanya.',
+      'Bisakah saya membuat game multiplayer tanpa menjalankan server sendiri?',
+      'Bisa. Karena setiap aplikasi berjalan dengan backend sungguhan di server kami, Anda cukup meminta agen membuat game Anda menjadi multiplayer agar setiap langkah dan skor tersinkronisasi di semua browser yang terbuka.',
     ],
     [
-      'Apakah aplikasi saya harus dibuat dengan cara tertentu?',
-      'Tidak, itu urusan agen Anda. Halaman, gambar, dan style diunggah apa adanya, dan apa pun yang harus berjalan di server akan disesuaikan agen untuk platform ini. Anda cukup menjelaskan apa yang harus dilakukan aplikasinya. Agen yang menerjemahkannya.',
+      'Apakah aplikasi saya harus menggunakan framework atau struktur tertentu?',
+      'Tidak. Agen Anda akan menangani penyesuaiannya: halaman frontend, style, dan gambar diunggah apa adanya, sementara logika server akan disesuaikan agar berjalan di GenHTTP Lambda.',
     ],
     [
-      'Bagaimana cara mengubahnya nanti?',
-      'Dengan link editor yang Anda dapat saat aplikasinya dipublikasikan. Berikan ke agen Anda bersama perubahan berikutnya, atau buka di browser. Setiap perubahan jadi versi baru di alamat yang sama, dan Anda bisa kembali ke versi lama kapan saja.',
+      'Bagaimana cara memperbaruinya nanti?',
+      'Simpan link editor yang diberikan saat publikasi. Berikan link tersebut ke agen Anda untuk perubahan berikutnya, atau buka langsung di browser. Setiap pembaruan membuat versi baru di URL yang sama, dan Anda bisa kembali ke versi sebelumnya kapan saja.',
     ],
     [
-      'Bisakah saya melakukan push ke sini dengan git?',
-      'Bisa. Setiap aplikasi juga merupakan repositori git: kloning dari alamat di bawah Kloning di editor, ubah dengan alat atau agen Anda sendiri, lalu push. Setiap commit yang di-push ke main menjadi versi berikutnya, dan branch yang Anda push menjadi draf dengan pratinjau sendiri.',
+      'Bisakah saya melakukan push perubahan dengan Git?',
+      'Bisa. Setiap aplikasi juga merupakan repositori Git. Salin URL kloning dari editor, lakukan perubahan secara lokal, lalu lakukan push: commit di main akan membuat versi baru, dan push pada branch akan membuat draf dengan URL pratinjau sendiri.',
     ],
     [
       'Di mana API key saya disimpan?',
-      'Tidak di dalam kode. Agen Anda meminta key berdasarkan namanya, lalu Anda mengetik nilainya di editor. Tidak ada yang bisa membacanya lagi, baik editor maupun agen.',
+      'Tidak pernah di dalam kode Anda. Agen Anda menentukan nama kunci yang dibutuhkan, lalu Anda memasukkan nilainya di editor. Nilai tersebut disimpan secara terenkripsi dan tidak pernah bisa dibaca kembali oleh editor maupun agen.',
     ],
     [
-      'Bisakah saya membawa kode saya?',
-      'Bisa, kodenya milik Anda. Unduh dari editor kapan saja, sebagai proyek yang bisa berjalan sendiri, lengkap dengan database-nya - atau kloning dengan git, lengkap dengan setiap versinya.',
+      'Bisakah saya mengekspor kode saya nanti?',
+      'Bisa, kode tersebut sepenuhnya milik Anda. Unduh proyek mandiri lengkap dengan database-nya dari editor kapan saja, atau kloning seluruh riwayat Git-nya.',
     ],
     [
       'Bisakah saya menjalankannya di server saya sendiri?',
       <>
-        Bisa. GenHTTP Lambda adalah open source, dan edisi Community-nya adalah platform yang sama dalam satu container Docker, untuk
-        server dan agen Anda sendiri. {selfHosting('Cloud atau self-hosted')} menjelaskan apa bedanya.
+        Bisa. GenHTTP Lambda bersifat open source, dan edisi Community menjalankan platform yang sama dalam satu
+        container Docker di server Anda sendiri. Lihat {selfHosting('Cloud vs. self-hosted')} untuk detailnya.
       </>,
     ],
     [
-      'Siapa yang bisa melihat aplikasi saya?',
+      'Siapa yang dapat melihat aplikasi saya?',
       <>
-        Siapa saja yang Anda beri link-nya. Aplikasi Anda tidak tercantum di mana pun, kecuali Anda sendiri menambahkannya
-        ke {showcase('showcase')}.
+        Siapa saja yang memiliki link-nya. Aplikasi Anda tidak ditampilkan secara publik kecuali Anda menambahkannya ke{' '}
+        {showcase('Showcase')}.
       </>,
     ],
     [
-      'Ada yang tidak boleh dipublikasikan?',
+      'Apakah ada batasan mengenai apa yang boleh saya publikasikan?',
       <>
-        Ada beberapa, misalnya apa pun yang merugikan atau menipu orang. {terms('Ketentuannya')} singkat dan pakai bahasa
-        sehari-hari.
+        Aturan keamanan standar berlaku, seperti larangan phishing, malware, atau konten yang merugikan.{' '}
+        {terms('Ketentuan layanan')} kami singkat dan jelas.
       </>,
     ],
   ],
-  noAgent: 'Belum punya agen? Buat di sini',
+  noAgent: 'Belum punya agen sendiri? Buat langsung di sini',
 
 };

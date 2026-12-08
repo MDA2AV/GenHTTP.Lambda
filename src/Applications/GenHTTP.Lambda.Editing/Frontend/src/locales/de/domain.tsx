@@ -1,64 +1,65 @@
 import type { EditorMessages } from '../en';
 
 export const domain: EditorMessages['domain'] = {
-  readFailed: 'Die Domain konnte nicht gelesen werden.',
-  reaching: (domain) => `Requests an ${domain} erreichen jetzt dieses Lambda.`,
-  saveFailed: 'Die Domain konnte nicht gespeichert werden.',
-  removed: 'Die Domain ist entfernt. Das Lambda antwortet wieder unter seiner Adresse hier.',
-  removeFailed: 'Die Domain konnte nicht entfernt werden.',
+  readFailed: 'Domain-Einstellungen konnten nicht geladen werden.',
+  reaching: (domain) => `Anfragen an ${domain} werden jetzt an dieses Lambda geleitet.`,
+  saveFailed: 'Domain konnte nicht gespeichert werden.',
+  removed: 'Eigene Domain entfernt. Dieses Lambda antwortet jetzt wieder unter seiner Standardadresse.',
+  removeFailed: 'Domain konnte nicht entfernt werden.',
   hint:
-    'Der Tarif dieses Lambdas erlaubt es, unter einer eigenen Domain zu antworten – unter der ganzen Domain, ab der Wurzel. Lassen Sie die Domain zuerst auf diesen Server zeigen und tragen Sie sie dann hier ein: Ab dann erreichen Requests an die Domain das Lambda, und seine Adresse hier leitet Besucher dorthin weiter.',
+    'Ihr Tarif unterstützt eine eigene Domain für dieses Lambda. Richten Sie zuerst die DNS-Einträge auf diesen Server ein und tragen Sie die Domain dann unten ein. Anfragen an die bisherige Adresse werden automatisch weitergeleitet.',
   loading: 'Lädt …',
   example: 'ihre-domain.de',
   open: (domain) => `${domain} öffnen`,
-  label: 'Domain, unter der es antwortet',
-  serving: (domain) => <>Antwortet jetzt unter {domain}. Die Adresse hier leitet Besucher dorthin weiter.</>,
-  none: 'Noch keine. Eine Subdomain wie shop.example.com oder eine ganze Domain wie example.com.',
+  label: 'Eigene Domain',
+  serving: (domain) => <>Aktiv unter {domain}. Die Standardadresse leitet automatisch hierher weiter.</>,
+  none: 'Keine eigene Domain eingerichtet. Geben Sie eine Subdomain (shop.example.com) oder eine Hauptdomain (example.com) ein.',
   change: 'Ändern',
-  use: 'Diese Domain verwenden',
+  use: 'Domain speichern',
   remove: 'Entfernen',
-  confirm: 'Domain entfernen?',
-  keep: 'Behalten',
+  confirm: 'Eigene Domain entfernen?',
+  keep: 'Domain behalten',
   confirmText: (domain) => (
     <>
-      Requests an {domain} erreichen dieses Lambda sofort nicht mehr, und seine Adresse hier antwortet wieder, statt
-      Besucher weiterzuleiten. Die DNS-Einträge der Domain bleiben, wie sie sind.
+      Anfragen an {domain} werden sofort nicht mehr an dieses Lambda geleitet, und die Standardadresse liefert es wieder
+      direkt aus. Ihre DNS-Einträge bei Ihrem Anbieter bleiben unverändert.
     </>
   ),
-  point: 'Domain auf diesen Server zeigen lassen',
-  check: 'Nochmal prüfen',
+  point: 'Domain auf diesen Server richten',
+  check: 'DNS erneut prüfen',
   records:
-    'Legen Sie beim DNS-Anbieter der Domain diese Einträge an. Die AAAA-Einträge können Sie weglassen, wenn die Domain nicht über IPv6 erreichbar sein soll.',
+    'Fügen Sie diese DNS-Einträge bei Ihrem Domain-Anbieter hinzu. Wenn Sie kein IPv6 benötigen, können Sie die AAAA-Einträge weglassen.',
   www: (www, domain) => (
     <>
-      Besucher, die {www} eingeben, werden zu {domain} weitergeleitet, damit Suchmaschinen eine einzige Adresse behalten. Die zugehörigen Einträge sind optional.
+      Anfragen an {www} werden auf {domain} weitergeleitet, damit Suchmaschinen nur eine kanonische URL indexieren. Die
+      www-Einträge sind optional.
     </>
   ),
   noTarget:
-    'Dieser Server hat noch keine öffentliche Adresse, auf die eine Domain zeigen könnte. Fragen Sie den Betreiber, worauf die Domain zeigen soll.',
+    'Für diese Installation ist noch kein öffentliches DNS-Ziel konfiguriert. Fragen Sie den Betreiber, worauf Ihre Domain zeigen soll.',
   type: 'Typ',
   name: 'Name',
   value: 'Wert',
-  pointsHere: (domain) => <>{domain} zeigt hierher.</>,
+  pointsHere: (domain) => <>{domain} zeigt auf diesen Server.</>,
   alsoElsewhere: (addresses) =>
-    ` Die Domain löst aber auch zu ${addresses} auf, und das ist nicht dieser Server – Besucher, die dort landen, erreichen das Lambda nicht.`,
-  elsewhere: (addresses) => `Die Domain löst zu ${addresses} auf – das ist noch nicht dieser Server.`,
-  wait: 'Bis eine Änderung überall ankommt, kann es dauern – höchstens so lange wie die TTL des alten Eintrags.',
+    ` Die Domain löst außerdem zu ${addresses} auf, was zu einem anderen Server gehört – Besucher, die dorthin geleitet werden, erreichen dieses Lambda nicht.`,
+  elsewhere: (addresses) => `Löst derzeit zu ${addresses} auf – das entspricht noch nicht diesem Server.`,
+  wait: 'Bis DNS-Änderungen weltweit übernommen sind, kann es etwas dauern – höchstens so lange wie die TTL des bisherigen Eintrags.',
   cname: 'Stattdessen einen CNAME-Eintrag verwenden',
   cnameText: (target) => (
     <>
-      Eine Subdomain kann stattdessen per CNAME auf {target} zeigen. Dann folgt sie diesem Server, falls sich seine
-      Adressen einmal ändern. Das hat Nachteile:
+      Für eine Subdomain können Sie einen CNAME-Eintrag auf {target} setzen, sodass sie bei Änderungen der Server-IP
+      automatisch folgt. Beachten Sie dabei einige Einschränkungen:
     </>
   ),
   cnameRoot: (example) => (
     <>
-      Für eine ganze Domain ({example} selbst) geht das nicht: Der Standard erlaubt keinen CNAME neben den Einträgen, die
-      jede Domain an ihrer Wurzel hat. Manche Anbieter haben dafür einen ALIAS-, ANAME- oder „Flattening“-Eintrag.
+      CNAME-Einträge sind für die Root-Domain ({example}) neben den regulären Standardeinträgen nicht zulässig. Manche
+      DNS-Anbieter bieten stattdessen ALIAS, ANAME oder CNAME-Flattening an.
     </>
   ),
-  cnameAlone: 'Unter demselben Namen darf nichts anderes stehen – kein MX-Eintrag für E-Mail, kein TXT-Eintrag für Verifizierungen.',
-  cnameLookup: 'Die Resolver der Besucher brauchen eine Abfrage mehr, bis sie ankommen.',
+  cnameAlone: 'Ein Hostname mit einem CNAME-Eintrag kann keine weiteren Einträge wie MX (E-Mail) oder TXT (Verifizierung) enthalten.',
+  cnameLookup: 'Clients führen beim Verbindungsaufbau eine zusätzliche DNS-Abfrage aus.',
   copy: 'Kopieren',
   copyValue: (value) => `${value} kopieren`,
 };

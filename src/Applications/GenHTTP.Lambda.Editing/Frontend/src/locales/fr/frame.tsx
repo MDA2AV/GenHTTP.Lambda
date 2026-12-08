@@ -29,63 +29,63 @@ export const frame: EditorMessages['frame'] = {
   },
   loadFailed: 'Impossible de charger cette lambda.',
   online: (version) => `La version ${version} est en ligne.`,
-  deployFailed: 'Impossible de déployer la lambda.',
-  offline: 'Mise hors ligne. Le code est toujours là.',
-  offlineFailed: 'Impossible de mettre la lambda hors ligne.',
-  leave: 'Les modifications non enregistrées seront perdues. Quitter quand même ?',
-  nothingTitle: 'Ce lien n’ouvre rien',
+  deployFailed: 'Impossible de déployer cette lambda.',
+  offline: 'Mise hors ligne. Votre code reste enregistré.',
+  offlineFailed: 'Impossible de mettre cette lambda hors ligne.',
+  leave: 'Vous avez des modifications non enregistrées. Quitter quand même ?',
+  nothingTitle: 'Lien d’édition invalide',
   createNew: 'Créer une nouvelle lambda',
-  loading: 'Chargement de votre lambda…',
+  loading: 'Chargement de la lambda…',
   moreActions: 'Plus d’actions',
   redeploy: (version) => `Redéployer la version ${version}`,
   takeOffline: 'Mettre hors ligne',
-  copyLink: 'Copier le lien',
-  copyPrivate: 'Copier le lien privé',
-  privateLink: 'Toute personne qui a ce lien peut modifier la lambda. Gardez-le pour vous.',
-  rename: 'Changer l’adresse',
-  download: 'Télécharger en projet .NET',
-  delete: 'Supprimer cette lambda',
+  copyLink: 'Copier le lien de l’application',
+  copyPrivate: 'Copier le lien d’édition',
+  privateLink: 'Toute personne disposant de ce lien peut modifier la lambda. Gardez-le privé.',
+  rename: 'Modifier l’adresse',
+  download: 'Télécharger le projet .NET',
+  delete: 'Supprimer la lambda',
   deploy: (version) => `Déployer la version ${version}`,
-  problems: 'Il y a eu des erreurs récemment',
-  demoTitle: 'Une démo, gardée en ligne par cette installation, en lecture seule.',
+  problems: 'Erreurs récentes détectées',
+  demoTitle: 'Démo en lecture seule maintenue par cette installation.',
   demo: (start) => (
     <>
-      Lisez son code, son historique, ce qu’elle stocke et ses logs : elle est là pour ça. Pour la modifier,{' '}
-      {start('créez votre propre lambda à partir de celle-ci')}.
+      Explorez son code, son historique, ses données et ses journaux. Pour la modifier ou la personnaliser,{' '}
+      {start('créez votre propre copie')}.
     </>
   ),
-  blockedTitle: 'Bloquée par l’exploitant de ce site.',
-  blockedReason: (reason) => `Raison indiquée : « ${reason} »`,
+  blockedTitle: 'Bloquée par l’opérateur du site.',
+  blockedReason: (reason) => `Motif : « ${reason} »`,
   blocked: (write) => (
     <>
-      Elle est hors ligne et ne peut plus être modifiée ni mise en ligne. Tout ce qu’elle contient peut encore être lu et
-      téléchargé. Si vous pensez qu’il s’agit d’une erreur, {write('écrivez-nous')}.
+      Cette application est hors ligne et ne peut plus être modifiée ni mise en ligne. Vous pouvez toujours consulter et
+      télécharger son code et ses données. Si vous pensez qu’il s’agit d’une erreur, {write('contactez-nous')}.
     </>
   ),
-  keep: 'Gardez ce lien. C’est le seul moyen de revenir à cette lambda.',
+  keep: 'Conservez ce lien. C’est le seul moyen de revenir à cette lambda.',
   gotIt: 'Compris',
-  rejected: (version) => `La version ${version} n’a pas été mise en ligne`,
-  refused: 'Le déploiement a été refusé',
+  rejected: (version) => `La version ${version} n’a pas pu être déployée`,
+  refused: 'Déploiement refusé',
   openCode: 'Ouvrir le code',
   close: 'Fermer',
-  notCompiling: 'Le code ne compile pas. Ce qui était en ligne l’est toujours.',
-  moved: (path) => `Nouvelle adresse : ${path}.`,
+  notCompiling: 'Le code ne compile pas. La version précédente reste en ligne.',
+  moved: (path) => `Adresse mise à jour : ${path}.`,
   deleteTitle: 'Supprimer cette lambda ?',
   cancel: 'Annuler',
   deleteForGood: 'Supprimer définitivement',
-  deleteFailed: 'Impossible de supprimer la lambda.',
+  deleteFailed: 'Impossible de supprimer cette lambda.',
   deleteText: (key) => (
-    <>Toutes les versions, toutes ses données, l’historique et l’adresse {key} disparaissent avec elle. C’est irréversible.</>
+    <>Toutes les versions, les données, l’historique et l’adresse {key} seront définitivement supprimés. Cette action est irréversible.</>
   ),
   openInTab: 'Ouvrir dans un nouvel onglet',
   open: (address) => `Ouvrir ${address} dans un nouvel onglet`,
   copyAddress: 'Copier l’adresse',
-  renameFailed: 'Impossible de changer l’adresse.',
-  moveIt: 'Déplacer',
-  renameText: 'L’ancienne adresse cesse de fonctionner tout de suite : pensez à mettre à jour ce qui pointe vers elle.',
-  changing: 'L’agent modifie cette lambda',
-  waiting: 'Une modification attend l’agent',
-  follow: 'Suivre',
-  changeRunning: 'Une modification est en cours',
-  changeEnded: 'Une modification vient de se terminer',
+  renameFailed: 'Impossible de modifier l’adresse.',
+  moveIt: 'Mettre à jour l’adresse',
+  renameText: 'L’ancienne adresse cesse de fonctionner immédiatement : pensez à mettre à jour les liens qui pointent vers elle.',
+  changing: 'L’agent met à jour cette lambda',
+  waiting: 'Mise à jour en attente de l’agent',
+  follow: 'Voir la progression',
+  changeRunning: 'Une mise à jour est en cours',
+  changeEnded: 'Mise à jour terminée',
 };

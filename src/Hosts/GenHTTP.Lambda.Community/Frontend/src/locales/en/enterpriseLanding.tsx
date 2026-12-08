@@ -10,53 +10,53 @@ import type { ReactNode } from 'react';
  */
 export const enterpriseLanding = {
   /** Above the heading, where the installation has no name of its own to show there. */
-  eyebrow: 'Apps for your work',
-  headline: 'Describe the app your work needs.',
-  headlineAccent: 'An AI agent builds it and puts it online here.',
+  eyebrow: 'Apps for your team',
+  headline: 'Describe the tool your team needs.',
+  headlineAccent: 'An AI agent builds and hosts it here.',
   intro:
-    'A form, a booking calendar, a list for your team: say in your own words what it should do. Within minutes you have a link to share with your colleagues - and you change the app later the same way, without writing any code.',
-  describe: 'Describe an app',
+    'Forms, booking calendars, or team trackers: describe what you need in plain language. In a few minutes you get a link to share with colleagues, and you can update it the same way later with no coding required.',
+  describe: 'Create an app',
   /** The way to /ship, for whoever already works with an AI agent of their own. */
   own: 'Use your own AI agent',
 
-  examplesTitle: 'What people build here',
+  examplesTitle: 'What teams build here',
   examples: [
-    { title: 'Forms and requests', text: 'Time off, purchases, feedback: people fill it in, and whoever decides approves it.' },
-    { title: 'Bookings', text: 'Meeting rooms, desks, equipment: who has what, and when.' },
-    { title: 'Lists and trackers', text: 'Support requests, inventory, onboarding: what is open, and who is on it.' },
-    { title: 'Pages for a team', text: 'A schedule, a handbook, news: one link everybody opens.' },
+    { title: 'Forms and approvals', text: 'Time-off requests, purchases, and feedback forms with clear review workflows.' },
+    { title: 'Bookings', text: 'Meeting rooms, shared desks, and equipment schedules so everyone sees what’s available.' },
+    { title: 'Lists and trackers', text: 'Support requests, inventories, and onboarding checklists with clear ownership.' },
+    { title: 'Team pages', text: 'Schedules, handbooks, and announcements at a single link anyone on the team can open.' },
   ],
 
   stepsTitle: 'How it works',
   steps: [
     {
-      title: 'Describe it',
-      text: 'Say what the app should do, the way you would explain it to a colleague. The ideas under the box are a place to start.',
+      title: 'Describe what you need',
+      text: 'Explain what the app should do as you would to a colleague, or pick one of the starter ideas below the prompt box.',
     },
     {
       title: 'Share the link',
-      text: 'A few minutes later it is online here. Send its link to the people who use it, and keep your editor link: it is how you change the app.',
+      text: 'Within minutes your app is live here. Share the app link with your team, and save your editor link to make changes later.',
     },
     {
-      title: 'Ask for more',
-      text: 'In the same box: something new, something different, or how it is doing - who used it and what was entered. Earlier versions are kept, so the one before can go back online.',
+      title: 'Iterate anytime',
+      text: 'Come back to the same chat to add features, make adjustments, or ask about usage and submitted entries. Previous versions stay saved so you can always switch back.',
     },
   ],
 
   questionsTitle: 'Good to know',
   /** The last answer links to the showcase, around the words it is given. */
   questions: (showcase: (text: string) => ReactNode): [string, ReactNode][] => [
-    ['Do I need to know how to code?', 'No. You describe what the app should do, and the agent writes it. You never have to look at the code.'],
-    ['Who can open my app?', 'Whoever has its link and can reach this site. Send it to the people who should use it.'],
-    ['Where is what people enter kept?', 'Each app keeps its own records on this installation, which your organization runs.'],
+    ['Do I need to know how to code?', 'No. Describe what your app should do and the agent handles everything. You never have to look at code.'],
+    ['Who can open my app?', 'Anyone with the link who has access to this site. Share it with the colleagues who need it.'],
+    ['Where is submitted data stored?', 'Each app stores its own records directly on this installation managed by your organization.'],
     [
-      'How do I get back to my app?',
-      'This browser remembers the apps you built here, beside the box where you built them. On another device, open the editor link you got with the app - keep it somewhere safe, since nobody can recover it.',
+      'How do I find my app later?',
+      'This browser saves the apps you create in your sidebar on the build page. To open an app on another device, use your editor link and keep it safe since it cannot be recovered.',
     ],
     [
-      'Something does not work. What now?',
-      'Tell the agent what is wrong, the same way you asked for the app. If a change made things worse, put the version before back online in the app’s editor.',
+      'What if something stops working?',
+      'Tell the agent what went wrong in the same chat. If a recent change caused an issue, you can put the previous version back online from the app’s editor.',
     ],
-    ['What have colleagues built?', <>The apps they chose to show are on the {showcase('showcase')}.</>],
+    ['Can I see what colleagues have built?', <>Browse shared internal apps in the {showcase('showcase')}.</>],
   ],
 };

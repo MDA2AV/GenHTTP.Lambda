@@ -53,7 +53,7 @@ export function SharedFilesSection({ access }: { access: Access }) {
       if (refusedToken(error)) {
         deny();
       } else {
-        setFailure('The shared files could not be read.');
+        setFailure('Could not load shared files.');
       }
     }
   }, [token, deny]);
@@ -116,7 +116,7 @@ export function SharedFilesSection({ access }: { access: Access }) {
       }
 
       if (taken > 0) {
-        toast(taken === 1 ? 'The file is shared.' : `${taken} files are shared.`, 'success');
+        toast(taken === 1 ? 'File uploaded.' : `${taken} files uploaded.`, 'success');
       }
 
       await load();
@@ -124,7 +124,7 @@ export function SharedFilesSection({ access }: { access: Access }) {
       if (refusedToken(error)) {
         deny();
       } else {
-        problems.push('The file could not be sent.');
+        problems.push('Could not upload file.');
       }
     } finally {
       setProblems(problems);
@@ -138,12 +138,12 @@ export function SharedFilesSection({ access }: { access: Access }) {
     try {
       await api.admin.deleteSharedFile(token, file.name);
 
-      toast(`${file.name} is deleted.`, 'success');
+      toast(`Deleted ${file.name}.`, 'success');
     } catch (error) {
       if (refusedToken(error) && !(error instanceof ApiError && error.kind)) {
         deny();
       } else {
-        toast(error instanceof ApiError ? error.message : 'The file could not be deleted.', 'error');
+        toast(error instanceof ApiError ? error.message : 'Could not delete file.', 'error');
       }
     } finally {
       setBusy(false);
@@ -161,7 +161,7 @@ export function SharedFilesSection({ access }: { access: Access }) {
   return (
     <Section
       title="Shared files"
-      hint="Fonts, pictures, style sheets and texts of this installation's own: for its branding, for the guide agents read, and for the apps built here. Public, each at its address."
+      hint="Public fonts, images, stylesheets, and text files hosted by this installation for branding, the agent guide, and hosted apps."
       actions={shared && (
         <button type="button" onClick={() => pick(null)} disabled={busy} className={`btn-primary ${actionButton}`}>
           {busy ? <IconSpinner className="h-4 w-4" /> : <IconUpload className="h-4 w-4" />}
@@ -170,7 +170,7 @@ export function SharedFilesSection({ access }: { access: Access }) {
       )}
     >
       {shared === null ? (
-        <Reading what="the shared files" failure={failure} />
+        <Reading what="shared files" failure={failure} />
       ) : (
         <div className="space-y-6">
           <style>{files.filter((file) => file.kind === 'font').map((file) => faces(specimen(file), [file])).join('')}</style>
@@ -190,7 +190,7 @@ export function SharedFilesSection({ access }: { access: Access }) {
             className={over ? 'outline-dashed outline-2 outline-offset-4 outline-accent-500' : ''}
           >
             {files.length === 0 ? (
-              <Empty>Nothing is shared yet. Upload a file, or drop some here.</Empty>
+              <Empty>No shared files yet. Upload files or drag and drop them here.</Empty>
             ) : (
               <ul className="surface divide-y divide-grey-300 dark:divide-ink-800">
                 {files.map((file) => (
@@ -222,29 +222,29 @@ export function SharedFilesSection({ access }: { access: Access }) {
             }}
           />
 
-          <Card title="What for">
+          <Card title="How shared files are used">
             <ul className="list-disc space-y-1.5 pl-5 text-[13px] text-slate-600 dark:text-slate-400">
               <li>
-                <Link to="/admin/branding" className="text-accent-600 hover:underline dark:text-accent-400">Branding</Link>: the fonts the pages are
-                set in, and a picture for the logo.
+                <Link to="/admin/branding" className="text-accent-600 hover:underline dark:text-accent-400">Branding</Link>: custom fonts and logo images for the platform UI.
               </li>
               <li>
-                <Link to="/admin/guide" className="text-accent-600 hover:underline dark:text-accent-400">Guide</Link>: link to one as{' '}
-                <code className="font-mono text-[12px]">shared/house-style.md</code>. Agents are told of every file, read the texts and style
-                sheets with <code className="font-mono text-[12px]">platform_guide</code> - the build agent too - and link to the rest.
+                <Link to="/admin/guide" className="text-accent-600 hover:underline dark:text-accent-400">Guide</Link>: link files as{' '}
+                <code className="font-mono text-[12px]">shared/house-style.md</code>. Agents see every shared file via{' '}
+                <code className="font-mono text-[12px]">platform_guide</code> and can read text or CSS files directly.
               </li>
-              <li>Apps: any page may load one by its address. One that is replaced is new in every app within a minute; one that is deleted is gone from them.</li>
+              <li>Hosted apps: any app can load shared files by their public URL. Updates propagate within a minute.</li>
             </ul>
             <p className="mt-3 text-[13px] text-slate-500">
-              {Object.values(shared.limits.types).flat().map((end) => `.${end}`).join(' ')} - no pages and no scripts, since they are served
-              from this address.
+              Allowed extensions: {Object.values(shared.limits.types).flat().map((end) => `.${end}`).join(' ')}. HTML and
+              scripts are disallowed for same-origin security.
             </p>
           </Card>
 
-          <Card title="For agents">
+          <Card title="API & MCP access">
             <p className="text-[13px] text-slate-600 dark:text-slate-400">
-              An agent you give the admin token does the same: <code className="font-mono text-[12px]">PUT /api/v1/admin/shared/&#123;name&#125;</code> with
-              the file as the body, or <code className="font-mono text-[12px]">write_shared_file</code> on the operator&apos;s MCP endpoint,{' '}
+              Upload files programmatically with your admin token via{' '}
+              <code className="font-mono text-[12px]">PUT /api/v1/admin/shared/&#123;name&#125;</code> or{' '}
+              <code className="font-mono text-[12px]">write_shared_file</code> on{' '}
               <code className="font-mono text-[12px]">/admin/mcp</code>.
             </p>
           </Card>
@@ -258,7 +258,7 @@ export function SharedFilesSection({ access }: { access: Access }) {
         footer={
           <>
             <button type="button" onClick={() => setReplacing([])} className="btn-ghost">
-              Keep {replacing.length === 1 ? 'it' : 'them'}
+              Cancel
             </button>
             <button
               type="button"
@@ -278,8 +278,8 @@ export function SharedFilesSection({ access }: { access: Access }) {
       >
         {replacing.length > 1 && <p className="break-words font-mono text-[13px]">{replacing.map((one) => one.name).join(', ')}</p>}
         <p className="text-slate-600 dark:text-slate-400">
-          Whatever uses {replacing.length === 1 ? 'it' : 'them'} - the branding, the guide, every app that links to{' '}
-          {replacing.length === 1 ? 'it' : 'one'} - has the new one from now on. What is there is not kept.
+          Branding, guides, and apps referencing {replacing.length === 1 ? 'this file' : 'these files'} will immediately
+          use the updated version. The previous version won’t be kept.
         </p>
       </Dialog>
 
@@ -289,7 +289,7 @@ export function SharedFilesSection({ access }: { access: Access }) {
         onClose={() => setDeleting(null)}
         footer={
           <>
-            <button type="button" onClick={() => setDeleting(null)} className="btn-ghost">Keep it</button>
+            <button type="button" onClick={() => setDeleting(null)} className="btn-ghost">Cancel</button>
             <button type="button" onClick={() => deleting && void remove(deleting)} disabled={busy} className="btn-danger">
               {busy && <IconSpinner />}
               Delete
@@ -297,7 +297,7 @@ export function SharedFilesSection({ access }: { access: Access }) {
           </>
         }
       >
-        <p className="text-slate-600 dark:text-slate-400">For good. An app that links to it goes without.</p>
+        <p className="text-slate-600 dark:text-slate-400">This permanently deletes the file. Any apps linking to it will stop loading it.</p>
       </Dialog>
     </Section>
   );

@@ -34,27 +34,27 @@ export const SHARED = {
   endings: {
     replaced: 'replaced by a newer deployment',
     stopped: 'taken offline',
-    expired: 'expired after going unused',
-    admin: 'taken offline by the operator',
+    expired: 'expired due to inactivity',
+    admin: 'taken offline by operator',
     ended: 'ended',
   } as Record<string, string>,
 
-  whatThisIs: 'What this is',
-  byAgent: 'by an agent',
+  whatThisIs: 'About this section',
+  byAgent: 'by agent',
   writtenByAgent: 'Written by an agent',
   /**
    * What the mark says of what the agent running on this server wrote: what
    * it ran on, as the agent names it - opus · high.
    */
-  writtenByBuildAgent: (ranOn: string) => (ranOn ? `Written by the agent on this server, on ${ranOn}` : 'Written by the agent on this server'),
-  byGit: 'with git',
-  pushedWithGit: 'Pushed with git',
+  writtenByBuildAgent: (ranOn: string) => (ranOn ? `Written by the built-in agent (${ranOn})` : 'Written by the built-in agent'),
+  byGit: 'via Git',
+  pushedWithGit: 'Pushed via Git',
   more: 'More',
   of: (used: string, total: string) => `${used} of ${total}`,
   online: (version: number) => `Online · v${version}`,
   onlineTitle: (version: number) => `Online, serving version ${version}`,
   offline: 'Offline',
-  offlineTitle: 'Offline: nothing is being served',
+  offlineTitle: 'Offline: not currently serving requests',
   /**
    * What each tier is called on a badge where the installation gives it no
    * label of its own - named by what it is for.
@@ -67,29 +67,29 @@ export const SHARED = {
   } as Record<string, string>,
   /** What each tier is for, shown when the badge is pointed at. */
   tierTitles: {
-    Sandbox: 'For trying something: taken offline when nobody visits or changes it for a while',
-    Production: 'An app people use: kept online however quiet it gets, may answer at a domain of its own, and has more room for code, resources and data',
-    System: 'Something this installation depends on: kept online, never blocked and never in the showcase',
-    Demo: 'Kept online by this installation and read only',
+    Sandbox: 'For trying things out: taken offline after a period of inactivity',
+    Production: 'For live apps: stays online regardless of traffic, supports custom domains, and has higher storage limits',
+    System: 'Core platform app: always online, cannot be blocked, and excluded from the showcase',
+    Demo: 'Read-only demo maintained by this installation',
   } as Record<string, string>,
   tier: (tier: string) => `${tier} tier`,
 
   /** Which way visitors came in, which the console shows as well. */
   entrances: {
-    title: 'Reached through',
-    note: 'Since the server started, websocket connections included.',
+    title: 'Traffic by host',
+    note: 'Since server start, including WebSocket connections.',
   },
 
   chart: {
     showChart: 'Show chart',
-    showValues: 'Show values',
-    none: 'No readings yet.',
+    showValues: 'Show table',
+    none: 'No data yet.',
     time: 'Time',
   },
 
   diagnostics: {
-    compiles: 'The code compiles.',
-    none: 'No messages yet. Check or deploy to compile your code.',
+    compiles: 'Compiles cleanly.',
+    none: 'No messages yet. Run Check or Deploy to compile your code.',
     line: (line: number) => `line ${line}`,
   },
 };

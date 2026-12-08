@@ -1,64 +1,64 @@
 import type { EditorMessages } from '../en';
 
 export const domain: EditorMessages['domain'] = {
-  readFailed: 'Domain gagal dibaca.',
-  reaching: (domain) => `Request ke ${domain} sekarang sampai ke lambda ini.`,
-  saveFailed: 'Domain gagal disimpan.',
-  removed: 'Domain sudah dihapus. Lambda kembali bisa diakses di alamatnya di sini.',
-  removeFailed: 'Domain gagal dihapus.',
-  hint: 'Paket lambda ini memungkinkannya diakses di domain sendiri (seluruhnya, mulai dari root). Arahkan domain ke server ini terlebih dahulu, lalu masukkan di sini: sejak itu request ke domain itu akan sampai ke lambda, dan alamatnya di sini mengarahkan pengunjung ke domain tersebut.',
+  readFailed: 'Gagal memuat pengaturan domain.',
+  reaching: (domain) => `Permintaan ke ${domain} kini diarahkan ke lambda ini.`,
+  saveFailed: 'Gagal menyimpan domain.',
+  removed: 'Domain kustom dihapus. Lambda ini kini kembali melayani di alamat bawaannya.',
+  removeFailed: 'Gagal menghapus domain.',
+  hint: 'Paket Anda mendukung domain kustom untuk lambda ini. Arahkan record DNS Anda ke server ini terlebih dahulu, lalu masukkan domain di bawah. Permintaan ke URL bawaan lama akan dialihkan secara otomatis.',
   loading: 'Memuat…',
   example: 'domain-anda.com',
   open: (domain) => `Buka ${domain}`,
-  label: 'Domain yang dipakai',
-  serving: (domain) => <>Sekarang melayani {domain}. Alamatnya di sini mengarahkan pengunjung ke sana.</>,
-  none: 'Belum ada. Bisa subdomain seperti shop.example.com, atau domain penuh seperti example.com.',
+  label: 'Domain kustom',
+  serving: (domain) => <>Aktif di {domain}. Alamat bawaan otomatis dialihkan ke sini.</>,
+  none: 'Belum ada domain kustom yang diatur. Masukkan subdomain (shop.example.com) atau domain utama (example.com).',
   change: 'Ganti',
-  use: 'Pakai domain ini',
+  use: 'Simpan domain',
   remove: 'Hapus',
-  confirm: 'Hapus domain?',
-  keep: 'Tetap pakai',
+  confirm: 'Hapus domain kustom?',
+  keep: 'Pertahankan domain',
   confirmText: (domain) => (
     <>
-      Request ke {domain} langsung berhenti sampai ke lambda ini, dan alamatnya di sini kembali menjawab, tidak lagi
-      mengarahkan pengunjung. Pengaturan DNS domain itu tetap sama.
+      Permintaan ke {domain} akan langsung berhenti diarahkan ke lambda ini, dan alamat bawaannya akan kembali
+      melayaninya secara langsung. Record DNS di penyedia domain Anda tidak akan diubah.
     </>
   ),
-  point: 'Arahkan domain ke server ini',
-  check: 'Cek lagi',
+  point: 'Arahkan domain Anda ke server ini',
+  check: 'Periksa DNS lagi',
   records:
-    'Di penyedia DNS domain Anda, tambahkan record ini. Lewati record AAAA kalau Anda tidak ingin bisa diakses lewat IPv6.',
+    'Tambahkan record DNS berikut di penyedia domain Anda. Anda dapat melewati record AAAA jika tidak memerlukan IPv6.',
   www: (www, domain) => (
     <>
-      Pengunjung yang mengetik {www} akan diarahkan ke {domain}, sehingga mesin pencari hanya mengenal satu alamat. Record-nya bersifat opsional.
+      Permintaan ke {www} dialihkan ke {domain} agar mesin pencari hanya mengindeks satu URL utama. Record www bersifat
+      opsional.
     </>
   ),
   noTarget:
-    'Server ini belum memiliki alamat publik yang dapat dituju oleh domain. Tanyakan kepada pihak yang menjalankannya ke mana domain harus diarahkan.',
+    'Instalasi ini belum memiliki target DNS publik yang dikonfigurasi. Tanyakan kepada operator situs ke mana domain Anda harus diarahkan.',
   type: 'Tipe',
   name: 'Nama',
   value: 'Nilai',
-  pointsHere: (domain) => <>{domain} sudah mengarah ke sini.</>,
+  pointsHere: (domain) => <>{domain} sudah mengarah ke server ini.</>,
   alsoElsewhere: (addresses) =>
-    ` Domain ini juga mengarah ke ${addresses}, yang bukan server ini. Pengunjung yang diarahkan ke sana tidak akan sampai ke lambda.`,
-  elsewhere: (addresses) => `Domain ini masih mengarah ke ${addresses}, bukan ke server ini.`,
-  wait: 'Perubahan bisa butuh waktu sampai terlihat di mana-mana, paling lama sesuai TTL record yang lama.',
+    ` Domain ini juga mengarah ke ${addresses}, yang merupakan server lain; pengunjung yang diarahkan ke sana tidak akan sampai ke lambda ini.`,
+  elsewhere: (addresses) => `Saat ini mengarah ke ${addresses}, belum sesuai dengan server ini.`,
+  wait: 'Perubahan DNS membutuhkan waktu untuk menyebar, paling lama sesuai TTL record sebelumnya.',
   cname: 'Pakai record CNAME sebagai gantinya',
   cnameText: (target) => (
     <>
-      Subdomain juga bisa diarahkan ke {target} dengan record CNAME. Dengan begitu, subdomain ikut menyesuaikan kalau
-      alamat server ini berubah. Tapi ada kekurangannya:
+      Untuk subdomain, Anda dapat mengarahkan record CNAME ke {target} agar otomatis mengikuti perubahan IP server.
+      Perhatikan beberapa keterbatasannya:
     </>
   ),
   cnameRoot: (example) => (
     <>
-      Tidak bisa dipakai untuk domain penuh ({example} itu sendiri): standarnya tidak mengizinkan CNAME berdampingan
-      dengan record yang dimiliki setiap domain di root-nya. Beberapa penyedia menawarkan record ALIAS, ANAME, atau
-      “flattened” yang bisa dipakai di sana.
+      Record CNAME tidak diizinkan pada root domain ({example}) berdampingan dengan record standar lainnya. Beberapa
+      penyedia DNS menawarkan ALIAS, ANAME, atau CNAME flattening sebagai alternatif.
     </>
   ),
-  cnameAlone: 'Tidak boleh ada record lain di nama yang sama: tidak ada record MX untuk email, tidak ada record TXT untuk verifikasi.',
-  cnameLookup: 'Resolver pengunjung perlu satu lookup tambahan sebelum sampai.',
+  cnameAlone: 'Nama host dengan CNAME tidak dapat memiliki record lain, seperti MX (email) atau TXT (verifikasi).',
+  cnameLookup: 'Klien perlu melakukan satu pencarian DNS tambahan saat terhubung.',
   copy: 'Salin',
   copyValue: (value) => `Salin ${value}`,
 };

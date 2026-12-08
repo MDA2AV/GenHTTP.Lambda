@@ -2,59 +2,59 @@ import type { EditorMessages } from '../en';
 
 export const openSource: EditorMessages['openSource'] = {
   loading: 'Carregando…',
-  loadFailed: 'Não foi possível verificar se o código está publicado.',
+  loadFailed: 'Não foi possível carregar o status de código aberto.',
   hint: (tool) => (
     <>
-      Uma lambda publicada pode ser lida, receber estrelas e ser baixada por qualquer pessoa na página dela em Código
-      aberto: todas as versões, sob a licença que você escolher, e nunca os dados que ela guarda. Só quem tem a chave
-      de edição pode publicá-la ou retirá-la. Um agente pode fazer o mesmo com a ferramenta {tool}.
+      Ao publicar, qualquer pessoa pode ler, dar estrela e baixar todas as versões do código desta lambda sob a licença
+      escolhida. Os dados de execução nunca são incluídos. Apenas quem tem a chave de edição (ou um agente usando{' '}
+      {tool}) pode publicar ou retirar a publicação.
     </>
   ),
   hintSimple:
-    'Qualquer pessoa pode ler como o seu app é feito, numa página própria, e aproveitá-lo sob a licença que você escolher – mas nunca o que ele guarda. Só você pode publicá-lo ou retirá-lo.',
-  open: 'Abrir a página do código',
-  switch: 'Publicar o código deste app',
-  publishedNow: (license) => `Publicado sob ${license}. Qualquer pessoa pode ler e baixar o código.`,
-  off: 'Desligado. Ninguém vê o código até você publicá-lo.',
+    'Publicar permite que qualquer pessoa veja como o seu app foi feito e o reutilize sob a licença escolhida. Os dados do seu app continuam privados, e você pode retirar a publicação a qualquer momento.',
+  open: 'Abrir página do código',
+  switch: 'Publicar código-fonte',
+  publishedNow: (license) => `Publicado sob ${license}. Qualquer pessoa pode explorar e baixar o código.`,
+  off: 'Privado. Ninguém pode ver o código até você publicá-lo.',
   keptStars: (stars) =>
     stars === 1
-      ? 'A estrela dele fica guardada para quando você publicar de novo.'
-      : `As ${stars} estrelas dele ficam guardadas para quando você publicar de novo.`,
-  published: 'Publicado. Qualquer pessoa já pode ler o código.',
+      ? 'Sua 1 estrela será mantida se você publicar novamente depois.'
+      : `Suas ${stars} estrelas serão mantidas se você publicar novamente depois.`,
+  published: 'Publicado. O código-fonte agora está público.',
   saved: 'Salvo.',
-  saveFailed: 'Não foi possível publicar o código.',
-  withdrawn: 'Publicação retirada. A página dele não existe mais.',
-  withdrawFailed: 'Não foi possível retirar a publicação.',
+  saveFailed: 'Não foi possível publicar o código-fonte.',
+  withdrawn: 'Publicação retirada. A página pública do código foi removida.',
+  withdrawFailed: 'Não foi possível retirar a publicação do código-fonte.',
   whatTitle: 'O que é publicado',
   what: [
-    'O código dele – como está agora, e cada estado anterior',
-    'Tudo o que ele mostra: as páginas, os estilos e as imagens',
-    'O que está escrito sobre ele: para que serve e como é testado',
-    'Cada mudança pela qual ele passou, numa linha cada',
+    'O código do seu app, incluindo todos os estados anteriores',
+    'Páginas, estilos e imagens servidos pelo app',
+    'Descrição do app e notas de teste',
+    'A nota curta de cada mudança',
   ],
-  neverTitle: 'O que nunca é publicado',
+  neverTitle: 'O que permanece privado',
   never: [
-    'O que ele guarda: os registros, o que ele salvou, as chaves e senhas',
-    'O que você pediu, com as suas próprias palavras',
-    'Quem usa o app: os visitantes e o que eles fizeram',
-    'O link de edição',
+    'Registros, arquivos salvos e chaves e senhas',
+    'Suas mensagens originais do chat',
+    'Estatísticas de visitantes e logs de atividade',
+    'Seu link de edição',
   ],
   careful:
-    'Tudo o que está no código fica público, inclusive os estados anteriores. Uma senha ou uma chave nunca deve ir no código: o lugar dela é junto das chaves e senhas do app, que ficam separadas do código e nunca são publicadas.',
+    'Todo o código se torna público, incluindo estados anteriores. Nunca coloque senhas ou chaves de API diretamente no código; guarde-as em chaves e senhas para mantê-las privadas.',
   licenseLabel: 'Licença',
-  licenseHint: 'O que outras pessoas podem fazer com o código. A MIT, a mais comum, deixa qualquer pessoa fazer quase tudo com ele, desde que o seu nome continue nele.',
-  readLicense: 'Ler a licença',
-  authorLabel: 'Nome na licença',
+  licenseHint: 'Define como outras pessoas podem usar seu código. A MIT é a escolha mais comum e permite a reutilização desde que a autoria seja mantida.',
+  readLicense: 'Ler o texto da licença',
+  authorLabel: 'Nome do autor',
   optional: 'opcional',
   authorPlaceholder: (key) => `Os autores de ${key}`,
-  authorHint: 'O seu nome ou o da sua organização, mostrado na página do código e na licença. Se ficar vazio, a licença cita os autores deste app.',
+  authorHint: 'Seu nome ou organização, exibido na página do código e no arquivo de licença. Se ficar em branco, usa os autores do app.',
   publish: 'Publicar',
   save: 'Salvar mudanças',
-  allSaved: 'Tudo salvo.',
-  takeDown: 'Retirar a publicação',
-  confirm: 'Retirar a publicação do código?',
+  allSaved: 'Todas as alterações foram salvas.',
+  takeDown: 'Retirar publicação',
+  confirm: 'Retirar publicação do código-fonte?',
   confirmText:
-    'A página e os downloads deixam de existir na hora. Quem já baixou continua com o código, sob a licença com que ele veio. As estrelas ficam guardadas para quando você publicar de novo.',
+    'A página pública do código-fonte e os downloads serão removidos imediatamente. Quem já baixou o código pode continuar usando-o sob a licença dele. As estrelas existentes serão mantidas se você publicar novamente depois.',
   keep: 'Manter publicado',
   stars: (count) => (count === 1 ? '1 estrela' : `${count} estrelas`),
   sidebar: 'Código-fonte',

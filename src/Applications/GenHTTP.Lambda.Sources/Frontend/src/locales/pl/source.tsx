@@ -11,68 +11,68 @@ export const source: SourceMessages = {
   lambda: {
     label: 'Czym jest lambda?',
     text: (platform) =>
-      `Aplikacja webowa na platformie ${platform}: ktoś opisuje, czego chce, agent AI pisze ją w C#, a po kilku minutach działa pod własnym adresem – każda wersja jest zachowana razem z tym, co zmieniła.`,
-    build: 'Zbuduj własną',
+      `Aplikacja webowa hostowana na platformie ${platform}: opisz, czego potrzebujesz, agent AI napisze ją w C#, a w kilka minut będzie dostępna pod własnym adresem wraz z pełną historią wersji.`,
+    build: 'Stwórz własną',
   },
 
   catalog: {
     eyebrow: 'Open source',
-    title: 'Zobacz, jak powstały tutejsze aplikacje',
+    title: 'Poznaj aplikacje open source',
     intro:
-      'Lambdy, których właściciele opublikowali kod: każda wersja, to, co zmieniła, dokumentacja i testy. Czytaj go tutaj albo pobierz projekt, który uruchomisz wszędzie tam, gdzie działa .NET.',
-    searchLabel: 'Szukaj w projektach',
-    searchPlaceholder: 'Szukaj po nazwie albo po tym, co robi',
-    orderLabel: 'Kolejność',
+      'Aplikacje, których właściciele opublikowali kod źródłowy wraz z historią wersji, dokumentacją i testami. Przeglądaj kod online lub pobierz samodzielny projekt .NET.',
+    searchLabel: 'Szukaj projektów',
+    searchPlaceholder: 'Szukaj po nazwie lub opisie',
+    orderLabel: 'Sortuj według',
     orders: {
       stars: 'Najwięcej gwiazdek',
-      updated: 'Ostatnio zmienione',
+      updated: 'Ostatnio zaktualizowane',
       published: 'Ostatnio opublikowane',
     },
     counted: (total) => counted(total, 'projekt', 'projekty', 'projektów'),
     failed: 'Nie udało się załadować projektów.',
     loadingMore: 'Ładowanie kolejnych…',
     showMore: 'Pokaż więcej',
-    nothingTitle: 'Nic jeszcze nie opublikowano',
+    nothingTitle: 'Brak opublikowanych projektów',
     nothing: (tab) => (
       <>
-        Masz coś, z czego inni mogą się czegoś nauczyć? Otwórz centrum sterowania, wybierz {tab('Open source')} i
-        licencję, a kod pojawi się tutaj.
+        Udało ci się stworzyć coś, z czego inni mogą się uczyć? Otwórz edytor swojej aplikacji, przejdź do{' '}
+        {tab('Open source')}, wybierz licencję i opublikuj jej kod tutaj.
       </>
     ),
-    noMatchTitle: 'Nic nie pasuje',
-    noMatch: (query) => `Żaden opublikowany projekt nie zawiera frazy „${query}”.`,
+    noMatchTitle: 'Brak pasujących projektów',
+    noMatch: (query) => `Żaden opublikowany projekt nie pasuje do „${query}”.`,
     clear: 'Pokaż wszystkie projekty',
-    yoursTitle: 'Opublikuj swój kod',
+    yoursTitle: 'Opublikuj swój projekt',
     yours: (tab) => (
       <>
-        Otwórz centrum sterowania swojej lambdy i wybierz {tab('Open source')} albo poproś agenta, który ją zbudował,
-        żeby ją opublikował. Może to zrobić tylko osoba z kluczem edytora, na wybranej przez siebie licencji – a to, co
-        aplikacja przechowuje, czyli jej rekordy, pliki i klucze, nigdy nie jest publikowane.
+        Otwórz edytor swojej aplikacji i przejdź do {tab('Open source')} albo poproś swojego agenta o publikację.
+        Publikować na wybranej licencji może tylko osoba posiadająca klucz edytora, a dane aplikacji (wpisy, pliki i
+        sekrety) nigdy nie są dołączane.
       </>
     ),
-    build: 'Zbuduj coś',
+    build: 'Stwórz aplikację',
     online: 'Online',
     offline: 'Offline',
-    changed: (ago) => `zmieniono ${ago}`,
+    changed: (ago) => `zaktualizowano ${ago}`,
     stars: (count) => counted(count, 'gwiazdka', 'gwiazdki', 'gwiazdek'),
   },
 
   project: {
-    loading: 'Ładowanie kodu…',
-    failed: 'Nie udało się załadować kodu.',
-    missingTitle: 'Nie ma tu opublikowanego kodu',
-    missing: 'Być może właściciel wycofał publikację albo pod tym adresem nigdy nie było lambdy.',
+    loading: 'Ładowanie kodu źródłowego…',
+    failed: 'Nie udało się załadować kodu źródłowego.',
+    missingTitle: 'Nie znaleziono opublikowanego kodu źródłowego',
+    missing: 'Właściciel mógł wycofać publikację albo pod tym adresem nie ma żadnej lambdy.',
     all: 'Wszystkie projekty',
     by: (name) => `autor: ${name}`,
     versions: (count) => counted(count, 'wersja', 'wersje', 'wersji'),
     onlineAt: (address) => <>Online pod adresem {address}</>,
-    offline: 'Teraz offline',
+    offline: 'Obecnie offline',
     openApp: 'Otwórz aplikację',
     opens: (address) => `Otwiera ${address} w nowej karcie`,
     published: (ago) => `Opublikowano ${ago}`,
-    changed: (ago) => `Zmieniono ${ago}`,
-    picture: (name) => `Tak wygląda ${name}`,
-    tabsLabel: 'Co czytać',
+    changed: (ago) => `Zaktualizowano ${ago}`,
+    picture: (name) => `Zrzut ekranu aplikacji ${name}`,
+    tabsLabel: 'Sekcje projektu',
     tabs: {
       code: 'Kod',
       docs: 'Dokumentacja',
@@ -83,44 +83,45 @@ export const source: SourceMessages = {
 
   versions: {
     label: 'Wersja',
-    choose: 'Czytaj inną wersję',
+    choose: 'Zmień wersję',
     newest: 'najnowsza',
     online: 'online',
-    older: (version, ago, newest) => `Czytasz wersję ${version}, zapisaną ${ago}. Najnowsza to wersja ${newest}.`,
-    toNewest: 'Czytaj najnowszą',
-    noChange: 'Bez notatki o tym, co zmieniła',
+    older: (version, ago, newest) =>
+      `Przeglądasz wersję ${version}, zapisaną ${ago}. Najnowsza to wersja ${newest}.`,
+    toNewest: 'Zobacz najnowszą',
+    noChange: 'Brak opisu zmian',
   },
 
   star: {
     star: 'Gwiazdka',
     add: 'Daj temu projektowi gwiazdkę',
-    remove: 'Cofnij swoją gwiazdkę',
+    remove: 'Usuń gwiazdkę',
     count: (count) => counted(count, 'gwiazdka', 'gwiazdki', 'gwiazdek'),
-    failed: 'Nie udało się zapisać gwiazdki.',
+    failed: 'Nie udało się zaktualizować gwiazdki.',
   },
   clone: {
     button: 'Kod',
-    title: 'Sklonuj przez git',
+    title: 'Sklonuj przez Git',
     what: (oldest, newest) =>
       oldest === newest
-        ? `Jej wersja to commit na main, oznaczony v${newest}.`
-        : `Każda wersja trafia do klonu jako commit na main, oznaczony od v${oldest} do v${newest} - main jest najnowszy.`,
+        ? `Zawiera bieżącą wersję na gałęzi main z tagiem v${newest}.`
+        : `Zawiera wszystkie wersje na gałęzi main, oznaczone od v${oldest} do v${newest}, przy czym main wskazuje najnowszą.`,
     readOnly:
-      'Tylko do odczytu. Żeby na tym budować, zacznij własną lambdę i przenieś tam te pliki - AGENTS.md w klonie mówi jak, a licencja, co wolno.',
+      'Repozytorium tylko do odczytu. Aby je rozwijać, utwórz własną lambdę i skopiuj te pliki (szczegóły w pliku AGENTS.md w repozytorium; sprawdź też licencję).',
   },
 
   download: {
-    title: (version) => `Wersja ${version} jako projekt`,
+    title: (version) => `Pobierz wersję ${version}`,
     what:
-      'Projekt .NET 10 z plikiem Dockerfile, dokumentacją, testami i licencją. To, co aplikacja przechowuje – jej rekordy, zapisane pliki, klucze – nie wchodzi w jego skład.',
+      'Samodzielny projekt .NET 10 z plikiem Dockerfile, dokumentacją, testami i licencją. Dane aplikacji (wpisy, zapisane pliki i sekrety) nigdy nie są dołączane.',
     zip: 'Pobierz ZIP',
-    preparing: 'Przygotowywanie projektu…',
-    slow: 'Wersja pobierana po raz pierwszy jest pakowana, gdy czekasz.',
-    failed: 'Nie udało się przygotować projektu. Spróbuj ponownie za chwilę.',
-    run: 'Uruchom go',
+    preparing: 'Przygotowywanie pobierania…',
+    slow: 'Pierwsze pobranie danej wersji jest pakowane na żądanie i może potrwać chwilę.',
+    failed: 'Nie udało się przygotować projektu do pobrania. Spróbuj ponownie.',
+    run: 'Uruchom lokalnie',
     local: 'Z zainstalowanym .NET 10 SDK:',
-    container: 'Albo w kontenerze:',
-    agent: 'Albo przekaż folder swojemu agentowi kodującemu i rozwijaj projekt dalej – zgodnie z jego licencją.',
+    container: 'Lub w Dockerze:',
+    agent: 'Możesz też otworzyć folder w swoim agencie kodującym i rozwijać projekt zgodnie z jego licencją.',
     copy: 'Kopiuj',
     copied: 'Skopiowano',
   },
@@ -128,17 +129,17 @@ export const source: SourceMessages = {
   tree: {
     label: 'Pliki',
     files: (count) => counted(count, 'plik', 'pliki', 'plików'),
-    packing: 'Pakowanie tej wersji…',
-    packingSlow: 'Wersja jest pakowana, gdy ktoś czyta ją po raz pierwszy – przy dużej trwa to chwilę.',
+    packing: 'Ładowanie plików wersji…',
+    packingSlow: 'Przy pierwszym otwarciu wersja jest pakowana na żądanie, co w przypadku większych projektów może potrwać chwilę.',
     failed: 'Nie udało się załadować plików tej wersji.',
-    legend: 'Co jest czym',
+    legend: 'Kategorie plików',
     kinds: {
-      code: 'Własny kod lambdy i to, co jest z nim przechowywane',
-      resource: 'Co odczytuje i serwuje: strony, skrypty, style, obrazy – oraz migracje bazy danych',
-      docs: 'Czym jest i dlaczego jest zbudowana właśnie tak',
-      tests: 'Jak jest testowana',
-      platform: 'To, co zastępuje platformę',
-      project: 'Host, build, kontener i licencja',
+      code: 'Kod C# lambdy i pomocnicze pliki źródłowe',
+      resource: 'Serwowane zasoby i migracje: strony, skrypty, style, obrazy oraz migracje bazy danych',
+      docs: 'Opis produktu i decyzje projektowe',
+      tests: 'Dokumentacja i skrypty testowe',
+      platform: 'Lokalne moduły zastępcze platformy do samodzielnego uruchamiania',
+      project: 'Punkt wejścia hosta, plik projektu, Dockerfile i licencja',
     },
     short: {
       code: 'Kod',
@@ -153,41 +154,41 @@ export const source: SourceMessages = {
   file: {
     loading: 'Ładowanie…',
     failed: 'Nie udało się załadować tego pliku.',
-    missing: (path) => `W tej wersji nie ma ${path}.`,
-    binary: 'Ten plik nie jest tekstem.',
-    tooLarge: 'Ten plik jest za długi, żeby go tu pokazać.',
+    missing: (path) => `${path} nie istnieje w tej wersji.`,
+    binary: 'Nie można wyświetlić pliku binarnego.',
+    tooLarge: 'Ten plik jest za duży, aby go tutaj wyświetlić.',
     download: 'Pobierz',
     raw: 'Surowy',
-    rawTitle: 'Otwórz plik w oryginalnej postaci',
+    rawTitle: 'Otwórz surowy plik',
     copy: 'Kopiuj',
     copied: 'Skopiowano',
     lines: (count) => counted(count, 'linia', 'linie', 'linii'),
-    plain: 'Pokazany bez kolorów, bo jest długi.',
+    plain: 'Podświetlanie składni wyłączone dla dużych plików.',
     line: (line) => `Linia ${line}`,
   },
 
   docs: {
     pages: 'Strony',
-    product: 'Czym jest',
+    product: 'Przegląd',
     decisions: 'Decyzje',
     loading: 'Ładowanie…',
     failed: 'Nie udało się załadować tej strony.',
-    noneTitle: 'O tej wersji nic nie napisano',
-    none: 'Jej dokumentacja byłaby w docs/: czym jest aplikacja, dla kogo i dlaczego jest zbudowana właśnie tak.',
+    noneTitle: 'Brak dokumentacji w tej wersji',
+    none: 'Dokumentacja znajduje się w folderze docs/ i wyjaśnia, co robi aplikacja, dla kogo jest przeznaczona oraz główne decyzje projektowe.',
   },
 
   tests: {
     files: 'Skrypty i dane',
-    noneTitle: 'Ta wersja nic nie mówi o swoich testach',
-    none: 'To, jak aplikacja jest testowana, byłoby opisane w tests/README.md, a obok leżałyby skrypty, które uruchamiają testy.',
+    noneTitle: 'Brak informacji o testach w tej wersji',
+    none: 'Instrukcje testowania znajdują się w pliku tests/README.md wraz ze skryptami testowymi.',
   },
 
   changes: {
-    title: 'Wszystkie wersje, od najnowszej',
-    intro: 'Zapisana wersja nigdy się nie zmienia. Każda mówi w jednej linijce, co zmieniła.',
-    agent: 'Napisane przez agenta',
+    title: 'Historia wersji',
+    intro: 'Zapisane wersje są niezmienne. Każdy wpis opisuje, co zmieniło się w danej wersji.',
+    agent: 'Zbudowane przez agenta',
     online: 'online',
-    browse: 'Czytaj kod',
+    browse: 'Przeglądaj kod',
     noChange: 'Bez notatki',
   },
 };

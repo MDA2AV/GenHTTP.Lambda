@@ -70,7 +70,7 @@ export function ServerSection({ access }: { access: Access }) {
       if (refusedToken(problem)) {
         deny();
       } else {
-        setError('The telemetry could not be read.');
+        setError('Could not load server telemetry.');
       }
     }
   }, [minutes, token, deny]);
@@ -99,7 +99,7 @@ export function ServerSection({ access }: { access: Access }) {
           <p className="text-sm text-red-500">{error}</p>
         ) : (
           <div className="flex items-center gap-2 text-sm text-slate-500">
-            <IconSpinner /> Reading the server…
+            <IconSpinner /> Loading server metrics…
           </div>
         )}
       </Section>
@@ -132,8 +132,8 @@ export function ServerSection({ access }: { access: Access }) {
         <>
           Running on <strong className="font-medium">{server.engine}</strong>, GenHTTP {server.version},{' '}
           {server.runtime}. Sampled every {data.intervalSeconds}s
-          {latest?.taken ? <>, the figures as of {time(latest.taken)}</> : null}.
-          {!own && ' The process is shared with other installations, so its memory and connections are not shown.'}
+          {latest?.taken ? <> (updated {time(latest.taken)})</> : null}.
+          {!own && ' Process-level memory and socket metrics are hidden on shared multi-tenant hosts.'}
         </>
       }
       pills={pills}
@@ -152,7 +152,7 @@ export function ServerSection({ access }: { access: Access }) {
         <Tile label="Requests" value={latest ? count(traffic.requests) : '—'} />
         <Tile label="Server errors" value={count(traffic.failed)} tone={traffic.failed > 0 ? 'bad' : undefined} />
         {own && <Tile label="Open sockets" value={count(traffic.openSockets)} />}
-        <Tile label="Lambdas" value={`${platform.deployed} / ${platform.lambdas}`} to="/admin/statistics" detail="online, of all" />
+        <Tile label="Lambdas" value={`${platform.deployed} / ${platform.lambdas}`} to="/admin/statistics" detail="online / total" />
       </Tiles>
 
       {/* absent rather than zeroed where the kernel does not offer them */}
@@ -207,8 +207,8 @@ export function ServerSection({ access }: { access: Access }) {
 
         {latest.residentBytes > 0 && (
           <Chart
-            title="What the memory is"
-            hint="The resident set, split by what is actually holding it. The managed heap sits inside the blue band and is usually a small share of it - the rest of that band is the engine's buffers and the runtime's own allocations. The other three are not objects at all, so no collection will hand them back."
+            title="Memory breakdown"
+            hint="Resident memory split by source. The managed heap sits inside the anonymous band alongside engine buffers and native allocations. Compiled code, assemblies, and mapped files aren’t managed objects and won’t be freed by GC."
             labels={labels}
             dark={dark}
             shape="stacked"
@@ -269,17 +269,17 @@ export function ServerSection({ access }: { access: Access }) {
 
         <Chart
           title="Requests per interval"
-          hint={own ? 'What the engine actually carried while the memory above was measured.' : 'What was answered in each interval.'}
+          hint={own ? 'Traffic handled during the memory window above.' : 'Requests handled per interval.'}
           labels={labels}
           dark={dark}
           shape="step"
           format={(v) => v.toFixed(0)}
-          series={[line('Answered', BLUE, (s) => s.requests), line('Server errors', RED, (s) => s.failed)]}
+          series={[line('Succeeded', BLUE, (s) => s.requests), line('Server errors', RED, (s) => s.failed)]}
         />
 
         <Chart
           title="Response time"
-          hint="The mean over each interval. Upgraded connections are left out - they leave the handler at once and then live for as long as the socket does."
+          hint="Mean response time per interval. Upgraded connections (such as WebSockets) are excluded."
           labels={labels}
           dark={dark}
           format={(v) => `${v.toFixed(0)} ms`}
@@ -292,8 +292,7 @@ export function ServerSection({ access }: { access: Access }) {
           <figcaption className="border-b border-slate-200 px-4 py-3 dark:border-ink-800">
             <h2 className="text-sm font-medium">Lambdas</h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              What each one has served since the server came up, busiest first. Counters, not a history - they
-              start over with the process.
+              In-memory counters per lambda since the last server restart, sorted by request volume.
             </p>
           </figcaption>
 

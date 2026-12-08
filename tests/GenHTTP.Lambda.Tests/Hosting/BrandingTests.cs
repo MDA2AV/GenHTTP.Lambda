@@ -761,8 +761,8 @@ public sealed class BrandingTests
 
         var markup = await page.GetContentAsync();
 
-        Assert.Contains("<title>Apps made with Acme Apps</title>", markup, "what the apps here were made with");
-        Assert.Contains("go to Acme Apps.", markup, "and where to make one, named where there is no address to link to");
+        Assert.Contains("<title>Apps built with Acme Apps</title>", markup, "what the apps here were made with");
+        Assert.Contains("Visit Acme Apps to create your own.", markup, "and where to make one, named where there is no address to link to");
         Assert.DoesNotContain("GenHTTP Lambda", markup);
     }
 

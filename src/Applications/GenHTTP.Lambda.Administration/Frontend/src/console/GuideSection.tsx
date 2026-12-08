@@ -64,7 +64,7 @@ export function GuideSection({ access }: { access: Access }) {
   useEffect(() => {
     api.admin.guide(token)
       .then(take)
-      .catch((error) => (refusedToken(error) ? deny() : setFailure('The guide could not be read.')));
+      .catch((error) => (refusedToken(error) ? deny() : setFailure('Could not load platform guide.')));
 
     // what the section may link to; without it the section is written as before
     api.admin.sharedFiles(token).then((read) => setShared(read.files)).catch(() => undefined);
@@ -125,12 +125,12 @@ export function GuideSection({ access }: { access: Access }) {
       await api.admin.saveGuide(token, trimmed, body);
       await reread();
 
-      toast('The section is saved. Agents read it from their next call to the guide.', 'success');
+      toast('Custom guide section saved. Agents will see it on their next platform_guide call.', 'success');
     } catch (error) {
       if (refusedToken(error)) {
         deny();
       } else {
-        toast(error instanceof ApiError ? error.message : 'The section could not be saved.', 'error');
+        toast(error instanceof ApiError ? error.message : 'Could not save guide section.', 'error');
       }
     } finally {
       setSaving(false);
@@ -145,12 +145,12 @@ export function GuideSection({ access }: { access: Access }) {
       await reread();
 
       setConfirming(false);
-      toast('The section is removed. Agents read the platform’s guide alone from their next call.', 'success');
+      toast('Custom section removed. Agents will now receive only the standard platform guide.', 'success');
     } catch (error) {
       if (refusedToken(error)) {
         deny();
       } else {
-        toast(error instanceof ApiError ? error.message : 'The section could not be removed.', 'error');
+        toast(error instanceof ApiError ? error.message : 'Could not remove guide section.', 'error');
       }
     } finally {
       setRemoving(false);
@@ -160,15 +160,15 @@ export function GuideSection({ access }: { access: Access }) {
   return (
     <Section
       title="Guide"
-      hint="What agents read first over MCP - platform_guide, which the build agent calls before anything else too. A section of your own comes last in it, after the platform's: how lambdas are built here."
+      hint="The platform_guide document that MCP agents and the built-in build agent read first. Add an optional custom section at the end to set installation-specific conventions."
       actions={section && (
         <button type="button" onClick={() => setConfirming(true)} className={`btn-ghost ${actionButton}`}>
-          Remove your section
+          Remove custom section
         </button>
       )}
     >
       {read === null ? (
-        <Reading what="the guide" failure={failure} />
+        <Reading what="platform guide" failure={failure} />
       ) : (
         <div className="space-y-6">
           <form
@@ -180,7 +180,7 @@ export function GuideSection({ access }: { access: Access }) {
           >
             <div className="surface divide-y divide-grey-300 dark:divide-ink-800">
               <div className="grid gap-3 p-4 sm:grid-cols-[1fr_minmax(0,22rem)] sm:items-start sm:gap-6">
-                <Label id="guide-title" title="Title" note="The heading agents find your section under. None of the platform's own sections' names." />
+                <Label id="guide-title" title="Section title" note="Heading for your custom section (cannot match an existing platform section name)." />
 
                 <div className="min-w-0">
                   <div className="relative">
@@ -188,7 +188,7 @@ export function GuideSection({ access }: { access: Access }) {
                       id="guide-title"
                       value={title}
                       onChange={(event) => setTitle(event.target.value)}
-                      placeholder="Rules of this installation"
+                      placeholder="Organization guidelines"
                       autoComplete="off"
                       aria-invalid={titleProblem !== null}
                       className={`field py-1.5 pr-14 text-sm ${titleProblem ? '!border-red-500 !ring-red-500' : ''}`}
@@ -204,12 +204,12 @@ export function GuideSection({ access }: { access: Access }) {
               <div className="space-y-3 p-4">
                 <Label
                   id="guide-text"
-                  title="Text"
+                  title="Instructions"
                   note={
                     <>
-                      How lambdas are built here, and what not - in a few lines: every agent reads the whole guide with every call.
-                      Markdown, with <code className="font-mono text-[12px]">###</code> for headings inside it. Agents follow it wherever
-                      the platform&rsquo;s guide above leaves them the choice; it changes nothing the platform requires or refuses.
+                      Keep it concise: agents load the full guide on every session. Use Markdown with{' '}
+                      <code className="font-mono text-[12px]">###</code> for subheadings. Applies where the platform
+                      guide leaves choices open and cannot override platform security rules.
                     </>
                   }
                 />
@@ -268,22 +268,22 @@ export function GuideSection({ access }: { access: Access }) {
               )}
 
               <span className="text-[13px] text-slate-500">
-                {!dirty ? (section ? 'Everything is saved.' : 'No section of your own yet.') : complete ? 'Not saved yet.' : 'A title and a text, both.'}
+                {!dirty ? (section ? 'All changes saved.' : 'No custom section configured.') : complete ? 'Unsaved changes.' : 'Enter both a title and instructions.'}
               </span>
             </div>
           </form>
 
           {preview !== null && (
-            <Card title="Your section, once saved" hint="Your title and text as agents will read them, at the end of the guide after a line saying they are yours.">
+            <Card title="Preview" hint="How your custom section will appear at the end of platform_guide once saved.">
               <Rendered html={preview} />
             </Card>
           )}
 
           <Card
-            title="The guide as agents read it"
-            hint={`${bytes(read.bytes)} of Markdown, handed to an agent whole with every call to platform_guide.${section ? ' Your section is the last.' : ''}`}
+            title="Full platform guide"
+            hint={`${bytes(read.bytes)} of Markdown returned by platform_guide.${section ? ' Your custom section appears at the end.' : ''}`}
           >
-            <div className="mb-3 flex gap-1" role="group" aria-label="Show the guide">
+            <div className="mb-3 flex gap-1" role="group" aria-label="Guide view mode">
               <ViewButton active={!raw} onClick={() => setRaw(false)}>Rendered</ViewButton>
               <ViewButton active={raw} onClick={() => setRaw(true)}>Markdown</ViewButton>
             </div>
@@ -297,22 +297,22 @@ export function GuideSection({ access }: { access: Access }) {
             </div>
           </Card>
 
-          <Card title="For agents">
+          <Card title="API access">
             <p className="text-[13px] text-slate-600 dark:text-slate-400">
-              An agent you give the admin token changes the same: <code className="font-mono text-[12px]">PUT /api/v1/admin/guide</code>{' '}
-              with the title and the text, <code className="font-mono text-[12px]">DELETE /api/v1/admin/guide</code> to take it out.
+              Manage this programmatically with your admin token using <code className="font-mono text-[12px]">PUT /api/v1/admin/guide</code>{' '}
+              or <code className="font-mono text-[12px]">DELETE /api/v1/admin/guide</code>.
             </p>
           </Card>
         </div>
       )}
 
       <Dialog
-        title="Remove your section from the guide?"
+        title="Remove custom guide section?"
         open={confirming}
         onClose={() => setConfirming(false)}
         footer={
           <>
-            <button type="button" onClick={() => setConfirming(false)} className="btn-ghost">Keep it</button>
+            <button type="button" onClick={() => setConfirming(false)} className="btn-ghost">Cancel</button>
             <button type="button" onClick={() => void remove()} disabled={removing} className="btn-primary">
               {removing && <IconSpinner />}
               Remove
@@ -321,8 +321,8 @@ export function GuideSection({ access }: { access: Access }) {
         }
       >
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Agents read the platform&rsquo;s guide alone from their next call on. The title and the text are deleted: to bring them
-          back, write them again.
+          Agents will receive only the standard platform guide on subsequent calls. Your custom title and text will be
+          permanently deleted.
         </p>
       </Dialog>
     </Section>

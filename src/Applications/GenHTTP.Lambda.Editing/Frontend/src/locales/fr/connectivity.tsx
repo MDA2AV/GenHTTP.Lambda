@@ -2,55 +2,68 @@ import type { EditorMessages } from '../en';
 
 export const connectivity: EditorMessages['connectivity'] = {
   hint:
-    'Indique si le code peut se connecter à d’autres serveurs : appeler une API, ouvrir un socket, envoyer un e-mail. Les lambdas partagent un même serveur, c’est donc autorisé lambda par lambda : lorsque son offre l’inclut et que l’opérateur de ce site ne l’a pas refusé, ou une fois qu’il l’a autorisé.',
+    'Détermine si le code C# côté serveur peut établir des connexions réseau sortantes (requêtes HTTP, sockets, SMTP). Les lambdas partageant un même serveur, la connectivité sortante est activée par lambda, soit via son offre, soit sur autorisation de l’opérateur.',
 
-  included: (tier) => `Inclus avec ${tier}`,
-  includedText: (tier) => `Le code peut se connecter à d’autres serveurs : ${tier} l’inclut.`,
+  included: (tier) => `Inclus dans ${tier}`,
+  includedText: (tier) => `Les connexions sortantes sont activées automatiquement avec l’offre ${tier}.`,
   allowed: 'Autorisé',
-  allowedText: (ago) => <>L’opérateur de ce site l’a autorisé {ago}. Le code peut se connecter à d’autres serveurs.</>,
-  requested: 'En attente de l’opérateur',
+  allowedText: (ago) => (
+    <>
+      Autorisation accordée par l’opérateur du site {ago}. Le code côté serveur peut se connecter à des services
+      externes.
+    </>
+  ),
+  requested: 'En attente d’approbation',
   requestedText: (ago) => (
-    <>Demandé {ago}. Dès que l’opérateur de ce site l’autorise, le code qui se connecte compile - d’ici là, il est refusé.</>
+    <>
+      Demande envoyée {ago}. Le code établissant des connexions sortantes compilera dès que l’opérateur du site l’aura
+      approuvée.
+    </>
   ),
   declined: 'Refusé',
-  declinedText: (ago) => <>L’opérateur de ce site l’a refusé {ago}. Vous pouvez refaire la demande en précisant à quoi cela sert.</>,
+  declinedText: (ago) => (
+    <>
+      Demande refusée par l’opérateur du site {ago}. Vous pouvez soumettre une nouvelle demande en précisant davantage les
+      besoins de votre application.
+    </>
+  ),
   none: 'Non autorisé',
   noneText:
-    'Le code ne peut pas se connecter à d’autres serveurs : le code qui appelle une API, ouvre un socket ou envoie un e-mail ne compile pas. Faites la demande ci-dessous si la lambda en a besoin.',
-  operatorSaid: 'L’opérateur a répondu',
-  purposeSaid: 'À quoi cela sert',
+    'Les connexions sortantes côté serveur sont bloquées : le code qui appelle des API externes, ouvre des sockets ou envoie des e-mails ne compilera pas. Faites une demande ci-dessous si cette lambda a besoin d’un accès sortant.',
+  operatorSaid: 'Note de l’opérateur',
+  purposeSaid: 'Motif de la demande',
 
-  connects: 'Le code se connecte à d’autres serveurs, ce que cette lambda n’a pas le droit de faire : il ne compile pas tant que ce n’est pas autorisé.',
-  connectsWaiting: 'Le code se connecte à d’autres serveurs : il compilera dès que l’opérateur l’autorisera.',
+  connects: 'Votre code établit des connexions sortantes, ce qui n’est pas encore autorisé pour cette lambda. La compilation échouera tant que la demande ne sera pas approuvée.',
+  connectsWaiting: 'Votre code établit des connexions sortantes et compilera dès que l’opérateur aura approuvé votre demande.',
 
-  askTitle: 'Faire la demande',
-  askAgainTitle: 'Refaire la demande',
-  editTitle: 'À quoi cela sert',
-  purpose: 'À quoi se connecte-t-elle, et pourquoi ?',
-  purposeHint: 'Indiquez les serveurs ou services, et ce que la lambda en fait. L’opérateur de ce site le lit pour décider.',
-  purposeExample: 'api.open-meteo.com, pour les prévisions de la page d’accueil',
+  askTitle: 'Demander la connectivité',
+  askAgainTitle: 'Refaire une demande',
+  editTitle: 'Modifier la demande',
+  purpose: 'À quels services se connecte-t-elle, et pourquoi ?',
+  purposeHint: 'Indiquez les API ou serveurs externes concernés et l’usage qu’en fait votre lambda. L’opérateur du site examinera ces informations.',
+  purposeExample: 'api.open-meteo.com pour récupérer les prévisions météo de la page d’accueil',
   send: 'Envoyer la demande',
   save: 'Enregistrer',
   cancel: 'Annuler',
-  edit: 'Modifier à quoi cela sert',
-  asked: 'Demande envoyée. L’opérateur de ce site décide.',
-  askFailed: 'La demande n’a pas pu être envoyée.',
+  edit: 'Modifier le motif',
+  asked: 'Demande envoyée. L’opérateur du site va l’examiner.',
+  askFailed: 'Impossible d’envoyer la demande.',
   withdraw: 'Retirer la demande',
-  withdrawn: 'La demande est retirée.',
-  giveUp: 'Y renoncer',
-  givenUp: 'Le code ne peut plus se connecter à d’autres serveurs.',
-  giveUpTitle: 'Renoncer à la connexion à d’autres serveurs ?',
+  withdrawn: 'Demande retirée.',
+  giveUp: 'Révoquer la connectivité',
+  givenUp: 'Connectivité sortante désactivée.',
+  giveUpTitle: 'Désactiver la connectivité sortante ?',
   giveUpText:
-    'Dès sa prochaine requête, le code ne pourra plus se connecter à d’autres serveurs, et la version en ligne cessera de fonctionner là où elle le fait. Pour le récupérer, refaites la demande.',
-  keep: 'Le garder',
-  failed: 'Cela n’a pas fonctionné.',
+    'Les connexions sortantes côté serveur seront immédiatement bloquées et les fonctionnalités qui en dépendent cesseront de fonctionner. Vous pourrez redemander cet accès ultérieurement.',
+  keep: 'Laisser activée',
+  failed: 'Une erreur est survenue.',
 
-  coversTitle: 'Ce qui compte',
-  covers: ['HttpClient et WebRequest', 'Sockets et clients WebSocket', 'E-mail (SmtpClient)', 'DNS et ping', 'XML chargé depuis une adresse'],
+  coversTitle: 'API concernées',
+  covers: ['HttpClient et WebRequest', 'Sockets et clients WebSocket', 'E-mail (SmtpClient)', 'Requêtes DNS et ping', 'Chargement XML distant'],
   notCovered:
-    'Ce qui se passe dans le navigateur n’est pas concerné : les pages de la lambda peuvent elles-mêmes récupérer des données d’autres sites, et les visiteurs, webhooks et websockets atteignent la lambda comme toujours. Une API publique que les navigateurs peuvent appeler est mieux appelée depuis la page - cela ne demande aucune autorisation.',
+    'Les requêtes côté navigateur ne sont pas restreintes : votre front-end peut appeler directement des API publiques depuis le navigateur, et les requêtes entrantes, webhooks et WebSockets fonctionnent toujours. Privilégiez les appels depuis le navigateur pour les API publiques compatibles CORS.',
 
-  refused: 'Le code se connecte à d’autres serveurs',
-  refusedText: 'Cette lambda n’a pas encore le droit de le faire. Faites la demande, et l’opérateur de ce site décide.',
-  openConnectivity: 'Faire la demande',
+  refused: 'Connectivité sortante requise',
+  refusedText: 'Ce code se connecte à des serveurs externes, ce qui nécessite l’autorisation de l’opérateur pour cette lambda.',
+  openConnectivity: 'Demander la connectivité',
 };

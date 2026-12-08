@@ -29,63 +29,65 @@ export const frame: EditorMessages['frame'] = {
   },
   loadFailed: 'No se pudo cargar esta lambda.',
   online: (version) => `La versión ${version} está en línea.`,
-  deployFailed: 'No se pudo desplegar la lambda.',
-  offline: 'Desconectada. El código sigue aquí.',
-  offlineFailed: 'No se pudo desconectar la lambda.',
-  leave: 'Vas a perder los cambios sin guardar. ¿Salir de todos modos?',
-  nothingTitle: 'Este enlace no abre nada',
+  deployFailed: 'No se pudo desplegar esta lambda.',
+  offline: 'Desconectada. Tu código sigue guardado.',
+  offlineFailed: 'No se pudo desconectar esta lambda.',
+  leave: 'Tienes cambios sin guardar. ¿Salir de todos modos?',
+  nothingTitle: 'Enlace de edición no válido',
   createNew: 'Crear una lambda nueva',
-  loading: 'Cargando tu lambda…',
+  loading: 'Cargando lambda…',
   moreActions: 'Más acciones',
   redeploy: (version) => `Volver a desplegar la versión ${version}`,
   takeOffline: 'Desconectar',
-  copyLink: 'Copiar el enlace',
-  copyPrivate: 'Copiar el enlace privado',
-  privateLink: 'Cualquiera con este enlace puede cambiar la lambda. No lo compartas.',
-  rename: 'Cambiar la dirección',
-  download: 'Descargar como proyecto .NET',
-  delete: 'Eliminar esta lambda',
+  copyLink: 'Copiar enlace de la app',
+  copyPrivate: 'Copiar enlace de edición',
+  privateLink: 'Cualquiera con este enlace puede editar la lambda. Mantenlo en privado.',
+  rename: 'Cambiar dirección',
+  download: 'Descargar proyecto .NET',
+  delete: 'Eliminar lambda',
   deploy: (version) => `Desplegar la versión ${version}`,
-  problems: 'Algo falló hace poco',
-  demoTitle: 'Una demo: esta instalación la mantiene en línea y es de solo lectura.',
+  problems: 'Se detectaron errores recientes',
+  demoTitle: 'Demo de solo lectura mantenida por esta instalación.',
   demo: (start) => (
     <>
-      Lee su código, su historial, lo que guarda y sus logs: para eso está. Para cambiarla,{' '}
-      {start('crea tu propia lambda a partir de ella')}.
+      Explora su código, historial, datos y logs. Para editarla o personalizarla, {start('crea tu propia copia')}.
     </>
   ),
-  blockedTitle: 'Bloqueada por el operador de este sitio.',
-  blockedReason: (reason) => `El motivo indicado: «${reason}»`,
+  blockedTitle: 'Bloqueada por el operador del sitio.',
+  blockedReason: (reason) => `Motivo: «${reason}»`,
   blocked: (write) => (
     <>
-      Está desconectada y ya no se puede cambiar ni poner en línea. Todo lo que tiene se puede seguir leyendo y
-      descargando. Si crees que es un error, {write('escríbenos')}.
+      Esta app está desconectada y ya no se puede editar ni poner en línea. Puedes seguir consultando y descargando su
+      código y sus datos. Si crees que se trata de un error, {write('contáctanos')}.
     </>
   ),
   keep: 'Guarda este enlace. Es la única forma de volver a esta lambda.',
   gotIt: 'Entendido',
-  rejected: (version) => `La versión ${version} no se puso en línea`,
-  refused: 'Se rechazó el despliegue',
-  openCode: 'Abrir el código',
+  rejected: (version) => `No se pudo desplegar la versión ${version}`,
+  refused: 'Despliegue rechazado',
+  openCode: 'Abrir código',
   close: 'Cerrar',
-  notCompiling: 'No compila. Lo que estaba en línea sigue en línea.',
-  moved: (path) => `Ahora está en ${path}.`,
+  notCompiling: 'El código no compila. La versión anterior sigue en línea.',
+  moved: (path) => `Dirección actualizada a ${path}.`,
   deleteTitle: '¿Eliminar esta lambda?',
   cancel: 'Cancelar',
-  deleteForGood: 'Eliminar para siempre',
-  deleteFailed: 'No se pudo eliminar la lambda.',
+  deleteForGood: 'Eliminar permanentemente',
+  deleteFailed: 'No se pudo eliminar esta lambda.',
   deleteText: (key) => (
-    <>Se van con ella todas las versiones, todos sus datos, su historial y la dirección {key}. No se puede deshacer.</>
+    <>
+      Se eliminarán de forma permanente todas las versiones, los datos, el historial y la dirección {key}. Esta acción no
+      se puede deshacer.
+    </>
   ),
   openInTab: 'Abrir en una pestaña nueva',
   open: (address) => `Abrir ${address} en una pestaña nueva`,
-  copyAddress: 'Copiar la dirección',
+  copyAddress: 'Copiar dirección',
   renameFailed: 'No se pudo cambiar la dirección.',
-  moveIt: 'Cambiarla',
-  renameText: 'La dirección anterior deja de funcionar al instante, así que actualiza todo lo que enlace a ella.',
-  changing: 'El agente está cambiando esta lambda',
-  waiting: 'Hay un cambio esperando al agente',
-  follow: 'Ver cómo va',
-  changeRunning: 'Hay un cambio en curso',
-  changeEnded: 'Ha terminado un cambio',
+  moveIt: 'Actualizar dirección',
+  renameText: 'La dirección anterior deja de funcionar de inmediato, así que actualiza los enlaces que apunten a ella.',
+  changing: 'El agente está actualizando esta lambda',
+  waiting: 'Actualización en cola para el agente',
+  follow: 'Ver progreso',
+  changeRunning: 'Hay una actualización en curso',
+  changeEnded: 'Actualización finalizada',
 };

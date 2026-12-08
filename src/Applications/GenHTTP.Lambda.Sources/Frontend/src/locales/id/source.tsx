@@ -10,57 +10,57 @@ export const source: SourceMessages = {
   lambda: {
     label: 'Apa itu lambda?',
     text: (platform) =>
-      `Aplikasi web di ${platform}: seseorang menyampaikan apa yang diinginkannya, agen AI menulisnya dalam C#, dan dalam hitungan menit aplikasi itu online di alamatnya sendiri - setiap versinya disimpan, lengkap dengan apa yang diubahnya.`,
-    build: 'Buat aplikasi Anda sendiri',
+      `Aplikasi web yang di-host di ${platform}: jelaskan kebutuhan Anda, agen AI menulisnya dalam C#, dan dalam hitungan menit aplikasi langsung online di URL sendiri dengan riwayat versi lengkap.`,
+    build: 'Buat aplikasi Anda',
   },
 
   catalog: {
     eyebrow: 'Open Source',
-    title: 'Lihat bagaimana aplikasi di sini dibuat',
+    title: 'Jelajahi aplikasi open source',
     intro:
-      'Lambda yang kodenya dipublikasikan oleh pemiliknya: setiap versi, apa yang diubahnya, dokumentasi, dan pengujiannya. Baca di sini, atau unduh proyek yang bisa dijalankan di mana pun .NET berjalan.',
+      'Aplikasi yang kode sumbernya dipublikasikan oleh pemiliknya, lengkap dengan riwayat versi, dokumentasi, dan pengujian. Telusuri kodenya secara online atau unduh sebagai proyek .NET mandiri.',
     searchLabel: 'Cari proyek',
-    searchPlaceholder: 'Cari berdasarkan nama atau fungsinya',
-    orderLabel: 'Urutan',
+    searchPlaceholder: 'Cari berdasarkan nama atau deskripsi',
+    orderLabel: 'Urutkan',
     orders: {
       stars: 'Bintang terbanyak',
-      updated: 'Baru diubah',
+      updated: 'Baru diperbarui',
       published: 'Baru dipublikasikan',
     },
     counted: (total) => `${total} proyek`,
-    failed: 'Proyek gagal dimuat.',
+    failed: 'Tidak dapat memuat proyek.',
     loadingMore: 'Memuat lebih banyak…',
     showMore: 'Tampilkan lebih banyak',
-    nothingTitle: 'Belum ada yang dipublikasikan',
+    nothingTitle: 'Belum ada proyek yang dipublikasikan',
     nothing: (tab) => (
       <>
-        Sudah membuat sesuatu yang bisa menjadi bahan belajar orang lain? Buka pusat kontrolnya, pilih{' '}
-        {tab('Open Source')}, pilih lisensi, dan kodenya akan muncul di sini.
+        Membuat sesuatu yang bisa dipelajari orang lain? Buka editor aplikasi Anda, masuk ke {tab('Open source')}, pilih
+        lisensi, lalu publikasikan kodenya di sini.
       </>
     ),
-    noMatchTitle: 'Tidak ada yang cocok',
-    noMatch: (query) => `Tidak ada proyek yang dipublikasikan yang menyebut “${query}”.`,
+    noMatchTitle: 'Tidak ada proyek yang cocok',
+    noMatch: (query) => `Tidak ada proyek yang dipublikasikan yang cocok dengan “${query}”.`,
     clear: 'Tampilkan semua proyek',
-    yoursTitle: 'Publikasikan milik Anda',
+    yoursTitle: 'Publikasikan proyek Anda',
     yours: (tab) => (
       <>
-        Buka pusat kontrol lambda Anda dan pilih {tab('Open Source')}, atau minta agen yang membuatnya untuk
-        memublikasikannya. Hanya pemegang kunci editor yang bisa melakukannya, dengan lisensi yang dipilihnya - dan apa
-        yang disimpan aplikasinya, yaitu catatan, file, dan kuncinya, tidak pernah ikut dipublikasikan.
+        Buka editor aplikasi Anda dan masuk ke {tab('Open source')}, atau minta agen Anda untuk memublikasikannya. Hanya
+        pemegang kunci editor yang dapat memublikasikannya dengan lisensi pilihan sendiri, dan data aplikasi (catatan,
+        file, serta rahasia) tidak pernah disertakan.
       </>
     ),
     build: 'Buat aplikasi',
     online: 'Online',
     offline: 'Offline',
-    changed: (ago) => `diubah ${ago}`,
+    changed: (ago) => `diperbarui ${ago}`,
     stars: (count) => `${count} bintang`,
   },
 
   project: {
     loading: 'Memuat kode sumber…',
-    failed: 'Kode sumber gagal dimuat.',
-    missingTitle: 'Tidak ada kode sumber yang dipublikasikan di sini',
-    missing: 'Pemiliknya mungkin sudah menariknya, atau memang tidak pernah ada lambda di alamat ini.',
+    failed: 'Tidak dapat memuat kode sumber.',
+    missingTitle: 'Tidak ada kode sumber yang dipublikasikan',
+    missing: 'Pemiliknya mungkin telah membatalkan publikasinya, atau tidak ada lambda di alamat ini.',
     all: 'Semua proyek',
     by: (name) => `oleh ${name}`,
     versions: (count) => `${count} versi`,
@@ -69,9 +69,9 @@ export const source: SourceMessages = {
     openApp: 'Buka aplikasi',
     opens: (address) => `Membuka ${address} di tab baru`,
     published: (ago) => `Dipublikasikan ${ago}`,
-    changed: (ago) => `Diubah ${ago}`,
-    picture: (name) => `Tampilan ${name}`,
-    tabsLabel: 'Yang bisa dibaca',
+    changed: (ago) => `Diperbarui ${ago}`,
+    picture: (name) => `Tangkapan layar ${name}`,
+    tabsLabel: 'Bagian proyek',
     tabs: {
       code: 'Kode',
       docs: 'Dokumentasi',
@@ -82,45 +82,45 @@ export const source: SourceMessages = {
 
   versions: {
     label: 'Versi',
-    choose: 'Baca versi lain',
+    choose: 'Ganti versi',
     newest: 'terbaru',
     online: 'online',
     older: (version, ago, newest) =>
-      `Anda sedang membaca versi ${version}, yang disimpan ${ago}. Versi terbaru adalah versi ${newest}.`,
-    toNewest: 'Baca yang terbaru',
-    noChange: 'Tidak ada catatan tentang apa yang diubahnya',
+      `Sedang melihat versi ${version}, disimpan ${ago}. Versi terbaru adalah versi ${newest}.`,
+    toNewest: 'Lihat versi terbaru',
+    noChange: 'Tidak ada catatan perubahan',
   },
 
   star: {
     star: 'Beri bintang',
     add: 'Beri bintang untuk proyek ini',
-    remove: 'Tarik kembali bintang Anda',
+    remove: 'Hapus bintang',
     count: (count) => `${count} bintang`,
-    failed: 'Bintang gagal disimpan.',
+    failed: 'Tidak dapat memperbarui bintang.',
   },
   clone: {
     button: 'Kode',
-    title: 'Kloning dengan git',
+    title: 'Kloning dengan Git',
     what: (oldest, newest) =>
       oldest === newest
-        ? `Versinya adalah commit di main, diberi tag v${newest}.`
-        : `Setiap versi ikut sebagai commit di main, diberi tag v${oldest} sampai v${newest} - main adalah yang terbaru.`,
+        ? `Mencakup versi saat ini di main, dengan tag v${newest}.`
+        : `Mencakup semua versi di main (tag v${oldest} hingga v${newest}), dan main berada di versi terbaru.`,
     readOnly:
-      'Hanya bisa dibaca. Untuk membangun di atasnya, mulai lambda Anda sendiri dan pindahkan file-file ini - AGENTS.md di dalam kloning menjelaskan caranya, dan lisensinya apa yang boleh Anda lakukan.',
+      'Repositori hanya-baca. Untuk mengembangkannya, buat lambda Anda sendiri lalu salin file-file ini (lihat AGENTS.md di repositori dan periksa lisensinya).',
   },
 
   download: {
-    title: (version) => `Versi ${version} sebagai proyek`,
+    title: (version) => `Unduh versi ${version}`,
     what:
-      'Proyek .NET 10 dengan Dockerfile, dokumentasi, pengujian, dan lisensinya. Apa yang disimpan aplikasi - catatannya, file yang disimpannya, kuncinya - tidak ikut di dalamnya.',
+      'Proyek .NET 10 mandiri lengkap dengan Dockerfile, dokumentasi, pengujian, dan lisensi. Data aplikasi (catatan, file tersimpan, dan rahasia) tidak pernah disertakan.',
     zip: 'Unduh ZIP',
-    preparing: 'Menyiapkan proyek…',
-    slow: 'Unduhan pertama sebuah versi dikemas selagi Anda menunggu.',
-    failed: 'Proyek gagal disiapkan. Coba lagi sebentar lagi.',
-    run: 'Jalankan',
+    preparing: 'Menyiapkan unduhan…',
+    slow: 'Unduhan pertama untuk suatu versi dikemas sesuai permintaan dan mungkin memerlukan beberapa saat.',
+    failed: 'Tidak dapat menyiapkan unduhan proyek. Silakan coba lagi.',
+    run: 'Jalankan secara lokal',
     local: 'Dengan .NET 10 SDK:',
-    container: 'Atau di dalam container:',
-    agent: 'Atau serahkan foldernya ke agen coding Anda dan kembangkan lebih lanjut - dengan tetap mematuhi lisensinya.',
+    container: 'Atau dengan Docker:',
+    agent: 'Atau buka foldernya dengan agen coding Anda untuk mengembangkannya sesuai lisensi.',
     copy: 'Salin',
     copied: 'Tersalin',
   },
@@ -128,17 +128,17 @@ export const source: SourceMessages = {
   tree: {
     label: 'File',
     files: (count) => `${count} file`,
-    packing: 'Mengemas versi ini…',
-    packingSlow: 'Sebuah versi dikemas saat pertama kali ada yang membacanya, dan untuk versi yang besar ini butuh sedikit waktu.',
-    failed: 'File versi ini gagal dimuat.',
-    legend: 'Keterangan',
+    packing: 'Memuat file versi…',
+    packingSlow: 'Saat pertama kali dibuka, versi ini dikemas sesuai permintaan dan mungkin memerlukan beberapa saat untuk proyek yang besar.',
+    failed: 'Tidak dapat memuat file untuk versi ini.',
+    legend: 'Kategori file',
     kinds: {
-      code: 'Kode lambda itu sendiri, dan apa lagi yang disimpan bersamanya',
-      resource: 'Apa yang dibaca dan disajikannya: halaman, skrip, gaya, gambar - dan migrasi database-nya',
-      docs: 'Apa aplikasinya, dan mengapa dibuat seperti ini',
-      tests: 'Cara pengujiannya',
-      platform: 'Pengganti platform',
-      project: 'Host, build, container, dan lisensi',
+      code: 'Kode C# lambda dan file sumber pendukungnya',
+      resource: 'Aset yang disajikan dan migrasi: halaman, skrip, gaya, gambar, dan migrasi database',
+      docs: 'Ringkasan produk dan keputusan desain',
+      tests: 'Dokumentasi dan skrip pengujian',
+      platform: 'Shim platform lokal untuk eksekusi mandiri',
+      project: 'Titik masuk host, file proyek, Dockerfile, dan lisensi',
     },
     short: {
       code: 'Kode',
@@ -152,42 +152,42 @@ export const source: SourceMessages = {
 
   file: {
     loading: 'Memuat…',
-    failed: 'File ini gagal dimuat.',
-    missing: (path) => `Tidak ada ${path} di versi ini.`,
-    binary: 'File ini bukan teks.',
-    tooLarge: 'File ini terlalu panjang untuk ditampilkan di sini.',
+    failed: 'Tidak dapat memuat file ini.',
+    missing: (path) => `${path} tidak ada di versi ini.`,
+    binary: 'File biner tidak dapat ditampilkan.',
+    tooLarge: 'File ini terlalu besar untuk ditampilkan di sini.',
     download: 'Unduh',
     raw: 'Raw',
-    rawTitle: 'Buka file apa adanya',
+    rawTitle: 'Buka file mentah',
     copy: 'Salin',
     copied: 'Tersalin',
     lines: (count) => `${count} baris`,
-    plain: 'Ditampilkan tanpa warna karena terlalu panjang.',
+    plain: 'Penyorotan sintaks dinonaktifkan untuk file berukuran besar.',
     line: (line) => `Baris ${line}`,
   },
 
   docs: {
     pages: 'Halaman',
-    product: 'Apa aplikasinya',
+    product: 'Ringkasan',
     decisions: 'Keputusan',
     loading: 'Memuat…',
-    failed: 'Halaman ini gagal dimuat.',
-    noneTitle: 'Belum ada yang ditulis tentang versi ini',
-    none: 'Dokumentasinya seharusnya ada di docs/: apa aplikasinya, untuk siapa, dan mengapa dibuat seperti ini.',
+    failed: 'Tidak dapat memuat halaman ini.',
+    noneTitle: 'Tidak ada dokumentasi di versi ini',
+    none: 'Dokumentasi berada di docs/ dan menjelaskan fungsi aplikasi, target penggunanya, serta keputusan desain utama.',
   },
 
   tests: {
     files: 'Script dan data',
-    noneTitle: 'Versi ini tidak menjelaskan apa pun tentang pengujiannya',
-    none: 'Cara pengujiannya seharusnya ada di tests/README.md, dengan script yang dijalankannya di sampingnya.',
+    noneTitle: 'Tidak ada catatan pengujian di versi ini',
+    none: 'Panduan pengujian berada di tests/README.md beserta skrip pengujiannya.',
   },
 
   changes: {
-    title: 'Semua versi, yang terbaru di atas',
-    intro: 'Versi tidak pernah berubah setelah disimpan. Masing-masing menjelaskan dalam satu baris apa yang diubahnya.',
-    agent: 'Ditulis oleh agen',
+    title: 'Riwayat versi',
+    intro: 'Versi yang sudah disimpan tidak dapat diubah. Setiap entri menjelaskan perubahan pada versi tersebut.',
+    agent: 'Dibuat oleh agen',
     online: 'online',
-    browse: 'Baca kodenya',
+    browse: 'Telusuri kode',
     noChange: 'Tanpa catatan',
   },
 };

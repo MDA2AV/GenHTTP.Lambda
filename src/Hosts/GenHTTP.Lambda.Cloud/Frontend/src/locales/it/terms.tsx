@@ -6,31 +6,31 @@ export const terms: Messages['terms'] = {
     <>Questa traduzione è solo informativa. Fa fede la {english('versione inglese')}.</>
   ),
   intro:
-    'Questo è un servizio gratuito per sperimentare. Esegue codice scritto da sconosciuti su un’infrastruttura condivisa, e funziona solo se tutti rispettano poche regole.',
+    'Questa è una piattaforma gratuita per creare e provare app web su un’infrastruttura condivisa. Per mantenerla aperta e affidabile è necessario che tutti rispettino poche semplici regole.',
   sections: {
-    forbiddenTitle: 'Cosa non puoi pubblicare qui',
+    forbiddenTitle: 'Usi vietati',
     forbidden: [
-      'Niente malware, niente phishing, niente miner di criptovalute. Niente che attacchi, scansioni, sommerga di richieste o disturbi in altro modo altri sistemi, qui o altrove. Niente che molesti qualcuno. Niente che tu non abbia il diritto di pubblicare, compresi codice, testi, immagini e marchi di altri.',
-      'Non usare una lambda per salvare o inoltrare dati personali di altre persone. Un indirizzo pubblico non ha niente di privato, e questa piattaforma non ti offre alcun modo per proteggere questi dati.',
+      'Non ospitare malware, pagine di phishing o miner di criptovalute. Non eseguire nulla che attacchi, scansioni, sommerga di richieste o disturbi altri sistemi, molesti altre persone o utilizzi codice, testi, immagini o marchi che non hai il diritto di pubblicare.',
+      'Non usare una lambda per raccogliere, salvare o inoltrare dati personali di altre persone. I link pubblici non sono privati e questa piattaforma non è progettata per proteggere dati personali.',
     ],
-    actionTitle: 'Cosa possiamo fare',
+    actionTitle: 'Applicazione delle regole',
     action:
-      'Tutto ciò che viene messo online qui può essere messo offline o eliminato in qualsiasi momento, senza preavviso e senza obbligo di spiegazioni. In pratica succede quando qualcosa viola le regole qui sopra, quando mette a rischio il server che tutti condividono, o quando qualcuno lo segnala e ha ragione. Una lambda può anche essere bloccata: resta offline e non si può più modificare, e gli indirizzi da cui è stata modificata possono essere rifiutati da tutto il sito per due settimane.',
-    lastingTitle: 'Quanto dura',
+      'Possiamo mettere offline o eliminare qualsiasi lambda in qualsiasi momento senza preavviso né obbligo di spiegazione. In pratica ciò avviene quando un’app viola queste regole, mette a rischio la stabilità dell’infrastruttura condivisa o riceve una segnalazione di abuso verificata. Possiamo anche bloccare una lambda in modo che resti offline e in sola lettura, e bloccare su tutto il sito per due settimane gli indirizzi IP usati per modificarla.',
+    lastingTitle: 'Durata e disponibilità',
     lasting: (hours, days) =>
-      `Un deployment resta raggiungibile per circa ${hours} ore. Una lambda che non apri viene eliminata, con tutte le versioni del suo codice, circa ${days} giorni dopo l’ultima volta che ci hai messo mano. Salvare o fare il deploy conta come metterci mano, quindi quello su cui stai lavorando resta. Niente qui è un backup: tieni una tua copia del codice che ti sta a cuore.`,
-    keyTitle: 'Il link di modifica è la tua password',
-    key: 'Chiunque abbia il link di modifica può leggere e modificare quella lambda, e dietro non c’è né un account né una password. Se pubblichi il link, dai a chiunque la possibilità di modificarla. Un link perso non si può recuperare.',
+      `Un deployment resta attivo per circa ${hours} ore in assenza di traffico, e una lambda inutilizzata viene eliminata insieme a tutte le sue versioni circa ${days} giorni dopo l’ultima visita o modifica. Salvare o fare il deploy azzera il contatore. Questa piattaforma non è un servizio di backup: conserva sempre una tua copia del codice a cui tieni.`,
+    keyTitle: 'Il link di modifica è la tua chiave di accesso',
+    key: 'Chiunque abbia il link di modifica di una lambda può visualizzarla e modificarla; non esistono un account o una password separati. Tratta questo link come una password: se lo condividi pubblicamente, chiunque potrà modificare la tua app, e i link persi non possono essere recuperati.',
     warrantyTitle: 'Nessuna garanzia',
     warranty:
-      'Il servizio è fornito così com’è, senza garanzia che funzioni, che continui a funzionare o che conservi quello che ci metti. Può essere riavviato, cambiato o spento in qualsiasi momento. Non costruirci sopra niente che sia importante per te o per altri.',
-    reportTitle: 'Segnalazioni',
+      'Questo servizio è fornito così com’è, senza garanzie di alcun tipo riguardo a continuità operativa, funzionalità o conservazione dei dati. Può essere riavviato, modificato o interrotto in qualsiasi momento. Non affidarti a questo servizio per attività critiche o dati sensibili.',
+    reportTitle: 'Segnalazione di abusi',
     report: (mailbox, front) => (
       <>
-        Se una lambda ospitata qui fa qualcosa che non dovrebbe, scrivi a {mailbox} indicando il suo indirizzo. Cosa
-        includere lo trovi nella {front('home page')}.
+        Se una lambda ospitata qui viola questi termini, scrivi a {mailbox} indicando il suo indirizzo. Consulta{' '}
+        {front('la home page')} per sapere quali dettagli includere.
       </>
     ),
   },
-  change: 'Questi termini possono cambiare. Vale la versione pubblicata in questa pagina.',
+  change: 'Possiamo aggiornare questi termini in qualsiasi momento. Fa fede la versione pubblicata su questa pagina.',
 };

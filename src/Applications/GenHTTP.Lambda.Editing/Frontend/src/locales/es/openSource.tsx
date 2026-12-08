@@ -2,63 +2,62 @@ import type { EditorMessages } from '../en';
 
 export const openSource: EditorMessages['openSource'] = {
   loading: 'Cargando…',
-  loadFailed: 'No se pudo saber si el código está publicado.',
+  loadFailed: 'No se pudo cargar el estado de código abierto.',
   hint: (tool) => (
     <>
-      Una lambda publicada tiene su propia página entre las apps de código abierto, donde cualquiera puede leerla,
-      darle una estrella y descargarla: cada una de sus versiones, bajo la licencia que elijas, y nunca los datos que
-      conserva. Solo quien tiene la clave de edición puede publicarla o retirarla. Un agente puede hacer lo mismo con
-      su herramienta {tool}.
+      Al publicarlo, todas las versiones del código de esta lambda quedan visibles bajo la licencia que elijas para que
+      cualquiera pueda leerlas, darles una estrella y descargarlas. Los datos en ejecución nunca se incluyen. Solo quien
+      tenga la clave de edición (o un agente que use {tool}) puede publicarlo o retirarlo.
     </>
   ),
   hintSimple:
-    'Cualquiera puede leer en su propia página cómo está hecha tu app y construir a partir de ella bajo la licencia que elijas, nunca con lo que conserva. Solo tú puedes publicar el código o retirarlo.',
-  open: 'Abrir la página del código',
-  switch: 'Publicar el código de esta app',
-  publishedNow: (license) => `Publicado bajo la licencia ${license}. Cualquiera puede leerlo y descargarlo.`,
-  off: 'Desactivado. Nadie ve el código hasta que lo publiques.',
+    'Al publicar el código, cualquiera puede ver cómo está hecha tu app y reutilizarla bajo la licencia que elijas. Los datos de tu app siguen siendo privados y puedes retirarlo en cualquier momento.',
+  open: 'Abrir página del código',
+  switch: 'Publicar código fuente',
+  publishedNow: (license) => `Publicado bajo la licencia ${license}. Cualquiera puede explorar y descargar el código.`,
+  off: 'Privado. Nadie puede ver el código hasta que lo publiques.',
   keptStars: (stars) =>
     stars === 1
-      ? 'Su estrella se conserva para cuando vuelvas a publicarlo.'
-      : `Sus ${stars} estrellas se conservan para cuando vuelvas a publicarlo.`,
-  published: 'Publicado. Ya cualquiera puede leer el código.',
+      ? 'Tu estrella se conservará si vuelves a publicarlo más adelante.'
+      : `Tus ${stars} estrellas se conservarán si vuelves a publicarlo más adelante.`,
+  published: 'Publicado. El código fuente ya es público.',
   saved: 'Guardado.',
-  saveFailed: 'No se pudo publicar el código.',
-  withdrawn: 'Retirado. Su página ya no existe.',
-  withdrawFailed: 'No se pudo retirar el código.',
+  saveFailed: 'No se pudo publicar el código fuente.',
+  withdrawn: 'Retirado. Se ha eliminado la página pública del código.',
+  withdrawFailed: 'No se pudo retirar el código fuente.',
   whatTitle: 'Qué se publica',
   what: [
-    'Su código: tal como es ahora y en cada estado anterior',
-    'Todo lo que muestra: sus páginas, estilos e imágenes',
-    'Lo que está escrito sobre ella: para qué sirve y cómo se prueba',
-    'Cada cambio por el que pasó, en una línea cada uno',
+    'El código de tu app, incluidos todos sus estados anteriores',
+    'Las páginas, estilos e imágenes que sirve la app',
+    'La descripción de la app y las notas de pruebas',
+    'La breve nota de cada cambio',
   ],
-  neverTitle: 'Qué no se publica nunca',
+  neverTitle: 'Qué sigue siendo privado',
   never: [
-    'Lo que conserva: sus registros, lo que ha guardado, sus claves y contraseñas',
-    'Lo que pediste, con tus propias palabras',
-    'Quién la usa: sus visitantes y lo que hicieron',
-    'El enlace de edición',
+    'Los registros, los archivos guardados y las claves y contraseñas',
+    'Tus mensajes originales en el chat',
+    'Las estadísticas de visitantes y los logs de actividad',
+    'Tu enlace de edición',
   ],
   careful:
-    'Todo lo que hay en el código se hace público, también sus estados anteriores. Una contraseña o una clave nunca va en el código: su lugar está con las claves y contraseñas de la app, que se guardan aparte del código y nunca se publican.',
+    'Todo el código se vuelve público, incluidos sus estados anteriores. No incluyas nunca contraseñas ni claves de API directamente en el código; guárdalas en claves y contraseñas para que sigan siendo privadas.',
   licenseLabel: 'Licencia',
   licenseHint:
-    'Lo que otros pueden hacer con el código. MIT, la más común, permite a cualquiera hacer casi cualquier cosa con él siempre que tu nombre siga figurando.',
-  readLicense: 'Leer la licencia',
-  authorLabel: 'Nombre en la licencia',
+    'Define cómo pueden usar tu código otras personas. MIT es la opción más habitual y permite reutilizarlo siempre que se mantenga la atribución.',
+  readLicense: 'Leer texto de la licencia',
+  authorLabel: 'Nombre del autor',
   optional: 'opcional',
   authorPlaceholder: (key) => `Los autores de ${key}`,
   authorHint:
-    'Tu nombre o el de tu organización, que se muestra en la página del código y en la licencia. Si lo dejas vacío, la licencia nombra a los autores de esta app.',
+    'Tu nombre o el de tu organización; aparece en la página del código y en el archivo de licencia. Si lo dejas en blanco, se usará por defecto el de los autores de la app.',
   publish: 'Publicar',
   save: 'Guardar cambios',
-  allSaved: 'Todo está guardado.',
-  takeDown: 'Retirar el código',
-  confirm: '¿Retirar el código?',
+  allSaved: 'Todos los cambios guardados.',
+  takeDown: 'Retirar publicación',
+  confirm: '¿Retirar el código fuente?',
   confirmText:
-    'Su página y sus descargas desaparecen al instante. Quien ya lo descargó lo conserva bajo la licencia con la que lo recibió. Sus estrellas se conservan para cuando vuelvas a publicarlo.',
-  keep: 'Mantenerlo publicado',
+    'La página pública del código y las descargas se eliminarán de inmediato. Quien ya haya descargado el código podrá seguir usándolo bajo su licencia. Las estrellas existentes se conservarán si vuelves a publicarlo más adelante.',
+  keep: 'Mantener publicado',
   stars: (count) => (count === 1 ? '1 estrella' : `${count} estrellas`),
   sidebar: 'Código fuente',
 };

@@ -38,7 +38,7 @@ export function ConnectivitySection({ access }: { access: Access }) {
       if (refusedToken(error)) {
         deny();
       } else {
-        setFailure('The requests could not be read.');
+        setFailure('Could not load connectivity requests.');
       }
     }
   }, [token, deny]);
@@ -53,23 +53,23 @@ export function ConnectivitySection({ access }: { access: Access }) {
   return (
     <Section
       title="Connectivity"
-      hint="Whether a lambda's code may connect to other servers - call an API, open a socket, send mail. Lambdas whose tier connects by default - production, usually - may without asking; any other asks here, saying what for. A decision applies from the lambda's next request, without a deploy."
+      hint="Controls whether lambda server code can make outbound network requests (HTTP, sockets, SMTP). Tiers with outbound access included (such as Production) don’t need approval; other lambdas submit requests here. Decisions apply immediately on the next request."
     >
       {listing === null ? (
         failure ? (
           <p className="text-sm text-slate-500">{failure}</p>
         ) : (
-          <div className="flex items-center gap-2 text-sm text-slate-500"><IconSpinner /> Reading the requests…</div>
+          <div className="flex items-center gap-2 text-sm text-slate-500"><IconSpinner /> Loading requests…</div>
         )
       ) : (
         <>
           <h2 className="text-sm font-medium">
-            Waiting for you {requested.length > 0 && <span className="ml-1 text-slate-500">{requested.length}</span>}
+            Pending review {requested.length > 0 && <span className="ml-1 text-slate-500">{requested.length}</span>}
           </h2>
 
           {requested.length === 0 ? (
             <div className="mt-3">
-              <AllClear>Nothing waits for a decision. An owner asks in their editor, or their agent does with request_connectivity.</AllClear>
+              <AllClear>No pending requests. Owners request access in the editor, or agents via request_connectivity.</AllClear>
             </div>
           ) : (
             <ul className="mt-3 space-y-3">
@@ -112,22 +112,22 @@ export function ConnectivitySection({ access }: { access: Access }) {
           )}
 
           <h2 className="mt-10 text-sm font-medium">
-            Allowed {allowed.length > 0 && <span className="ml-1 text-slate-500">{allowed.length}</span>}
+            Approved {allowed.length > 0 && <span className="ml-1 text-slate-500">{allowed.length}</span>}
           </h2>
           <p className="mt-1 text-[13px] text-slate-500">
-            By you, the most recently allowed first. Lambdas whose tier connects by default are not listed unless you decided about them.
+            Explicit operator approvals, newest first. Lambdas with connectivity included by tier aren’t listed unless explicitly overridden.
           </p>
 
           {allowed.length === 0 ? (
-            <Empty>No lambda is allowed by itself.</Empty>
+            <Empty>No lambdas have explicit approvals.</Empty>
           ) : (
             <div className="surface mt-3 overflow-x-auto">
               <table className="w-full text-left text-[13px]">
                 <thead className="text-xs text-slate-500">
                   <tr className="border-b border-slate-200 dark:border-ink-800">
                     <th className="px-4 py-2 font-medium">Key</th>
-                    <th className="px-4 py-2 font-medium">What it is for</th>
-                    <th className="px-4 py-2 font-medium">Allowed</th>
+                    <th className="px-4 py-2 font-medium">Purpose</th>
+                    <th className="px-4 py-2 font-medium">Approved</th>
                     <th className="px-4 py-2 text-right font-medium" />
                   </tr>
                 </thead>
@@ -145,15 +145,15 @@ export function ConnectivitySection({ access }: { access: Access }) {
                       </td>
                       <td className="max-w-md px-4 py-2.5 text-slate-600 dark:text-slate-400">
                         <span className="line-clamp-2 break-words" title={entry.connectivity.purpose ?? undefined}>
-                          {entry.connectivity.purpose ?? <span className="text-slate-400">Allowed without being asked</span>}
+                          {entry.connectivity.purpose ?? <span className="text-slate-400">Approved directly</span>}
                         </span>
-                        {entry.connectivity.note && <span className="mt-0.5 block text-[12px] text-slate-500">You: “{entry.connectivity.note}”</span>}
+                        {entry.connectivity.note && <span className="mt-0.5 block text-[12px] text-slate-500">Note: “{entry.connectivity.note}”</span>}
                       </td>
                       <td className="whitespace-nowrap px-4 py-2.5 text-slate-500"><Ago at={entry.connectivity.changed!} /></td>
                       <td className="whitespace-nowrap px-4 py-2.5 text-right">
                         {!entry.blocked && (
                           <button type="button" onClick={() => setDeciding({ entry, allow: false })} className="btn-ghost !px-2 !py-1 text-xs">
-                            Take back…
+                            Revoke…
                           </button>
                         )}
                       </td>
@@ -176,8 +176,8 @@ export function ConnectivitySection({ access }: { access: Access }) {
         onClose={() => setDeciding(null)}
         onDecided={(_, allow) => {
           toast(allow
-            ? `"${deciding?.entry.publicKey}" may connect to other servers from its next request.`
-            : `"${deciding?.entry.publicKey}" may no longer connect to other servers.`, 'success');
+            ? `Approved outbound connectivity for “${deciding?.entry.publicKey}”.`
+            : `Disabled outbound connectivity for “${deciding?.entry.publicKey}”.`, 'success');
           setDeciding(null);
           changed?.();
           load();
@@ -194,14 +194,14 @@ function Connects({ connects }: { connects: boolean }) {
   return connects ? (
     <span
       className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-400/10 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300"
-      title="The code online, or the newest, connects to other servers"
+      title="Online or latest version makes outbound network calls"
     >
       <IconGlobe className="h-3 w-3" />
-      code connects
+      uses outbound calls
     </span>
   ) : (
-    <span className="whitespace-nowrap text-[11px] text-slate-400" title="Nothing in the code online, or the newest, connects to other servers yet">
-      code does not connect yet
+    <span className="whitespace-nowrap text-[11px] text-slate-400" title="Neither the online nor latest version makes outbound calls yet">
+      no outbound calls yet
     </span>
   );
 }

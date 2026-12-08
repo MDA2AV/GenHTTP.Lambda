@@ -6,31 +6,31 @@ export const terms: Messages['terms'] = {
     <>Deze vertaling is alleen ter informatie. Juridisch geldt de {english('Engelse versie')}.</>
   ),
   intro:
-    'Dit is een gratis dienst om dingen uit te proberen. Hij draait code van onbekenden op gedeelde infrastructuur. Dat werkt alleen als iedereen zich aan een paar regels houdt.',
+    'Dit is een gratis platform om webapps te bouwen en uit te proberen op gedeelde infrastructuur. Om het open en betrouwbaar te houden, moet iedereen zich aan een paar duidelijke regels houden.',
   sections: {
-    forbiddenTitle: 'Wat je hier niet mag zetten',
+    forbiddenTitle: 'Verboden gebruik',
     forbidden: [
-      'Geen malware, geen phishing, geen cryptominers. Niets wat andere systemen aanvalt, scant, overspoelt of op een andere manier verstoort, hier of waar dan ook. Niets waarmee je iemand lastigvalt. Niets wat je niet mag publiceren. Daaronder vallen ook code, teksten, afbeeldingen en merken van anderen.',
-      'Gebruik een lambda niet om persoonsgegevens van anderen op te slaan of door te sturen. Aan een openbaar adres is niets privé, en dit platform biedt je geen manier om zulke gegevens veilig te bewaren.',
+      'Host geen malware, phishingpagina’s of cryptominers. Draai niets wat andere systemen aanvalt, scant, overbelast of verstoort, mensen lastigvalt, of gebruikmaakt van code, teksten, afbeeldingen of merken die je niet mag publiceren.',
+      'Gebruik een lambda niet om persoonsgegevens van anderen te verzamelen, op te slaan of door te sturen. Openbare links zijn niet privé, en dit platform is niet ontworpen om persoonsgegevens te beschermen.',
     ],
-    actionTitle: 'Wat wij eraan mogen doen',
+    actionTitle: 'Handhaving',
     action:
-      'Alles wat hier gedeployd is, kan op elk moment offline gehaald of verwijderd worden, zonder waarschuwing en zonder dat we het hoeven uit te leggen. In de praktijk gebeurt dat als iets de regels hierboven overtreedt, als het de server bedreigt die iedereen deelt, of als iemand het meldt en gelijk blijkt te hebben. Een lambda kan ook worden geblokkeerd: hij blijft offline en kan niet meer worden aangepast, en de adressen waarvanaf hij is aangepast kunnen twee weken door de hele site worden geweigerd.',
-    lastingTitle: 'Hoe lang iets blijft',
+      'We kunnen elke lambda op elk moment en zonder voorafgaande melding of uitleg offline halen of verwijderen. In de praktijk gebeurt dit wanneer een app deze regels overtreedt, de stabiliteit van de gedeelde infrastructuur bedreigt of na een gegronde melding van misbruik. We kunnen een lambda ook blokkeren zodat deze offline en alleen-lezen blijft, en de IP-adressen waarmee deze is aangepast twee weken lang op de hele site blokkeren.',
+    lastingTitle: 'Bewaartermijn en beschikbaarheid',
     lasting: (hours, days) =>
-      `Een deployment blijft ongeveer ${hours} uur bereikbaar. Een lambda die je niet hebt geopend, wordt met alle versies van de code verwijderd, ongeveer ${days} dagen nadat je er voor het laatst iets mee hebt gedaan. Opslaan of deployen telt ook, dus alles waar je aan werkt, blijft bestaan. Niets hier is een back-up: bewaar zelf een kopie van code die je belangrijk vindt.`,
-    keyTitle: 'Je editorlink is je wachtwoord',
-    key: 'Iedereen met de editorlink kan die lambda lezen en aanpassen. Er zit geen account en geen wachtwoord achter. Publiceer je de link, dan geef je iedereen de mogelijkheid om de lambda aan te passen. Een verloren link is niet te herstellen.',
+      `Een deployment blijft ongeveer ${hours} uur actief zonder verkeer, en een ongebruikte lambda wordt samen met alle versies ongeveer ${days} dagen na het laatste bezoek of de laatste bewerking verwijderd. Opslaan of deployen zet de teller terug op nul. Dit platform is geen back-updienst, dus bewaar altijd zelf een kopie van code die belangrijk voor je is.`,
+    keyTitle: 'Je editorlink is je toegangssleutel',
+    key: 'Iedereen die de editorlink van een lambda heeft, kan deze bekijken en aanpassen; er is geen apart account of wachtwoord. Behandel de link als een wachtwoord: als je hem openbaar deelt, kan iedereen je app bewerken, en verloren links kunnen niet worden hersteld.',
     warrantyTitle: 'Geen garantie',
     warranty:
-      'De dienst wordt geleverd zoals hij is. Er is geen garantie dat hij werkt, blijft werken of bewaart wat je erin zet. Hij kan op elk moment herstart, veranderd of uitgezet worden. Bouw er niets op wat belangrijk is voor jou of voor iemand anders.',
-    reportTitle: 'Iets melden',
+      'Deze dienst wordt geleverd zoals hij is, zonder enige garantie op uptime, werking of gegevensbehoud. De dienst kan op elk moment worden herstart, aangepast of stopgezet. Gebruik hem niet voor bedrijfskritische of gevoelige toepassingen.',
+    reportTitle: 'Misbruik melden',
     report: (mailbox, front) => (
       <>
-        Doet een lambda hier iets wat niet mag? Mail dan het adres ervan naar {mailbox}. Op de {front('startpagina')}{' '}
-        lees je wat je moet meesturen.
+        Als een gehoste lambda deze voorwaarden overtreedt, mail dan het adres ervan naar {mailbox}. Zie{' '}
+        {front('de startpagina')} voor welke gegevens je moet meesturen.
       </>
     ),
   },
-  change: 'Deze voorwaarden kunnen veranderen. De versie op deze pagina is de versie die geldt.',
+  change: 'We kunnen deze voorwaarden op elk moment bijwerken. De actuele versie die op deze pagina staat is van toepassing.',
 };

@@ -2,35 +2,35 @@ import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
   eyebrow: 'Hospedagem grátis de vibe coding',
-  title: 'Do localhost para a tela de todo mundo.',
+  title: 'Do localhost para um link no ar',
   intro:
-    'Você criou um app com o Claude Code, o Codex ou o Cursor, mas ele só roda na sua máquina. Peça para o seu agente publicar aqui. Em poucos minutos, o app ganha um link público para qualquer pessoa, um banco de dados próprio e uma conexão ao vivo com todo mundo que está com ele aberto: as pessoas podem jogar, conversar e postar juntas.',
+    'Criou um app com o Claude Code, Codex ou Cursor que só roda localmente? Conecte seu agente e peça para ele publicar aqui. Em poucos minutos, o app fica no ar em uma URL pública, com banco de dados próprio e atualizações em tempo real para todos os visitantes.',
   facts: ['Grátis', 'Sem cadastro', 'Sem cartão de crédito', 'Nada para instalar'],
 
   stepsTitle: 'Do localhost a um link público em três passos',
   step: (n) => `Passo ${n}`,
   steps: [
     {
-      title: 'Conecte uma vez',
-      body: 'Adicione um endereço, um servidor MCP remoto, ao Claude Code, ao Codex, ao Cursor ou ao agente que você usa. Leva menos de um minuto, e é só uma vez.',
+      title: 'Conecte seu agente uma vez',
+      body: 'Adicione o endereço do nosso servidor MCP remoto ao Claude Code, Codex, Cursor ou a qualquer agente compatível. A configuração leva menos de um minuto e só precisa ser feita uma vez.',
     },
     {
       title: 'Peça para publicar',
-      body: 'Diga para ele colocar o app no ar aqui. Ele empacota o app, faz o deploy e confere se está respondendo. Sem repositório no GitHub, sem pipeline de deploy, sem Docker.',
+      body: 'Peça ao seu agente para colocar o app no ar aqui. Ele adapta o projeto, faz o deploy e verifica se o app está respondendo, sem precisar de repositório no GitHub, pipeline de CI ou configuração do Docker.',
     },
     {
       title: 'Compartilhe o link',
-      body: 'Você recebe um endereço público e um link de edição privado. Mande o primeiro para quem quiser. Guarde o segundo: é com ele que você muda o app depois.',
+      body: 'Você recebe uma URL pública e um link de edição privado. Compartilhe o link público com quem quiser e guarde o link de edição para fazer atualizações depois.',
     },
   ],
 
-  togetherTitle: 'Mais que hospedagem: banco de dados e multiplayer incluídos.',
+  togetherTitle: 'Mais do que hospedagem estática: banco de dados e multiplayer integrados',
   together:
-    'A maioria das hospedagens entrega uma cópia do app para cada visitante, e cada um joga sozinho: o que um navegador guarda no localStorage, o próximo nunca vê. Aqui, todo app tem banco de dados próprio e uma conexão ao vivo com todo mundo que está com ele aberto. O que uma pessoa faz aparece na hora para as outras, e o que elas postam continua lá amanhã.',
-  sayLike: 'Depois, no seu projeto, diga algo como',
+    'Hospedagens estáticas entregam uma cópia isolada para cada navegador, então tudo o que é salvo no localStorage fica preso em um único dispositivo. Aqui, cada app recebe seu próprio banco de dados e atualizações em tempo real pelo servidor. As ações aparecem imediatamente para todo mundo e os dados persistem entre as visitas.',
+  sayLike: 'Depois, dentro do seu projeto, experimente um prompt como',
   asks: [
     'Publica este app no GenHTTP Lambda e me manda o link.',
-    'Deixa os recordes compartilhados, para todo mundo ver o mesmo ranking.',
+    'Deixe os recordes compartilhados para que todos vejam o mesmo ranking ao vivo.',
   ],
 
   questionsTitle: 'Antes de publicar',
@@ -38,65 +38,65 @@ export const ship: Messages['ship'] = {
     [
       'É grátis mesmo?',
       <>
-        Sim. Sem cadastro, sem cartão de crédito e sem período de teste. Seu app fica no ar enquanto as pessoas usarem.
-        Depois de {offline} dias sem nenhuma visita ou mudança, ele sai do ar, e depois de {removed} dias é removido.
+        Sim, sem cadastro, cartão de crédito ou período de teste. Seu app fica no ar enquanto estiver sendo usado. Após{' '}
+        {offline} dias sem nenhuma visita ou atualização, ele sai do ar e, após {removed} dias, é removido.
       </>,
     ],
     [
-      'O Claude Code, o Codex ou o Cursor conseguem publicar meu app aqui?',
-      'Sim, e qualquer outro agente que aceite um servidor MCP remoto. Conecte uma vez com o endereço acima e peça para publicar: ele faz o deploy, confere se o app responde e manda o link para você.',
+      'O Claude Code, Codex ou Cursor podem fazer deploy do meu app aqui?',
+      'Sim, assim como qualquer outro agente com suporte a servidores MCP remotos. Adicione o endereço MCP uma única vez e peça para ele publicar. Seu agente faz o deploy do app, verifica se está funcionando e devolve o link.',
     ],
     [
       'Por que meus amigos não conseguem abrir meu link do localhost?',
-      'Porque localhost é o seu próprio computador: o endereço só funciona nele, e só enquanto o app está rodando. Um túnel empresta um endereço público enquanto o notebook estiver ligado. Publicado aqui, o app roda em nossos servidores, com um link que continua funcionando com o notebook fechado.',
+      'Porque o localhost aponta apenas para o seu próprio computador enquanto o app está rodando. Túneis param de funcionar assim que você fecha o notebook. Publicando aqui, o app fica hospedado em nossos servidores e o link continua funcionando o tempo todo.',
     ],
     [
       'Preciso de servidor, backend ou Supabase?',
-      'Não. Todo app tem banco de dados próprio, armazenamento de arquivos e uma conexão ao vivo com todo mundo que está com ele aberto. Não há servidor para alugar nem outro serviço para configurar, e nada para manter rodando do seu lado.',
+      'Não. Todo app já vem com seu próprio banco de dados, armazenamento de arquivos e atualizações em tempo real prontos para uso, sem nenhum serviço de backend adicional para configurar ou pagar.',
     ],
     [
-      'Posso deixar meu jogo multiplayer sem manter um servidor?',
-      'Sim. O que um navegador guarda no localStorage o próximo nunca vê, então a parte compartilhada precisa ficar em um servidor, e aqui o servidor é nosso. Peça para o seu agente deixar o jogo multiplayer, e cada jogada chega a todo mundo que está com ele aberto.',
+      'Posso deixar meu jogo multiplayer sem gerenciar um servidor?',
+      'Sim. Como cada app roda com um backend real em nossos servidores, basta pedir ao seu agente para tornar o jogo multiplayer para que jogadas e pontuações sincronizem entre todos os navegadores abertos.',
     ],
     [
-      'Meu app precisa ser feito de um jeito específico?',
-      'Não, seu agente cuida disso. Páginas, imagens e estilos sobem do jeito que estão, e o que precisa rodar no servidor o agente adapta para esta plataforma. Você descreve o que o app deve fazer, e ele faz a tradução.',
+      'Meu app precisa seguir algum framework ou estrutura específica?',
+      'Não. Seu agente cuida da adaptação: páginas do frontend, estilos e imagens sobem como estão, e qualquer lógica de servidor é adaptada para rodar no GenHTTP Lambda.',
     ],
     [
-      'Como eu mudo o app depois?',
-      'Com o link de edição que você recebeu ao publicar. Passe para o seu agente junto com a próxima mudança, ou abra no navegador. Cada mudança vira uma nova versão no mesmo endereço, e você pode voltar para uma versão anterior quando quiser.',
+      'Como faço para atualizar depois?',
+      'Guarde o link de edição retornado na publicação. Entregue-o ao seu agente para novas mudanças ou abra o link no navegador. Cada atualização cria uma nova versão na mesma URL, e você pode voltar para uma versão anterior quando quiser.',
     ],
     [
-      'Posso fazer push nele com git?',
-      'Pode. Todo app também é um repositório git: clone-o pelo endereço em Clonar no editor, mude com suas próprias ferramentas ou seu agente e faça o push. Cada commit enviado para a main vira a próxima versão, e um branch enviado vira um rascunho com uma prévia própria.',
+      'Posso fazer push das mudanças com Git?',
+      'Sim. Todo app também é um repositório Git. Copie a URL para clonar no editor, faça mudanças localmente e faça push: commits na main criam novas versões, e o push de uma branch cria um rascunho com sua própria URL de prévia.',
     ],
     [
       'Onde ficam minhas chaves de API?',
-      'Fora do código. Seu agente pede uma chave pelo nome, e você digita o valor no editor. Ninguém consegue ler de volta: nem o editor, nem o agente.',
+      'Nunca no seu código. Seu agente declara o nome da chave de que precisa, e você informa o valor no editor. Os valores são armazenados criptografados e nunca podem ser lidos de volta pelo editor nem pelo agente.',
     ],
     [
-      'Posso levar meu código?',
-      'Pode, ele é seu. Baixe pelo editor quando quiser, como um projeto que roda sozinho, com o banco de dados junto - ou clone com git, com todas as versões.',
+      'Posso exportar meu código depois?',
+      'Sim, o código é seu. Baixe um projeto independente com o banco de dados pelo editor a qualquer momento, ou clone o histórico completo do Git.',
     ],
     [
       'Posso hospedar no meu próprio servidor?',
       <>
-        Pode. O GenHTTP Lambda é código aberto, e a edição Community é a mesma plataforma em um único container Docker,
-        para o seu servidor e o seu agente. {selfHosting('Nuvem ou auto-hospedagem')} explica o que muda.
+        Sim. O GenHTTP Lambda tem código aberto, e a edição Community roda a mesma plataforma em um único container Docker
+        no seu próprio servidor. Veja {selfHosting('Nuvem vs. auto-hospedagem')} para mais detalhes.
       </>,
     ],
     [
       'Quem pode ver meu app?',
-      <>
-        Qualquer pessoa que tiver o link. O app não fica listado em lugar nenhum, a não ser que você decida mostrar
-        na {showcase('vitrine')}.
-      </>,
+      <>Quem tiver o link. Seu app não é listado publicamente, a menos que você o adicione à {showcase('vitrine')}.</>,
     ],
     [
-      'Tem algo que eu não posso publicar?',
-      <>Poucas coisas, como algo que prejudique ou engane pessoas. Os {terms('termos')} são curtos e em linguagem simples.</>,
+      'Existe alguma restrição sobre o que posso publicar?',
+      <>
+        Aplicam-se regras básicas de segurança, como a proibição de phishing, malware ou conteúdo abusivo. Nossos{' '}
+        {terms('termos de uso')} são curtos e diretos.
+      </>,
     ],
   ],
-  noAgent: 'Sem agente? Crie aqui',
+  noAgent: 'Não tem seu próprio agente? Crie aqui mesmo',
 
 };

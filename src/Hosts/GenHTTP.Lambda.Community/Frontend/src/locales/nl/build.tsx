@@ -1,18 +1,18 @@
 import type { Messages } from '../en';
 
 export const build: Messages['build'] = {
-  title: 'Bouw een app door hem te beschrijven',
+  title: 'Bouw een app met AI',
   intro:
-    'Vertel de bouwagent van deze installatie wat je nodig hebt. Hij schrijft de app, zet hem hier online en houdt hem in je lijst - om er later op dezelfde manier naar te vragen en hem aan te passen.',
+    'Beschrijf aan de bouwagent wat je nodig hebt. Hij bouwt je app, zet hem hier online en bewaart hem in je lijst, zodat je op elk moment vragen kunt stellen en wijzigingen kunt aanvragen.',
   other: (ship, create) => (
     <>
-      Of {ship('koppel je eigen agent')}, of {create('schrijf de code zelf')}.
+      Je kunt ook {ship('je eigen agent koppelen')} of {create('de code zelf schrijven')}.
     </>
   ),
   profiles: {
     enterprise: {
       intro:
-        'Vertel de agent in je eigen woorden wat je nodig hebt. Die bouwt de app, zet hem hier online en bewaart hem in je lijst - om er later naar te vragen en hem op dezelfde manier aan te passen.',
+        'Beschrijf wat je team nodig hebt. De agent bouwt de app, zet hem hier online en bewaart hem in je lijst, zodat je op elk moment vragen kunt stellen of hem kunt bijwerken.',
     },
   },
 };

@@ -2,35 +2,35 @@ import type { KitMessages } from '../en';
 
 export const showcase: KitMessages['showcase'] = {
   eyebrow: 'Galeria',
-  title: 'Powstały tutaj. Działają teraz.',
+  title: 'Powstały tutaj, działają teraz',
   intro:
-    'Lambdy, które ich właściciele postanowili pokazać. Wszystkie są online, więc każda karta otwiera prawdziwą aplikację. Najpierw te, z których ktoś ostatnio korzystał.',
+    'Publiczne aplikacje udostępnione przez ich twórców. Każda z nich działa na żywo, więc kliknięcie karty otwiera działającą aplikację. Jako pierwsze wyświetlają się ostatnio używane.',
   // prerendered with a placeholder in place of the number: only 1 may have words of its own
   counted: (total) => (total === 1 ? '1 lambda w galerii' : `Lambdy w galerii: ${total}`),
   failed: 'Nie udało się załadować galerii.',
   loadingMore: 'Ładowanie kolejnych…',
   showMore: 'Pokaż więcej',
-  nothingTitle: 'Na razie pusto',
+  nothingTitle: 'Galeria jest jeszcze pusta',
   nothing: (tab) => (
     <>
-      Masz coś, co działa? Otwórz centrum sterowania, wybierz {tab('Galeria')} i dodaj tytuł, kilka słów opisu i
-      obrazek. Aplikacja będzie tu widoczna, dopóki jest online.
+      Masz coś wartego pokazania? Otwórz edytor swojej aplikacji, przejdź do zakładki {tab('Galeria')} i dodaj tytuł,
+      krótki opis oraz zrzut ekranu. Pojawi się tutaj, dopóki będzie działać online.
     </>
   ),
   buildOne: 'Zbuduj aplikację',
-  yoursTitle: 'Chcesz tu pokazać swoją?',
+  yoursTitle: 'Chcesz pokazać tu swoją aplikację?',
   yours: (tab) => (
     <>
-      Otwórz centrum sterowania swojej lambdy i wybierz {tab('Galeria')} albo poproś agenta, który ją zbudował, żeby
-      dodał ją do galerii. Może to zrobić tylko osoba z kluczem edytora, a wpis da się w każdej chwili usunąć.
+      Otwórz edytor swojej aplikacji i przejdź do zakładki {tab('Galeria')} albo poproś swojego agenta o jej
+      dodanie. Wpis może opublikować tylko osoba mająca klucz edytora, a w każdej chwili możesz go usunąć.
     </>
   ),
-  buildSomething: 'Zbuduj coś',
+  buildSomething: 'Utwórz aplikację',
 };
 
 export const card: KitMessages['card'] = {
-  noPicture: 'Jeszcze bez obrazka',
+  noPicture: 'Jeszcze brak obrazu',
   title: 'Tytuł',
-  description: 'Co można tu zrobić.',
+  description: 'Krótki opis tego, co robi aplikacja.',
   opens: (title, address) => `${title} – otwiera ${address} w nowej karcie`,
 };

@@ -7,32 +7,32 @@ export const files: EditorMessages['files'] = {
   optionOnline: ' (online)',
   count: (files) => counted(files, 'plik', 'pliki', 'plików'),
   usage: (files, used, of) => `${files}, ${used} z ${of}`,
-  dataPublic: 'Publiczne: kod, który jest online, serwuje je przez Workspace.',
-  dataPrivate: 'Dostępne tylko dla lambdy. Nie należą do żadnej wersji.',
-  uploadFailed: (path) => `Nie udało się przesłać pliku ${path}.`,
+  dataPublic: 'Publiczne: serwowane przez wersję online za pośrednictwem Workspace.',
+  dataPrivate: 'Prywatne dla tej lambdy; nie należą do żadnej wersji.',
+  uploadFailed: (path) => `Nie udało się przesłać ${path}.`,
   deleteFolder: (path, held) =>
     held > 0
       ? `Usunąć folder ${path} i ${counted(held, 'plik', 'pliki', 'plików')} w środku?`
       : `Usunąć folder ${path}?`,
-  deleteFile: (path) => `Usunąć plik ${path}? Lambda już go nie znajdzie.`,
-  deleteFailed: 'Nie udało się tego usunąć.',
-  full: 'Brak miejsca na dane',
-  uploadInto: (folder) => `Prześlij do folderu ${folder}`,
+  deleteFile: (path) => `Usunąć plik ${path}? Twoja lambda nie będzie już mogła go odczytać.`,
+  deleteFailed: 'Nie udało się usunąć elementu.',
+  full: 'Osiągnięto limit miejsca',
+  uploadInto: (folder) => `Prześlij do ${folder}`,
   upload: 'Prześlij',
-  reading: 'Odczytywanie…',
-  noData: 'Na razie pusto. Tu pojawi się to, co lambda zapisze w trakcie działania.',
+  reading: 'Ładowanie…',
+  noData: 'Brak plików. Pliki zapisane przez lambdę podczas działania pojawią się tutaj.',
   delete: (path) => `Usuń ${path}`,
   deleteShort: 'Usuń',
   fileFailed: 'Nie udało się odczytać pliku.',
-  pick: 'Wybierz plik, żeby zobaczyć, co w nim jest.',
+  pick: 'Wybierz plik, aby go podejrzeć.',
   tooLarge: (name, size) => (
     <>
-      Plik {name} ma {size} – to za dużo, żeby go tu pokazać.
+      Plik {name} ({size}) jest za duży, aby go tutaj podejrzeć.
     </>
   ),
   download: 'Pobierz',
-  readingFile: (name) => `Odczytywanie pliku ${name}…`,
-  missing: (name) => `Ta wersja nie ma pliku ${name}.`,
+  readingFile: (name) => `Ładowanie pliku ${name}…`,
+  missing: (name) => `W tej wersji nie ma pliku o nazwie ${name}.`,
   saved: 'zapisano',
-  notText: 'To nie jest tekst. Pobierz plik, żeby zajrzeć do środka.',
+  notText: 'Plik binarny. Pobierz go, aby sprawdzić jego zawartość.',
 };

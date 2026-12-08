@@ -1,35 +1,35 @@
 import type { EditorMessages } from '../en';
 
 export const logs: EditorMessages['logs'] = {
-  readFailed: 'Log okunamadı.',
+  readFailed: 'Loglar yüklenemedi.',
   hint: (capturing, memory) =>
-    'İstekler, lambdanın yazdırdıkları ve ters giden şeyler, anında.' +
-    (capturing ? '' : ' Bu kurulum lambdaların yazdırdıklarını saklamaz, bu yüzden yalnızca istekler ve hatalar görünür.') +
-    (memory ? ' Log bellekte tutulur ve buradaki tüm lambdalarla paylaşılır. Bu yüzden dakikalar ya da saatler öncesine kadar gider ve sunucu yeniden başlayınca boşalır.' : '') +
-    ' Ziyaretçilerin adresleri gösterilmez.',
+    'İsteklerin, konsol çıktılarının ve hataların canlı akışı.' +
+    (capturing ? '' : ' Bu kurulumda konsol çıktısı kaydı kapalıdır, bu nedenle yalnızca istekler ve hatalar gösterilir.') +
+    (memory ? ' Son birkaç dakika ile saat arasını kapsayan, paylaşılan bir bellek içi döngüsel tamponda tutulur ve sunucu yeniden başlatıldığında temizlenir.' : '') +
+    ' Ziyaretçi IP adresleri gizlenir.',
   featureHint: (capturing, memory) =>
-    'Bu taslağın önizlemesinin verdiği yanıtlar, yazdırdıkları ve fırlattığı hatalar, anında.' +
-    (capturing ? '' : ' Bu kurulum lambdaların yazdırdıklarını saklamaz, bu yüzden yalnızca istekler ve hatalar görünür.') +
-    ' Lambdanın kendi logundan ayrı tutulur; o log önizlemeyi asla göstermez.' +
-    (memory ? ' Bellekte tutulur, bu yüzden dakikalar ya da saatler öncesine kadar gider.' : ''),
+    'Bu taslağın önizlemesinden gelen isteklerin, çıktıların ve hataların canlı akışı.' +
+    (capturing ? '' : ' Bu kurulumda konsol çıktısı kaydı kapalıdır, bu nedenle yalnızca istekler ve hatalar gösterilir.') +
+    ' Canlı uygulamanızın loglarından ayrı tutulur.' +
+    (memory ? ' Son birkaç dakika ile saat arasını kapsayacak şekilde bellekte tutulur.' : ''),
   elsewhere:
-    'Bu kurulum logunu kendi log sistemine gönderir, bu yüzden burada okunamaz: kurulumu işleten kişi logu orada okur. Uygulamanızın çalışıp çalışmadığını görmek için uygulamayı açın; bir şey ters giderse onlara sorun.',
-  nothingPreview: 'Henüz bir şey yok. Taslağın önizlemesini açın, istekler burada görünsün.',
+    'Bu kurulum logları harici bir log servisine iletir, bu nedenle burada görüntülenemez. Hata ayrıntılarına ihtiyacınız varsa uygulamanızı doğrudan test edin veya site operatörüne sorun.',
+  nothingPreview: 'Henüz log kaydı yok. İsteklerin burada görünmesi için taslak önizlemesini açın.',
   search: 'Ara',
-  searchLabel: 'Logda ara',
-  resume: 'Yeni satırları geldikçe göster',
-  pause: 'Okurken yeni satır eklemeyi durdur',
+  searchLabel: 'Loglarda ara',
+  resume: 'Canlı güncellemeleri sürdür',
+  pause: 'Canlı güncellemeleri duraklat',
   paused: 'Duraklatıldı',
   live: 'Canlı',
-  show: 'Göster',
-  all: 'Hepsi',
+  show: 'Filtrele',
+  all: 'Tümü',
   requests: 'İstekler',
-  output: 'Çıktılar',
-  problems: 'Sorunlar',
-  reading: 'Log okunuyor…',
-  noProblems: 'Logun hâlâ hatırladığı bir sorun yok.',
-  nothing: 'Henüz bir şey yok. Lambdanın adresini açın, istekler burada görünsün.',
-  noMatch: 'Eşleşen bir şey yok.',
+  output: 'Çıktı',
+  problems: 'Hatalar',
+  reading: 'Loglar yükleniyor…',
+  noProblems: 'Logda yakın zamanda bir hata yok.',
+  nothing: 'Henüz log kaydı yok. İsteklerin burada görünmesi için lambdanızın adresini açın.',
+  noMatch: 'Eşleşen log kaydı yok.',
   identical: (count) => `${count} aynı satır`,
   at: (domain) => `, ${domain} üzerinden`,
   from: (country) => `, ülke: ${country}`,

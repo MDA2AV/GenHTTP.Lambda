@@ -16,7 +16,7 @@ export const source = {
   shell: {
     section: 'Open source',
     /** What a screen reader calls the link to the front page; platform is what the installation is called - GenHTTP Lambda, or the name its operator gave it. */
-    home: (platform: string) => `${platform}, the start page`,
+    home: (platform: string) => `${platform}, home page`,
   },
 
   /** What a lambda is, for somebody who arrived at the code of one. */
@@ -24,69 +24,68 @@ export const source = {
     label: 'What is a lambda?',
     /** platform is what the installation is called - GenHTTP Lambda, or the name its operator gave it. */
     text: (platform: string) =>
-      `A web app on ${platform}: somebody says what they want, an AI agent writes it in C#, and it is online at an address of its own within minutes - every version kept, with what it changed.`,
-    build: 'Build your own',
+      `A web app hosted on ${platform}: describe what you need, an AI agent writes it in C#, and it’s live at its own URL in minutes with full version history.`,
+    build: 'Create your own',
   },
 
   catalog: {
     eyebrow: 'Open source',
-    title: 'See how the apps here are made',
+    title: 'Explore open source apps',
     intro:
-      'Lambdas whose owners published their code: every version, what it changed, its documentation and its tests. Read it here, or download a project that runs wherever .NET does.',
-    searchLabel: 'Search the projects',
-    searchPlaceholder: 'Search by name or what it does',
-    orderLabel: 'Order',
+      'Apps whose owners published their source code, complete with version history, documentation, and tests. Browse the code online or download a standalone .NET project.',
+    searchLabel: 'Search projects',
+    searchPlaceholder: 'Search by name or description',
+    orderLabel: 'Sort by',
     orders: {
       stars: 'Most stars',
-      updated: 'Recently changed',
+      updated: 'Recently updated',
       published: 'Newly published',
     },
     /** Written for one, and for more. */
     counted: (total: number) => (total === 1 ? '1 project' : `${total} projects`),
-    failed: 'The projects could not be loaded.',
+    failed: 'Could not load projects.',
     loadingMore: 'Loading more…',
     showMore: 'Show more',
-    nothingTitle: 'Nothing published yet',
+    nothingTitle: 'No published projects yet',
     nothing: (tab: (text: string) => Node) => (
       <>
-        Built something others could learn from? Open its control center, choose {tab('Open source')}, pick a
-        license, and its code appears here.
+        Built something others can learn from? Open your app’s editor, go to {tab('Open source')}, choose a license,
+        and publish its code here.
       </>
     ),
-    noMatchTitle: 'Nothing matches that',
-    noMatch: (query: string) => `No published project mentions “${query}”.`,
-    clear: 'Show every project',
-    yoursTitle: 'Publish yours',
+    noMatchTitle: 'No matching projects',
+    noMatch: (query: string) => `No published projects match “${query}”.`,
+    clear: 'Show all projects',
+    yoursTitle: 'Publish your project',
     yours: (tab: (text: string) => Node) => (
       <>
-        Open the control center of your lambda and choose {tab('Open source')}, or ask the agent that built it to
-        publish it. Only whoever holds the editor key can, under the license they pick - and what the app keeps,
-        its records, files and keys, is never part of it.
+        Open your app’s editor and go to {tab('Open source')}, or ask your agent to publish it. Only someone with the
+        editor key can publish under their chosen license, and app data (records, files, and secrets) is never included.
       </>
     ),
-    build: 'Build something',
+    build: 'Create an app',
     online: 'Online',
     offline: 'Offline',
-    changed: (ago: string) => `changed ${ago}`,
+    changed: (ago: string) => `updated ${ago}`,
     stars: (count: number) => (count === 1 ? '1 star' : `${count} stars`),
   },
 
   project: {
-    loading: 'Loading the source…',
-    failed: 'The source could not be loaded.',
-    missingTitle: 'There is no published source here',
-    missing: 'Its owner may have taken it down, or there has never been a lambda at this address.',
+    loading: 'Loading source…',
+    failed: 'Could not load source code.',
+    missingTitle: 'No published source found',
+    missing: 'The owner may have unpublished it, or no lambda exists at this address.',
     all: 'All projects',
     by: (name: string) => `by ${name}`,
     versions: (count: number) => (count === 1 ? '1 version' : `${count} versions`),
     onlineAt: (address: Node) => <>Online at {address}</>,
-    offline: 'Offline right now',
-    openApp: 'Open the app',
+    offline: 'Currently offline',
+    openApp: 'Open app',
     opens: (address: string) => `Opens ${address} in a new tab`,
     published: (ago: string) => `Published ${ago}`,
-    changed: (ago: string) => `Changed ${ago}`,
-    picture: (name: string) => `${name}, as it looks`,
-    tabsLabel: 'What to read',
+    changed: (ago: string) => `Updated ${ago}`,
+    picture: (name: string) => `Screenshot of ${name}`,
+    tabsLabel: 'Project sections',
     tabs: {
       code: 'Code',
       docs: 'Documentation',
@@ -98,48 +97,48 @@ export const source = {
   /** Which version is being read. */
   versions: {
     label: 'Version',
-    choose: 'Read another version',
-    newest: 'newest',
+    choose: 'Switch version',
+    newest: 'latest',
     online: 'online',
     older: (version: number, ago: string, newest: number) =>
-      `You are reading version ${version}, saved ${ago}. The newest is version ${newest}.`,
-    toNewest: 'Read the newest',
-    noChange: 'No note about what it changed',
+      `Viewing version ${version}, saved ${ago}. The latest is version ${newest}.`,
+    toNewest: 'View latest',
+    noChange: 'No change note provided',
   },
 
   star: {
     star: 'Star',
     add: 'Star this project',
-    remove: 'Take your star back',
+    remove: 'Remove star',
     count: (count: number) => (count === 1 ? '1 star' : `${count} stars`),
-    failed: 'The star could not be saved.',
+    failed: 'Could not update star.',
   },
 
   /** The menu beside the star, as a repository page has it: cloning with git first, then downloading. */
   clone: {
     button: 'Code',
-    title: 'Clone with git',
+    title: 'Clone with Git',
     /** Says which versions a clone holds, as tags, and which is main. */
     what: (oldest: number, newest: number) =>
       oldest === newest
-        ? `Its version is the commit of main, tagged v${newest}.`
-        : `Every version comes along as a commit of main, tagged v${oldest} to v${newest} - main is the newest.`,
+        ? `Includes the current version on main, tagged v${newest}.`
+        : `Includes every version on main, tagged v${oldest} through v${newest}, with main at the latest.`,
     readOnly:
-      'Read only. To build on it, start a lambda of your own and bring these files over - AGENTS.md in the clone says how, and its license what you may do.',
+      'Read-only repository. To build on it, create your own lambda and copy these files over (see AGENTS.md in the repo and check the license).',
   },
 
   download: {
-    title: (version: number) => `Version ${version} as a project`,
+    title: (version: number) => `Download version ${version}`,
     what:
-      'A .NET 10 project with a Dockerfile, its documentation, its tests and its license. What the app keeps - its records, the files it saved, its keys - is not part of it.',
+      'A standalone .NET 10 project with a Dockerfile, documentation, tests, and license. App data (records, saved files, and secrets) is never included.',
     zip: 'Download ZIP',
-    preparing: 'Preparing the project…',
-    slow: 'The first download of a version is packed while you wait.',
-    failed: 'The project could not be prepared. Try again in a moment.',
-    run: 'Run it',
+    preparing: 'Preparing download…',
+    slow: 'The first download of a version is packaged on demand and may take a moment.',
+    failed: 'Could not prepare the project download. Please try again.',
+    run: 'Run locally',
     local: 'With the .NET 10 SDK:',
-    container: 'Or in a container:',
-    agent: 'Or hand the folder to your coding agent and build on it - keeping to its license.',
+    container: 'Or with Docker:',
+    agent: 'Or open the folder with your coding agent to build on it under its license.',
     copy: 'Copy',
     copied: 'Copied',
   },
@@ -147,18 +146,18 @@ export const source = {
   tree: {
     label: 'Files',
     files: (count: number) => (count === 1 ? '1 file' : `${count} files`),
-    packing: 'Packing this version…',
-    packingSlow: 'A version is packed the first time anybody reads it, which takes a moment for a large one.',
-    failed: 'The files of this version could not be loaded.',
-    legend: 'What is what',
+    packing: 'Loading version files…',
+    packingSlow: 'The first time a version is opened it is packaged on demand, which may take a moment for larger projects.',
+    failed: 'Could not load files for this version.',
+    legend: 'File categories',
     /** What each kind of file is, by where the project keeps it. */
     kinds: {
-      code: 'The lambda’s own code, and what else is kept with it',
-      resource: 'What it reads and serves: pages, scripts, styles, pictures - and its database migrations',
-      docs: 'What it is, and why it is built this way',
-      tests: 'How it is tested',
-      platform: 'What stands in for the platform',
-      project: 'The host, the build, the container and the license',
+      code: 'The lambda’s C# code and supporting source files',
+      resource: 'Served assets and migrations: pages, scripts, styles, images, and database migrations',
+      docs: 'Product overview and design decisions',
+      tests: 'Test documentation and scripts',
+      platform: 'Local platform shims for standalone execution',
+      project: 'Host entry point, project file, Dockerfile, and license',
     },
     /** The same, in a word, beside the legend's dots. */
     short: {
@@ -173,42 +172,42 @@ export const source = {
 
   file: {
     loading: 'Loading…',
-    failed: 'This file could not be loaded.',
-    missing: (path: string) => `There is no ${path} in this version.`,
-    binary: 'This file is not text.',
-    tooLarge: 'This file is too long to show here.',
+    failed: 'Could not load this file.',
+    missing: (path: string) => `${path} does not exist in this version.`,
+    binary: 'Binary file cannot be displayed.',
+    tooLarge: 'This file is too large to display here.',
     download: 'Download',
     raw: 'Raw',
-    rawTitle: 'Open the file as it is',
+    rawTitle: 'Open raw file',
     copy: 'Copy',
     copied: 'Copied',
     lines: (count: number) => (count === 1 ? '1 line' : `${count} lines`),
-    plain: 'Shown without colours: it is long.',
+    plain: 'Syntax highlighting disabled for large files.',
     line: (line: number) => `Line ${line}`,
   },
 
   docs: {
     pages: 'Pages',
-    product: 'What it is',
+    product: 'Overview',
     decisions: 'Decisions',
     loading: 'Loading…',
-    failed: 'This page could not be loaded.',
-    noneTitle: 'Nothing is written about this version',
-    none: 'Its documentation would be in docs/: what the app is, who it is for, and why it is built the way it is.',
+    failed: 'Could not load this page.',
+    noneTitle: 'No documentation in this version',
+    none: 'Documentation lives in docs/ and explains what the app does, who it’s for, and key design decisions.',
   },
 
   tests: {
     files: 'Scripts and data',
-    noneTitle: 'This version says nothing about its tests',
-    none: 'How it is tested would be in tests/README.md, with the scripts it runs beside it.',
+    noneTitle: 'No test notes in this version',
+    none: 'Test instructions live in tests/README.md alongside any test scripts.',
   },
 
   changes: {
-    title: 'Every version, newest first',
-    intro: 'A version never changes once it is saved. Each one says in a line what it changed.',
-    agent: 'Written by an agent',
+    title: 'Version history',
+    intro: 'Saved versions are immutable. Each entry describes what changed in that version.',
+    agent: 'Built by an agent',
     online: 'online',
-    browse: 'Read the code',
+    browse: 'Browse code',
     noChange: 'No note',
   },
 };

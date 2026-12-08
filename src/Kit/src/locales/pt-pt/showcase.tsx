@@ -2,9 +2,9 @@ import type { KitMessages } from '../en';
 
 export const showcase: KitMessages['showcase'] = {
   eyebrow: 'Montra',
-  title: 'Feito aqui, a funcionar agora',
+  title: 'Criado aqui, online agora',
   intro:
-    'Lambdas que os donos escolheram mostrar. Estão todas online, por isso cada cartão abre a app verdadeira. As usadas mais recentemente aparecem primeiro.',
+    'Apps públicas partilhadas pelos seus criadores. Todas estão online, pelo que ao clicar num cartão abre a app em funcionamento. As apps com atividade mais recente aparecem primeiro.',
   counted: (total) => (total === 1 ? '1 lambda' : `${total} lambdas`),
   failed: 'Não foi possível carregar a montra.',
   loadingMore: 'A carregar mais…',
@@ -12,24 +12,24 @@ export const showcase: KitMessages['showcase'] = {
   nothingTitle: 'Ainda não há nada na montra',
   nothing: (tab) => (
     <>
-      Criaste algo que funciona? Abre o painel de controlo, escolhe {tab('Montra')} e junta um título, umas palavras e
-      uma imagem. Aparece aqui enquanto estiver online.
+      Criaste algo que vale a pena partilhar? Abre o editor da tua app, vai a {tab('Montra')} e adiciona um título,
+      uma breve descrição e uma captura de ecrã. Vai aparecer aqui enquanto estiver online.
     </>
   ),
   buildOne: 'Criar uma app',
-  yoursTitle: 'Queres a tua aqui?',
+  yoursTitle: 'Queres destacar a tua app?',
   yours: (tab) => (
     <>
-      Abre o painel de controlo da tua lambda e escolhe {tab('Montra')}, ou pede ao agente que a criou para a pôr na
-      montra. Só quem tem a chave de edição pode fazê-lo, e pode retirá-la a qualquer momento.
+      Abre o editor da tua app e vai a {tab('Montra')}, ou pede ao teu agente para a publicar lá. Só quem tem a
+      chave de edição pode publicá-la na montra, e podes removê-la a qualquer momento.
     </>
   ),
-  buildSomething: 'Criar algo',
+  buildSomething: 'Criar uma app',
 };
 
 export const card: KitMessages['card'] = {
   noPicture: 'Ainda sem imagem',
   title: 'Título',
-  description: 'O que um visitante pode fazer com ela.',
+  description: 'Breve descrição do que a app faz.',
   opens: (title, address) => `${title}, abre ${address} num novo separador`,
 };

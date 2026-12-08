@@ -5,84 +5,82 @@ export const code: EditorMessages['code'] = {
   version: (version) => `Version ${version}`,
   edited: ', bearbeitet',
   loadFailed: 'Diese Version konnte nicht geladen werden.',
-  compiles: 'Kompiliert.',
+  compiles: 'Kompiliert fehlerfrei.',
   notYet: 'Kompiliert noch nicht.',
   checkFailed: 'Der Code konnte nicht geprüft werden.',
   saved: (version) => `Als Version ${version} gespeichert.`,
-  featureSaved: 'Im Entwurf gespeichert. Deployen Sie die Vorschau, um ihn auszuprobieren.',
-  featureLoadFailed: 'Der Entwurf konnte nicht geladen werden.',
-  previewOnline: 'Die Vorschau ist online.',
-  previewRefused: 'Die Vorschau hat sich nicht geändert. Was der Compiler sagt, steht unten.',
-  isOnline: (version) => `Version ${version} ist online.`,
-  notOnline: 'Ist nicht online gegangen. Was der Compiler sagt, steht unten.',
-  failed: 'Das hat nicht geklappt.',
-  unchanged: 'Seit dem letzten Speichern hat sich nichts geändert.',
-  demo: 'Eine Demo, daher ist hier alles schreibgeschützt. Um etwas zu ändern, erstellen Sie damit ein eigenes Lambda.',
+  featureSaved: 'Im Entwurf gespeichert.',
+  featureLoadFailed: 'Dieser Entwurf konnte nicht geladen werden.',
+  previewOnline: 'Gespeichert. Vorschau aktualisiert.',
+  previewRefused: 'Gespeichert, aber der Code kompiliert noch nicht. Die Vorschau zeigt weiterhin die letzte kompilierbare Version – prüfen Sie die Compiler-Ausgabe unten.',
+  isOnline: (version) => `Version ${version} ist jetzt online.`,
+  notOnline: 'Konnte nicht deployt werden. Prüfen Sie die Compiler-Ausgabe unten.',
+  failed: 'Etwas ist schiefgelaufen.',
+  unchanged: 'Keine Änderungen seit dem letzten Speichern.',
+  demo: 'Schreibgeschützte Demo. Erstellen Sie eine eigene Kopie, um Änderungen vorzunehmen.',
   hint: (b) => (
     <>
-      Die Dateien einer Version. Ihr {b('Code')} ist das Programm und alles, was dazu gehört: Ihre .cs-Dateien werden
-      kompiliert, in jedem Ordner, und jede andere Datei – Dokumentation, Tests, das, woraus ein Frontend gebaut wird –
-      wird mit der Version gespeichert und nie kompiliert oder ausgeliefert. Ihre {b('Ressourcen')} – Seiten, Scripts,
-      Stile, Bilder, die Migrationen der Datenbank – werden zur Laufzeit gelesen und ausgeliefert und sind öffentlich,
-      wo der Code sie ausliefert. Speichern legt eine neue Version an und lässt das, was online ist, unberührt; um eine
-      Änderung zuerst auszuprobieren, beginnen Sie einen Entwurf. Strg+S speichert, F12 springt zu einer Deklaration.
+      Dateien dieser Version. {b('Code')} enthält die C#-Dateien (aus beliebigen Ordnern kompiliert) sowie Begleitdateien
+      wie Dokumentation, Tests oder Frontend-Quellcode, die mit der Version gespeichert, aber weder kompiliert noch
+      ausgeliefert werden. Unter {b('Ressourcen')} liegen ausgelieferte Dateien und Migrationen (HTML, Skripte, Stile,
+      Bilder, SQL-Migrationen). Beim Speichern entsteht eine neue Version; was online ist, bleibt unberührt. Nutzen Sie
+      einen Entwurf, um Änderungen zuerst zu testen. Strg+S speichert, F12 springt zu einer Definition.
     </>
   ),
   hintFeature: (b) => (
     <>
-      Die Dateien dieses Entwurfs: sein {b('Code')} – seine .cs-Dateien werden kompiliert, in jedem Ordner, der Rest wird
-      mit ihm gespeichert – und seine {b('Ressourcen')}, die zur Laufzeit gelesen und ausgeliefert werden. Speichern
-      behält sie im Entwurf und zeigt sie unter der eigenen Adresse des Entwurfs; Ihre Besucher sehen nichts davon, bis
-      Sie den Entwurf online stellen.
+      Dateien in diesem Entwurf: {b('Code')} (C#-Dateien, aus beliebigen Ordnern kompiliert, sowie Dokumentation und
+      Tests) und {b('Ressourcen')} (ausgelieferte Dateien und Migrationen). Beim Speichern werden der Entwurf und sein
+      Vorschau-Link aktualisiert, ohne Auswirkungen auf Besucher der Live-Version.
     </>
   ),
   inFeature: (name) => `in „${name}“`,
-  changedElsewhere: 'Der Entwurf wurde woanders gespeichert, seit Sie ihn geöffnet haben – vielleicht vom Agenten. Laden Sie den gespeicherten Stand, bevor Sie hier speichern; Ihre Änderungen würden nicht darüber gespeichert.',
-  readAgain: 'Gespeicherten Stand laden',
-  newer: (version) => `Version ${version} ist neuer als die hier geöffnete.`,
+  changedElsewhere: 'Dieser Entwurf wurde seit dem Öffnen an anderer Stelle aktualisiert (zum Beispiel durch einen Agenten). Laden Sie zuerst den aktuellen Stand neu, damit keine Änderungen überschrieben werden.',
+  readAgain: 'Gespeicherten Stand neu laden',
+  newer: (version) => `Version ${version} ist neuer als die aktuell geöffnete Version.`,
   check: 'Prüfen',
   save: 'Speichern',
   deploy: 'Deployen',
-  deployPreviewTitle: 'Speichern und den Entwurf unter seiner eigenen Adresse online stellen, um ihn auszuprobieren',
-  binary: (size) => `Kein Text, also gibt es hier nichts zu bearbeiten. Die Datei ist ${size} groß.`,
+  deployPreviewTitle: 'Speichern und Vorschau des Entwurfs aktualisieren',
+  binary: (size) => `Diese Binärdatei kann hier nicht bearbeitet werden (${size}).`,
   saveAndDeploy: 'Speichern und deployen',
   saveVersion: 'Neue Version speichern',
   fromOlder: (version, newest) =>
-    `Das geht von Version ${version} aus, und Version ${newest} ist neuer. Speichern macht es zur neuesten Version – ohne das, was nach Version ${version} kam.`,
+    `Sie bearbeiten Version ${version}, obwohl Version ${newest} neuer ist. Beim Speichern wird eine neue aktuelle Version erstellt – ohne die Änderungen nach Version ${version}.`,
   featureInstead: (start) => (
     <>
-      Sie wollen etwas ausprobieren? {start('Speichern Sie es stattdessen in einem neuen Entwurf')}: Er bekommt eine
-      eigene Adresse, und eine Version wird erst gespeichert, wenn alles passt.
+      Möchten Sie zuerst testen? {start('Stattdessen als Entwurf speichern')} – so erhalten Sie einen eigenen
+      Vorschau-Link, bevor Sie etwas online stellen.
     </>
   ),
   cancel: 'Abbrechen',
-  what: 'Was ändert sich? Optional – erscheint im Verlauf.',
-  placeholder: 'Fügt ein Kontaktformular hinzu',
+  what: 'Was wurde geändert? Optional; wird im Verlauf angezeigt.',
+  placeholder: 'Kontaktformular hinzufügen',
   goToDefinition: 'Zur Definition springen',
   versionLabel: 'Version',
   shown: (version, online, newest) =>
     `Version ${version}${online ? ', online' : newest ? ', neueste' : ''}`,
   optionOnline: ' (online)',
-  switchUnsaved: 'Ihre Änderungen hier sind nicht gespeichert. Die andere Version trotzdem öffnen?',
-  noVersion: 'Es gibt noch keine Version, die angezeigt werden kann.',
+  switchUnsaved: 'Sie haben ungespeicherte Änderungen. Version trotzdem wechseln?',
+  noVersion: 'Noch keine Versionen vorhanden.',
   label: 'Dateien',
   codeGroup: 'Code',
-  codeWhy: 'Wird nie ausgeliefert. Die .cs-Dateien werden kompiliert, in jedem Ordner; der Rest wird mit der Version gespeichert.',
+  codeWhy: 'Nicht öffentlich ausgeliefert. Alle .cs-Dateien werden kompiliert; übrige Dateien werden mit der Version gespeichert.',
   resources: 'Ressourcen',
-  resourcesPublic: 'Öffentlich: Diese Version liefert sie mit Resources aus.',
-  resourcesPrivate: 'Gehören zur Version, werden von ihr aber nicht ausgeliefert.',
-  noResources: 'Keine in dieser Version.',
+  resourcesPublic: 'Öffentlich: von dieser Version über Resources ausgeliefert.',
+  resourcesPrivate: 'In dieser Version enthalten, aber nicht direkt ausgeliefert.',
+  noResources: 'Keine Ressourcen in dieser Version.',
   count: (files) => (files === 1 ? '1 Datei' : `${files} Dateien`),
   groupUsage: (files, size) => `${files}, ${size}`,
-  usage: (used, of) => `Diese Version umfasst ${used} der ${of}, die eine Version haben darf – Code und Ressourcen zusammen.`,
+  usage: (used, of) => `${used} von ${of} für diese Version belegt (Code und Ressourcen zusammen).`,
   scope: (database, workspace, secrets) => (
     <>
-      Was das Lambda zur Laufzeit aufbewahrt – seine {database('Datenbank')}, sein {workspace('Workspace')} und seine{' '}
-      {secrets('Secrets')} – ist für jede Version dasselbe.
+      Laufzeitdaten ({database('Datenbank')}, {workspace('Workspace')} und {secrets('Secrets')}) werden von allen
+      Versionen gemeinsam genutzt.
     </>
   ),
   download: 'Herunterladen',
   newIn: (group) => `Neue Datei in ${group}`,
   uploadIn: (group) => `In ${group} hochladen`,
-  pick: 'Wählen Sie eine Datei, um zu sehen, was darin steht.',
+  pick: 'Wählen Sie eine Datei zum Ansehen oder Bearbeiten.',
 };

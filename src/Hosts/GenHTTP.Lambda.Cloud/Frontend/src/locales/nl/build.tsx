@@ -1,49 +1,49 @@
 import type { Messages } from '../en';
 
 export const build: Messages['build'] = {
-  title: 'Website maken met AI.',
+  title: 'Maak een website met AI',
   intro:
-    'Beschrijf in je eigen woorden de website of app die je voor ogen hebt. AI bouwt hem voor je, wij hosten hem en binnen een paar minuten staat hij online, met een link die je naar iedereen kunt sturen. Gratis, zonder programmeren, zonder account.',
+    'Beschrijf de website of app die je wilt, dan bouwen en hosten wij hem voor je. Binnen een paar minuten krijg je een werkende link om te delen, gratis en zonder account.',
   points: [
     {
       title: 'Zonder programmeren',
-      text: 'Zeg in je eigen woorden wat je website moet doen, zoals je het aan een vriend zou vertellen. AI bouwt hem voor je, technische kennis is niet nodig.',
+      text: 'Beschrijf in gewone taal wat je website moet doen. Onze AI bouwt hem voor je, zonder dat je iets technisch hoeft in te stellen.',
     },
     {
       title: 'Gratis hosting inbegrepen',
-      text: 'Je website draait op onze servers. Geen hostingpakket, server of domeinnaam om te kopen, niets te installeren. Beveiliging en updates regelen wij.',
+      text: 'Je website draait op onze servers, en beveiliging en updates worden automatisch geregeld. Je hebt geen hostingpakket, server of domeinnaam nodig.',
     },
     {
       title: 'Binnen enkele minuten online',
-      text: 'Je krijgt meteen een link om te delen. De website onthoudt wat mensen invullen, zoals aanmeldingen, stemmen, berichten en scores, zodat iedereen hetzelfde ziet.',
+      text: 'Deel je link meteen. Je website bewaart wat bezoekers invullen, zoals aanmeldingen, stemmen, berichten en scores, zodat iedereen steeds dezelfde actuele gegevens ziet.',
     },
   ],
 
   questionsTitle: 'Voor je begint',
   questions: (offline, removed) => [
     [
-      'Kan AI echt gratis een website voor me maken?',
-      `Ja. Beschrijf hem in je eigen woorden en AI bouwt hem, zet hem online en geeft je de link. Geen account, geen creditcard, geen proefperiode. Hij blijft online zolang mensen hem gebruiken: na ${offline} dagen zonder bezoek of wijziging gaat hij offline, en na ${removed} dagen wordt hij verwijderd.`,
+      'Kan AI echt gratis een website voor me bouwen?',
+      `Ja. Beschrijf wat je wilt, en onze AI bouwt hem, host hem en geeft je een werkende link. Geen account, creditcard of proefperiode nodig. Je site blijft online zolang hij gebruikt wordt: na ${offline} dagen zonder bezoek of wijziging gaat hij offline, en na ${removed} dagen wordt hij verwijderd.`,
     ],
     [
       'Heb ik hosting, een server of een domeinnaam nodig?',
-      'Nee. Je website draait op onze servers, met hosting, beveiliging en updates inbegrepen. Je krijgt meteen een link, dus je hoeft ook geen domeinnaam te kopen.',
+      'Nee. Je website draait op onze servers, inclusief hosting, beveiliging en updates. Je krijgt meteen een link die je kunt delen, dus je hoeft ook geen domeinnaam te kopen.',
     ],
     [
       'Kan ik een app maken zonder te kunnen programmeren?',
-      'Ja. Je ziet nooit code. Zeg wat hij moet doen, zoals je het aan een vriend zou vertellen, en AI doet de rest: een website, een kleine app of een spel.',
+      'Ja. Je hoeft zelf niets met code te doen. Beschrijf gewoon wat je website, app of spel moet doen, en de AI regelt de rest.',
     ],
     [
-      'Kunnen mensen iets invullen, zoals aanmeldingen, stemmen of berichten?',
-      'Ja. Je website onthoudt wat mensen invullen. Iedereen die de link opent, ziet dus dezelfde inzendingen, stemmen en scores.',
+      'Kunnen bezoekers aanmeldingen, stemmen of berichten insturen?',
+      'Ja. Je website bewaart wat mensen invullen, zodat iedereen die de link opent dezelfde inzendingen, stemmen en scores ziet.',
     ],
     [
-      'Hoe openen anderen mijn website?',
-      'Met de link, in elke browser, op hun telefoon of computer. Er hoeft niets geïnstalleerd te worden en er zit geen app store tussen.',
+      'Hoe openen anderen hem?',
+      'Stuur ze gewoon de link. Hij opent in elke browser op een telefoon of computer, zonder iets te installeren en zonder app store.',
     ],
     [
-      'Hoe pas ik mijn website later aan?',
-      'Gewoon hier: je website blijft in de lijst op deze pagina staan, dus je beschrijft op dezelfde manier wat er anders moet, of vraagt hoe het ermee gaat. Op een ander apparaat open je de editorlink die je erbij krijgt. Vind je een wijziging niet goed? Dan ga je gewoon terug naar hoe het eerst was.',
+      'Hoe pas ik hem later aan?',
+      'Je website blijft in je lijst op deze pagina staan, dus je kunt hier meteen om aanpassingen vragen of kijken hoe hij draait. Op een ander apparaat gebruik je je editorlink. Bevalt een wijziging niet, dan kun je op elk moment terugschakelen naar een eerdere versie.',
     ],
   ],
 

@@ -2,59 +2,61 @@ import type { EditorMessages } from '../en';
 
 export const openSource: EditorMessages['openSource'] = {
   loading: 'Memuat…',
-  loadFailed: 'Status publikasi kodenya gagal dibaca.',
+  loadFailed: 'Gagal memuat status open source.',
   hint: (tool) => (
     <>
-      Lambda yang dipublikasikan bisa dibaca, diberi bintang, dan diunduh oleh siapa pun di halamannya di bagian Open
-      Source - setiap versinya, dengan lisensi yang Anda pilih, dan tidak pernah dengan data yang disimpannya. Hanya
-      pemegang kunci editor yang bisa memublikasikannya atau menghentikan publikasinya. Agen juga bisa melakukannya
-      dengan tool {tool}.
+      Memublikasikan kode membuat setiap versi kode lambda ini dapat dibaca, diberi bintang, dan diunduh secara publik
+      dengan lisensi pilihan Anda. Data runtime tidak pernah disertakan. Hanya pemegang kunci editor (atau agen yang
+      menggunakan {tool}) yang dapat memublikasikan atau menghentikan publikasinya.
     </>
   ),
   hintSimple:
-    'Siapa pun bisa membaca bagaimana aplikasi Anda dibuat di halamannya sendiri, dan mengembangkannya lebih lanjut dengan lisensi yang Anda pilih - tetapi tidak pernah dengan apa yang disimpannya. Hanya Anda yang bisa memublikasikannya atau menghentikan publikasinya.',
+    'Dengan memublikasikannya, siapa pun dapat melihat cara aplikasi Anda dibuat dan menggunakannya kembali sesuai lisensi pilihan Anda. Data aplikasi Anda tetap privat, dan publikasinya dapat dihentikan kapan saja.',
   open: 'Buka halaman kode sumber',
-  switch: 'Publikasikan kode aplikasi ini',
-  publishedNow: (license) => `Dipublikasikan dengan lisensi ${license}. Siapa pun bisa membaca dan mengunduhnya.`,
-  off: 'Nonaktif. Tidak ada yang bisa melihat kodenya sampai Anda memublikasikannya.',
-  keptStars: (stars) => `${stars} bintang yang diterimanya tetap disimpan untuk saat Anda memublikasikannya lagi.`,
-  published: 'Sudah dipublikasikan. Sekarang siapa pun bisa membaca kodenya.',
+  switch: 'Publikasikan kode sumber',
+  publishedNow: (license) => `Dipublikasikan dengan lisensi ${license}. Siapa pun dapat menelusuri dan mengunduh kodenya.`,
+  off: 'Privat. Tidak ada yang dapat melihat kodenya sampai Anda memublikasikannya.',
+  keptStars: (stars) =>
+    stars === 1
+      ? '1 bintang Anda tetap tersimpan jika Anda memublikasikannya lagi nanti.'
+      : `${stars} bintang Anda tetap tersimpan jika Anda memublikasikannya lagi nanti.`,
+  published: 'Dipublikasikan. Kode sumber kini bersifat publik.',
   saved: 'Tersimpan.',
-  saveFailed: 'Kode gagal dipublikasikan.',
-  withdrawn: 'Publikasi dihentikan. Halamannya sudah tidak ada.',
-  withdrawFailed: 'Publikasi gagal dihentikan.',
+  saveFailed: 'Gagal memublikasikan kode sumber.',
+  withdrawn: 'Publikasi dihentikan. Halaman kode sumber publik telah dihapus.',
+  withdrawFailed: 'Gagal menghentikan publikasi kode sumber.',
   whatTitle: 'Yang dipublikasikan',
   what: [
-    'Kodenya - seperti sekarang, dan setiap keadaan sebelumnya',
-    'Semua yang ditampilkannya: halaman, gaya tampilan, dan gambarnya',
-    'Apa yang ditulis tentangnya: untuk apa aplikasinya, dan bagaimana diuji',
-    'Setiap perubahan yang dialaminya, masing-masing dalam satu baris',
+    'Kode aplikasi Anda, termasuk semua kondisi sebelumnya',
+    'Halaman, gaya tampilan, dan gambar yang disajikan aplikasi',
+    'Deskripsi aplikasi dan catatan pengujian',
+    'Catatan singkat untuk setiap perubahan',
   ],
-  neverTitle: 'Yang tidak pernah dipublikasikan',
+  neverTitle: 'Yang tetap privat',
   never: [
-    'Datanya: catatannya, file yang disimpannya, serta kunci dan kata sandinya',
-    'Apa yang Anda minta, dengan kata-kata Anda sendiri',
-    'Siapa yang memakainya: pengunjungnya dan apa yang mereka lakukan',
-    'Link editor',
+    'Catatan, file tersimpan, serta kunci dan kata sandi',
+    'Prompt percakapan asli Anda',
+    'Statistik pengunjung dan log aktivitas',
+    'Link editor Anda',
   ],
   careful:
-    'Semua yang ada di kode menjadi publik, termasuk keadaan sebelumnya. Kata sandi atau kunci tidak pernah boleh ada di kode - tempatnya di kunci dan kata sandi aplikasi, yang disimpan terpisah dari kode dan tidak pernah dipublikasikan.',
+    'Seluruh kode menjadi publik, termasuk kondisi sebelumnya. Jangan pernah menaruh kata sandi atau kunci API langsung di dalam kode; simpan di bagian kunci dan kata sandi agar tetap privat.',
   licenseLabel: 'Lisensi',
   licenseHint:
-    'Apa yang boleh dilakukan orang lain dengan kodenya. MIT, yang paling umum, membolehkan siapa pun melakukan hampir apa saja dengannya selama nama Anda tetap tercantum.',
-  readLicense: 'Baca lisensinya',
-  authorLabel: 'Nama di lisensi',
+    'Menentukan bagaimana orang lain boleh menggunakan kode Anda. MIT adalah pilihan paling umum dan mengizinkan penggunaan ulang selama atribusi tetap dicantumkan.',
+  readLicense: 'Baca teks lisensi',
+  authorLabel: 'Nama penulis',
   optional: 'opsional',
   authorPlaceholder: (key) => `Para penulis ${key}`,
   authorHint:
-    'Nama Anda atau nama organisasi Anda, ditampilkan di halaman kode sumber dan di lisensi. Jika dikosongkan, lisensi menyebut para penulis aplikasi ini.',
+    'Nama Anda atau organisasi Anda, ditampilkan di halaman kode sumber dan di file lisensi. Jika dikosongkan, otomatis menggunakan penulis aplikasi ini.',
   publish: 'Publikasikan',
   save: 'Simpan perubahan',
-  allSaved: 'Semua sudah tersimpan.',
+  allSaved: 'Semua perubahan tersimpan.',
   takeDown: 'Hentikan publikasi',
-  confirm: 'Hentikan publikasi kodenya?',
+  confirm: 'Hentikan publikasi kode sumber?',
   confirmText:
-    'Halaman dan unduhannya langsung hilang. Siapa pun yang sudah mengunduhnya tetap memilikinya dengan lisensi yang menyertainya. Bintangnya tetap disimpan untuk saat Anda memublikasikannya lagi.',
+    'Halaman kode sumber publik dan tautan unduhannya akan segera dihapus. Siapa pun yang sudah mengunduh kode tetap dapat menggunakannya sesuai lisensinya. Bintang yang sudah ada tetap tersimpan jika Anda memublikasikannya lagi nanti.',
   keep: 'Tetap publikasikan',
   stars: (count) => `${count} bintang`,
   sidebar: 'Kode sumber',

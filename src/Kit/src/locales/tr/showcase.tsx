@@ -2,9 +2,9 @@ import type { KitMessages } from '../en';
 
 export const showcase: KitMessages['showcase'] = {
   eyebrow: 'Vitrin',
-  title: 'Burada yapıldı, şu an çalışıyor',
+  title: 'Burada yapıldı, şu an yayında',
   intro:
-    'Sahiplerinin göstermeyi seçtiği lambdalar. Hepsi yayında, yani her kart gerçek uygulamayı açar. Son zamanlarda kullanılanlar önce gelir.',
+    'Oluşturucuları tarafından paylaşılan herkese açık uygulamalar. Her biri şu an yayında olduğundan bir karta tıkladığınızda çalışan uygulamayı açarsınız. En son etkin olan uygulamalar ilk sırada yer alır.',
   counted: (total) => `${total} lambda`,
   failed: 'Vitrin yüklenemedi.',
   loadingMore: 'Daha fazlası yükleniyor…',
@@ -12,16 +12,17 @@ export const showcase: KitMessages['showcase'] = {
   nothingTitle: 'Vitrinde henüz bir şey yok',
   nothing: (tab) => (
     <>
-      Çalışan bir şey mi yaptınız? Kontrol panelini açın, {tab('Vitrin')} bölümünü seçin ve bir başlık, birkaç kelime
-      ve bir görsel ekleyin. Yayında olduğu sürece burada görünür.
+      Paylaşmaya değer bir şey mi yaptınız? Uygulamanızın editörünü açın, {tab('Vitrin')} sekmesine gidin ve bir
+      başlık, kısa bir açıklama ile bir ekran görüntüsü ekleyin. Yayında olduğu sürece burada görünecektir.
     </>
   ),
   buildOne: 'Uygulama oluşturun',
-  yoursTitle: 'Sizinki de burada olsun mu?',
+  yoursTitle: 'Uygulamanızı burada sergilemek ister misiniz?',
   yours: (tab) => (
     <>
-      Lambdanızın kontrol panelini açıp {tab('Vitrin')} bölümünü seçin ya da onu yapan ajandan vitrine eklemesini
-      isteyin. Bunu yalnızca editör anahtarına sahip olan yapabilir ve istediğiniz zaman geri kaldırabilirsiniz.
+      Uygulamanızın editörünü açıp {tab('Vitrin')} sekmesine gidin veya ajanınızdan uygulamanızı listelemesini
+      isteyin. Yalnızca editör anahtarına sahip olan kişiler vitrine ekleme yapabilir ve istediğiniz zaman kaydı
+      kaldırabilirsiniz.
     </>
   ),
   buildSomething: 'Uygulama oluşturun',
@@ -30,6 +31,6 @@ export const showcase: KitMessages['showcase'] = {
 export const card: KitMessages['card'] = {
   noPicture: 'Henüz görsel yok',
   title: 'Başlık',
-  description: 'Ziyaretçiler bununla neler yapabilir?',
+  description: 'Uygulamanın ne yaptığını anlatan kısa açıklama.',
   opens: (title, address) => `${title}: ${address} yeni sekmede açılır`,
 };

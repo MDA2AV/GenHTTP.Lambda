@@ -4,84 +4,83 @@ export const code: EditorMessages['code'] = {
   title: 'Código',
   version: (version) => `versão ${version}`,
   edited: ', editada',
-  loadFailed: 'Não foi possível carregar essa versão.',
-  compiles: 'Compila.',
+  loadFailed: 'Não foi possível carregar esta versão.',
+  compiles: 'Compila sem erros.',
   notYet: 'Ainda não compila.',
   checkFailed: 'Não foi possível verificar o código.',
   saved: (version) => `Salvo como versão ${version}.`,
-  featureSaved: 'Salvo no rascunho. Faça deploy da prévia para testar.',
-  featureLoadFailed: 'Não foi possível carregar o rascunho.',
-  previewOnline: 'A prévia está no ar.',
-  previewRefused: 'A prévia não mudou. Veja abaixo o que o compilador disse.',
-  isOnline: (version) => `A versão ${version} está no ar.`,
-  notOnline: 'Não foi para o ar. Veja abaixo o que o compilador disse.',
-  failed: 'Não deu certo.',
-  unchanged: 'Nada mudou desde o último salvamento.',
-  demo: 'É uma demo, então tudo aqui é somente leitura. Para mudar, crie uma lambda sua a partir dela.',
+  featureSaved: 'Salvo no rascunho.',
+  featureLoadFailed: 'Não foi possível carregar este rascunho.',
+  previewOnline: 'Salvo. Prévia atualizada.',
+  previewRefused: 'Salvo, mas o código ainda não compila. A prévia continua mostrando a última versão que compilou; veja a saída do compilador abaixo.',
+  isOnline: (version) => `A versão ${version} já está no ar.`,
+  notOnline: 'Não foi possível fazer deploy. Veja a saída do compilador abaixo.',
+  failed: 'Algo deu errado.',
+  unchanged: 'Nenhuma alteração desde o último salvamento.',
+  demo: 'Demo somente leitura. Crie sua própria cópia a partir dela para fazer alterações.',
   hint: (b) => (
     <>
-      Os arquivos de uma versão. O {b('código')} dela é o programa e tudo o que fica guardado com ele: os arquivos .cs
-      são compilados, em qualquer pasta, e todo outro arquivo (a documentação, os testes, aquilo a partir do qual um
-      front end é gerado) fica guardado com a versão e nunca é compilado nem servido. Os {b('recursos')} dela
-      (páginas, scripts, estilos, imagens, as migrações do banco de dados) são lidos e servidos enquanto ela roda, e
-      são públicos onde o código os serve. Salvar cria uma nova versão e não mexe no que está no ar; para testar uma
-      mudança antes, comece um rascunho. Ctrl-S salva, F12 vai para uma declaração.
+      Arquivos desta versão. {b('Código')} reúne os arquivos C# (compilados de qualquer pasta) e arquivos de apoio, como
+      documentação, testes ou código-fonte de frontend, que ficam guardados com a versão sem serem compilados nem
+      servidos. {b('Recursos')} reúne os arquivos servidos e as migrações (HTML, scripts, estilos, imagens, migrações
+      SQL). Salvar cria uma nova versão sem afetar o que está no ar; use um rascunho para testar mudanças antes.
+      Pressione Ctrl-S para salvar ou F12 para ir para uma definição.
     </>
   ),
   hintFeature: (b) => (
     <>
-      Os arquivos deste rascunho: o {b('código')} (os arquivos .cs são compilados, em qualquer pasta, o resto fica
-      guardado com ele) e os {b('recursos')}, lidos e servidos enquanto ele roda. Salvar os mantém no rascunho e os
-      mostra no endereço do próprio rascunho; seus visitantes não veem nada disso até você colocar o rascunho no ar.
+      Arquivos deste rascunho: {b('Código')} (arquivos C# compilados de qualquer pasta, além de documentação e testes
+      armazenados) e {b('Recursos')} (arquivos servidos e migrações). Salvar atualiza o rascunho e o link da prévia sem
+      afetar quem visita a versão no ar.
     </>
   ),
   inFeature: (name) => `em “${name}”`,
-  changedElsewhere: 'O rascunho foi salvo em outro lugar depois que você abriu (talvez pelo agente). Carregue o que está salvo antes de salvar aqui; suas alterações não seriam salvas por cima.',
-  readAgain: 'Carregar o que está salvo',
-  newer: (version) => `A versão ${version} é mais nova do que a que está aberta aqui.`,
+  changedElsewhere: 'Este rascunho foi atualizado em outro lugar (por exemplo, por um agente) depois que você o abriu. Recarregue a versão mais recente antes de salvar para não sobrescrever alterações.',
+  readAgain: 'Recarregar versão salva',
+  newer: (version) => `A versão ${version} é mais recente do que a versão aberta no momento.`,
   check: 'Verificar',
   save: 'Salvar',
   deploy: 'Fazer deploy',
-  deployPreviewTitle: 'Salvar e colocar o rascunho no ar no endereço próprio dele, para testar',
-  binary: (size) => `Não é texto, então não há o que editar aqui. Tem ${size}.`,
+  deployPreviewTitle: 'Salvar e atualizar a prévia do rascunho',
+  binary: (size) => `Arquivos binários não podem ser editados aqui (${size}).`,
   saveAndDeploy: 'Salvar e fazer deploy',
   saveVersion: 'Salvar nova versão',
   fromOlder: (version, newest) =>
-    `Isto parte da versão ${version}, e a versão ${newest} é mais nova. Salvar faz disto a versão mais nova, sem o que veio depois da versão ${version}.`,
+    `Você está editando a versão ${version}, mas a versão ${newest} é mais recente. Salvar cria uma nova versão mais recente sem as alterações feitas depois da versão ${version}.`,
   featureInstead: (start) => (
     <>
-      Só testando uma ideia? {start('Coloque num rascunho novo')}: ele ganha um endereço próprio, e nenhuma versão é
-      salva até estar tudo certo.
+      Quer testar antes? {start('Salve como rascunho')} para gerar um link de prévia separado antes de colocar qualquer
+      coisa no ar.
     </>
   ),
   cancel: 'Cancelar',
-  what: 'O que muda? Opcional, aparece no histórico.',
-  placeholder: 'Adiciona um formulário de contato',
+  what: 'O que mudou? Opcional; aparece no histórico de versões.',
+  placeholder: 'Adicionar formulário de contato',
   goToDefinition: 'Ir para a definição',
   versionLabel: 'Versão',
   shown: (version, online, newest) =>
     `Versão ${version}${online ? ', no ar' : newest ? ', mais recente' : ''}`,
   optionOnline: ' (no ar)',
-  switchUnsaved: 'O que você mudou aqui não foi salvo. Abrir a outra versão mesmo assim?',
-  noVersion: 'Ainda não há nenhuma versão para mostrar.',
+  switchUnsaved: 'Você tem alterações não salvas. Trocar de versão mesmo assim?',
+  noVersion: 'Nenhuma versão disponível ainda.',
   label: 'Arquivos',
   codeGroup: 'Código',
-  codeWhy: 'Nunca servido. Os arquivos .cs são compilados, em qualquer pasta; o resto fica guardado com a versão.',
+  codeWhy: 'Não são servidos publicamente. Todos os arquivos .cs são compilados; os demais arquivos ficam guardados com a versão.',
   resources: 'Recursos',
-  resourcesPublic: 'Públicos: esta versão os serve com Resources.',
-  resourcesPrivate: 'Enviados com a versão, mas esta versão não os serve.',
-  noResources: 'Nenhum nesta versão.',
+  resourcesPublic: 'Públicos: servidos por esta versão via Resources.',
+  resourcesPrivate: 'Incluídos nesta versão, mas não servidos diretamente.',
+  noResources: 'Nenhum recurso nesta versão.',
   count: (files) => (files === 1 ? '1 arquivo' : `${files} arquivos`),
   groupUsage: (files, size) => `${files}, ${size}`,
-  usage: (used, of) => `Esta versão ocupa ${used} dos ${of} que uma versão pode ter, contando o código e os recursos juntos.`,
+  usage: (used, of) => `Usando ${used} de ${of} permitidos para esta versão (código e recursos juntos).`,
   scope: (database, workspace, secrets) => (
     <>
-      O que a lambda guarda enquanto roda - o {database('banco de dados')}, o {workspace('workspace')} e os{' '}
-      {secrets('segredos')} - é igual para todas as versões.
+      Os dados de execução ({database('banco de dados')}, {workspace('workspace')} e {secrets('segredos')}) são
+      compartilhados entre todas as versões.
     </>
   ),
   download: 'Baixar',
   newIn: (group) => `Novo arquivo em ${group}`,
   uploadIn: (group) => `Enviar para ${group}`,
-  pick: 'Escolha um arquivo para ver o que há nele.',
+  pick: 'Selecione um arquivo para visualizar ou editar.',
 };

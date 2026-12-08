@@ -6,31 +6,31 @@ export const terms: Messages['terms'] = {
     <>Esta tradução é apenas informativa. O texto que vale é a {english('versão em inglês')}.</>
   ),
   intro:
-    'Este é um serviço grátis para experimentar. Ele roda código escrito por desconhecidos em uma infraestrutura compartilhada, e isso só funciona se todo mundo seguir algumas regras.',
+    'Esta é uma plataforma gratuita para criar e experimentar apps web em infraestrutura compartilhada. Mantê-la aberta e confiável exige que todos sigam algumas regras simples.',
   sections: {
-    forbiddenTitle: 'O que você não pode colocar aqui',
+    forbiddenTitle: 'Uso proibido',
     forbidden: [
-      'Nada de malware, phishing ou mineradores de criptomoeda. Nada que ataque, escaneie, sobrecarregue ou interfira de qualquer outro jeito em outros sistemas, aqui ou em qualquer outro lugar. Nada que assedie alguém. Nada que você não tenha direito de publicar, e isso inclui código, textos, imagens e marcas de outras pessoas.',
-      'Não use uma lambda para guardar ou repassar dados pessoais de outras pessoas. Um endereço público não tem nada de privado, e esta plataforma não oferece nenhum jeito de manter esses dados seguros.',
+      'Não hospede malware, páginas de phishing nem mineradores de criptomoedas. Não execute nada que ataque, escaneie, sobrecarregue ou prejudique outros sistemas, assedie pessoas ou utilize código, textos, imagens ou marcas que você não tenha direito de publicar.',
+      'Não use uma lambda para coletar, armazenar ou encaminhar dados pessoais de terceiros. Links públicos não são privados, e esta plataforma não foi projetada para proteger dados pessoais.',
     ],
-    actionTitle: 'O que podemos fazer a respeito',
+    actionTitle: 'Aplicação das regras',
     action:
-      'Tudo o que for colocado no ar aqui pode ser tirado do ar ou removido a qualquer momento, sem aviso e sem obrigação de explicar. Na prática, isso acontece quando algo viola as regras acima, quando ameaça a máquina que todo mundo compartilha, ou quando alguém denuncia e tem razão. Uma lambda também pode ser bloqueada: ela continua fora do ar e não pode mais ser mudada, e os endereços de onde foi mudada podem ser recusados pelo site inteiro por duas semanas.',
-    lastingTitle: 'Quanto tempo as coisas duram',
+      'Podemos tirar do ar ou excluir qualquer lambda a qualquer momento, sem aviso prévio nem obrigação de justificativa. Na prática, isso ocorre quando um app viola estas regras, ameaça a estabilidade da infraestrutura compartilhada ou recebe uma denúncia de abuso confirmada. Também podemos bloquear uma lambda para que ela permaneça fora do ar e em modo somente leitura, além de bloquear em todo o site, por duas semanas, os endereços IP usados para modificá-la.',
+    lastingTitle: 'Retenção e disponibilidade',
     lasting: (hours, days) =>
-      `Um deploy fica acessível por cerca de ${hours} horas. Uma lambda que você não abre é removida, com todas as versões do código, cerca de ${days} dias depois da última vez que você mexeu nela. Salvar ou fazer deploy conta como mexer, então tudo em que você está trabalhando continua aqui. Nada aqui é backup: guarde sua própria cópia do código que importa para você.`,
-    keyTitle: 'Seu link de edição é a sua senha',
-    key: 'Qualquer pessoa com o link de edição pode ler e mudar essa lambda, e não existe conta nem senha por trás dele. Se você publicar o link, publicou junto o poder de mudar a lambda. Não há como recuperar um link perdido.',
+      `Um deploy permanece ativo por aproximadamente ${hours} horas sem tráfego, e uma lambda sem uso, junto com todas as suas versões, é excluída cerca de ${days} dias após a última visita ou edição. Salvar ou fazer deploy reinicia essa contagem. Esta plataforma não é um serviço de backup, portanto mantenha sempre sua própria cópia de qualquer código importante para você.`,
+    keyTitle: 'Seu link de edição é a sua chave de acesso',
+    key: 'Qualquer pessoa que tenha o link de edição de uma lambda pode visualizá-la e modificá-la; não há conta nem senha separada. Trate o link como uma senha: se você o compartilhar publicamente, qualquer pessoa poderá editar seu app, e links perdidos não podem ser recuperados.',
     warrantyTitle: 'Sem garantia',
     warranty:
-      'O serviço é oferecido como está, sem garantia de que funcione, continue funcionando ou guarde o que você colocar nele. Ele pode ser reiniciado, alterado ou desligado a qualquer momento. Não crie nele nada que seja importante para você ou para outras pessoas.',
-    reportTitle: 'Como denunciar',
+      'Este serviço é fornecido no estado em que se encontra, sem garantias de qualquer tipo quanto à disponibilidade, ao funcionamento ou à retenção de dados. Ele pode ser reiniciado, modificado ou descontinuado a qualquer momento. Não dependa dele para cargas de trabalho críticas ou sensíveis.',
+    reportTitle: 'Denúncia de abuso',
     report: (mailbox, front) => (
       <>
-        Se uma lambda hospedada aqui estiver fazendo algo que não deveria, escreva para {mailbox} com o endereço dela.
-        Veja na {front('página inicial')} o que incluir.
+        Se uma lambda hospedada aqui violar estes termos, envie um e-mail para {mailbox} com o endereço dela. Veja na{' '}
+        {front('página inicial')} quais informações incluir.
       </>
     ),
   },
-  change: 'Estes termos podem mudar. Vale a versão que está nesta página.',
+  change: 'Podemos atualizar estes termos a qualquer momento. Aplica-se a versão vigente publicada nesta página.',
 };

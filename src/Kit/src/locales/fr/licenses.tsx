@@ -1,13 +1,13 @@
 import type { KitMessages } from '../en';
 
 export const licenses: KitMessages['licenses'] = {
-  MIT: 'Chacun peut l’utiliser, le modifier et le diffuser, dans n’importe quel projet, tant que la licence et la mention de copyright l’accompagnent.',
-  'Apache-2.0': 'Comme MIT, avec en plus une licence de brevet de chaque contributeur, et les modifications signalées comme telles.',
-  'BSD-3-Clause': 'Comme MIT, et personne ne peut utiliser le nom des auteurs pour promouvoir ce qu’il en a fait.',
-  'MPL-2.0': 'Les modifications de ces fichiers restent sous la même licence ; ils peuvent être combinés avec du code sous n’importe quelle autre.',
-  'GPL-3.0-or-later': 'Quiconque le diffuse, modifié ou non, diffuse aussi son code source sous la même licence.',
-  'AGPL-3.0-or-later': 'Comme la GPL, et proposer une copie modifiée à d’autres via le réseau compte comme une diffusion.',
-  Unlicense: 'Versé dans le domaine public : chacun peut en faire ce qu’il veut, sans condition.',
+  MIT: 'Toute personne peut utiliser, modifier et redistribuer le code à n’importe quelle fin, tant que la licence et la mention de copyright restent intactes.',
+  'Apache-2.0': 'Similaire à MIT, avec une licence de brevet explicite des contributeurs et l’obligation d’indiquer les modifications importantes.',
+  'BSD-3-Clause': 'Similaire à MIT, mais le nom des auteurs ne peut pas être utilisé pour approuver ou promouvoir des produits dérivés.',
+  'MPL-2.0': 'Les modifications apportées à ces fichiers doivent rester sous la même licence, mais le code peut être combiné avec des fichiers sous d’autres licences.',
+  'GPL-3.0-or-later': 'Toute personne qui distribue le code, modifié ou non, doit publier le code source sous la même licence.',
+  'AGPL-3.0-or-later': 'Comme la GPL, mais rendre une version modifiée accessible via un réseau oblige également à partager le code source.',
+  Unlicense: 'Placé dans le domaine public : chacun peut utiliser le code librement, sans condition.',
 };
 
 export const kinds: KitMessages['kinds'] = {

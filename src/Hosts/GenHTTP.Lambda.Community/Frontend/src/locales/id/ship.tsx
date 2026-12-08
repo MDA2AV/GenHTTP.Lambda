@@ -2,56 +2,56 @@ import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
   eyebrow: 'Hubungkan agen Anda',
-  title: 'Publikasikan dari agen yang sudah Anda pakai.',
+  title: 'Publikasikan dari agen yang sudah Anda gunakan',
   intro:
-    'Claude Code, Codex, Cursor, atau agen apa pun yang mendukung MCP mendapatkan instalasi ini sebagai alat: agen membuat aplikasi, mencoba perubahan di draf, menjadikannya online, dan membaca lognya. Setiap aplikasi dijalankan di alamatnya sendiri, dengan database-nya sendiri.',
-  stepsTitle: 'Tiga langkah menuju aplikasi online',
+    'Hubungkan Claude Code, Codex, Cursor, atau agen apa pun yang mendukung MCP ke instalasi ini. Agen Anda dapat membuat aplikasi, menguji perubahan di draf, men-deploy pembaruan, dan membaca log, sementara setiap aplikasi mendapatkan URL dan database sendiri.',
+  stepsTitle: 'Tiga langkah untuk mempublikasikan aplikasi',
   step: (n) => `Langkah ${n}`,
   steps: [
     {
       title: 'Hubungkan sekali saja',
-      body: 'Tambahkan alamat server MCP instalasi ini ke agen Anda. Tidak perlu kunci: siapa pun yang memegang kunci editor sebuah aplikasi dapat mengubah aplikasi itu, dan tidak yang lain.',
+      body: 'Tambahkan alamat server MCP instalasi ini ke agen Anda. Tidak perlu kunci API: setiap aplikasi dilindungi oleh kunci editornya sendiri.',
     },
     {
       title: 'Minta agen membuat atau mempublikasikan',
-      body: 'Jelaskan aplikasi baru, atau minta agen mempublikasikan aplikasi yang ada di proyek Anda. Agen menulis kodenya, memeriksa bahwa kodenya bisa dikompilasi, lalu menjadikannya online.',
+      body: 'Jelaskan aplikasi baru atau minta agen Anda mempublikasikan proyek yang sudah ada. Agen akan menulis kodenya, memeriksa kompilasi, lalu menjadikannya online.',
     },
     {
       title: 'Simpan link editor',
-      body: 'Anda mendapatkan alamat aplikasi dan link editornya. Alamat itu untuk semua orang; link editor adalah cara Anda - atau agen Anda - mengubah aplikasi nanti.',
+      body: 'Anda akan menerima URL aplikasi publik dan link editor pribadi. Bagikan URL aplikasi kepada pengguna, dan simpan link editor untuk pembaruan di masa mendatang.',
     },
   ],
-  sayLike: 'Lalu katakan, misalnya',
-  asks: ['Buatkan buku tamu, dengan halaman tempat saya menyetujui isiannya.', 'Publikasikan aplikasi ini di sini dan kirimkan link-nya kepada saya.'],
-  noAgent: 'Tidak punya agen? Pakai agen build',
+  sayLike: 'Lalu coba prompt seperti',
+  asks: ['Buatkan buku tamu dengan halaman persetujuan untuk entri baru.', 'Publikasikan aplikasi ini di sini dan kirimkan link-nya kepada saya.'],
+  noAgent: 'Belum punya agen sendiri? Gunakan agen pembuat',
 
   questionsTitle: 'Perlu diketahui',
   questions: (create) => [
     [
       'Agen apa saja yang bisa terhubung?',
-      'Agen apa pun yang bisa menambahkan server MCP jarak jauh lewat HTTP: Claude Code, Claude, Codex, Cursor, VS Code, dan lainnya, di alamat di atas.',
+      'Agen apa pun yang mendukung server MCP jarak jauh melalui HTTP, termasuk Claude Code, Claude, Codex, Cursor, dan VS Code.',
     ],
     [
-      'Bagaimana cara mengubah aplikasi nanti?',
-      'Berikan link editor aplikasi itu kepada agen Anda bersama perubahan berikutnya, atau buka sendiri link-nya: editor menampilkan versi, kode, catatan, dan lognya. Perubahan dicoba di draf, dengan salinan data, sebelum menjadi online.',
+      'Bagaimana cara memperbarui aplikasi nanti?',
+      'Berikan link editor aplikasi ke agen Anda untuk perubahan berikutnya, atau buka di editor untuk melihat versi, kode, catatan, dan log. Perubahan dapat diuji di draf dengan data uji sebelum dijadikan online.',
     ],
     [
-      'Bisakah saya mengerjakan aplikasi dengan git?',
-      'Bisa. Setiap aplikasi adalah repositori git: lakukan kloning dari editornya, push commit ke main untuk menyimpan versi, atau push branch untuk memulai draf dengan pratinjaunya sendiri.',
+      'Bisakah saya mengerjakan aplikasi dengan Git?',
+      'Bisa. Setiap aplikasi adalah repositori Git: lakukan kloning dari editor, push commit ke main untuk membuat versi baru, atau push branch untuk membuat draf dengan pratinjaunya sendiri.',
     ],
     [
-      'Ke mana kunci API dan kata sandi disimpan?',
-      'Bukan di kode. Agen membacanya lewat nama, dan Anda memasukkan nilainya di editor, tempat tidak ada yang membacanya kembali - agen pun tidak.',
+      'Di mana kunci API dan kata sandi disimpan?',
+      'Tidak pernah di dalam kode. Agen Anda menentukan nama rahasia yang dibutuhkan, lalu Anda memasukkan nilainya di editor. Nilainya disimpan terenkripsi dan tidak pernah bisa dibaca kembali, bahkan oleh agen.',
     ],
     [
       'Bisakah saya menulis aplikasi tanpa agen?',
-      <>Bisa: {create('tulis kodenya sendiri')}, mulai dari salah satu demo. Aplikasi adalah handler GenHTTP berbahasa C#, yang dikompilasi di server ini.</>,
+      <>Bisa. Anda dapat {create('menulis kodenya sendiri')} mulai dari salah satu demo. Setiap aplikasi adalah handler GenHTTP C# yang dikompilasi langsung di server ini.</>,
     ],
   ],
   profiles: {
     enterprise: {
       asks: [
-        'Buatkan formulir pengajuan cuti, dengan halaman tempat atasan tim menyetujui setiap pengajuan.',
+        'Buatkan formulir pengajuan cuti beserta halaman persetujuan untuk ketua tim.',
         'Publikasikan aplikasi ini di sini dan kirimkan link-nya kepada saya.',
       ],
     },

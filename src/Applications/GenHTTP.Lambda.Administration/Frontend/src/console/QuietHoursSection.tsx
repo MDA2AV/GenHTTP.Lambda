@@ -24,7 +24,7 @@ export function QuietHoursSection({ access }: { access: Access }) {
         if (refusedToken(problem)) {
           deny();
         } else {
-          setError('The quiet hours could not be read.');
+          setError('Could not load quiet hours data.');
         }
       });
   }, [token, deny]);
@@ -32,34 +32,34 @@ export function QuietHoursSection({ access }: { access: Access }) {
   const total = day ? day.hours.reduce((sum, h) => sum + h, 0) : 0;
 
   return (
-    <Section title="Quiet hours" hint="Every request the server answers, by the hour of a typical day: counted in memory, written down hourly, a week ago counting half as much as today.">
+    <Section title="Quiet hours" hint="Rolling hourly traffic profile used to schedule background maintenance during low-traffic periods. Updated hourly with recent days weighted more heavily.">
       {day === null ? (
-        <Reading what="the quiet hours" failure={error} />
+        <Reading what="quiet hours" failure={error} />
       ) : (
         <div className="space-y-6">
-          <Card title="A typical day" hint={`Requests per hour, on your clock (${zone()}).`}>
+          <Card title="Typical daily traffic" hint={`Average requests per hour in your local time (${zone()}).`}>
             {counted(day) ? (
-              <DayChart day={day} dark={dark} label="Requests the server answers on a typical day" stretch="quietest" />
+              <DayChart day={day} dark={dark} label="Typical hourly requests" stretch="quietest" />
             ) : (
-              <p className="text-[13px] text-slate-500">Nothing counted yet: the first hour is written down an hour after the server starts.</p>
+              <p className="text-[13px] text-slate-500">No data recorded yet. The first bucket is saved one hour after startup.</p>
             )}
           </Card>
 
-          <Card title="What it says">
+          <Card title="Summary">
             <Facts>
-              <Fact label="Quietest">
-                {day.known ? <>{describe(day, 'quietest').ranges} <span className="text-slate-500">({zone()})</span></> : 'Not known yet'}
+              <Fact label="Quietest window">
+                {day.known ? <>{describe(day, 'quietest').ranges} <span className="text-slate-500">({zone()})</span></> : 'Not determined yet'}
               </Fact>
-              <Fact label="Of a day's requests">{day.known ? share(day.quietShare, 1) : '-'}</Fact>
-              <Fact label="On a typical day">{counted(day) ? `${count(Math.round(total))} requests` : '-'}</Fact>
-              <Fact label="Counted since">{day.since ? <Ago at={day.since} /> : '-'}</Fact>
-              <Fact label="Written down">{day.updated ? <Ago at={day.updated} /> : '-'}</Fact>
-              <Fact label="Used by">Database optimization, under Settings</Fact>
+              <Fact label="Share of daily traffic">{day.known ? share(day.quietShare, 1) : '-'}</Fact>
+              <Fact label="Typical daily volume">{counted(day) ? `${count(Math.round(total))} requests` : '-'}</Fact>
+              <Fact label="Tracking since">{day.since ? <Ago at={day.since} /> : '-'}</Fact>
+              <Fact label="Last updated">{day.updated ? <Ago at={day.updated} /> : '-'}</Fact>
+              <Fact label="Used by">Database optimization (Settings)</Fact>
             </Facts>
 
             {!day.known && (
               <p className="mt-4 text-[13px] text-slate-500">
-                Known once every hour of the day was counted, over a day at the least. Until then the databases are optimized from 03:00 on the server’s clock.
+                Requires at least 24 hours of hourly samples. Until then, database optimization defaults to 03:00 server time.
               </p>
             )}
           </Card>

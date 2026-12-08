@@ -2,16 +2,16 @@ import type { EditorMessages } from '../en';
 
 export const clone: EditorMessages['clone'] = {
   button: 'Sklonuj',
-  title: 'Sklonuj przez git',
+  title: 'Sklonuj przez Git',
   intro:
-    'Pracuj nad nią własnymi narzędziami i własnym agentem: repozytorium to projekt, w którym aplikacja działa, każda wersja jest commitem na main, a każdy szkic gałęzią.',
-  keyWarning: 'Adres zawiera link do edytora: kto go ma, może zmienić aplikację. Nie udostępniaj go dalej.',
-  draft: (branch) => <>Ten szkic to gałąź {branch}.</>,
+    'Pracuj nad tą lambdą lokalnie we własnym edytorze lub z własnym agentem kodującym. Każdy commit na main staje się wersją, a każda gałąź – szkicem.',
+  keyWarning: 'Ten adres URL zawiera twój klucz edytora. Każdy, kto go ma, może modyfikować aplikację, więc zachowaj go dla siebie.',
+  draft: (branch) => <>Ten szkic odpowiada gałęzi {branch}.</>,
   pushing: 'Wypychanie',
-  toMain: (deploy) => <>Commit wypchnięty na main to kolejna wersja, jeszcze nie online - {deploy} udostępnia ją razem z wypchnięciem.</>,
-  toBranch: 'Wypchnięta gałąź to szkic, a jego podgląd działa pod osobnym adresem.',
-  agents: (file) => <>{file} w repozytorium podpowiada agentowi resztę.</>,
-  readOnly: 'Demo jest tylko do odczytu: sklonuj je, żeby je przeczytać, i zacznij z niego własną lambdę, żeby coś zmienić.',
+  toMain: (deploy) => <>Wypchnięcie na main zapisuje nową wersję bez jej wdrażania. Dodaj {deploy}, żeby od razu ją udostępnić.</>,
+  toBranch: 'Wypchnięcie gałęzi tworzy lub aktualizuje szkic z własnym adresem podglądu.',
+  agents: (file) => <>Instrukcje dla agenta znajdziesz w pliku {file} w repozytorium.</>,
+  readOnly: 'Dema są tylko do odczytu. Sklonuj je, żeby przejrzeć lokalnie, lub utwórz własną kopię, żeby wprowadzać zmiany.',
   copy: 'Kopiuj',
   copied: 'Skopiowano',
 };

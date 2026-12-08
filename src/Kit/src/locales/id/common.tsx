@@ -1,7 +1,7 @@
 import type { KitMessages } from '../en';
 
 export const shell: KitMessages['shell'] = {
-  main: 'Navigasi utama',
+  main: 'Beranda',
   build: 'Buat aplikasi',
   ship: 'Deploy',
   showcase: 'Showcase',
@@ -16,16 +16,16 @@ export const shell: KitMessages['shell'] = {
   terms: 'Ketentuan layanan',
   privacy: 'Kebijakan privasi',
   imprint: 'Informasi hukum',
-  writeCode: 'Tulis kodenya sendiri',
+  writeCode: 'Tulis kode sendiri',
   contact: 'Kontak',
 };
 
 export const common: KitMessages['common'] = {
   loading: 'Memuat…',
   loadingEditor: 'Memuat editor…',
-  editorFailed: 'Editor gagal dimuat',
-  pageFailed: 'Halaman gagal dimuat',
-  editorFailedWhy: 'Biasanya ini terjadi karena situs diperbarui saat tab ini masih terbuka.',
+  editorFailed: 'Gagal memuat editor',
+  pageFailed: 'Gagal memuat halaman ini',
+  editorFailedWhy: 'Kemungkinan situs diperbarui saat tab ini sedang terbuka.',
   reload: 'Muat ulang halaman',
   backToStart: 'Kembali ke beranda',
   tryAgain: 'Coba lagi',
@@ -40,29 +40,29 @@ export const common: KitMessages['common'] = {
 export const notFound: KitMessages['notFound'] = {
   title: 'Halaman tidak ditemukan',
   heading: 'Halaman ini tidak ada',
-  text: 'Link ini mungkin sudah tidak berlaku, atau lambda yang dituju sudah dihapus.',
+  text: 'Link ini mungkin sudah kedaluwarsa, atau lambda yang dituju telah dihapus.',
 };
 
 export const abuse: KitMessages['abuse'] = {
   report: 'Laporkan penyalahgunaan',
   title: 'Laporkan lambda',
-  write: 'Kirim email ke kami',
+  write: 'Kirim laporan',
   subject: 'Laporan penyalahgunaan',
   intro:
-    'Siapa pun bisa menaruh kode online di sini. Artinya, kadang ada yang memasang sesuatu yang tidak semestinya. Kalau ada halaman di sini yang menipu orang, menyerang sesuatu, atau memakai materi tanpa hak, beri tahu kami, dan kami akan menurunkannya.',
+    'Karena siapa pun dapat menghosting aplikasi di sini, penyalahgunaan bisa saja terjadi. Jika ada halaman di platform ini yang melakukan phishing, melancarkan serangan, atau melanggar hak cipta, beri tahu kami agar dapat kami turunkan.',
   how: (mailbox, strong, path) => (
     <>
-      Kirim email ke {mailbox} dan sertakan {strong('alamat halamannya')} (bentuknya seperti {path}), plus satu kalimat
-      tentang masalahnya. Screenshot akan membantu. Anda tidak perlu akun, dan tidak harus jadi pengguna situs ini.
+      Kirim email ke {mailbox} dengan menyertakan {strong('alamat halaman')} (misalnya, {path}) dan penjelasan singkat
+      mengenai masalahnya. Tangkapan layar akan sangat membantu. Anda tidak memerlukan akun untuk mengirim laporan.
     </>
   ),
   next: (strong, terms) => (
     <>
-      {strong('Selanjutnya.')} Laporan Anda dibaca langsung oleh manusia. Kalau lambda itu melanggar{' '}
-      {terms('ketentuan layanan')}, lambda itu kami matikan, biasanya dalam sehari. Kami tidak akan memberi tahu
-      siapa yang memasangnya, dan kami tidak bisa berjanji membalas setiap laporan. Tapi semuanya kami baca.
+      {strong('Langkah selanjutnya:')} Kami meninjau setiap laporan secara langsung. Jika halaman tersebut melanggar{' '}
+      {terms('ketentuan layanan')} kami, halaman itu akan kami matikan, biasanya dalam satu hari. Kami tidak membagikan
+      identitas pembuatnya dan tidak dapat membalas setiap pesan, tetapi semua laporan pasti kami baca.
     </>
   ),
   danger:
-    'Kalau ada orang dalam bahaya, atau sedang terjadi tindak kejahatan, hubungi juga pihak berwajib setempat. Kami bisa menghapus halaman, tapi tidak lebih dari itu.',
+    'Jika seseorang berada dalam bahaya langsung atau sedang terjadi tindak kejahatan, harap hubungi juga pihak berwajib setempat. Kami hanya dapat menghapus halaman yang dihosting di sini.',
 };

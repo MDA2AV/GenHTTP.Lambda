@@ -29,63 +29,62 @@ export const frame: EditorMessages['frame'] = {
   },
   loadFailed: 'Deze lambda kon niet worden geladen.',
   online: (version) => `Versie ${version} staat online.`,
-  deployFailed: 'De lambda kon niet worden gedeployd.',
-  offline: 'Offline gehaald. De code staat er nog.',
-  offlineFailed: 'De lambda kon niet offline worden gehaald.',
-  leave: 'Je niet-opgeslagen wijzigingen gaan verloren. Toch weggaan?',
-  nothingTitle: 'Deze link opent niets',
+  deployFailed: 'Deze lambda kon niet worden gedeployd.',
+  offline: 'Offline gehaald. Je code blijft bewaard.',
+  offlineFailed: 'Deze lambda kon niet offline worden gehaald.',
+  leave: 'Je hebt niet-opgeslagen wijzigingen. Toch verlaten?',
+  nothingTitle: 'Ongeldige editorlink',
   createNew: 'Nieuwe lambda aanmaken',
-  loading: 'Je lambda laden…',
+  loading: 'Lambda laden…',
   moreActions: 'Meer acties',
   redeploy: (version) => `Versie ${version} opnieuw deployen`,
   takeOffline: 'Offline halen',
-  copyLink: 'Link kopiëren',
+  copyLink: 'Applink kopiëren',
   copyPrivate: 'Editorlink kopiëren',
-  privateLink: 'Iedereen met deze link kan de lambda aanpassen. Houd hem voor jezelf.',
+  privateLink: 'Iedereen met deze link kan de lambda bewerken. Houd hem privé.',
   rename: 'Adres wijzigen',
-  download: 'Downloaden als .NET-project',
-  delete: 'Deze lambda verwijderen',
+  download: '.NET-project downloaden',
+  delete: 'Lambda verwijderen',
   deploy: (version) => `Versie ${version} deployen`,
-  problems: 'Er ging onlangs iets mis',
-  demoTitle: 'Een demo, online gehouden door deze installatie. Alleen-lezen.',
+  problems: 'Recente fouten gevonden',
+  demoTitle: 'Alleen-lezen demo, beheerd door deze installatie.',
   demo: (start) => (
     <>
-      Bekijk de code, de geschiedenis, wat hij opslaat en de logs: daar is hij voor. Wil je iets aanpassen?{' '}
-      {start('Maak er je eigen lambda van')}.
+      Bekijk de code, geschiedenis, gegevens en logs. Om iets aan te passen kun je {start('een eigen kopie maken')}.
     </>
   ),
   blockedTitle: 'Geblokkeerd door de beheerder van deze site.',
-  blockedReason: (reason) => `De opgegeven reden: ‘${reason}’`,
+  blockedReason: (reason) => `Reden: ‘${reason}’`,
   blocked: (write) => (
     <>
-      Hij staat offline en kan niet meer worden aangepast of online gezet. Alles wat hij heeft, kun je nog wel bekijken en
-      downloaden. Denk je dat dit een vergissing is? {write('Schrijf ons')}.
+      Deze app staat offline en kan niet meer worden bewerkt of online gezet. Je kunt de code en gegevens nog wel bekijken
+      en downloaden. Als je denkt dat dit een vergissing is, neem dan {write('contact met ons op')}.
     </>
   ),
-  keep: 'Bewaar deze link. Het is de enige weg terug naar deze lambda.',
+  keep: 'Bewaar deze link. Dit is de enige manier om terug te keren naar deze lambda.',
   gotIt: 'Begrepen',
-  rejected: (version) => `Versie ${version} is niet online gegaan`,
-  refused: 'De deployment is geweigerd',
+  rejected: (version) => `Versie ${version} kon niet worden gedeployd`,
+  refused: 'Deployment geweigerd',
   openCode: 'Code openen',
   close: 'Sluiten',
-  notCompiling: 'De code compileert niet. Wat eerst online stond, staat er nog.',
-  moved: (path) => `Nu op ${path}.`,
+  notCompiling: 'De code compileert niet. De vorige versie blijft online.',
+  moved: (path) => `Adres gewijzigd naar ${path}.`,
   deleteTitle: 'Deze lambda verwijderen?',
   cancel: 'Annuleren',
   deleteForGood: 'Definitief verwijderen',
-  deleteFailed: 'De lambda kon niet worden verwijderd.',
+  deleteFailed: 'Deze lambda kon niet worden verwijderd.',
   deleteText: (key) => (
-    <>Alle versies, alle data, de geschiedenis en het adres {key} gaan mee. Dit kun je niet ongedaan maken.</>
+    <>Alle versies, gegevens, geschiedenis en het adres {key} worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.</>
   ),
   openInTab: 'Openen in nieuw tabblad',
   open: (address) => `${address} openen in een nieuw tabblad`,
   copyAddress: 'Adres kopiëren',
   renameFailed: 'Het adres kon niet worden gewijzigd.',
-  moveIt: 'Verhuizen',
-  renameText: 'Het oude adres werkt meteen niet meer. Pas dus alles aan wat ernaar linkt.',
-  changing: 'De agent past deze lambda aan',
-  waiting: 'Een wijziging wacht op de agent',
-  follow: 'Meekijken',
-  changeRunning: 'Er loopt een wijziging',
-  changeEnded: 'Er is een wijziging afgelopen',
+  moveIt: 'Adres bijwerken',
+  renameText: 'Het oude adres werkt meteen niet meer. Werk dus alle links bij die ernaar verwijzen.',
+  changing: 'De agent werkt deze lambda bij',
+  waiting: 'Wijziging staat in de wachtrij voor de agent',
+  follow: 'Voortgang bekijken',
+  changeRunning: 'Er wordt een wijziging uitgevoerd',
+  changeEnded: 'Wijziging voltooid',
 };

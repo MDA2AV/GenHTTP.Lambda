@@ -2,11 +2,11 @@ import type { EditorMessages } from '../en';
 
 export const deployments: EditorMessages['deployments'] = {
   hint: (until) =>
-    `Um deploy fica online enquanto é usado${until ? ` (se ninguém o usar, até ${until})` : ''}. Um novo deploy, ou qualquer visita, reinicia essa contagem.`,
+    `Os deploys mantêm-se online enquanto estiverem ativos${until ? ` (atualmente até ${until} sem tráfego)` : ''}. Qualquer visita ou novo deploy reinicia este temporizador.`,
   takeOffline: 'Pôr offline',
-  readFailed: 'Não foi possível ler o histórico.',
-  reading: 'A ler o histórico…',
-  none: 'Ainda não houve nenhum deploy.',
+  readFailed: 'Não foi possível carregar o histórico de deploys.',
+  reading: 'A carregar o histórico de deploys…',
+  none: 'Ainda não há deploys.',
   noDescription: 'Sem descrição',
   deployed: (when, by) => `Deploy feito a ${when} (${by})`,
   duration: 'Tempo online',
@@ -15,12 +15,12 @@ export const deployments: EditorMessages['deployments'] = {
     replaced: 'substituído',
     stopped: 'posto offline',
     expired: 'expirou',
-    admin: 'pelo operador',
+    admin: 'parado pelo operador',
     ended: 'terminado',
   },
-  putBack: (version) => `Voltar a pôr a versão ${version} online`,
-  timeline: 'O que esteve online nos últimos sete dias',
+  putBack: (version) => `Restaurar versão ${version}`,
+  timeline: 'Versões ativas nos últimos 7 dias',
   block: (version, from, to) => `Versão ${version}, de ${from} a ${to ?? 'agora'}`,
-  weekAgo: 'há uma semana',
+  weekAgo: 'há 7 dias',
   now: 'agora',
 };

@@ -73,44 +73,44 @@ export function BlockAction({ token, detail, onChanged, deny }: {
     act(
       () => api.admin.block(token, lambda.publicKey, reason.trim(), chosen),
       chosen.length > 0
-        ? `"${lambda.publicKey}" is blocked, and ${chosen.length === 1 ? 'one address' : `${chosen.length} addresses`} with it.`
-        : `"${lambda.publicKey}" is blocked.`,
-      'The lambda could not be blocked.',
+        ? `Blocked “${lambda.publicKey}” along with ${chosen.length === 1 ? '1 IP address' : `${chosen.length} IP addresses`}.`
+        : `Blocked “${lambda.publicKey}”.`,
+      'Could not block lambda.',
     );
 
   const liftIt = () =>
-    act(() => api.admin.unblock(token, lambda.publicKey), `The block of "${lambda.publicKey}" is lifted. It stays offline.`,
-        'The block could not be lifted.');
+    act(() => api.admin.unblock(token, lambda.publicKey), `Unblocked “${lambda.publicKey}”. It remains offline until deployed.`,
+        'Could not lift block.');
 
   if (block) {
     return (
       <Action
         label="Block"
         state={<span className="text-red-600 dark:text-red-400">Blocked <Ago at={block.since} /></span>}
-        note="Its owner reads your reason in its editor. You can still remove it."
+        note="Your reason is shown to the owner in the editor. You can still delete this lambda."
       >
         <button type="button" onClick={() => setLifting(true)} disabled={busy} className={`btn-ghost ${actionButton}`}>
-          Lift…
+          Unblock…
         </button>
 
         <Dialog
-          title={`Lift the block of "${lambda.publicKey}"?`}
+          title={`Unblock “${lambda.publicKey}”?`}
           open={lifting}
           onClose={() => setLifting(false)}
           footer={
             <>
-              <button type="button" onClick={() => setLifting(false)} className="btn-ghost">Keep it blocked</button>
+              <button type="button" onClick={() => setLifting(false)} className="btn-ghost">Keep blocked</button>
               <button type="button" onClick={liftIt} disabled={busy} className="btn-primary">
                 {busy && <IconSpinner />}
-                Lift the block
+                Unblock
               </button>
             </>
           }
         >
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            It can be changed again, and stays offline until it is put online. A sandbox lambda&apos;s time starts again. The
-            addresses blocked with it stay blocked - they are lifted under{' '}
-            <Link to="/admin/blocks" className="text-accent-500 hover:underline">Blocked addresses</Link>, or by themselves after two weeks.
+            The lambda can be edited again and stays offline until deployed. For Sandbox lambdas, retention timers resume.
+            Any IP addresses blocked alongside it remain blocked under{' '}
+            <Link to="/admin/blocks" className="text-accent-500 hover:underline">Blocked addresses</Link> until removed or expired after two weeks.
           </p>
         </Dialog>
       </Action>
@@ -124,7 +124,7 @@ export function BlockAction({ token, detail, onChanged, deny }: {
     <Action
       label="Block"
       state="Not blocked"
-      note={demo ? 'A demo is the installation’s own: there is nothing to block.' : installation ? 'A system lambda is never blocked: move it to another tier first.' : undefined}
+      note={demo ? 'Demo lambdas cannot be blocked.' : installation ? 'System lambdas cannot be blocked; change its tier first.' : undefined}
     >
       {!demo && !installation && (
         <button type="button" onClick={ask} disabled={busy} className={`btn-danger ${actionButton}`}>
@@ -133,26 +133,25 @@ export function BlockAction({ token, detail, onChanged, deny }: {
       )}
 
       <Dialog
-        title={`Block "${lambda.publicKey}"?`}
+        title={`Block “${lambda.publicKey}”?`}
         open={asking}
         onClose={() => setAsking(false)}
         footer={
           <>
-            <button type="button" onClick={() => setAsking(false)} className="btn-ghost">Keep it</button>
+            <button type="button" onClick={() => setAsking(false)} className="btn-ghost">Cancel</button>
             <button type="button" onClick={blockIt} disabled={busy} className="btn-danger">
               {busy && <IconSpinner />}
-              {chosen.length > 0 ? `Block it and ${chosen.length === 1 ? 'one address' : `${chosen.length} addresses`}` : 'Block it'}
+              {chosen.length > 0 ? `Block lambda and ${chosen.length === 1 ? '1 address' : `${chosen.length} addresses`}` : 'Block lambda'}
             </button>
           </>
         }
       >
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          It goes offline with the previews of its drafts, and every change to it is refused - through the editor, the API,
-          MCP and git - until you lift the block. Its owner can still read and download it, is told it was blocked, and reads
-          your reason in its editor as you write it.
+          Takes the lambda and its draft previews offline immediately and blocks all changes across the editor, REST API,
+          MCP, and Git until unblocked. The owner can still inspect and download it and will see your reason in the editor.
         </p>
 
-        <label className="mt-4 block text-[13px] font-medium" htmlFor="block-reason">Why <span className="font-normal text-slate-500">- its owner reads this</span></label>
+        <label className="mt-4 block text-[13px] font-medium" htmlFor="block-reason">Reason <span className="font-normal text-slate-500">(shown to owner)</span></label>
         <textarea
           id="block-reason"
           value={reason}
@@ -163,12 +162,11 @@ export function BlockAction({ token, detail, onChanged, deny }: {
           className="field mt-1 w-full text-sm"
         />
 
-        <p className="mt-4 text-[13px] font-medium">Block these addresses as well, for two weeks</p>
+        <p className="mt-4 text-[13px] font-medium">Also block these editor IP addresses for two weeks</p>
 
         {editorAddresses.length === 0 ? (
           <p className="mt-1 text-[13px] text-slate-500">
-            None known: it was not changed from outside the installation’s own networks in the last 30 days, or this server
-            keeps no addresses.
+            None recorded. Either no external edits occurred in the last 30 days or client IP logging is disabled.
           </p>
         ) : (
           <ul className="mt-1 divide-y divide-slate-100 text-[13px] dark:divide-ink-850">
@@ -209,7 +207,7 @@ export function BlockAction({ token, detail, onChanged, deny }: {
 
         {chosen.some((address) => editorAddresses.some((e) => e.address === address && mine(e))) && (
           <p className="mt-2 text-[13px] text-amber-600 dark:text-amber-400">
-            That includes your own address: nothing but this panel will answer you until you lift its block.
+            Warning: this includes your own IP address. Only this admin panel will remain accessible until you lift the block.
           </p>
         )}
       </Dialog>

@@ -1,51 +1,51 @@
 import type { Messages } from '../en';
 
 export const enterpriseLanding: Messages['enterpriseLanding'] = {
-  eyebrow: 'İşiniz için uygulamalar',
-  headline: 'İşinizin ihtiyaç duyduğu uygulamayı anlatın.',
-  headlineAccent: 'Bir yapay zekâ ajanı onu oluşturur ve burada yayına alır.',
+  eyebrow: 'Ekibiniz için uygulamalar',
+  headline: 'Ekibinizin ihtiyaç duyduğu aracı anlatın.',
+  headlineAccent: 'Bir yapay zekâ ajanı onu burada oluşturup barındırır.',
   intro:
-    'Bir form, bir rezervasyon takvimi, ekibiniz için bir liste: ne yapması gerektiğini kendi sözlerinizle söyleyin. Dakikalar içinde iş arkadaşlarınızla paylaşabileceğiniz bir linkiniz olur; uygulamayı daha sonra da aynı şekilde, tek satır kod yazmadan değiştirirsiniz.',
-  describe: 'Bir uygulama anlatın',
+    'Formlar, rezervasyon takvimleri veya ekip takip listeleri: ihtiyacınız olanı sade bir dille anlatın. Birkaç dakika içinde iş arkadaşlarınızla paylaşabileceğiniz bir link alırsınız; daha sonra da hiç kod yazmadan aynı şekilde güncelleyebilirsiniz.',
+  describe: 'Uygulama oluşturun',
   own: 'Kendi yapay zekâ ajanınızı kullanın',
 
-  examplesTitle: 'Burada insanlar neler oluşturuyor',
+  examplesTitle: 'Ekipler burada neler oluşturuyor',
   examples: [
-    { title: 'Formlar ve talepler', text: 'İzin, satın alma, geri bildirim: kişiler doldurur, karar verecek kişi onaylar.' },
-    { title: 'Rezervasyonlar', text: 'Toplantı odaları, masalar, ekipmanlar: kimde ne var ve ne zaman.' },
-    { title: 'Listeler ve takip araçları', text: 'Destek talepleri, envanter, işe alıştırma: nelerin açık olduğu ve kimin ilgilendiği.' },
-    { title: 'Ekipler için sayfalar', text: 'Bir program, bir el kitabı, haberler: herkesin açtığı tek bir link.' },
+    { title: 'Formlar ve onaylar', text: 'İzin talepleri, satın alma istekleri ve geri bildirim formları için net inceleme akışları.' },
+    { title: 'Rezervasyonlar', text: 'Toplantı odaları, ortak masalar ve ekipman takvimleri; böylece herkes neyin müsait olduğunu görür.' },
+    { title: 'Listeler ve takip araçları', text: 'Sorumlularının belli olduğu destek talepleri, envanterler ve işe alıştırma kontrol listeleri.' },
+    { title: 'Ekip sayfaları', text: 'Ekipteki herkesin açabileceği tek bir linkte programlar, el kitapları ve duyurular.' },
   ],
 
   stepsTitle: 'Nasıl çalışır',
   steps: [
     {
-      title: 'Anlatın',
-      text: 'Uygulamanın ne yapması gerektiğini bir iş arkadaşınıza anlatır gibi söyleyin. Kutunun altındaki fikirler bir başlangıç noktasıdır.',
+      title: 'İhtiyacınızı anlatın',
+      text: 'Uygulamanın ne yapması gerektiğini bir iş arkadaşınıza anlatır gibi açıklayın veya metin kutusunun altındaki başlangıç fikirlerinden birini seçin.',
     },
     {
       title: 'Linki paylaşın',
-      text: 'Birkaç dakika sonra uygulama burada yayında olur. Linkini kullanacak kişilere gönderin ve editör linkinizi saklayın: uygulamayı onunla değiştirirsiniz.',
+      text: 'Dakikalar içinde uygulamanız burada yayına alınır. Uygulama linkini ekibinizle paylaşın ve daha sonra değişiklik yapmak için editör linkinizi saklayın.',
     },
     {
-      title: 'Daha fazlasını isteyin',
-      text: 'Aynı kutuda: yeni bir şey, farklı bir şey ya da uygulamanın durumu; kimlerin kullandığı ve nelerin girildiği. Önceki sürümler saklanır, bu yüzden bir önceki yeniden yayına alınabilir.',
+      title: 'İstediğiniz zaman geliştirin',
+      text: 'Yeni özellikler eklemek, düzenlemeler yapmak ya da kullanım ve gönderilen kayıtlar hakkında bilgi almak için aynı sohbete geri dönün. Önceki sürümler kayıtlı kalır, böylece istediğiniz zaman geri dönebilirsiniz.',
     },
   ],
 
   questionsTitle: 'Bilmekte fayda var',
   questions: (showcase) => [
-    ['Kod yazmayı bilmem gerekir mi?', 'Hayır. Uygulamanın ne yapması gerektiğini anlatırsınız, ajan onu yazar. Koda hiç bakmanız gerekmez.'],
-    ['Uygulamamı kimler açabilir?', 'Linkine sahip olan ve bu siteye ulaşabilen herkes. Linki, uygulamayı kullanacak kişilere gönderin.'],
-    ['İnsanların girdiği bilgiler nerede tutulur?', 'Her uygulama kendi kayıtlarını, kuruluşunuzun işlettiği bu kurulumda tutar.'],
+    ['Kod yazmayı bilmem gerekir mi?', 'Hayır. Uygulamanızın ne yapması gerektiğini anlatın, ajan her şeyi halleder. Koda hiç bakmanız gerekmez.'],
+    ['Uygulamamı kimler açabilir?', 'Linke sahip olan ve bu siteye erişebilen herkes. İhtiyacı olan iş arkadaşlarınızla paylaşın.'],
+    ['Gönderilen veriler nerede saklanır?', 'Her uygulama kendi kayıtlarını doğrudan kuruluşunuzun yönettiği bu kurulumda saklar.'],
     [
-      'Uygulamama nasıl geri dönerim?',
-      'Bu tarayıcı, burada oluşturduğunuz uygulamaları oluşturduğunuz kutunun yanında hatırlar. Başka bir cihazda, uygulamayla birlikte aldığınız editör linkini açın; onu güvenli bir yerde saklayın, çünkü kimse onu geri getiremez.',
+      'Uygulamamı daha sonra nasıl bulurum?',
+      'Bu tarayıcı, oluşturduğunuz uygulamaları oluşturma sayfasındaki kenar çubuğunda saklar. Bir uygulamayı başka bir cihazda açmak için editör linkinizi kullanın ve kurtarılamayacağı için bu linki güvenli bir yerde saklayın.',
     ],
     [
-      'Bir şey çalışmıyor. Şimdi ne yapmalıyım?',
-      'Uygulamayı nasıl istediyseniz aynı şekilde ajana neyin yanlış olduğunu söyleyin. Bir değişiklik işleri kötüleştirdiyse, uygulamanın editöründen bir önceki sürümü yeniden yayına alın.',
+      'Ya bir şey çalışmayı durdurursa?',
+      'Aynı sohbette ajana neyin ters gittiğini söyleyin. Son bir değişiklik soruna yol açtıysa, uygulamanın editöründen bir önceki sürümü yeniden yayına alabilirsiniz.',
     ],
-    ['İş arkadaşlarım neler oluşturdu?', <>Göstermeyi seçtikleri uygulamalar {showcase('vitrinde')} yer alıyor.</>],
+    ['İş arkadaşlarımın neler oluşturduğunu görebilir miyim?', <>Paylaşılan kurum içi uygulamalara {showcase('vitrinde')} göz atın.</>],
   ],
 };

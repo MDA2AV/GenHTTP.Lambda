@@ -4,66 +4,66 @@
     "text": {
       "id": {
         "title": "Buat Aplikasi dengan AI, Hosting Gratis",
-        "description": "Ceritakan aplikasi Anda: AI membuat dan meng-hosting-nya, dengan database, riwayat versi, dan analitik. Pakai agen kami atau Claude Code, Codex, Cursor. Gratis.",
+        "description": "Jelaskan aplikasi Anda, AI membuat dan meng-hosting-nya dengan database, riwayat versi, dan analitik. Gunakan agen kami, Claude Code, Codex, atau Cursor.",
         "image": "/social/id/platform.jpg"
       },
       "de": {
         "title": "KI-App-Builder mit kostenlosem Hosting",
-        "description": "Beschreiben Sie eine App, und KI baut und hostet sie – mit Datenbank, Versionsverlauf und Analyse. Mit unserem Agenten oder Claude Code, Codex, Cursor. Kostenlos.",
+        "description": "Beschreiben Sie eine App – KI erstellt und hostet sie mit Datenbank, Versionsverlauf und Analyse. Mit unserem Agenten, Claude Code, Codex oder Cursor.",
         "image": "/social/de/platform.jpg"
       },
       "en": {
         "title": "AI App Builder with Free Hosting",
-        "description": "Describe an app and AI builds and hosts it, with a database, version history and analytics built in. Use our agent or Claude Code, Codex, Cursor. Free."
+        "description": "Describe an app and AI builds and hosts it with a built-in database, version history, and analytics. Use our agent or Claude Code, Codex, or Cursor."
       },
       "es": {
         "title": "Crear una app con IA gratis",
-        "description": "Describe una app y la IA la crea y la aloja, con base de datos, historial de versiones y analítica incluidos. Con nuestro agente o Claude Code, Codex, Cursor. Gratis.",
+        "description": "Describe una app y la IA la crea y aloja con base de datos, historial de versiones y analítica. Usa nuestro agente o Claude Code, Codex o Cursor.",
         "image": "/social/es/platform.jpg"
       },
       "fr": {
         "title": "Créer une app avec l’IA gratuitement",
-        "description": "Décrivez une app : l’IA la crée et l’héberge, avec base de données, historique des versions et audience intégrés. Notre agent ou Claude Code, Codex, Cursor. Gratuit.",
+        "description": "Décrivez votre app : l’IA la crée et l’héberge avec base de données, historique et audience intégrés. Utilisez notre agent, Claude Code, Codex ou Cursor.",
         "image": "/social/fr/platform.jpg"
       },
       "it": {
         "title": "Creare un’app con l’AI gratis",
-        "description": "Descrivi un’app: l’IA la crea e la ospita, con database, cronologia delle versioni e analytics inclusi. Con il nostro agente o con Claude Code, Codex, Cursor. Gratis.",
+        "description": "Descrivi un’app e l’IA la crea e la ospita con database, cronologia delle versioni e analytics inclusi. Usa il nostro agente o Claude Code, Codex e Cursor.",
         "image": "/social/it/platform.jpg"
       },
       "nl": {
         "title": "App maken met AI, inclusief gratis hosting",
-        "description": "Beschrijf een app en AI bouwt en host hem, met database, versiegeschiedenis en analytics erin. Met onze agent of Claude Code, Codex, Cursor. Gratis.",
+        "description": "Beschrijf een app en AI bouwt en host hem met ingebouwde database, versiegeschiedenis en analytics. Met onze agent of Claude Code, Codex of Cursor.",
         "image": "/social/nl/platform.jpg"
       },
       "pl": {
         "title": "Kreator aplikacji AI z darmowym hostingiem",
-        "description": "Opisz aplikację, a AI ją zbuduje i zahostuje – z bazą danych, historią wersji i analityką. Nasz agent albo Claude Code, Codex, Cursor. Za darmo.",
+        "description": "Opisz aplikację, a AI ją zbuduje i zahostuje z bazą danych, historią wersji i analityką. Użyj naszego agenta albo Claude Code, Codex lub Cursor.",
         "image": "/social/pl/platform.jpg"
       },
       "pt": {
         "title": "Criar apps com IA, com hospedagem grátis",
-        "description": "Descreva um app e a IA o cria e hospeda, com banco de dados, histórico de versões e analytics. Use o nosso agente ou Claude Code, Codex, Cursor. Grátis.",
+        "description": "Descreva um app e a IA o cria e hospeda com banco de dados, histórico de versões e analytics integrados. Use nosso agente ou Claude Code, Codex ou Cursor.",
         "image": "/social/pt/platform.jpg"
       },
       "pt-pt": {
         "title": "Criar apps com IA, com alojamento grátis",
-        "description": "Descreve uma app e a IA cria-a e aloja-a, com base de dados, histórico de versões e análise de visitas incluídos. Usa o nosso agente ou o Claude Code, Codex, Cursor. Grátis.",
+        "description": "Descreve uma app e a IA cria-a e aloja-a com base de dados, histórico de versões e análise de visitas. Usa o nosso agente ou Claude Code, Codex e Cursor.",
         "image": "/social/pt-pt/platform.jpg"
       },
       "tr": {
         "title": "Yapay Zekâ ile Uygulama Yapın ve Yayınlayın",
-        "description": "Bir uygulamayı anlatın; yapay zekâ yapsın ve barındırsın. Veritabanı, sürüm geçmişi ve analitik hazır. Bizim ajanımız ya da Claude Code, Codex, Cursor. Ücretsiz.",
+        "description": "Bir uygulamayı anlatın; yapay zekâ hazır veritabanı, sürüm geçmişi ve analitikle kurup barındırsın. Ajanımızı veya Claude Code, Codex, Cursor kullanın.",
         "image": "/social/tr/platform.jpg"
       },
       "ja": {
         "title": "AIでアプリ作成から公開まで｜無料",
-        "description": "作りたいアプリを伝えるだけで、AIが作成してホスティング。データベース、バージョン履歴、アクセス解析も標準装備。Claude Code・Codex・Cursorでも使えます。無料。",
+        "description": "作りたいアプリを伝えるだけでAIが構築・公開。データベース、バージョン履歴、アクセス解析も標準装備で、内蔵エージェントやClaude Code、Codex、Cursorが使えます。",
         "image": "/social/ja/platform.jpg"
       },
       "ko": {
         "title": "AI로 앱 만들고 무료로 배포하기",
-        "description": "말하는 대로 AI가 앱을 만들고 호스팅해요. 데이터베이스, 버전 기록, 분석이 기본으로 들어 있어요. 저희 에이전트도, Claude Code·Codex·Cursor도 좋아요. 무료.",
+        "description": "원하는 앱을 설명하면 AI가 제작부터 호스팅까지 처리해요. 데이터베이스, 버전 기록, 분석 기능이 기본 제공되며, 기본 에이전트나 Claude Code, Codex, Cursor를 쓸 수 있어요.",
         "image": "/social/ko/platform.jpg"
       }
     }
@@ -73,66 +73,66 @@
     "text": {
       "id": {
         "title": "Buat Website dengan AI Gratis, Tanpa Coding",
-        "description": "Ceritakan ide Anda, AI membuat website atau aplikasinya. Kami yang meng-hosting, jadi langsung online dengan link. Gratis, tanpa daftar, tanpa coding.",
+        "description": "Jelaskan website atau aplikasi yang Anda inginkan, kami akan membuat dan meng-hosting-nya. Dapatkan link online dalam beberapa menit, gratis tanpa daftar.",
         "image": "/social/id/build.jpg"
       },
       "de": {
         "title": "Website mit KI erstellen – kostenlos",
-        "description": "Beschreiben Sie Ihre Idee, die KI erstellt Website oder App. Wir hosten sie – in Minuten online, mit Link zum Teilen. Ohne Anmeldung, ohne Programmieren.",
+        "description": "Beschreiben Sie Ihre Website oder App – wir erstellen und hosten sie für Sie. In Minuten erhalten Sie einen Link zum Teilen, kostenlos und ohne Anmeldung.",
         "image": "/social/de/build.jpg"
       },
       "en": {
         "title": "Create a Website with AI: Free, No Sign-Up",
-        "description": "Describe your idea and AI builds the website or app for you. We host it, so it is online in minutes with a link to share. Free, no sign-up, no coding."
+        "description": "Describe the website or app you want, and we’ll build and host it for you. Get a live link to share in minutes, for free and with no sign-up."
       },
       "es": {
         "title": "Crear una página web con IA gratis",
-        "description": "Describa su idea: la IA crea la página web y nosotros la alojamos. En línea en minutos, con un enlace para compartir. Gratis, sin registro, sin programar.",
+        "description": "Describa la web o app que desea y nosotros la creamos y alojamos por usted. Obtenga un enlace en línea para compartir en minutos, gratis y sin registro.",
         "image": "/social/es/build.jpg"
       },
       "fr": {
         "title": "Créer un site web gratuit avec l’IA",
-        "description": "Décrivez votre idée : l’IA crée le site, nous l’hébergeons. En ligne en quelques minutes, avec un lien à partager. Gratuit, sans inscription, sans coder.",
+        "description": "Décrivez votre site ou application : nous créons et hébergeons tout pour vous. Obtenez un lien à partager en quelques minutes, gratuit et sans inscription.",
         "image": "/social/fr/build.jpg"
       },
       "it": {
         "title": "Creare un sito web con l’AI, gratis",
-        "description": "Descriva la Sua idea: l’AI crea il sito web, noi lo ospitiamo. Online in pochi minuti, con un link da condividere. Gratis, senza registrazione né codice.",
+        "description": "Descriva il sito o l’app che desidera: li creiamo e ospitiamo noi. Ottenga un link attivo da condividere in pochi minuti, gratis e senza registrazione.",
         "image": "/social/it/build.jpg"
       },
       "nl": {
         "title": "Gratis website maken met AI, zonder account",
-        "description": "Beschrijf je idee en AI maakt de website of app voor je. Wij hosten hem: binnen minuten online, met een link om te delen. Gratis, zonder programmeren.",
+        "description": "Beschrijf de website of app die je wilt, en wij bouwen en hosten hem voor je. Binnen minuten een live link om te delen, gratis en zonder registratie.",
         "image": "/social/nl/build.jpg"
       },
       "pl": {
         "title": "Stwórz stronę internetową z AI za darmo",
-        "description": "Opisz pomysł, a AI stworzy stronę internetową lub aplikację. Hostujemy ją – online w kilka minut, z linkiem. Za darmo, bez rejestracji, bez programowania.",
+        "description": "Opisz stronę lub aplikację, której potrzebujesz, a my ją zbudujemy i zahostujemy. Link gotowy do udostępnienia w kilka minut, za darmo i bez rejestracji.",
         "image": "/social/pl/build.jpg"
       },
       "pt": {
         "title": "Criar site com IA grátis e sem cadastro",
-        "description": "Descreva sua ideia e a IA cria o site ou app para você. Nós hospedamos: no ar em minutos, com link para compartilhar. Grátis, sem cadastro, sem programar.",
+        "description": "Descreva o site ou app que você quer e nós criamos e hospedamos para você. Tenha um link no ar para compartilhar em minutos, grátis e sem cadastro.",
         "image": "/social/pt/build.jpg"
       },
       "pt-pt": {
         "title": "Criar site com IA grátis e sem registo",
-        "description": "Descreve a tua ideia e a IA cria o site ou a app por ti. Nós alojamo-lo: online em minutos, com um link para partilhar. Grátis, sem registo, sem programar.",
+        "description": "Descreve o site ou a app que queres e nós criamos e alojamos tudo por ti. Obtém um link online para partilhar em minutos, grátis e sem registo.",
         "image": "/social/pt-pt/build.jpg"
       },
       "tr": {
         "title": "Yapay Zekâ ile Ücretsiz Web Sitesi Yapın",
-        "description": "Fikrinizi anlatın, yapay zekâ web sitenizi ya da uygulamanızı yapsın. Hosting bizden, dakikalar içinde linkiyle yayında. Ücretsiz, üyeliksiz, kod bilmeden.",
+        "description": "İstediğiniz web sitesini veya uygulamayı anlatın, sizin için yapıp barındıralım. Ücretsiz ve üyeliksiz, dakikalar içinde paylaşacağınız canlı link alın.",
         "image": "/social/tr/build.jpg"
       },
       "ja": {
         "title": "AIでホームページ作成｜無料・登録不要",
-        "description": "アイデアを伝えるだけで、AIがホームページやアプリを作成。サーバーもドメインも不要で、数分で公開、共有リンク付き。プログラミング不要・登録不要・無料。",
+        "description": "作りたいWebサイトやアプリを説明するだけで、AIが作成して公開します。登録不要・無料で、数分後には共有できる公開リンクが手に入ります。",
         "image": "/social/ja/build.jpg"
       },
       "ko": {
         "title": "AI로 홈페이지 만들기: 무료, 가입 없이",
-        "description": "아이디어만 말하면 AI가 홈페이지나 앱을 만들어 줘요. 호스팅은 저희가 해서 몇 분 만에 온라인, 공유 링크까지. 코딩도, 서버도, 도메인도 필요 없고 무료예요.",
+        "description": "만들고 싶은 웹사이트나 앱을 설명하기만 하면 제작과 호스팅까지 알아서 해 드려요. 회원가입 없이 무료로 몇 분 만에 공유 링크를 받아 보세요.",
         "image": "/social/ko/build.jpg"
       }
     }
@@ -141,67 +141,67 @@
     "image": "/social/ship.png",
     "text": {
       "id": {
-        "title": "Deploy Gratis Aplikasi Buatan AI + Database",
-        "description": "Masih di localhost? Minta Claude Code, Codex, atau Cursor men-deploy aplikasi Anda di sini: link publik, database, dan multiplayer. Gratis, tanpa daftar.",
+        "title": "Hosting Gratis Aplikasi Vibe-Coding",
+        "description": "Aplikasi masih di localhost? Hubungkan Claude Code, Codex, atau Cursor dan publikasikan link online dalam beberapa menit, dengan database dan multiplayer.",
         "image": "/social/id/ship.jpg"
       },
       "de": {
-        "title": "App kostenlos hosten und online stellen",
-        "description": "Ihre App läuft nur auf localhost? Claude Code, Codex oder Cursor stellt sie hier online: öffentlicher Link in Minuten, Datenbank inklusive. Ohne Anmeldung.",
+        "title": "Vibe-Coding-App kostenlos hosten",
+        "description": "App läuft nur auf localhost? Verbinden Sie Claude Code, Codex oder Cursor und gehen Sie in Minuten mit Live-Link, Datenbank und Multiplayer online.",
         "image": "/social/de/ship.jpg"
       },
       "en": {
-        "title": "Host Your Vibe-Coded App for Free",
-        "description": "App stuck on localhost? Ask Claude Code, Codex or Cursor to publish it here: a public link in minutes, database and multiplayer built in. Free, no sign-up."
+        "title": "Host a Vibe-Coded App for Free",
+        "description": "App stuck on localhost? Connect Claude Code, Codex, or Cursor and publish a live link in minutes with a built-in database and multiplayer support."
       },
       "es": {
-        "title": "Publica tu app web gratis",
-        "description": "¿Tu app solo funciona en localhost? Pide a Claude Code, Codex o Cursor que la suba a internet, con base de datos y multijugador. Gratis y sin registro.",
+        "title": "Aloja gratis una app creada con IA",
+        "description": "¿Tu app sigue en localhost? Conecta Claude Code, Codex o Cursor y publica un enlace en línea en minutos, con base de datos y soporte multijugador.",
         "image": "/social/es/ship.jpg"
       },
       "fr": {
-        "title": "Mettre en ligne votre app web gratuitement",
-        "description": "App en localhost ? Claude Code, Codex ou Cursor la met en ligne ici en quelques minutes, base de données et multijoueur inclus. Gratuit, sans inscription.",
+        "title": "Héberger gratuitement une app créée par IA",
+        "description": "Votre app est bloquée en localhost ? Connectez Claude Code, Codex ou Cursor et publiez-la en quelques minutes avec base de données et multijoueur intégrés.",
         "image": "/social/fr/ship.jpg"
       },
       "it": {
-        "title": "Pubblica la tua web app online gratis",
-        "description": "La tua app gira solo su localhost? Claude Code, Codex o Cursor la mettono online in pochi minuti, con database e multiplayer. Gratis, senza registrazione.",
+        "title": "Hosting gratuito per app create con il vibe coding",
+        "description": "La tua app è ferma su localhost? Collega Claude Code, Codex o Cursor e pubblica un link attivo in pochi minuti, con database e multiplayer integrati.",
         "image": "/social/it/ship.jpg"
       },
       "nl": {
-        "title": "Je app of website gratis online zetten",
-        "description": "Draait je app alleen op localhost? Laat Claude Code, Codex of Cursor hem online zetten: in minuten een openbare link, met database. Gratis, geen account.",
+        "title": "Vibe-coded app gratis hosten en online zetten",
+        "description": "Draait je app alleen op localhost? Koppel Claude Code, Codex of Cursor en zet binnen minuten een live link online, met database en multiplayer.",
         "image": "/social/nl/ship.jpg"
       },
       "pl": {
-        "title": "Darmowy hosting aplikacji webowych",
-        "description": "Aplikacja działa tylko na localhost? Claude Code, Codex albo Cursor opublikuje ją tutaj: link w kilka minut, z bazą danych. Za darmo, bez rejestracji.",
+        "title": "Darmowy hosting aplikacji stworzonych z AI",
+        "description": "Aplikacja utknęła na localhost? Podłącz Claude Code, Codex lub Cursor i opublikuj działający link w kilka minut, z bazą danych i trybem multiplayer.",
         "image": "/social/pl/ship.jpg"
       },
       "pt": {
-        "title": "Publique seu app feito com IA de graça",
-        "description": "App preso no localhost? Peça ao Claude Code, Codex ou Cursor para publicar: link público em minutos, banco de dados e multiplayer. Grátis, sem cadastro.",
+        "title": "Hospede um app criado com IA de graça",
+        "description": "App preso no localhost? Conecte Claude Code, Codex ou Cursor e publique um link no ar em minutos com banco de dados e suporte a multiplayer integrados.",
         "image": "/social/pt/ship.jpg"
       },
       "pt-pt": {
-        "title": "Publicar a tua app feita com IA, grátis",
-        "description": "App presa em localhost? Pede ao Claude Code, Codex ou Cursor que a publique online: link em minutos, base de dados e multijogador. Grátis, sem registo.",
+        "title": "Aloja grátis uma app criada com IA",
+        "description": "App presa em localhost? Liga o Claude Code, Codex ou Cursor e publica um link online em minutos, com base de dados integrada e suporte multijogador.",
         "image": "/social/pt-pt/ship.jpg"
       },
       "tr": {
-        "title": "Vibe Coding Projenizi Ücretsiz Yayınlayın",
-        "description": "Uygulamanız localhost’ta mı kaldı? Claude Code, Codex ya da Cursor burada yayınlasın; veritabanı ve çok oyunculu mod dahil. Ücretsiz, üyeliksiz.",
+        "title": "Vibe Coding Uygulamasını Ücretsiz Barındırın",
+        "description": "Uygulamanız localhost’ta mı kaldı? Claude Code, Codex veya Cursor’ı bağlayın; veritabanı ve çok oyunculu destekle dakikalar içinde canlı link yayınlayın.",
         "image": "/social/tr/ship.jpg"
       },
       "ja": {
         "title": "AIで作ったWebアプリを無料で公開",
-        "description": "localhostでしか動かないアプリを、Claude Code・Codex・Cursorに頼んでここで公開。数分で公開リンクが届き、データベースとマルチプレイも標準搭載。無料・登録不要。",
+        "description": "localhostで止まっているアプリはありませんか？Claude Code・Codex・Cursorを接続すれば、データベースとマルチプレイ対応の公開リンクを数分で発行できます。",
         "image": "/social/ja/ship.jpg"
       },
       "ko": {
-        "title": "바이브 코딩으로 만든 앱, 무료로 배포하기",
-        "description": "localhost에서만 돌아가는 앱, Claude Code·Codex·Cursor에게 여기에 배포해 달라고 하세요. 몇 분이면 공개 링크가 생기고 DB와 멀티플레이도 기본이에요. 무료, 가입 없이.",
+        "title": "바이브 코딩 앱 무료 호스팅",
+        "description": "앱이 localhost에만 머물러 있나요? Claude Code, Codex, Cursor를 연결해 기본 데이터베이스와 멀티플레이어 기능을 갖춘 라이브 링크를 몇 분 만에 게시해 보세요.",
         "image": "/social/ko/ship.jpg"
       }
     }
@@ -211,66 +211,66 @@
     "text": {
       "id": {
         "title": "Showcase Aplikasi Buatan AI",
-        "description": "Aplikasi web yang dibuat di sini dengan agen AI dan dipamerkan pemiliknya: game, tool, halaman, dan layanan yang sedang online. Buka langsung di browser.",
+        "description": "Aplikasi web, game, dan alat bantu yang sedang online, dibuat di sini dengan agen AI dan dibagikan pembuatnya. Buka langsung di browser Anda.",
         "image": "/social/id/showcase.jpg"
       },
       "de": {
         "title": "Showcase",
-        "description": "Web-Apps, die hier mit einem KI-Agenten gebaut wurden: Spiele, Tools, Seiten und Dienste, die gerade laufen. Jede öffnet sich direkt im Browser.",
+        "description": "Web-Apps, Spiele und Tools, die hier mit KI-Agenten erstellt und öffentlich geteilt wurden. Alle laufen live – öffnen Sie jede App direkt im Browser.",
         "image": "/social/de/showcase.jpg"
       },
       "en": {
         "title": "Showcase",
-        "description": "Web apps people built here with an AI agent and chose to show: games, tools, pages and services, running right now. Open any of them in your browser."
+        "description": "Live web apps, games, and tools created here with AI agents and shared by their creators. Open any app directly in your browser."
       },
       "es": {
         "title": "Galería de apps creadas con IA",
-        "description": "Apps web que la gente creó aquí con un agente de IA y quiso mostrar: juegos, herramientas, páginas y servicios, funcionando ahora. Ábrelas en tu navegador.",
+        "description": "Apps web, juegos y herramientas en línea hechos aquí con agentes de IA y compartidos por sus autores. Abre cualquier app directamente en tu navegador.",
         "image": "/social/es/showcase.jpg"
       },
       "fr": {
         "title": "Vitrine : apps créées avec l’IA",
-        "description": "Des apps web créées ici avec un agent IA et montrées par leurs auteurs : jeux, outils, pages, services. Toutes en ligne, à ouvrir dans votre navigateur.",
+        "description": "Applications web, jeux et outils en ligne créés ici avec des agents IA et partagés par leurs auteurs. Ouvrez-les directement dans votre navigateur.",
         "image": "/social/fr/showcase.jpg"
       },
       "it": {
         "title": "Vetrina: app create con l’AI",
-        "description": "App web create qui con un agente AI e messe in mostra da chi le ha fatte: giochi, strumenti, pagine e servizi, online adesso. Provale nel browser.",
+        "description": "Scopri app web, giochi e strumenti online creati qui con agenti AI e condivisi dai loro autori. Apri qualsiasi app direttamente nel tuo browser.",
         "image": "/social/it/showcase.jpg"
       },
       "nl": {
         "title": "Showcase",
-        "description": "Webapps die mensen hier met een AI-agent bouwden en graag laten zien: games, tools, pagina's en diensten die nu live zijn. Open ze direct in je browser.",
+        "description": "Live webapps, games en tools die hier met AI-agents zijn gebouwd en door hun makers zijn gedeeld. Open elke app direct in je eigen browser.",
         "image": "/social/nl/showcase.jpg"
       },
       "pl": {
         "title": "Galeria aplikacji zrobionych z AI",
-        "description": "Aplikacje webowe zbudowane tu z agentem AI i pokazane przez ich twórców: gry, narzędzia, strony i usługi. Wszystkie działają – otwórz dowolną.",
+        "description": "Działające aplikacje webowe, gry i narzędzia stworzone tu przez agentów AI i udostępnione przez autorów. Otwórz dowolną prosto w przeglądarce.",
         "image": "/social/pl/showcase.jpg"
       },
       "pt": {
         "title": "Vitrine de apps",
-        "description": "Apps que as pessoas criaram aqui com um agente de IA e escolheram mostrar: jogos, ferramentas e páginas rodando agora. Abra qualquer um no navegador.",
+        "description": "Apps web, jogos e ferramentas no ar criados aqui com agentes de IA e compartilhados por seus criadores. Abra qualquer app direto no navegador.",
         "image": "/social/pt/showcase.jpg"
       },
       "pt-pt": {
         "title": "Montra de apps feitas com IA",
-        "description": "Apps que as pessoas criaram aqui com um agente de IA e escolheram mostrar: jogos, ferramentas e páginas, online agora. Abre qualquer uma no browser.",
+        "description": "Apps web, jogos e ferramentas online criados aqui com agentes de IA e partilhados pelos autores. Abre qualquer app diretamente no teu browser.",
         "image": "/social/pt-pt/showcase.jpg"
       },
       "tr": {
         "title": "Uygulama vitrini",
-        "description": "İnsanların burada yapay zekâ ajanıyla yaptığı web uygulamaları: oyunlar, araçlar, sayfalar. Hepsi şu an çalışıyor, tarayıcınızda hemen açın.",
+        "description": "Burada yapay zekâ ajanlarıyla yapılıp sahipleri tarafından paylaşılan canlı web uygulamaları, oyunlar ve araçlar. İstediğinizi tarayıcınızda açın.",
         "image": "/social/tr/showcase.jpg"
       },
       "ja": {
         "title": "AIで作ったアプリのショーケース",
-        "description": "AIエージェントと一緒にここで作られたWebアプリを紹介します。ゲーム、ツール、ページ、サービスが、いまも動いています。どれもブラウザーですぐに開けます。",
+        "description": "AIエージェントと一緒にここで作られ、作者が公開しているWebアプリやゲーム、ツールの一覧です。どのアプリもブラウザーですぐに開いて試せます。",
         "image": "/social/ja/showcase.jpg"
       },
       "ko": {
         "title": "AI로 만든 앱 쇼케이스",
-        "description": "사람들이 여기서 AI 에이전트로 만들어 직접 공개한 웹앱이에요. 게임, 도구, 페이지, 서비스가 지금 실행 중이에요. 브라우저에서 바로 열어 보세요.",
+        "description": "AI 에이전트로 만들어 제작자가 직접 공개한 웹앱, 게임, 도구가 실제로 실행 중이에요. 브라우저에서 원하는 앱을 바로 열어 보세요.",
         "image": "/social/ko/showcase.jpg"
       }
     }
@@ -280,66 +280,66 @@
     "text": {
       "en": {
         "title": "Open Source AI App Builder: Self-Hosted or Cloud",
-        "description": "GenHTTP Lambda is open source. Use it free on genhttp.dev, or self-host the community edition on your own server as one Docker container. What is the same, and what differs."
+        "description": "GenHTTP Lambda is open source under MIT. Use the free hosted cloud on genhttp.dev, or self-host the community edition in a single Docker container."
       },
       "id": {
         "title": "AI App Builder Open Source: Self-Hosted atau Cloud",
-        "description": "GenHTTP Lambda adalah open source. Pakai gratis di genhttp.dev, atau self-host edisi Community di server sendiri dalam satu container Docker. Apa yang sama dan beda.",
+        "description": "GenHTTP Lambda bersifat open source dengan lisensi MIT. Gunakan cloud gratis di genhttp.dev, atau self-host edisi Community dalam satu container Docker.",
         "image": "/social/id/self-hosting.jpg"
       },
       "de": {
         "title": "Open-Source-KI-App-Builder: Self-Hosting oder Cloud",
-        "description": "GenHTTP Lambda ist Open Source: kostenlos auf genhttp.dev nutzen oder die Community Edition als Docker-Container selbst hosten. Was gleich ist, was sich unterscheidet.",
+        "description": "GenHTTP Lambda ist Open Source (MIT): kostenlos in der Cloud auf genhttp.dev nutzen oder die Community Edition in einem Docker-Container selbst hosten.",
         "image": "/social/de/self-hosting.jpg"
       },
       "es": {
         "title": "Creador de apps con IA de código abierto: autoalojado o nube",
-        "description": "GenHTTP Lambda es de código abierto. Úsalo gratis en genhttp.dev o autoaloja la edición Community en tu propio servidor, en un único contenedor Docker. Qué es igual y qué cambia.",
+        "description": "GenHTTP Lambda es de código abierto bajo licencia MIT. Usa la nube gratuita en genhttp.dev o autoaloja la edición Community en un solo contenedor Docker.",
         "image": "/social/es/self-hosting.jpg"
       },
       "fr": {
         "title": "Créateur d’application IA open source : auto-hébergé ou cloud",
-        "description": "GenHTTP Lambda est open source. Utilisez-la gratuitement sur genhttp.dev, ou auto-hébergez l’édition Community sur votre serveur dans un seul conteneur Docker. Ce qui est identique, et ce qui diffère.",
+        "description": "GenHTTP Lambda est open source (MIT). Utilisez le cloud gratuit sur genhttp.dev ou auto-hébergez l’édition Community dans un seul conteneur Docker.",
         "image": "/social/fr/self-hosting.jpg"
       },
       "it": {
         "title": "App builder AI open source: self-hosted o cloud",
-        "description": "GenHTTP Lambda è open source. Usala gratis su genhttp.dev, oppure installa l’edizione Community sul tuo server come un solo container Docker. Cosa è uguale e cosa cambia.",
+        "description": "GenHTTP Lambda è open source (MIT). Usa il cloud gratuito su genhttp.dev o ospita l’edizione Community in self-hosting in un solo container Docker.",
         "image": "/social/it/self-hosting.jpg"
       },
       "nl": {
         "title": "Open source AI-appbouwer: zelf hosten of cloud",
-        "description": "GenHTTP Lambda is open source. Gebruik het gratis op genhttp.dev, of host de community-editie zelf op je eigen server als één Docker-container. Wat gelijk is en wat verschilt.",
+        "description": "GenHTTP Lambda is open source onder MIT. Gebruik gratis de cloud op genhttp.dev, of host de community-editie zelf in één enkele Docker-container.",
         "image": "/social/nl/self-hosting.jpg"
       },
       "pl": {
         "title": "Open source kreator aplikacji AI: self-hosting lub chmura",
-        "description": "GenHTTP Lambda to open source. Używaj za darmo na genhttp.dev albo uruchom edycję Community na własnym serwerze jako jeden kontener Dockera. Co jest takie samo, a co się różni.",
+        "description": "GenHTTP Lambda to open source na licencji MIT. Korzystaj za darmo w chmurze na genhttp.dev lub uruchom edycję Community w jednym kontenerze Docker.",
         "image": "/social/pl/self-hosting.jpg"
       },
       "pt": {
         "title": "Criador de apps com IA open source: auto-hospedado ou nuvem",
-        "description": "O GenHTTP Lambda é código aberto. Use grátis no genhttp.dev ou hospede a edição Community no seu servidor, em um container Docker. O que é igual e o que muda.",
+        "description": "GenHTTP Lambda é código aberto sob licença MIT. Use a nuvem grátis em genhttp.dev ou faça auto-hospedagem da edição Community em um só container Docker.",
         "image": "/social/pt/self-hosting.jpg"
       },
       "pt-pt": {
         "title": "Criador de apps com IA open source: próprio ou cloud",
-        "description": "O GenHTTP Lambda é código aberto. Usa-o grátis no genhttp.dev ou aloja a edição Community num servidor teu, num só contentor Docker. O que é igual e o que muda.",
+        "description": "O GenHTTP Lambda é código aberto sob licença MIT. Usa a cloud gratuita em genhttp.dev ou aloja a edição Community num único contentor Docker.",
         "image": "/social/pt-pt/self-hosting.jpg"
       },
       "tr": {
         "title": "Açık Kaynak Yapay Zeka Uygulama Oluşturucu: Kendi Sunucunuzda veya Bulutta",
-        "description": "GenHTTP Lambda açık kaynaktır. genhttp.dev'de ücretsiz kullanın ya da Community sürümünü tek bir Docker konteyneri olarak kendi sunucunuzda barındırın. Neler aynı, neler farklı.",
+        "description": "GenHTTP Lambda, MIT altında açık kaynaktır. genhttp.dev’de ücretsiz kullanın veya Community sürümünü tek Docker konteynerinde kendi sunucunuzda barındırın.",
         "image": "/social/tr/self-hosting.jpg"
       },
       "ja": {
         "title": "オープンソースのAIアプリビルダー：セルフホストかクラウド",
-        "description": "GenHTTP Lambdaはオープンソースです。genhttp.devで無料で使うことも、コミュニティ版をDockerコンテナ1つで自分のサーバーにセルフホストすることもできます。同じ点と違う点を紹介します。",
+        "description": "GenHTTP LambdaはMITライセンスのオープンソースです。genhttp.devの無料クラウドを利用することも、コミュニティ版を1つのDockerコンテナでセルフホストすることもできます。",
         "image": "/social/ja/self-hosting.jpg"
       },
       "ko": {
         "title": "오픈 소스 AI 앱 빌더: 셀프 호스팅 또는 클라우드",
-        "description": "GenHTTP Lambda는 오픈 소스예요. genhttp.dev에서 무료로 쓰거나, 커뮤니티 에디션을 Docker 컨테이너 하나로 내 서버에 셀프 호스팅하세요. 같은 점과 다른 점을 정리했어요.",
+        "description": "GenHTTP Lambda는 MIT 라이선스 오픈 소스예요. genhttp.dev 클라우드를 무료로 이용하거나, 커뮤니티 에디션을 Docker 컨테이너 하나로 셀프 호스팅할 수 있어요.",
         "image": "/social/ko/self-hosting.jpg"
       }
     }
@@ -348,66 +348,66 @@
     "text": {
       "id": {
         "title": "Ketentuan Layanan",
-        "description": "Aturan pemakaian GenHTTP Lambda: apa yang tidak boleh di-host di sini, berapa lama aplikasi tetap online, dan bagaimana penyalahgunaan ditangani.",
+        "description": "Ketentuan penggunaan GenHTTP Lambda, termasuk konten yang dilarang, batas waktu penyimpanan aplikasi, dan cara penanganan laporan penyalahgunaan.",
         "image": "/social/id/default.jpg"
       },
       "de": {
         "title": "Nutzungsbedingungen",
-        "description": "Die Regeln für GenHTTP Lambda: was hier nicht gehostet werden darf, wie lange Apps online bleiben und wie wir mit Missbrauch umgehen.",
+        "description": "Nutzungsbedingungen für GenHTTP Lambda: unzulässige Inhalte, Speicherfristen für Apps und der Umgang mit Missbrauchsmeldungen.",
         "image": "/social/de/default.jpg"
       },
       "en": {
         "title": "Terms of Service",
-        "description": "The rules for using GenHTTP Lambda: what may not be hosted here, how long apps stay online and how abuse is handled."
+        "description": "Rules for using GenHTTP Lambda, including prohibited content, app retention limits, and how abuse reports are handled."
       },
       "es": {
         "title": "Condiciones del servicio",
-        "description": "Las reglas para usar GenHTTP Lambda: qué no se puede alojar aquí, cuánto tiempo siguen en línea las apps y cómo gestionamos los abusos.",
+        "description": "Normas de uso de GenHTTP Lambda: qué contenido está prohibido, los plazos de conservación de las apps y cómo se gestionan las denuncias de abuso.",
         "image": "/social/es/default.jpg"
       },
       "fr": {
         "title": "Conditions d’utilisation",
-        "description": "Les règles de GenHTTP Lambda : ce qui est interdit ici, combien de temps les apps restent en ligne et comment nous traitons les abus.",
+        "description": "Règles d’utilisation de GenHTTP Lambda : contenus interdits, durée de conservation des applications et traitement des signalements d’abus.",
         "image": "/social/fr/default.jpg"
       },
       "it": {
         "title": "Termini di servizio",
-        "description": "Le regole per usare GenHTTP Lambda: cosa non si può ospitare qui, per quanto tempo le app restano online e come gestiamo gli abusi.",
+        "description": "Condizioni per l’uso di GenHTTP Lambda: contenuti vietati, limiti di conservazione delle app e come gestiamo le segnalazioni di abuso.",
         "image": "/social/it/default.jpg"
       },
       "nl": {
         "title": "Gebruiksvoorwaarden",
-        "description": "De regels voor GenHTTP Lambda: wat je hier niet mag hosten, hoe lang apps online blijven en hoe we met misbruik omgaan.",
+        "description": "De voorwaarden voor het gebruik van GenHTTP Lambda, waaronder verboden inhoud, bewaartermijnen voor apps en de afhandeling van misbruikmeldingen.",
         "image": "/social/nl/default.jpg"
       },
       "pl": {
         "title": "Regulamin",
-        "description": "Zasady korzystania z GenHTTP Lambda: czego nie wolno tu hostować, jak długo aplikacje zostają online i co robimy ze zgłoszeniami nadużyć.",
+        "description": "Zasady korzystania z GenHTTP Lambda: niedozwolone treści, limity utrzymywania aplikacji oraz sposób rozpatrywania zgłoszeń nadużyć.",
         "image": "/social/pl/default.jpg"
       },
       "pt": {
         "title": "Termos de uso",
-        "description": "As regras para usar o GenHTTP Lambda: o que não pode ser hospedado aqui, quanto tempo os apps ficam no ar e como tratamos denúncias de abuso.",
+        "description": "Regras para usar o GenHTTP Lambda, incluindo conteúdo proibido, limites de retenção dos apps e como denúncias de abuso são tratadas.",
         "image": "/social/pt/default.jpg"
       },
       "pt-pt": {
         "title": "Termos de utilização",
-        "description": "As regras de utilização do GenHTTP Lambda: o que não pode ser alojado aqui, quanto tempo as apps ficam online e como tratamos denúncias de abuso.",
+        "description": "Regras de utilização do GenHTTP Lambda, incluindo conteúdos proibidos, prazos de permanência das apps e como são tratadas as denúncias de abuso.",
         "image": "/social/pt-pt/default.jpg"
       },
       "tr": {
         "title": "Kullanım koşulları",
-        "description": "GenHTTP Lambda’nın kullanım kuralları: burada neler barındırılamaz, uygulamalar ne kadar süre yayında kalır ve kötüye kullanım nasıl ele alınır.",
+        "description": "GenHTTP Lambda kullanım kuralları: yasaklı içerikler, uygulama saklama süreleri ve kötüye kullanım bildirimlerinin nasıl ele alındığı.",
         "image": "/social/tr/default.jpg"
       },
       "ja": {
         "title": "利用規約",
-        "description": "GenHTTP Lambdaの利用ルールです。ここに置いてはいけないもの、アプリがオンラインでいられる期間、不正利用への対応をまとめています。",
+        "description": "GenHTTP Lambdaの利用規約です。禁止コンテンツやアプリの保持期限、不正利用の報告への対応について説明しています。",
         "image": "/social/ja/default.jpg"
       },
       "ko": {
         "title": "이용약관",
-        "description": "GenHTTP Lambda 이용 규칙이에요. 여기에 올리면 안 되는 것, 앱이 얼마나 오래 온라인에 유지되는지, 악용 신고를 어떻게 처리하는지 알려 드려요.",
+        "description": "GenHTTP Lambda 이용 약관으로, 금지된 콘텐츠, 앱 보관 기간, 악용 신고 처리 기준을 안내해요.",
         "image": "/social/ko/default.jpg"
       }
     }
@@ -416,66 +416,66 @@
     "text": {
       "id": {
         "title": "Kebijakan Privasi",
-        "description": "Apa yang dicatat GenHTTP Lambda tentang Anda dan alasannya: log permintaan, apa yang dikirim agen build ke Anthropic, cookie, lama penyimpanan, dan hak Anda.",
+        "description": "Cara GenHTTP Lambda mengelola data: log permintaan server, pemrosesan agen pembuat melalui Anthropic, cookie, masa penyimpanan, dan hak GDPR Anda.",
         "image": "/social/id/default.jpg"
       },
       "de": {
         "title": "Datenschutzerklärung",
-        "description": "Was GenHTTP Lambda über Sie speichert und warum: das Anfrage-Log, was der Build-Agent an Anthropic schickt, Cookies, Speicherdauer und Ihre Rechte.",
+        "description": "Datenschutz bei GenHTTP Lambda: Server-Logs, Datenverarbeitung des Build-Agenten über Anthropic, Cookies, Speicherfristen und Ihre DSGVO-Rechte.",
         "image": "/social/de/default.jpg"
       },
       "en": {
         "title": "Privacy Policy",
-        "description": "What GenHTTP Lambda records about you and why: the request log, what the build agent sends to Anthropic, cookies, how long it is kept, and your rights."
+        "description": "How GenHTTP Lambda handles data: server request logs, build agent processing via Anthropic, cookies, retention periods, and your GDPR rights."
       },
       "es": {
         "title": "Política de privacidad",
-        "description": "Qué guarda GenHTTP Lambda sobre ti y por qué: el registro de peticiones, lo que el agente envía a Anthropic, las cookies, cuánto se conserva y tus derechos.",
+        "description": "Cómo trata los datos GenHTTP Lambda: registros de peticiones, el agente de creación con Anthropic, cookies, plazos de conservación y tus derechos GDPR.",
         "image": "/social/es/default.jpg"
       },
       "fr": {
         "title": "Politique de confidentialité",
-        "description": "Ce que GenHTTP Lambda enregistre sur vous et pourquoi : journal des requêtes, ce que l’agent envoie à Anthropic, cookies, durée de conservation et vos droits.",
+        "description": "Traitement des données par GenHTTP Lambda : journaux serveur, agent de création via Anthropic, cookies, durées de conservation et vos droits GDPR.",
         "image": "/social/fr/default.jpg"
       },
       "it": {
         "title": "Informativa sulla privacy",
-        "description": "Cosa registra GenHTTP Lambda su di te e perché: il log delle richieste, cosa invia l’agente ad Anthropic, i cookie, i tempi di conservazione e i tuoi diritti.",
+        "description": "Come GenHTTP Lambda tratta i dati: log del server, elaborazione dell’agente di creazione tramite Anthropic, cookie, conservazione e i tuoi diritti GDPR.",
         "image": "/social/it/default.jpg"
       },
       "nl": {
         "title": "Privacybeleid",
-        "description": "Wat GenHTTP Lambda over je vastlegt en waarom: het verzoeklog, wat de bouwagent naar Anthropic stuurt, cookies, hoe lang we het bewaren en je rechten.",
+        "description": "Hoe GenHTTP Lambda omgaat met gegevens: serverlogs, verwerking door de bouwagent via Anthropic, cookies, bewaartermijnen en je GDPR-rechten.",
         "image": "/social/nl/default.jpg"
       },
       "pl": {
         "title": "Polityka prywatności",
-        "description": "Co GenHTTP Lambda zapisuje o tobie i dlaczego: log żądań, co agent do budowania wysyła do Anthropic, pliki cookie, jak długo to trzymamy i twoje prawa.",
+        "description": "Jak GenHTTP Lambda przetwarza dane: logi żądań, agent budujący przez Anthropic, pliki cookie, okresy przechowywania oraz twoje prawa z GDPR.",
         "image": "/social/pl/default.jpg"
       },
       "pt": {
         "title": "Política de privacidade",
-        "description": "O que o GenHTTP Lambda registra sobre você e por quê: o log de requisições, o que o agente envia à Anthropic, cookies, por quanto tempo guarda e seus direitos.",
+        "description": "Como o GenHTTP Lambda trata dados: logs de requisições, processamento do agente de criação via Anthropic, cookies, prazos de retenção e seus direitos GDPR.",
         "image": "/social/pt/default.jpg"
       },
       "pt-pt": {
         "title": "Política de privacidade",
-        "description": "O que o GenHTTP Lambda regista sobre ti e porquê: o log de pedidos, o que o agente envia à Anthropic, os cookies, quanto tempo fica guardado e os teus direitos.",
+        "description": "Como o GenHTTP Lambda trata os dados: registos do servidor, processamento pelo agente de criação via Anthropic, cookies, prazos e direitos GDPR.",
         "image": "/social/pt-pt/default.jpg"
       },
       "tr": {
         "title": "Gizlilik politikası",
-        "description": "GenHTTP Lambda’nın sizinle ilgili neleri, neden kaydettiği: istek logu, ajanın Anthropic’e gönderdikleri, çerezler, saklama süresi ve haklarınız.",
+        "description": "GenHTTP Lambda veri işleme ilkeleri: istek logları, oluşturma ajanının Anthropic üzerinden işlemesi, çerezler, saklama süreleri ve GDPR haklarınız.",
         "image": "/social/tr/default.jpg"
       },
       "ja": {
         "title": "プライバシーポリシー",
-        "description": "GenHTTP Lambdaが記録する情報とその理由です。リクエストのログ、エージェントがAnthropicに送る内容、Cookie、保存期間、あなたの権利をまとめています。",
+        "description": "GenHTTP Lambdaにおけるデータの取り扱い（サーバーのリクエストログ、ビルドエージェントによるAnthropic経由の処理、Cookie、保存期間、GDPR上の権利）を説明します。",
         "image": "/social/ja/default.jpg"
       },
       "ko": {
         "title": "개인정보 처리방침",
-        "description": "GenHTTP Lambda가 무엇을 왜 기록하는지 알려 드려요. 요청 로그, 빌드 에이전트가 Anthropic에 보내는 내용, 쿠키, 보관 기간, 이용자의 권리를 다뤄요.",
+        "description": "GenHTTP Lambda의 데이터 처리 안내: 서버 요청 로그, Anthropic을 통한 빌드 에이전트 처리, 쿠키, 보관 기간 및 GDPR 권리를 확인하세요.",
         "image": "/social/ko/default.jpg"
       }
     }
@@ -484,66 +484,66 @@
     "text": {
       "id": {
         "title": "Informasi Hukum",
-        "description": "Siapa yang mengelola GenHTTP Lambda: penyedia dan alamat yang diwajibkan hukum Jerman, cara menghubungi kami, dan titik kontak menurut DSA.",
+        "description": "Informasi operator GenHTTP Lambda berdasarkan hukum Jerman (§ 5 DDG), detail kontak, serta titik kontak kami sesuai Digital Services Act.",
         "image": "/social/id/default.jpg"
       },
       "de": {
         "title": "Impressum",
-        "description": "Wer GenHTTP Lambda betreibt: Anbieter und Anschrift nach § 5 DDG, wie Sie uns erreichen und unsere Kontaktstelle nach dem Gesetz über digitale Dienste.",
+        "description": "Impressum für GenHTTP Lambda: Anbieterangaben nach § 5 DDG, Kontaktdaten und unsere Kontaktstelle nach dem Digital Services Act (DSA).",
         "image": "/social/de/default.jpg"
       },
       "en": {
         "title": "Legal Notice",
-        "description": "Who runs GenHTTP Lambda: the provider and address German law asks for, how to reach us, and our contact point under the Digital Services Act."
+        "description": "Operator information for GenHTTP Lambda under German law (§ 5 DDG), contact details, and our Digital Services Act contact point."
       },
       "es": {
         "title": "Aviso legal",
-        "description": "Quién gestiona GenHTTP Lambda: prestador y dirección según la ley alemana, cómo contactarnos y el punto de contacto del Reglamento de Servicios Digitales.",
+        "description": "Información del operador de GenHTTP Lambda según la ley alemana (§ 5 DDG), datos de contacto y punto de contacto del Reglamento de Servicios Digitales.",
         "image": "/social/es/default.jpg"
       },
       "fr": {
         "title": "Mentions légales",
-        "description": "Qui édite GenHTTP Lambda : l’éditeur et l’adresse exigés par la loi allemande, comment nous joindre et notre point de contact au titre du DSA.",
+        "description": "Mentions légales de l’opérateur de GenHTTP Lambda selon le droit allemand (§ 5 DDG), coordonnées et point de contact au titre du Digital Services Act.",
         "image": "/social/fr/default.jpg"
       },
       "it": {
         "title": "Note legali",
-        "description": "Chi gestisce GenHTTP Lambda: fornitore e indirizzo richiesti dalla legge tedesca, come contattarci e il punto di contatto ai sensi del DSA.",
+        "description": "Informazioni sul gestore di GenHTTP Lambda ai sensi della legge tedesca (§ 5 DDG), recapiti e punto di contatto per il Digital Services Act.",
         "image": "/social/it/default.jpg"
       },
       "nl": {
         "title": "Colofon",
-        "description": "Wie GenHTTP Lambda beheert: de aanbieder en het adres die de Duitse wet vraagt, hoe je ons bereikt en ons contactpunt volgens de DSA.",
+        "description": "Beheerdersgegevens van GenHTTP Lambda volgens de Duitse wet (§ 5 DDG), contactgegevens en ons officiële contactpunt voor de Digital Services Act.",
         "image": "/social/nl/default.jpg"
       },
       "pl": {
         "title": "Nota prawna",
-        "description": "Kto prowadzi GenHTTP Lambda: usługodawca i adres wymagane przez niemieckie prawo, jak się z nami skontaktować i nasz punkt kontaktowy według DSA.",
+        "description": "Informacje o operatorze GenHTTP Lambda zgodnie z niemieckim prawem (§ 5 DDG), dane kontaktowe i punkt kontaktowy Aktu o usługach cyfrowych.",
         "image": "/social/pl/default.jpg"
       },
       "pt": {
         "title": "Aviso legal",
-        "description": "Quem administra o GenHTTP Lambda: provedor e endereço exigidos pela lei alemã, como nos contatar e o ponto de contato segundo o DSA.",
+        "description": "Dados do operador do GenHTTP Lambda segundo a lei alemã (§ 5 DDG), informações de contato e nosso ponto de contato da Lei dos Serviços Digitais.",
         "image": "/social/pt/default.jpg"
       },
       "pt-pt": {
         "title": "Aviso legal",
-        "description": "Quem gere o GenHTTP Lambda: prestador e morada exigidos pela lei alemã, como nos contactar e o ponto de contacto ao abrigo do DSA.",
+        "description": "Dados do operador do GenHTTP Lambda segundo a lei alemã (§ 5 DDG), contactos e o nosso ponto de contacto ao abrigo do Regulamento dos Serviços Digitais.",
         "image": "/social/pt-pt/default.jpg"
       },
       "tr": {
         "title": "Künye",
-        "description": "GenHTTP Lambda’yı kim işletiyor: Alman hukukunun istediği sağlayıcı ve adres bilgileri, bize nasıl ulaşabileceğiniz ve DSA kapsamındaki iletişim noktamız.",
+        "description": "Alman hukuku (§ 5 DDG) kapsamında GenHTTP Lambda operatör bilgileri, iletişim detayları ve Dijital Hizmetler Yasası (DSA) iletişim noktamız.",
         "image": "/social/tr/default.jpg"
       },
       "ja": {
         "title": "運営者情報",
-        "description": "GenHTTP Lambdaの運営者情報です。ドイツの法律で求められる運営者名と住所、連絡先、デジタルサービス法（DSA）に基づく連絡窓口を記載しています。",
+        "description": "ドイツ法（§ 5 DDG）に基づくGenHTTP Lambdaの運営者情報、連絡先、およびデジタルサービス法（DSA）の連絡窓口を記載しています。",
         "image": "/social/ja/default.jpg"
       },
       "ko": {
         "title": "법적 고지",
-        "description": "GenHTTP Lambda를 누가 운영하는지 알려 드려요. 독일 법이 요구하는 운영자와 주소, 연락처, 디지털 서비스법(DSA)에 따른 연락 창구를 안내해요.",
+        "description": "독일 법(§ 5 DDG)에 따른 GenHTTP Lambda 운영자 정보, 연락처 및 디지털 서비스법(DSA) 연락 창구를 안내해요.",
         "image": "/social/ko/default.jpg"
       }
     }

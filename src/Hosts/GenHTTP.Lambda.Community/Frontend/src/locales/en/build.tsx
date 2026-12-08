@@ -7,13 +7,13 @@ import type { ReactNode } from 'react';
  * they let use it.
  */
 export const build = {
-  title: 'Build an app by describing it',
+  title: 'Build an app with AI',
   intro:
-    'Tell the build agent of this installation what you need. It writes the app, puts it online here and keeps it in your list - to ask about and change later, in the same way.',
-  /** Under the box: the two other ways to an app, each a link around its words. */
+    'Describe what you need to the build agent. It builds your app, puts it online here, and keeps it in your list so you can ask questions and request updates anytime.',
+  /** Under the box: the two other ways to create an app, each wrapped in a link. */
   other: (ship: (text: string) => ReactNode, create: (text: string) => ReactNode) => (
     <>
-      Or {ship('connect your own agent')}, or {create('write the code yourself')}.
+      You can also {ship('connect your own agent')} or {create('write the code yourself')}.
     </>
   ),
 
@@ -24,7 +24,7 @@ export const build = {
   profiles: {
     enterprise: {
       intro:
-        'Tell the agent in your own words what you need. It builds the app, puts it online here and keeps it in your list - to ask about and change later, in the same way.',
+        'Describe what your team needs. The agent builds the app, puts it online here, and keeps it in your list so you can ask questions or update it anytime.',
     },
   },
 };

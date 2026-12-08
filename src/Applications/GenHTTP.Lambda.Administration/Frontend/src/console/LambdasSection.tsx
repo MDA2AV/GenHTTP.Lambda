@@ -12,7 +12,7 @@ import { Choices, Reading, Select, count } from './parts';
 import { FEATURES, UseMarks, feature } from './uses';
 
 const TIERS = [
-  { value: '', label: 'Every tier' },
+  { value: '', label: 'All tiers' },
   { value: 'Sandbox', label: 'Sandbox' },
   { value: 'Production', label: 'Production' },
   { value: 'System', label: 'System' },
@@ -43,8 +43,8 @@ const CREATED = [
 const SORTS = [
   { value: '', label: 'Newest first' },
   { value: 'oldest', label: 'Oldest first' },
-  { value: 'changed', label: 'Changed lately' },
-  { value: 'visited', label: 'Visited lately' },
+  { value: 'changed', label: 'Recently updated' },
+  { value: 'visited', label: 'Recently visited' },
   { value: 'key', label: 'By key' },
 ];
 
@@ -97,7 +97,7 @@ export function LambdasSection({ access }: { access: Access }) {
       if (refusedToken(error)) {
         deny();
       } else {
-        setFailure(error instanceof ApiError ? error.message : 'The lambdas could not be read.');
+        setFailure(error instanceof ApiError ? error.message : 'Could not load lambdas.');
       }
     }
     // the query is the address, which the key says in full
@@ -166,10 +166,10 @@ export function LambdasSection({ access }: { access: Access }) {
     try {
       if (what === 'offline') {
         await api.admin.undeploy(token, lambda.publicKey);
-        toast(`"${lambda.publicKey}" is offline.`, 'success');
+        toast(`“${lambda.publicKey}” taken offline.`, 'success');
       } else {
         await api.admin.remove(token, lambda.publicKey);
-        toast(`"${lambda.publicKey}" was removed.`, 'success');
+        toast(`“${lambda.publicKey}” deleted.`, 'success');
       }
 
       changed();
@@ -178,7 +178,7 @@ export function LambdasSection({ access }: { access: Access }) {
       if (refusedToken(error) && !(error as ApiError).kind) {
         deny();
       } else {
-        toast(error instanceof ApiError ? error.message : `"${lambda.publicKey}" could not be ${what === 'offline' ? 'taken offline' : 'removed'}.`, 'error');
+        toast(error instanceof ApiError ? error.message : `Could not ${what === 'offline' ? 'take offline' : 'delete'} “${lambda.publicKey}”.`, 'error');
       }
     } finally {
       setBusy(null);
@@ -188,7 +188,7 @@ export function LambdasSection({ access }: { access: Access }) {
   return (
     <Section
       title="All lambdas"
-      hint="Every lambda on this server, whoever made it. Open one to see all of it and to change it. The requests count since the server came up."
+      hint="Every lambda on this server. Select one to view details and manage its state, tier, domain, or access. Request counts start from the last server restart."
     >
       {/* the search and the order, then what narrows the list: each a
           control of its own, so what is chosen is in sight */}
@@ -233,7 +233,7 @@ export function LambdasSection({ access }: { access: Access }) {
               <>
                 {' · '}
                 <button type="button" onClick={() => narrow('tier', 'Demo')} className="text-accent-600 hover:underline dark:text-accent-400">
-                  {count(access.overview!.lambdas.demos)} demos apart
+                  {count(access.overview!.lambdas.demos)} demos listed separately
                 </button>
               </>
             )}
@@ -271,7 +271,7 @@ export function LambdasSection({ access }: { access: Access }) {
         {listing === null ? (
           <Reading what="the lambdas" failure={failure} />
         ) : listing.lambdas.length === 0 ? (
-          <Empty>{narrowed ? 'Nothing here matches.' : 'There are no lambdas on this server.'}</Empty>
+          <Empty>{narrowed ? 'No matching lambdas.' : 'No lambdas on this server yet.'}</Empty>
         ) : (
           <div className="surface">
             {/* a table where there is room for its columns, a list of rows on a phone */}
@@ -282,9 +282,9 @@ export function LambdasSection({ access }: { access: Access }) {
                   <th className="px-3 py-2 font-medium">State</th>
                   <th className="px-3 py-2 font-medium">Tier</th>
                   <th className="px-3 py-2 font-medium">Uses</th>
-                  <th className="px-3 py-2 text-right font-medium" title="Since the server came up">Requests</th>
-                  <th className="px-3 py-2 text-right font-medium" title="Server errors since the server came up">Errors</th>
-                  <th className="px-3 py-2 font-medium" title="As the platform writes it down - at most hourly">Visited</th>
+                  <th className="px-3 py-2 text-right font-medium" title="Since last server restart">Requests</th>
+                  <th className="px-3 py-2 text-right font-medium" title="Server errors since last server restart">Errors</th>
+                  <th className="px-3 py-2 font-medium" title="Recorded at most hourly">Visited</th>
                   <th className="px-3 py-2 font-medium">Created</th>
                   <th className="px-2 py-2"><span className="sr-only">Actions</span></th>
                 </tr>
@@ -360,21 +360,21 @@ export function LambdasSection({ access }: { access: Access }) {
 
       <Dialog
         open={asking !== null}
-        title={asking?.what === 'remove' ? `Remove "${asking.lambda.publicKey}"?` : `Take "${asking?.lambda.publicKey}" offline?`}
+        title={asking?.what === 'remove' ? `Delete “${asking.lambda.publicKey}”?` : `Take “${asking?.lambda.publicKey}” offline?`}
         onClose={() => setAsking(null)}
         footer={
           <>
-            <button type="button" onClick={() => setAsking(null)} className="btn-ghost">Keep it</button>
+            <button type="button" onClick={() => setAsking(null)} className="btn-ghost">Cancel</button>
             <button type="button" onClick={() => asking && act(asking.lambda, asking.what)} className="btn-danger">
-              {asking?.what === 'remove' ? 'Remove' : 'Take it offline'}
+              {asking?.what === 'remove' ? 'Delete' : 'Take offline'}
             </button>
           </>
         }
       >
         <p className="text-sm text-slate-600 dark:text-slate-400">
           {asking?.what === 'remove'
-            ? <>Its code, its versions, its data{asking.lambda.domain ? ' and its domain' : ''} go with it. Whoever holds the editor link will find nothing there, and there is no undo.</>
-            : 'Its address stops answering. Nothing of it is removed, and its owner can put it online again.'}
+            ? <>All code, versions, data{asking.lambda.domain ? ', and custom domain settings' : ''} will be permanently deleted. The editor link will stop working and this cannot be undone.</>
+            : 'The app will stop serving requests immediately. All code and data remain intact, and the owner can deploy it again.'}
         </p>
       </Dialog>
     </Section>
@@ -391,11 +391,11 @@ function RowActions({ lambda, busy, onAsk }: { lambda: LambdaOverview; busy: str
     <Menu label={`Actions for ${lambda.publicKey}`}>
       {(close) => (
         <>
-          <Link role="menuitem" to={lambdaPage(lambda.publicKey)} className={menuItem} onClick={close}>Open its page</Link>
+          <Link role="menuitem" to={lambdaPage(lambda.publicKey)} className={menuItem} onClick={close}>View details</Link>
           <a role="menuitem" href={`/editor/${lambda.privateKey}`} target="_blank" rel="noreferrer" className={menuItem} onClick={close}>
-            Open its editor <IconExternal className="h-3.5 w-3.5 text-slate-400" />
+            Open editor <IconExternal className="h-3.5 w-3.5 text-slate-400" />
           </a>
-          <Link role="menuitem" to={`/admin/log?lambda=${encodeURIComponent(lambda.publicKey)}`} className={menuItem} onClick={close}>Read its log</Link>
+          <Link role="menuitem" to={`/admin/log?lambda=${encodeURIComponent(lambda.publicKey)}`} className={menuItem} onClick={close}>View logs</Link>
           {menuRule}
           {lambda.activeVersion != null && (
             <button type="button" role="menuitem" className={menuItem} disabled={busy !== null} onClick={() => { close(); onAsk('offline'); }}>
@@ -403,7 +403,7 @@ function RowActions({ lambda, busy, onAsk }: { lambda: LambdaOverview; busy: str
             </button>
           )}
           <button type="button" role="menuitem" className={`${menuItem} text-red-500`} disabled={busy !== null} onClick={() => { close(); onAsk('remove'); }}>
-            Remove…
+            Delete…
           </button>
         </>
       )}
@@ -415,7 +415,7 @@ function Chip({ children, onClear }: { children: string; onClear: () => void }) 
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-accent-500/10 py-0.5 pl-2.5 pr-1 text-xs font-medium text-accent-700 dark:bg-accent-400/15 dark:text-accent-400">
       {children}
-      <button type="button" onClick={onClear} aria-label={`Not “${children}”`} className="rounded-full p-0.5 hover:bg-accent-500/20">
+      <button type="button" onClick={onClear} aria-label={`Remove filter “${children}”`} className="rounded-full p-0.5 hover:bg-accent-500/20">
         <IconClose className="h-3 w-3" />
       </button>
     </span>

@@ -250,18 +250,18 @@ public sealed class HostingTests
 
             var markup = await page.GetContentAsync();
 
-            Assert.Contains("Apps made with GenHTTP Lambda", markup);
+            Assert.Contains("Apps built with GenHTTP Lambda", markup);
             Assert.Contains("<a href=\"https://genhttp.dev/\">genhttp.dev</a>", markup, "it leads to the site");
             Assert.Contains("href=\"https://genhttp.dev/en/imprint\"", markup, "and to who runs it");
             Assert.Contains("href=\"https://genhttp.dev/en/privacy\"", markup, "and to what is recorded of a visit");
             Assert.DoesNotContain(LambdaFixture.SpaMarkup, markup, "and is none of the site's pages");
-            Assert.Contains("go to <a href=\"https://genhttp.dev/\">genhttp.dev</a>.", markup, "in English where the browser asks for none of the languages");
+            Assert.Contains("Visit <a href=\"https://genhttp.dev/\">genhttp.dev</a> to create your own.", markup, "in English where the browser asks for none of the languages");
         }
 
         using (var www = await fixture.GetAsync("/", accept: "text/html", host: "www.genhttp.run"))
         {
             Assert.AreEqual(HttpStatusCode.OK, www.StatusCode, "where somebody typed it the way sites used to be found");
-            Assert.Contains("Apps made with GenHTTP Lambda", await www.GetContentAsync());
+            Assert.Contains("Apps built with GenHTTP Lambda", await www.GetContentAsync());
         }
 
         using (var other = await fixture.GetAsync("/anything", accept: "text/html", host: "genhttp.run"))
@@ -279,7 +279,7 @@ public sealed class HostingTests
         var translated = await german.GetContentAsync();
 
         Assert.Contains("<html lang=\"de\">", translated);
-        Assert.Contains("gehen Sie zu <a href=\"https://genhttp.dev/\">genhttp.dev</a>.", translated);
+        Assert.Contains("Besuchen Sie <a href=\"https://genhttp.dev/\">genhttp.dev</a>, um Ihre eigene App zu erstellen.", translated);
         Assert.AreEqual("de", german.Content.Headers.ContentLanguage.Single());
         Assert.IsTrue(german.Headers.Vary.Contains("Accept-Language"));
     }

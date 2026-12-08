@@ -1,18 +1,18 @@
 import type { Messages } from '../en';
 
 export const build: Messages['build'] = {
-  title: 'Buat aplikasi dengan menjelaskannya',
+  title: 'Buat aplikasi dengan AI',
   intro:
-    'Sampaikan kebutuhan Anda kepada agen build di instalasi ini. Agen menulis aplikasinya, menjadikannya online di sini, dan menyimpannya di daftar Anda - untuk ditanyakan dan diubah nanti dengan cara yang sama.',
+    'Jelaskan kebutuhan Anda kepada agen pembuat. Agen akan membuat aplikasi Anda, menjadikannya online di sini, dan menyimpannya di daftar Anda agar Anda dapat bertanya atau meminta pembaruan kapan saja.',
   other: (ship, create) => (
     <>
-      Atau {ship('hubungkan agen Anda sendiri')}, atau {create('tulis kodenya sendiri')}.
+      Anda juga dapat {ship('menghubungkan agen Anda sendiri')} atau {create('menulis kodenya sendiri')}.
     </>
   ),
   profiles: {
     enterprise: {
       intro:
-        'Sampaikan kepada agen dengan kata-kata Anda sendiri apa yang Anda butuhkan. Agen membangun aplikasinya, menjadikannya online di sini, dan menyimpannya dalam daftar Anda - untuk ditanyakan dan diubah nanti, dengan cara yang sama.',
+        'Jelaskan kebutuhan tim Anda. Agen akan membuat aplikasinya, menjadikannya online di sini, dan menyimpannya di daftar Anda agar Anda dapat bertanya atau memperbaruinya kapan saja.',
     },
   },
 };

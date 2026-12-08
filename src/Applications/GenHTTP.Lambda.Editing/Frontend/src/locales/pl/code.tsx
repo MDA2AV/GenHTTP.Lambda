@@ -4,84 +4,83 @@ export const code: EditorMessages['code'] = {
   title: 'Kod',
   version: (version) => `wersja ${version}`,
   edited: ', edytowana',
-  loadFailed: 'Nie udało się załadować tej wersji.',
-  compiles: 'Kompiluje się.',
+  loadFailed: 'Nie udało się wczytać tej wersji.',
+  compiles: 'Kompiluje się bez błędów.',
   notYet: 'Jeszcze się nie kompiluje.',
   checkFailed: 'Nie udało się sprawdzić kodu.',
   saved: (version) => `Zapisano jako wersję ${version}.`,
-  featureSaved: 'Zapisano w szkicu. Wdróż podgląd, żeby go wypróbować.',
-  featureLoadFailed: 'Nie udało się załadować szkicu.',
-  previewOnline: 'Podgląd jest online.',
-  previewRefused: 'Podgląd się nie zmienił. Zobacz niżej, co mówi kompilator.',
-  isOnline: (version) => `Wersja ${version} jest online.`,
-  notOnline: 'Nie trafiła online. Zobacz niżej, co mówi kompilator.',
-  failed: 'Nie udało się.',
-  unchanged: 'Nic się nie zmieniło od ostatniego zapisu.',
-  demo: 'To demo, więc wszystko tu jest tylko do odczytu. Żeby coś zmienić, utwórz na jego podstawie własną lambdę.',
+  featureSaved: 'Zapisano w szkicu.',
+  featureLoadFailed: 'Nie udało się wczytać tego szkicu.',
+  previewOnline: 'Zapisano. Zaktualizowano podgląd.',
+  previewRefused: 'Zapisano, ale kod jeszcze się nie kompiluje. Podgląd nadal pokazuje ostatnią kompilującą się wersję – sprawdź komunikaty kompilatora poniżej.',
+  isOnline: (version) => `Wersja ${version} jest już online.`,
+  notOnline: 'Nie udało się wdrożyć. Sprawdź komunikaty kompilatora poniżej.',
+  failed: 'Coś poszło nie tak.',
+  unchanged: 'Brak zmian od ostatniego zapisu.',
+  demo: 'Demo tylko do odczytu. Utwórz na jego podstawie własną kopię, żeby wprowadzać zmiany.',
   hint: (b) => (
     <>
-      Pliki jednej wersji. Jej {b('kod')} to program i wszystko, co jest z nim przechowywane: jej pliki .cs są
-      kompilowane, w dowolnym folderze, a każdy inny plik – dokumentacja, testy, to, z czego budowany jest frontend – jest
-      przechowywany z wersją i nigdy nie jest kompilowany ani serwowany. Jej {b('zasoby')} – strony, skrypty, style, obrazy, migracje
-      bazy danych – są czytane i serwowane w trakcie działania, a publiczne są tam, gdzie kod je serwuje. Zapisanie tworzy
-      nową wersję i nie rusza tego, co jest online; żeby najpierw wypróbować zmianę, utwórz szkic. Ctrl-S zapisuje, F12
-      przechodzi do deklaracji.
+      Pliki tej wersji. {b('Kod')} zawiera pliki C# (kompilowane z dowolnego folderu) oraz pliki pomocnicze –
+      dokumentację, testy czy źródła frontendu – przechowywane z wersją bez kompilowania i serwowania.{' '}
+      {b('Zasoby')} zawierają serwowane pliki i migracje (HTML, skrypty, style, obrazy, migracje SQL). Zapisanie tworzy
+      nową wersję i nie wpływa na wersję online; użyj szkicu, żeby najpierw przetestować zmiany. Naciśnij Ctrl-S, aby
+      zapisać, lub F12, aby przejść do definicji.
     </>
   ),
   hintFeature: (b) => (
     <>
-      Pliki tego szkicu: jego {b('kod')} – jego pliki .cs kompilowane, w dowolnym folderze, reszta jest z nim przechowywana – oraz jego{' '}
-      {b('zasoby')}, czytane i serwowane w trakcie działania. Zapisanie zostawia je w szkicu i pokazuje pod własnym
-      adresem szkicu; twoi odwiedzający nic z tego nie zobaczą, dopóki nie udostępnisz szkicu.
+      Pliki tego szkicu: {b('Kod')} (pliki C# kompilowane z dowolnego folderu oraz przechowywana dokumentacja i testy) oraz{' '}
+      {b('Zasoby')} (serwowane pliki i migracje). Zapisanie aktualizuje szkic i jego link podglądu bez wpływu na
+      odwiedzających.
     </>
   ),
   inFeature: (name) => `szkic „${name}”`,
-  changedElsewhere: 'Od chwili otwarcia szkic został zapisany gdzie indziej – może przez agenta. Zanim zapiszesz tutaj, wczytaj zapisany stan; twoje zmiany nie zostałyby zapisane na nim.',
-  readAgain: 'Wczytaj zapisany stan',
-  newer: (version) => `Wersja ${version} jest nowsza niż ta otwarta tutaj.`,
+  changedElsewhere: 'Ten szkic został zaktualizowany w innym miejscu (na przykład przez agenta) od chwili jego otwarcia. Wczytaj najnowszą wersję przed zapisaniem, żeby nie nadpisać zmian.',
+  readAgain: 'Wczytaj zapisaną wersję',
+  newer: (version) => `Wersja ${version} jest nowsza niż obecnie otwarta.`,
   check: 'Sprawdź',
   save: 'Zapisz',
   deploy: 'Wdróż',
-  deployPreviewTitle: 'Zapisz i wrzuć szkic online pod jego własnym adresem, żeby go wypróbować',
-  binary: (size) => `Ten plik nie jest tekstem, więc nie da się go tu edytować. Ma rozmiar ${size}.`,
+  deployPreviewTitle: 'Zapisz i zaktualizuj podgląd szkicu',
+  binary: (size) => `Pliku binarnego nie można tu edytować (${size}).`,
   saveAndDeploy: 'Zapisz i wdróż',
   saveVersion: 'Zapisz nową wersję',
   fromOlder: (version, newest) =>
-    `To zaczyna się od wersji ${version}, a wersja ${newest} jest nowsza. Zapisanie zrobi z tego najnowszą wersję – bez tego, co przyszło po wersji ${version}.`,
+    `Edytujesz wersję ${version}, podczas gdy wersja ${newest} jest nowsza. Zapisanie utworzy nową najnowszą wersję bez zmian wprowadzonych po wersji ${version}.`,
   featureInstead: (start) => (
     <>
-      Chcesz coś wypróbować? {start('Przenieś to do nowego szkicu')}: dostanie własny adres, a żadna wersja nie
-      zostanie zapisana, dopóki wszystko nie będzie gotowe.
+      Chcesz najpierw przetestować? {start('Zapisz jako szkic')}, żeby uzyskać osobny link podglądu, zanim cokolwiek
+      udostępnisz.
     </>
   ),
   cancel: 'Anuluj',
-  what: 'Co zmienia ta wersja? Opcjonalnie – pojawi się w historii.',
-  placeholder: 'Dodaje formularz kontaktowy',
+  what: 'Co się zmieniło? Opcjonalnie – wyświetlane w historii wersji.',
+  placeholder: 'Dodaj formularz kontaktowy',
   goToDefinition: 'Przejdź do definicji',
   versionLabel: 'Wersja',
   shown: (version, online, newest) =>
     `Wersja ${version}${online ? ', online' : newest ? ', najnowsza' : ''}`,
   optionOnline: ' (online)',
-  switchUnsaved: 'To, co tu zmieniono, nie jest zapisane. Otworzyć mimo to inną wersję?',
-  noVersion: 'Nie ma jeszcze wersji do pokazania.',
+  switchUnsaved: 'Masz niezapisane zmiany. Mimo to przełączyć wersję?',
+  noVersion: 'Nie ma jeszcze dostępnych wersji.',
   label: 'Pliki',
   codeGroup: 'Kod',
-  codeWhy: 'Nigdy nie jest serwowany. Pliki .cs są kompilowane, w dowolnym folderze; reszta jest przechowywana razem z wersją.',
+  codeWhy: 'Nie jest serwowany publicznie. Wszystkie pliki .cs są kompilowane, a pozostałe pliki są przechowywane razem z wersją.',
   resources: 'Zasoby',
-  resourcesPublic: 'Publiczne: ta wersja serwuje je przez Resources.',
-  resourcesPrivate: 'Dołączone do wersji, ale ta wersja ich nie serwuje.',
-  noResources: 'Brak w tej wersji.',
+  resourcesPublic: 'Publiczne: serwowane przez tę wersję za pomocą Resources.',
+  resourcesPrivate: 'Dołączone do tej wersji, ale nie są serwowane bezpośrednio.',
+  noResources: 'Brak zasobów w tej wersji.',
   count: (files) => (files === 1 ? '1 plik' : files % 10 >= 2 && files % 10 <= 4 && (files % 100 < 12 || files % 100 > 14) ? `${files} pliki` : `${files} plików`),
   groupUsage: (files, size) => `${files}, ${size}`,
-  usage: (used, of) => `Ta wersja zajmuje ${used} z ${of}, które może mieć wersja – razem jej kod i zasoby.`,
+  usage: (used, of) => `Wykorzystano ${used} z ${of} limitu dla tej wersji (kod i zasoby łącznie).`,
   scope: (database, workspace, secrets) => (
     <>
-      To, co lambda przechowuje w trakcie działania – jej {database('baza danych')}, {workspace('obszar roboczy')} i{' '}
-      {secrets('sekrety')} – jest wspólne dla każdej wersji.
+      Dane czasu wykonania ({database('baza danych')}, {workspace('przestrzeń robocza')} i {secrets('sekrety')}) są
+      wspólne dla wszystkich wersji.
     </>
   ),
   download: 'Pobierz',
   newIn: (group) => `Nowy plik w: ${group}`,
   uploadIn: (group) => `Prześlij do: ${group}`,
-  pick: 'Wybierz plik, aby zobaczyć, co jest w środku.',
+  pick: 'Wybierz plik, aby go wyświetlić lub edytować.',
 };

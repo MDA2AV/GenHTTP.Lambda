@@ -1,49 +1,49 @@
 import type { Messages } from '../en';
 
 export const build: Messages['build'] = {
-  title: 'Cria um site com IA.',
+  title: 'Cria um site com IA',
   intro:
-    'Descreve por palavras tuas o site ou a app que tens em mente. A IA cria-o por ti, nós alojamo-lo e fica online em minutos, com um link para enviares a quem quiseres. Grátis, sem programar, sem registo.',
+    'Descreve o site ou a app que queres e nós criamos e alojamos tudo por ti. Recebes um link para partilhar em poucos minutos, grátis e sem registo.',
   points: [
     {
       title: 'Sem saber programar',
-      text: 'Diz por palavras tuas o que o teu site deve fazer, como explicarias a um amigo. A IA cria-o por ti, sem precisares de conhecimentos técnicos.',
+      text: 'Descreve em linguagem simples o que o teu site deve fazer. A nossa IA cria-o por ti, sem qualquer configuração técnica.',
     },
     {
       title: 'Alojamento grátis incluído',
-      text: 'O teu site corre nos nossos servidores. Sem plano de alojamento, sem servidor nem domínio para comprar, nada para instalar. Segurança e atualizações ficam a nosso cargo.',
+      text: 'O teu site corre nos nossos servidores, com segurança e atualizações tratadas automaticamente. Não precisas de plano de alojamento, servidor nem domínio.',
     },
     {
       title: 'Online em minutos',
-      text: 'Recebes logo um link para partilhar. O site guarda o que as pessoas escrevem (inscrições, votos, mensagens, pontuações), para que todos vejam o mesmo.',
+      text: 'Partilha logo o teu link. O teu site guarda o que os visitantes enviam, como inscrições, votos, mensagens e pontuações, para que todos vejam os mesmos dados em tempo real.',
     },
   ],
 
   questionsTitle: 'Antes de começares',
   questions: (offline, removed) => [
     [
-      'A IA cria mesmo um site grátis para mim?',
-      `Sim. Descreve-o por palavras tuas e a IA cria-o, põe-no online e dá-te o link. Sem registo, sem cartão de crédito, sem período experimental. Fica online enquanto houver quem o use: após ${offline} dias sem visitas nem alterações fica offline, e após ${removed} dias é removido.`,
+      'A IA consegue mesmo criar um site grátis para mim?',
+      `Sim. Descreve o que queres e a nossa IA cria-o, aloja-o e dá-te um link pronto a usar. Sem registo, sem cartão de crédito e sem período experimental. O teu site mantém-se online enquanto for usado: após ${offline} dias sem visitas nem alterações passa a offline, e após ${removed} dias é removido.`,
     ],
     [
       'Preciso de alojamento, de um servidor ou de um domínio?',
-      'Não. O teu site corre nos nossos servidores, com alojamento, segurança e atualizações incluídos. Recebes logo um link, por isso também não tens de comprar um domínio.',
+      'Não. O teu site corre nos nossos servidores, com alojamento, segurança e atualizações incluídos. Recebes logo um link pronto a partilhar, por isso também não precisas de comprar um domínio.',
     ],
     [
-      'Posso criar uma app sem saber programar?',
-      'Sim. Nunca vês código nenhum. Diz o que deve fazer, como explicarias a um amigo, e a IA trata do resto: um site, uma pequena app ou um jogo.',
+      'Posso fazer uma app sem saber programar?',
+      'Sim. Nunca tens de mexer em código. Basta descreveres o que o teu site, app ou jogo deve fazer e a IA trata do resto.',
     ],
     [
-      'As pessoas podem deixar inscrições, votos e mensagens?',
-      'Sim. O teu site guarda o que as pessoas escrevem, por isso quem abre o link vê as mesmas inscrições, votos e pontuações.',
+      'Os visitantes podem enviar inscrições, votos ou mensagens?',
+      'Sim. O teu site guarda o que as pessoas introduzem, para que todos os que abrem o link vejam os mesmos registos, votos e pontuações.',
     ],
     [
       'Como é que as outras pessoas o abrem?',
-      'Com o link, em qualquer browser, no telemóvel ou no computador. Não há nada para instalar nem loja de apps pelo meio.',
+      'Basta enviares-lhes o link. Abre em qualquer browser no telemóvel ou no computador, sem nada para instalar e sem precisar de loja de apps.',
     ],
     [
       'Como é que o altero mais tarde?',
-      'Aqui mesmo: o teu site fica na lista desta página, por isso descreves o que deve ser diferente da mesma forma, ou perguntas como está a correr. Noutro dispositivo, abre o link de edição que recebes com ele. Se não gostares de uma alteração, podes voltar ao que estava antes.',
+      'O teu site fica guardado na tua lista nesta página, por isso podes pedir alterações ou ver como está a correr aqui mesmo. Para editar a partir de outro dispositivo, usa o teu link de edição. Se uma alteração não ficar bem, podes voltar a uma versão anterior a qualquer momento.',
     ],
   ],
 

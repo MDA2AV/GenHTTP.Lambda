@@ -1,13 +1,13 @@
 import type { KitMessages } from '../en';
 
 export const licenses: KitMessages['licenses'] = {
-  MIT: 'Cualquiera puede usarlo, modificarlo y redistribuirlo, para lo que sea, siempre que la licencia y el aviso de copyright lo acompañen.',
-  'Apache-2.0': 'Como MIT, con una licencia de patentes de todos los que han contribuido, y los cambios marcados como tales.',
-  'BSD-3-Clause': 'Como MIT, y nadie puede usar el nombre de los autores para promocionar lo que haya hecho con él.',
-  'MPL-2.0': 'Los cambios en estos archivos siguen bajo la misma licencia; se pueden combinar con código bajo cualquier otra.',
-  'GPL-3.0-or-later': 'Quien lo distribuya, modificado o no, debe distribuir también su código fuente bajo la misma licencia.',
-  'AGPL-3.0-or-later': 'Como la GPL, y ofrecer una copia modificada a otras personas a través de la red cuenta como distribuirla.',
-  Unlicense: 'Cedido al dominio público: cualquiera puede hacer lo que quiera con él, sin condiciones.',
+  MIT: 'Cualquiera puede usar, modificar y redistribuir el código para cualquier fin, siempre que se conserven intactos la licencia y el aviso de copyright.',
+  'Apache-2.0': 'Similar a MIT, con una concesión explícita de patentes por parte de los colaboradores y el requisito de indicar los cambios relevantes.',
+  'BSD-3-Clause': 'Similar a MIT, pero no se puede usar el nombre de los autores para avalar ni promocionar productos derivados.',
+  'MPL-2.0': 'Los cambios en estos archivos deben mantenerse bajo la misma licencia, aunque el código puede combinarse con archivos bajo otras licencias.',
+  'GPL-3.0-or-later': 'Quien distribuya el código, modificado o no, debe publicar el código fuente bajo la misma licencia.',
+  'AGPL-3.0-or-later': 'Como la GPL, y poner una versión modificada a disposición de otros a través de una red también obliga a compartir el código fuente.',
+  Unlicense: 'Cedido al dominio público para que cualquiera pueda usar el código libremente y sin condiciones.',
 };
 
 export const kinds: KitMessages['kinds'] = {

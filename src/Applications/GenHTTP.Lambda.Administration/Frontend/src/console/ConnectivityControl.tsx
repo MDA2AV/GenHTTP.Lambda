@@ -38,14 +38,14 @@ export function ConnectivityAction({ token, detail, onChanged, deny }: {
   const decided = (next: AdminLambdaDetail, allow: boolean) => {
     onChanged(next);
     setDeciding(null);
-    toast(allow ? `"${lambda.publicKey}" may connect to other servers from its next request.` : `"${lambda.publicKey}" may no longer connect to other servers.`, 'success');
+    toast(allow ? `Approved outbound connectivity for “${lambda.publicKey}”.` : `Disabled outbound connectivity for “${lambda.publicKey}”.`, 'success');
   };
 
   return (
     <Action
       label="Connectivity"
       state={<span className="inline-flex items-center gap-1.5"><ConnectivityChip connectivity={connectivity} /></span>}
-      note={demo ? 'A demo does not connect to other servers.' : blocked ? 'Nothing about it changes while it is blocked.' : undefined}
+      note={demo ? 'Demo lambdas cannot make outbound connections.' : blocked ? 'Frozen while this lambda is blocked.' : undefined}
     >
       {!demo && !blocked && !connectivity.allowed && (
         <button type="button" onClick={() => setDeciding(true)} className={`btn-primary ${actionButton}`}>
@@ -54,7 +54,7 @@ export function ConnectivityAction({ token, detail, onChanged, deny }: {
       )}
       {!demo && !blocked && (connectivity.status === 'Requested' || connectivity.allowed) && (
         <button type="button" onClick={() => setDeciding(false)} className={`btn-ghost ${actionButton}`}>
-          {connectivity.status === 'Allowed' ? 'Take back…' : 'Decline…'}
+          {connectivity.status === 'Allowed' ? 'Revoke…' : 'Decline…'}
         </button>
       )}
 
@@ -111,7 +111,7 @@ export function ConnectivityDecisionDialog({ token, publicKey, purpose, current,
       if (refusedToken(error) && !(error as ApiError).kind) {
         deny();
       } else {
-        failed(error instanceof ApiError ? error.message : 'The decision could not be saved.');
+        failed(error instanceof ApiError ? error.message : 'Could not save decision.');
       }
     } finally {
       setBusy(false);
@@ -121,8 +121,8 @@ export function ConnectivityDecisionDialog({ token, publicKey, purpose, current,
   return (
     <Dialog
       title={allow
-        ? `Let "${publicKey}" connect to other servers?`
-        : current === 'Allowed' ? `Take back what "${publicKey}" was allowed?` : `Decline what "${publicKey}" asked for?`}
+        ? `Allow outbound connectivity for “${publicKey}”?`
+        : current === 'Allowed' ? `Revoke outbound connectivity for “${publicKey}”?` : `Decline connectivity request for “${publicKey}”?`}
       open={allow !== null}
       onClose={onClose}
       footer={
@@ -130,14 +130,14 @@ export function ConnectivityDecisionDialog({ token, publicKey, purpose, current,
           <button type="button" onClick={onClose} className="btn-ghost">Cancel</button>
           <button type="button" onClick={decide} disabled={busy} className={allow ? 'btn-primary' : 'btn-danger'}>
             {busy && <IconSpinner />}
-            {allow ? 'Allow it' : current === 'Allowed' ? 'Take it back' : 'Decline it'}
+            {allow ? 'Allow' : current === 'Allowed' ? 'Revoke' : 'Decline'}
           </button>
         </>
       }
     >
       {purpose && (
         <div className="mb-4">
-          <p className="text-[13px] font-medium">What its owner says it is for</p>
+          <p className="text-[13px] font-medium">Requested purpose</p>
           <blockquote className="mt-1 whitespace-pre-line break-words border-l-2 border-slate-300 pl-3 text-sm text-slate-700 dark:border-ink-700 dark:text-slate-300">
             {purpose}
           </blockquote>
@@ -146,14 +146,14 @@ export function ConnectivityDecisionDialog({ token, publicKey, purpose, current,
 
       <p className="text-sm text-slate-600 dark:text-slate-400">
         {allow
-          ? 'From its next request on, its code may call any server - not only the ones named. The lambda and the previews of its drafts are built again with it; nothing is put online.'
+          ? 'Takes effect on the next request. Code will be allowed to connect to any external host, not only those listed above. Draft previews will rebuild automatically, without deploying anything new.'
           : connects
-            ? 'From its next request on, its code may not connect to other servers. Its code does, and no longer compiles until it changes - where that is the version online, it stops working. Its owner may ask again.'
-            : 'From its next request on, its code may not connect to other servers. Its owner may ask again.'}
+            ? 'Takes effect on the next request. Because this lambda’s code makes outbound calls, it will stop compiling and running until updated. The owner can submit a new request.'
+            : 'Takes effect on the next request. Outbound connections will remain blocked, and the owner can submit a new request.'}
       </p>
 
       <label className="mt-4 block text-[13px] font-medium" htmlFor="connectivity-note">
-        Note <span className="font-normal text-slate-500">- its owner reads this, optional</span>
+        Note <span className="font-normal text-slate-500">(optional, shown to owner)</span>
       </label>
       <textarea
         id="connectivity-note"
@@ -161,7 +161,7 @@ export function ConnectivityDecisionDialog({ token, publicKey, purpose, current,
         onChange={(event) => setNote(event.target.value)}
         maxLength={500}
         rows={2}
-        placeholder={allow ? 'Fine for the forecast' : 'It fetches whatever address it is given'}
+        placeholder={allow ? 'Approved for weather API access' : 'Open proxy endpoints are not permitted'}
         className="field mt-1 w-full text-sm"
       />
     </Dialog>
@@ -171,18 +171,18 @@ export function ConnectivityDecisionDialog({ token, publicKey, purpose, current,
 /** Where a lambda's connectivity stands, as a chip beside its name. */
 export function ConnectivityChip({ connectivity }: { connectivity: Connectivity }) {
   if (connectivity.included && connectivity.status == null) {
-    return <Chip tone="bg-logo-500/10 text-logo-700 dark:text-logo-400" title="Its tier connects by default">Included</Chip>;
+    return <Chip tone="bg-logo-500/10 text-logo-700 dark:text-logo-400" title="Enabled by default for this tier">Included</Chip>;
   }
 
   switch (connectivity.status) {
     case 'Requested':
-      return <Chip tone="bg-amber-500/15 text-amber-700 dark:text-amber-400" title="Its owner asked, and waits for a decision">Requested</Chip>;
+      return <Chip tone="bg-amber-500/15 text-amber-700 dark:text-amber-400" title="Pending operator review">Requested</Chip>;
     case 'Allowed':
-      return <Chip tone="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" title="You allowed it">Allowed</Chip>;
+      return <Chip tone="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" title="Approved by operator">Allowed</Chip>;
     case 'Declined':
-      return <Chip tone="bg-red-500/10 text-red-600 dark:text-red-400" title="Declined, or taken back">Declined</Chip>;
+      return <Chip tone="bg-red-500/10 text-red-600 dark:text-red-400" title="Declined or revoked">Declined</Chip>;
     default:
-      return <Chip tone="bg-slate-400/10 text-slate-500" title="Nothing was asked">Not allowed</Chip>;
+      return <Chip tone="bg-slate-400/10 text-slate-500" title="Not requested">Not allowed</Chip>;
   }
 }
 

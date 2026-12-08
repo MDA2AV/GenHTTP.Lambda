@@ -1,21 +1,22 @@
 import type { KitMessages } from '../en';
 
 export const connect: KitMessages['connect'] = {
-  address: 'Dirección para su agente',
-  editorLink: 'Enlace de edición: para su agente y para nadie más',
+  address: 'Dirección del servidor MCP',
+  editorLink: 'Enlace de edición (compártelo solo con tu agente)',
   yourAgent: 'Su agente',
   terminal: 'Terminal',
   setups: {
-    claudeCode: 'Ejecute esto una vez en un terminal. A partir de entonces, Claude Code puede crear y cambiar apps aquí desde cualquier proyecto.',
+    claudeCode: 'Ejecuta esto una vez en tu terminal. A partir de entonces, Claude Code podrá crear y actualizar apps aquí desde cualquier proyecto.',
     claude: (strong) => (
       <>
-        En Claude (web o escritorio), abra {strong('Configuración')}, luego {strong('Connectors')}, y elija{' '}
-        {strong('Add custom connector')}. Pegue la dirección de arriba y guarde. Sin clave ni inicio de sesión.
+        En Claude (web o escritorio), abre {strong('Configuración')}, ve a {strong('Conectores')} y selecciona{' '}
+        {strong('Añadir conector personalizado')}. Pega la dirección de arriba y guarda. No hace falta clave de API ni
+        iniciar sesión.
       </>
     ),
-    cursor: 'Añada esto a la configuración MCP de Cursor, o al archivo de abajo, y recargue.',
-    vscode: 'Guarde esto en su proyecto y luego inicie el servidor desde la vista MCP de Copilot Chat.',
+    cursor: 'Añade esto a tu configuración MCP de Cursor, o al archivo de abajo, y recarga.',
+    vscode: 'Guarda esto en tu proyecto y luego inicia el servidor desde la vista MCP de Copilot Chat.',
   },
   elsewhere:
-    '¿Usa otra herramienta? Windsurf, Codex, Zed y la mayoría de los agentes pueden añadir un servidor MCP remoto desde su configuración. Indíqueles la dirección de arriba.',
+    '¿Usas otra herramienta? Windsurf, Codex, Zed y la mayoría de los demás agentes admiten servidores MCP remotos en su configuración usando la dirección de arriba.',
 };

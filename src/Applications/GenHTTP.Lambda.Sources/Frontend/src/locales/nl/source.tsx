@@ -4,74 +4,74 @@ import type { SourceMessages } from '../en/source';
 export const source: SourceMessages = {
   shell: {
     section: 'Open source',
-    home: (platform) => `${platform}, de startpagina`,
+    home: (platform) => `${platform}, startpagina`,
   },
 
   lambda: {
     label: 'Wat is een lambda?',
     text: (platform) =>
-      `Een webapp op ${platform}: iemand beschrijft wat hij wil, een AI-agent schrijft het in C#, en binnen een paar minuten staat het online op een eigen adres – elke versie bewaard, met wat die veranderde.`,
-    build: 'Bouw er zelf een',
+      `Een webapp gehost op ${platform}: beschrijf wat je wilt, een AI-agent schrijft hem in C# en binnen een paar minuten staat hij live op een eigen URL, met volledige versiegeschiedenis.`,
+    build: 'Maak er zelf een',
   },
 
   catalog: {
     eyebrow: 'Open source',
-    title: 'Zie hoe de apps hier gemaakt zijn',
+    title: 'Ontdek open source-apps',
     intro:
-      "Lambda's waarvan de eigenaars de code hebben gepubliceerd: elke versie, wat die veranderde, de documentatie en de tests. Lees het hier, of download een project dat overal draait waar .NET draait.",
-    searchLabel: 'Projecten doorzoeken',
-    searchPlaceholder: 'Zoek op naam of op wat het doet',
-    orderLabel: 'Volgorde',
+      'Apps waarvan de eigenaars de broncode hebben gepubliceerd, compleet met versiegeschiedenis, documentatie en tests. Bekijk de code online of download een zelfstandig .NET-project.',
+    searchLabel: 'Projecten zoeken',
+    searchPlaceholder: 'Zoek op naam of beschrijving',
+    orderLabel: 'Sorteren op',
     orders: {
       stars: 'Meeste sterren',
-      updated: 'Onlangs gewijzigd',
+      updated: 'Onlangs bijgewerkt',
       published: 'Nieuw gepubliceerd',
     },
     counted: (total) => (total === 1 ? '1 project' : `${total} projecten`),
-    failed: 'De projecten konden niet worden geladen.',
+    failed: 'Kon de projecten niet laden.',
     loadingMore: 'Meer laden…',
     showMore: 'Meer tonen',
-    nothingTitle: 'Nog niets gepubliceerd',
+    nothingTitle: 'Nog geen gepubliceerde projecten',
     nothing: (tab) => (
       <>
-        Iets gebouwd waar anderen van kunnen leren? Open het dashboard, ga naar {tab('Open source')}, kies een
-        licentie, en de code verschijnt hier.
+        Iets gebouwd waar anderen van kunnen leren? Open de editor van je app, ga naar {tab('Open source')}, kies een
+        licentie en publiceer de code hier.
       </>
     ),
-    noMatchTitle: 'Niets gevonden',
-    noMatch: (query) => `Geen enkel gepubliceerd project bevat ‘${query}’.`,
+    noMatchTitle: 'Geen overeenkomende projecten',
+    noMatch: (query) => `Geen gepubliceerde projecten komen overeen met ‘${query}’.`,
     clear: 'Alle projecten tonen',
-    yoursTitle: 'Publiceer je eigen code',
+    yoursTitle: 'Publiceer je project',
     yours: (tab) => (
       <>
-        Open het dashboard van je lambda en kies {tab('Open source')}, of vraag de agent die hem bouwde om hem te
-        publiceren. Alleen wie de editorsleutel heeft, kan dat, onder de licentie die hij kiest – en wat de app
-        bewaart, zijn records, bestanden en sleutels, hoort er nooit bij.
+        Open de editor van je app en ga naar {tab('Open source')}, of vraag je agent om hem te publiceren. Alleen
+        iemand met de editorsleutel kan publiceren onder de gekozen licentie, en appgegevens (items, bestanden en
+        secrets) worden nooit meegenomen.
       </>
     ),
-    build: 'Bouw iets',
+    build: 'Maak een app',
     online: 'Online',
     offline: 'Offline',
-    changed: (ago) => `gewijzigd ${ago}`,
+    changed: (ago) => `bijgewerkt ${ago}`,
     stars: (count) => (count === 1 ? '1 ster' : `${count} sterren`),
   },
 
   project: {
     loading: 'Broncode laden…',
     failed: 'De broncode kon niet worden geladen.',
-    missingTitle: 'Hier staat geen gepubliceerde broncode',
-    missing: 'Misschien heeft de eigenaar de publicatie ingetrokken, of er heeft op dit adres nooit een lambda gestaan.',
+    missingTitle: 'Geen gepubliceerde broncode gevonden',
+    missing: 'De eigenaar heeft de publicatie mogelijk ingetrokken, of er bestaat geen lambda op dit adres.',
     all: 'Alle projecten',
     by: (name) => `door ${name}`,
     versions: (count) => (count === 1 ? '1 versie' : `${count} versies`),
     onlineAt: (address) => <>Online op {address}</>,
-    offline: 'Nu offline',
+    offline: 'Momenteel offline',
     openApp: 'App openen',
     opens: (address) => `Opent ${address} in een nieuw tabblad`,
     published: (ago) => `Gepubliceerd ${ago}`,
-    changed: (ago) => `Gewijzigd ${ago}`,
-    picture: (name) => `${name}, zoals de app eruitziet`,
-    tabsLabel: 'Wat je kunt lezen',
+    changed: (ago) => `Bijgewerkt ${ago}`,
+    picture: (name) => `Schermafbeelding van ${name}`,
+    tabsLabel: 'Projectonderdelen',
     tabs: {
       code: 'Code',
       docs: 'Documentatie',
@@ -82,44 +82,45 @@ export const source: SourceMessages = {
 
   versions: {
     label: 'Versie',
-    choose: 'Een andere versie lezen',
+    choose: 'Versie wisselen',
     newest: 'nieuwste',
     online: 'online',
-    older: (version, ago, newest) => `Je leest versie ${version}, opgeslagen ${ago}. De nieuwste is versie ${newest}.`,
-    toNewest: 'De nieuwste lezen',
-    noChange: 'Geen notitie over wat die veranderde',
+    older: (version, ago, newest) =>
+      `Je bekijkt versie ${version}, opgeslagen ${ago}. De nieuwste is versie ${newest}.`,
+    toNewest: 'Nieuwste bekijken',
+    noChange: 'Geen wijzigingsnotitie opgegeven',
   },
 
   star: {
     star: 'Ster',
     add: 'Geef dit project een ster',
-    remove: 'Je ster terugnemen',
+    remove: 'Ster verwijderen',
     count: (count) => (count === 1 ? '1 ster' : `${count} sterren`),
-    failed: 'De ster kon niet worden opgeslagen.',
+    failed: 'De ster kon niet worden bijgewerkt.',
   },
   clone: {
     button: 'Code',
-    title: 'Klonen met git',
+    title: 'Klonen met Git',
     what: (oldest, newest) =>
       oldest === newest
-        ? `De versie is de commit van main, getagd als v${newest}.`
-        : `Elke versie komt mee als commit van main, getagd als v${oldest} tot v${newest} - main is de nieuwste.`,
+        ? `Bevat de huidige versie op main, met tag v${newest}.`
+        : `Bevat elke versie op main, met tags v${oldest} tot en met v${newest}, waarbij main op de nieuwste versie staat.`,
     readOnly:
-      'Alleen-lezen. Om erop voort te bouwen begin je een eigen lambda en neem je deze bestanden mee - AGENTS.md in de kloon legt uit hoe, en de licentie wat je ermee mag.',
+      'Alleen-lezen repository. Om erop voort te bouwen, maak je een eigen lambda aan en kopieer je deze bestanden (zie AGENTS.md in de repo en controleer de licentie).',
   },
 
   download: {
-    title: (version) => `Versie ${version} als project`,
+    title: (version) => `Versie ${version} downloaden`,
     what:
-      'Een .NET 10-project met een Dockerfile, de documentatie, de tests en de licentie. Wat de app bewaart – de records, de bestanden die hij opsloeg, de sleutels – zit er niet in.',
+      'Een zelfstandig .NET 10-project met een Dockerfile, documentatie, tests en licentie. Appgegevens (items, opgeslagen bestanden en secrets) zijn nooit inbegrepen.',
     zip: 'ZIP downloaden',
-    preparing: 'Het project voorbereiden…',
-    slow: 'Bij de eerste download van een versie wordt die ingepakt terwijl je wacht.',
-    failed: 'Het project kon niet worden voorbereid. Probeer het zo nog eens.',
-    run: 'Zo draai je het',
+    preparing: 'Download voorbereiden…',
+    slow: 'De eerste download van een versie wordt direct ingepakt en kan even duren.',
+    failed: 'De projectdownload kon niet worden voorbereid. Probeer het opnieuw.',
+    run: 'Lokaal uitvoeren',
     local: 'Met de .NET 10 SDK:',
-    container: 'Of in een container:',
-    agent: 'Of geef de map aan je eigen codeeragent en bouw erop verder – binnen de licentie.',
+    container: 'Of met Docker:',
+    agent: 'Of open de map met je codeeragent om er onder de licentie op voort te bouwen.',
     copy: 'Kopiëren',
     copied: 'Gekopieerd',
   },
@@ -127,17 +128,17 @@ export const source: SourceMessages = {
   tree: {
     label: 'Bestanden',
     files: (count) => (count === 1 ? '1 bestand' : `${count} bestanden`),
-    packing: 'Deze versie inpakken…',
-    packingSlow: 'Een versie wordt ingepakt de eerste keer dat iemand hem leest; bij een grote versie duurt dat even.',
-    failed: 'De bestanden van deze versie konden niet worden geladen.',
-    legend: 'Wat is wat',
+    packing: 'Bestanden van versie laden…',
+    packingSlow: 'De eerste keer dat een versie wordt geopend, wordt deze direct ingepakt. Bij grotere projecten kan dat even duren.',
+    failed: 'De bestanden voor deze versie konden niet worden geladen.',
+    legend: 'Bestandscategorieën',
     kinds: {
-      code: 'De eigen code van de lambda, en wat er verder bij hoort',
-      resource: 'Wat de lambda leest en serveert: pagina’s, scripts, stijlen, afbeeldingen – en de databasemigraties',
-      docs: 'Wat het is, en waarom het zo gebouwd is',
-      tests: 'Hoe het getest wordt',
-      platform: 'Wat in de plaats van het platform komt',
-      project: 'De host, de build, de container en de licentie',
+      code: 'De C#-code van de lambda en ondersteunende bronbestanden',
+      resource: 'Geserveerde resources en migraties: pagina’s, scripts, stijlen, afbeeldingen en databasemigraties',
+      docs: 'Productoverzicht en ontwerpkeuzes',
+      tests: 'Testdocumentatie en -scripts',
+      platform: 'Lokale platform-shims voor zelfstandige uitvoering',
+      project: 'Startpunt van de host, projectbestand, Dockerfile en licentie',
     },
     short: {
       code: 'Code',
@@ -152,41 +153,41 @@ export const source: SourceMessages = {
   file: {
     loading: 'Laden…',
     failed: 'Dit bestand kon niet worden geladen.',
-    missing: (path) => `Deze versie heeft geen ${path}.`,
-    binary: 'Dit bestand is geen tekst.',
-    tooLarge: 'Dit bestand is te lang om hier te tonen.',
+    missing: (path) => `${path} bestaat niet in deze versie.`,
+    binary: 'Binair bestand kan niet worden weergegeven.',
+    tooLarge: 'Dit bestand is te groot om hier weer te geven.',
     download: 'Downloaden',
     raw: 'Onbewerkt',
-    rawTitle: 'Het bestand openen zoals het is',
+    rawTitle: 'Onbewerkt bestand openen',
     copy: 'Kopiëren',
     copied: 'Gekopieerd',
     lines: (count) => (count === 1 ? '1 regel' : `${count} regels`),
-    plain: 'Zonder kleuren getoond: het is lang.',
+    plain: 'Syntaxiskleuring uitgeschakeld voor grote bestanden.',
     line: (line) => `Regel ${line}`,
   },
 
   docs: {
     pages: "Pagina's",
-    product: 'Wat het is',
+    product: 'Overzicht',
     decisions: 'Beslissingen',
     loading: 'Laden…',
     failed: 'Deze pagina kon niet worden geladen.',
-    noneTitle: 'Over deze versie is niets geschreven',
-    none: 'De documentatie zou in docs/ staan: wat de app is, voor wie hij is, en waarom hij gebouwd is zoals hij is.',
+    noneTitle: 'Geen documentatie in deze versie',
+    none: 'Documentatie staat in docs/ en legt uit wat de app doet, voor wie hij bedoeld is en welke ontwerpkeuzes zijn gemaakt.',
   },
 
   tests: {
     files: 'Scripts en data',
-    noneTitle: 'Deze versie zegt niets over zijn tests',
-    none: 'Hoe de app getest wordt, zou in tests/README.md staan, met de scripts die daarbij horen ernaast.',
+    noneTitle: 'Geen testnotities in deze versie',
+    none: 'Testinstructies staan in tests/README.md, samen met eventuele testscripts.',
   },
 
   changes: {
-    title: 'Elke versie, de nieuwste eerst',
-    intro: 'Een versie verandert nooit meer als hij eenmaal is opgeslagen. Elke versie zegt in één regel wat hij veranderde.',
-    agent: 'Geschreven door een agent',
+    title: 'Versiegeschiedenis',
+    intro: 'Opgeslagen versies zijn onveranderlijk. Elke vermelding beschrijft wat er in die versie is gewijzigd.',
+    agent: 'Gebouwd door een agent',
     online: 'online',
-    browse: 'De code lezen',
+    browse: 'Code bekijken',
     noChange: 'Geen notitie',
   },
 };

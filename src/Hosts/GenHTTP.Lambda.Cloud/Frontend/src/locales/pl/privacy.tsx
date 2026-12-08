@@ -6,81 +6,79 @@ export const privacy: Messages['privacy'] = {
     <>To tłumaczenie ma charakter wyłącznie informacyjny. Wiążąca jest {english('wersja angielska')}.</>
   ),
   intro:
-    'Czego ta strona dowiaduje się o tobie, co z tym robi, jak długo to przechowuje i kto jeszcze może to zobaczyć. W skrócie: nie ma kont, reklam ani śledzenia. Serwer zapisuje, kto i o co go prosił, żeby dało się utrzymać go w działaniu i namierzyć nadużycia. A to, o co prosisz agenta do budowania, trafia do firmy Anthropic, której model pisze aplikację.',
+    'Ta polityka wyjaśnia, jakie dane zbiera ta strona, jak je wykorzystuje, jak długo je przechowuje i kto je otrzymuje. W skrócie: nie ma tu kont użytkowników, reklam ani śledzenia przez podmioty trzecie. Serwer zapisuje żądania w logach, aby utrzymać działanie usługi i zapobiegać nadużyciom, a polecenia wysyłane do wbudowanego agenta budującego przetwarza firma Anthropic.',
   sections: {
-    whoTitle: 'Kto odpowiada za dane',
-    who: 'Tę stronę prowadzi osoba wskazana poniżej. Jest ona administratorem danych osobowych przetwarzanych przez stronę w rozumieniu unijnego ogólnego rozporządzenia o ochronie danych (RODO). W każdej sprawie opisanej na tej stronie pisz na ten adres:',
+    whoTitle: 'Administrator danych',
+    who: 'Wskazana poniżej osoba prowadzi tę stronę i jest administratorem danych osobowych w rozumieniu unijnego ogólnego rozporządzenia o ochronie danych (RODO / GDPR). Wszelkie pytania dotyczące prywatności kieruj na ten adres:',
 
-    requestsTitle: 'Co serwer zapisuje przy każdym żądaniu',
+    requestsTitle: 'Logi żądań serwera',
     requests: [
-      'Każde żądanie do tej strony i do każdej hostowanej tu lambdy trafia do logu serwera: adres IP, z którego przyszło, adres, w imieniu którego – jak podaje – zostało przekazane dalej, przeglądarka lub program, który je wysłał, adres, o który prosiło, czas i to, jaką dostało odpowiedź. Serwer sprawdza też, do jakiego kraju, miasta i sieci należy adres IP. Robi to we własnej bazie danych, bez pytania kogokolwiek innego.',
-      'Dzięki temu znajdujemy błędy, ustalamy, co przeciąża serwer, i namierzamy zgłoszone nam nadużycia. Adres IP służy też – wyłącznie w pamięci – do ograniczania liczby żądań i zadań budowania, jakie może zlecić jeden odwiedzający. Bez tych danych nie da się odpowiedzieć na żądanie. Podstawą prawną jest nasz prawnie uzasadniony interes w prowadzeniu usługi i dbaniu o jej bezpieczeństwo (art. 6 ust. 1 lit. f RODO).',
-      'Administratorzy serwisu mogą zobaczyć wszystko. Właściciel lambdy widzi przy każdym żądaniu do niej kraj i przeglądarkę, ale nie adres IP.',
-      'Adresy IP, z których lambdę utworzono lub zmieniono za pomocą linku do edytora, zapisujemy też przy tej lambdzie w bazie danych na 30 dni od ostatniej zmiany wykonanej z danego adresu. Jeśli lambda okaże się łamać regulamin, administratorzy mogą ją zablokować i na dwa tygodnie odrzucać żądania z tych adresów; zablokowany adres przechowujemy przez te dwa tygodnie, a potem usuwamy. Adresów własnych sieci serwera, z których pracuje agent budujący, nigdy w tym celu nie zapisujemy. Podstawą prawną jest nasz prawnie uzasadniony interes w dbaniu o bezpieczeństwo usługi (art. 6 ust. 1 lit. f RODO).',
+      'Każde żądanie do tej strony oraz do hostowanych lambd jest zapisywane w logu serwera: źródłowy adres IP, nagłówek przekazanego adresu IP (jeśli występuje), User-Agent, żądany adres URL, znacznik czasu oraz status odpowiedzi. Serwer określa również kraj, miasto i sieć dla adresu IP na podstawie lokalnej bazy danych, bez łączenia się z zewnętrznymi usługami.',
+      'Używamy tych logów do diagnozowania błędów, ograniczania przeciążeń oraz rozpatrywania zgłoszeń nadużyć. Adresy IP wykorzystujemy również w pamięci do egzekwowania limitów częstotliwości żądań i budowania. Przetwarzanie tych danych jest niezbędne do obsługi żądań i bezpiecznego działania usługi (art. 6 ust. 1 lit. f RODO).',
+      'Administratorzy mogą przeglądać pełne logi żądań. Właściciel lambdy widzi jedynie kraj i przeglądarkę dla żądań kierowanych do jego lambdy – nigdy adres IP odwiedzającego.',
+      'Adresy IP użyte do utworzenia lub zmiany lambdy za pomocą linku do edytora są przechowywane przy tej lambdzie w bazie danych przez 30 dni od ostatniej zmiany z danego adresu. Jeśli lambda narusza nasz regulamin, administratorzy mogą ją zablokować i odrzucać żądania z tych adresów IP w całym serwisie przez dwa tygodnie, po czym zablokowany adres jest usuwany. Wewnętrzne adresy sieciowe serwera używane przez agenta budującego nigdy nie są w tym celu zapisywane. Podstawą prawną jest nasz prawnie uzasadniony interes w zapewnieniu bezpieczeństwa usługi (art. 6 ust. 1 lit. f RODO).',
     ],
-    analyticsTitle: 'Wizyty liczone dla właściciela lambdy',
+    analyticsTitle: 'Opcjonalna analityka odwiedzin dla właścicieli lambd',
     analytics: [
-      'Właściciel lambdy może włączyć dla niej analitykę. Wtedy serwer liczy wizyty w tej lambdzie dzień po dniu: ile było żądań i odsłon stron, jakich stron dotyczyły, z jakiej witryny przyszedł odwiedzający (tylko jej nazwa, bez adresu strony), kraj adresu IP odwiedzającego oraz rodzaj urządzenia, przeglądarki i systemu operacyjnego, który podaje przeglądarka. Przechowujemy wyłącznie te liczby – bez adresu IP i bez niczego innego, co wskazuje odwiedzającego – w bazie danych na serwerze, przez rok. Właściciel lambdy widzi je w swoim edytorze, a administratorzy mogą je odczytać.',
-      'Aby policzyć każdego odwiedzającego raz dziennie, adres IP i przeglądarka są zamieniane na kod, którego nie da się odwrócić, za pomocą klucza tworzonego losowo dla każdego dnia i każdej lambdy. Kody i klucze są trzymane tylko w pamięci, nigdy nie są zapisywane i po dobie są zapominane. Nie jest ustawiany żaden plik cookie i nic nie jest zapisywane w przeglądarce odwiedzającego. Jeśli wizyta podaje, że pochodzi od robota Google, Bing, OpenAI, Apple lub Perplexity, jej adres IP jest porównywany, w pamięci, z adresami, które te firmy publikują dla swoich robotów. Aby odróżnić roboty od ludzi, serwer raz dziennie pobiera publiczną listę robotów i te opublikowane adresy; nic o odwiedzających nie jest w tym celu nigdzie wysyłane. Podstawą prawną jest uzasadniony interes właściciela w wiedzy o tym, jak jego lambda jest używana (art. 6 ust. 1 lit. f RODO).',
+      'Właściciel lambdy może włączyć analitykę dla swojej aplikacji. Gdy jest włączona, serwer zapisuje dzienne zagregowane statystyki: liczbę żądań, odsłon stron, żądanych ścieżek, domen odsyłających (tylko nazwa domeny, bez pełnego adresu URL), kraje odwiedzających oraz kategorie urządzeń, przeglądarek i systemów operacyjnych. W bazie danych serwera przez rok przechowywane są wyłącznie te zbiorcze liczby; żadne adresy IP ani identyfikatory osobowe nie są przechowywane. Właściciel lambdy może je przeglądać w edytorze, a administratorzy mają do nich dostęp.',
+      'Aby zliczać unikalnych odwiedzających w ciągu dnia, adres IP i nagłówek User-Agent są zamieniane w nieodwracalny skrót za pomocą losowej soli generowanej codziennie dla każdej lambdy. Skróty i sole istnieją wyłącznie w pamięci i są usuwane po jednym dniu. Nie są ustawiane żadne pliki cookie i nic nie jest zapisywane w przeglądarce odwiedzającego. Jeśli żądanie deklaruje, że pochodzi od robota indeksującego Google, Bing, OpenAI, Apple lub Perplexity, jego adres IP jest weryfikowany w pamięci względem opublikowanych przez te podmioty zakresów IP. Serwer raz dziennie odświeża publiczną listę robotów i te zakresy IP, nie wysyłając nigdzie danych o odwiedzających. Podstawą prawną jest prawnie uzasadniony interes właściciela w zrozumieniu, jak używana jest jego lambda (art. 6 ust. 1 lit. f RODO).',
     ],
 
-    logsTitle: 'Jak długo przechowujemy log',
-    logs: 'Log jest przechowywany w dwóch miejscach: w pamięci serwera, która jest czyszczona przy każdym restarcie, oraz w wyjściu konsoli serwera, które jest usuwane przy każdej aktualizacji. Oba mają stały rozmiar, więc każdy nowy wpis wypycha najstarszy, a to, jak długo wpis przetrwa, zależy od ruchu na stronie. Nic z logu nie trafia do archiwum.',
+    logsTitle: 'Przechowywanie logów',
+    logs: 'Logi serwera znajdują się w dwóch buforach o stałym rozmiarze: w pamięci serwera (czyszczonej przy restarcie) oraz w wyjściu konsoli serwera (czyszczonym przy aktualizacji). Po zapełnieniu starsze wpisy są nadpisywane przez nowe, więc czas przechowywania zależy od ruchu na stronie. Logi nie są archiwizowane.',
 
-    contentTitle: 'Co tu umieszczasz',
+    contentTitle: 'Hostowane aplikacje i treści',
     content: (days) =>
-      `Lambda to jej kod, pliki, ustawienia i notatki zapisywane przy jej wersjach – o tym, o co proszono i co się zmieniło. Wszystko to jest przechowywane na serwerze, żeby lambda mogła działać i być edytowana. Lambda w piaskownicy jest usuwana razem ze wszystkimi wersjami około ${days} dni po ostatniej zmianie lub odwiedzinach, a od razu, gdy usunie ją ktoś, kto ma link do edytora. Każdy, kto ma link do edytora, może przeczytać wszystko. To, co dodasz do galerii, widzą wszyscy. Administratorzy serwisu zaglądają do lambdy, gdy muszą – żeby zająć się zgłoszeniem albo zadbać o bezpieczeństwo serwera. Podstawą prawną jest świadczenie usługi, o którą prosisz (art. 6 ust. 1 lit. b RODO).`,
+      `Lambda składa się z kodu, plików, ustawień oraz notatek do wersji. Dane te są przechowywane na serwerze, aby aplikacja mogła działać i być edytowana. Lambdy w piaskownicy oraz wszystkie ich wersje są usuwane po około ${days} dniach od ostatnich odwiedzin lub zmiany albo od razu po usunięciu za pomocą linku do edytora. Każdy, kto ma link do edytora, może przeglądać i edytować lambdę, aplikacje w galerii są publiczne, a administratorzy mogą zajrzeć do lambdy, gdy jest to konieczne do rozpatrzenia zgłoszenia nadużycia lub ochrony platformy. Podstawą prawną jest świadczenie żądanej usługi (art. 6 ust. 1 lit. b RODO).`,
 
-    agentTitle: 'Co mówisz agentowi do budowania',
+    agentTitle: 'Korzystanie z wbudowanego agenta budującego',
     agent: (policy) => (
       <>
-        To, co wpisujesz na stronie budowania albo w sekcji „Zmień” w edytorze lambdy, oraz pliki, które do tego dołączasz,
-        trafia do Anthropic PBC w Stanach Zjednoczonych. Ta firma prowadzi model Claude, który pisze aplikację – razem z
-        kilkoma poprzednimi wiadomościami o tej samej aplikacji i odpowiedziami agenta, żeby zrozumiał, co masz na myśli.
-        Żeby odpowiedzieć lub wprowadzić zmianę, agent czyta też lambdę – jej kod, notatki do jej wersji, jej log, w którym
-        są żądania i to, co lambda wypisała, ale nie adresy IP odwiedzających, a gdy o nie pytasz, także jej wpisy i liczby
-        odwiedzających. To, co agent przeczyta, również jest tam wysyłane. Żeby sprawdzić, czego potrzebuje twoja aplikacja,
-        może przeszukiwać internet za pomocą własnej wyszukiwarki Anthropic i czytać strony internetowe – jedną, którą
-        podasz, albo taką, którą znajdzie – z tego serwera, dlatego witryna widzi nasz adres, a nie twój; strony te są tam
-        wysyłane w ten sam sposób.
-        Co Anthropic robi z tymi danymi, opisuje {policy('polityka prywatności tej firmy')}.
-        Stany Zjednoczone nie chronią danych osobowych tak jak UE. Twoja prośba jest tam wysyłana, bo bez tego nie da się
-        zbudować ani zmienić tego, o co prosisz (art. 6 ust. 1 lit. b i art. 49 ust. 1 lit. b RODO). Nie wpisuj więc
-        niczego, czym nie chcesz się dzielić.
+        Polecenia wpisywane na stronie budowania lub w sekcji „Zmień” w edytorze, wraz z załączonymi plikami i ostatnią
+        historią rozmowy o danej aplikacji, są wysyłane do firmy Anthropic PBC w Stanach Zjednoczonych, która dostarcza
+        modele Claude. Aby odpowiedzieć na pytania lub wprowadzić zmiany, agent może też odczytać kod twojej lambdy,
+        notatki do wersji, logi (bez adresów IP odwiedzających), a gdy ma to związek z twoim poleceniem – także jej
+        wpisy oraz statystyki odwiedzin. Agent może również przeszukiwać internet za pomocą usługi wyszukiwania Anthropic
+        lub pobierać wskazane przez ciebie albo znalezione strony internetowe z naszego serwera (dzięki czemu zewnętrzne
+        witryny widzą adres IP naszego serwera, a nie twój) i przekazywać ich treść do Anthropic. Przetwarzanie danych
+        przez Anthropic reguluje {policy('polityka prywatności Anthropic')}. Stany Zjednoczone nie zapewniają poziomu
+        ochrony danych równoważnego z unijnym. Twoje żądanie jest tam przekazywane, ponieważ jest to niezbędne do
+        realizacji tego, o co prosisz (art. 6 ust. 1 lit. b oraz art. 49 ust. 1 lit. b RODO) – dlatego nie podawaj w
+        poleceniach wrażliwych danych osobowych.
       </>
     ),
     agentKept:
-      'Serwer przechowuje każdą prośbę, którą wysyłasz agentowi – razem z plikami, które dołączyłeś, odpowiedzią agenta, krokami, które wykonał, i plikami, które ci przekazał – przez 30 dni po jej zakończeniu, aby strona budowania i edytor mogły ją pokazać ponownie, a agent mógł przeczytać wcześniejsze wiadomości o tej samej aplikacji. Plik, który wgrasz, ale nie wyślesz, jest usuwany po godzinie, a po usunięciu aplikacji znika z nią wszystko. Administratorzy mogą czytać prośby i otwierać pliki, tak jak mogą czytać log serwera. Prośba trafia też w całości do logu serwera, a kilkaset pierwszych znaków do logu usługi budowania, w którym są też nazwy witryn, których strony agent czytał; oba mają stały rozmiar. Agent zapisuje twoją prośbę – często własnymi słowami – jako notatkę do wersji, którą pisze. Strona budowania przechowuje też linki do edytorów twoich aplikacji i rozmowy o każdej z nich w pamięci twojej przeglądarki, gdzie każdy, kto korzysta z tej samej przeglądarki, może je otworzyć. Podstawa prawna jest taka sama jak przy wysyłaniu. Jeśli zamiast tego używasz własnego agenta, na przykład Claude albo Claude Code, to, co mu mówisz, trafia do jego dostawcy, a nie do nas. My dostajemy tylko kod i notatki, które tu przesyła.',
+      'Serwer przechowuje każde zlecenie dla agenta budującego (w tym załączone pliki, odpowiedzi, wykonane kroki i wygenerowane pliki) przez 30 dni, aby strona budowania i edytor mogły wyświetlać historię i zachować kontekst. Wgrane pliki, które nie zostaną wysłane, są usuwane po godzinie, a po usunięciu aplikacji usuwane są wszystkie dane przebiegów. Administratorzy mają wgląd w zlecenia i załączniki, podobnie jak w logi serwera. Treść poleceń trafia również w całości do logu serwera, a ich skrócone fragmenty oraz nazwy hostów odwiedzonych stron internetowych pojawiają się w logu usługi budowania (oba mają stały rozmiar). Agent podsumowuje też twoją prośbę w notatkach do wersji. Dodatkowo strona budowania zapisuje w lokalnej pamięci przeglądarki listę twoich aplikacji, linki do edytora oraz historię czatu, dostępną dla każdego, kto korzysta z tego profilu przeglądarki. Jeśli podłączysz własnego zewnętrznego agenta (takiego jak Claude czy Claude Code), twoje polecenia trafiają bezpośrednio do jego dostawcy, a my otrzymujemy wyłącznie kod i metadane przesyłane przez twojego agenta.',
 
-    lambdasTitle: 'O tym, co robi lambda, decyduje jej właściciel',
+    lambdasTitle: 'Odpowiedzialność za hostowane lambdy',
     lambdas:
-      'Lambdę pisze ten, kto ma link do edytora, a nie my. O co pyta odwiedzających i co robi z tymi danymi, zależy od tej osoby, a ta polityka tego nie obejmuje – poza opisanym wyżej logiem żądań, który serwer prowadzi dla każdej lambdy, oraz wizytami, które liczy dla właściciela, który włączył analitykę. Regulamin zabrania używania lambdy do zbierania danych osobowych innych ludzi. Jeśli trafisz na taką, która to robi, zgłoś ją.',
+      'Lambdy są tworzone i prowadzone przez ich właścicieli, a nie przez nas. To, o co lambda prosi odwiedzających i jak wykorzystuje te dane, pozostaje odpowiedzialnością właściciela i nie jest objęte niniejszą polityką (poza opisanymi wyżej logami żądań serwera oraz opcjonalną zbiorczą analityką). Nasz regulamin zabrania wykorzystywania lambd do zbierania danych osobowych innych osób; zgłoś każdą aplikację, która to robi.',
 
-    mailTitle: 'Gdy do nas piszesz',
-    mail: 'Jeśli do nas napiszesz – żeby zgłosić nadużycie albo w innej sprawie – używamy twojego adresu i wiadomości, żeby ci odpowiedzieć i zająć się sprawą. Usuwamy je, gdy nie są już do tego potrzebne (art. 6 ust. 1 lit. f RODO).',
+    mailTitle: 'Zapytania e-mailowe',
+    mail: 'Jeśli napiszesz do nas e-mail, aby zgłosić nadużycie lub zadać pytanie, używamy twojego adresu i wiadomości wyłącznie do udzielenia odpowiedzi i załatwienia sprawy, a następnie usuwamy je, gdy przestaną być potrzebne (art. 6 ust. 1 lit. f RODO).',
 
-    storageTitle: 'Pliki cookie i twoja przeglądarka',
+    storageTitle: 'Pliki cookie i pamięć przeglądarki',
     storage:
-      'Jest jeden plik cookie o nazwie lang. Zapamiętuje wybrany przez ciebie język, żeby adresy bez języka otwierały się właśnie w nim, i jest ważny przez rok. Pamięć samej przeglądarki przechowuje jasny lub ciemny motyw, kilka ustawień stron, z których korzystasz, aplikacje z listy na stronie budowania wraz z linkami do ich edytorów i rozmowami, a w przypadku administratorów serwisu – ich token. Nic z tego nie służy do śledzenia cię i nic nie trafia do nikogo innego: nie ma analityki tego serwisu ani reklam, a nic nie jest ładowane z innych stron, nawet czcionki. Wszystko to służy wyłącznie temu, o co prosisz, więc nie wymaga zgody (§ 25 ust. 2 pkt 2 niemieckiej ustawy TDDDG).',
+      'Ta strona ustawia jeden funkcjonalny plik cookie o nazwie lang, który zapamiętuje wybrany przez ciebie język przez rok. Lokalna pamięć przeglądarki zapisuje wybrany motyw, ustawienia interfejsu, listę aplikacji ze strony budowania (wraz z linkami do edytora i historią czatu) oraz – w przypadku administratorów – token administratora. Żadne z tych danych nie służą do śledzenia ani nie są udostępniane podmiotom trzecim: serwis nie używa zewnętrznej analityki, reklam ani zewnętrznych zasobów (nawet czcionek). Ponieważ takie przechowywanie jest ściśle niezbędne do działania funkcji, o które prosisz, baner zgody nie jest wymagany (§ 25 ust. 2 pkt 2 niemieckiej ustawy TDDDG).',
 
-    hostingTitle: 'Gdzie są przechowywane dane',
+    hostingTitle: 'Lokalizacja danych',
     hosting:
-      'Serwer, na którym to wszystko działa, jest wynajmowany od dostawcy hostingu w Unii Europejskiej. Tam są przechowywane dane opisane na tej stronie.',
+      'Wszystkie dane platformy opisane na tej stronie są przechowywane na serwerach obsługiwanych przez dostawcę hostingu na terenie Unii Europejskiej.',
 
     rightsTitle: 'Twoje prawa',
     rights: (mailbox) => (
       <>
-        Możesz zapytać, jakie dane o tobie przechowujemy, i poprosić o ich kopię. Możesz też zażądać ich sprostowania,
-        usunięcia lub ograniczenia przetwarzania oraz wnieść sprzeciw wobec wszystkiego, co robimy na podstawie naszego
-        prawnie uzasadnionego interesu (art. 15–21 RODO). Napisz na {mailbox}. Nie ma kont, więc znajdziemy twoje dane
-        tylko wtedy, gdy podpowiesz nam, jak ich szukać: podasz adres IP i przybliżony czas wizyty albo adres swojej
-        lambdy. Żadne decyzje wywołujące wobec ciebie skutki prawne lub w podobny sposób istotnie na ciebie wpływające
-        nie są podejmowane automatycznie (art. 22 RODO).
+        Na mocy RODO przysługuje ci prawo dostępu do swoich danych osobowych, ich sprostowania, usunięcia lub ograniczenia
+        przetwarzania, a także prawo sprzeciwu wobec przetwarzania opartego na prawnie uzasadnionym interesie (art. 15–21
+        RODO). Skontaktuj się z nami pod adresem {mailbox}. Ponieważ w serwisie nie ma kont użytkowników, podaj adres IP
+        i przybliżony czas dostępu albo adres swojej lambdy, abyśmy mogli odnaleźć odpowiednie dane. Nie podejmujemy
+        zautomatyzowanych decyzji wywołujących skutki prawne lub w podobny sposób istotnie na ciebie wpływających (art. 22
+        RODO).
       </>
     ),
     complaint:
-      'Możesz też złożyć skargę do organu nadzorczego ds. ochrony danych – tam, gdzie mieszkasz, albo tam, gdzie mamy siedzibę. Dla nas właściwy jest pełnomocnik ds. ochrony danych i wolności informacji niemieckiego kraju związkowego Badenia-Wirtembergia (LfDI Baden-Württemberg).',
+      'Masz również prawo wnieść skargę do organu nadzorczego ds. ochrony danych właściwego dla miejsca twojego zamieszkania lub naszej siedziby. Naszym organem nadzorczym jest Pełnomocnik Krajowy ds. Ochrony Danych i Wolności Informacji Badenii-Wirtembergii (LfDI Baden-Württemberg).',
   },
-  change: 'Ta polityka zmienia się razem ze stroną. Obowiązuje wersja opublikowana na tej stronie.',
-  updated: 'Ostatnia zmiana: 30 września 2026 r.',
+  change: 'Aktualizujemy niniejszą politykę za każdym razem, gdy zmienia się serwis. Zawsze obowiązuje bieżąca wersja opublikowana na tej stronie.',
+  updated: 'Ostatnia aktualizacja: 30 września 2026 r.',
 };

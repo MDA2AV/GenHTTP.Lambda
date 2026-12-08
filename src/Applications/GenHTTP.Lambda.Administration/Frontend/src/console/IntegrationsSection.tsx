@@ -34,13 +34,13 @@ export function IntegrationsSection({ access }: { access: Access }) {
         if (refusedToken(problem)) {
           deny();
         } else {
-          setError('The integrations could not be read.');
+          setError('Could not load integrations.');
         }
       });
   }, [token, deny]);
 
   return (
-    <Section title="Integrations" hint="What the installation keeps its data in, where its log goes, and which agent builds its apps - chosen as it starts.">
+    <Section title="Integrations" hint="Configured providers for databases, file storage, secrets, logging, and the build agent (set at startup).">
       {integrations === null ? (
         <Reading what="the integrations" failure={error} />
       ) : (
