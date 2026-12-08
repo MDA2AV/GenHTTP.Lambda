@@ -5,95 +5,96 @@ export const selfHosting: Messages['selfHosting'] = {
 
   eyebrow: 'Código abierto · en la nube o autoalojado',
   title: 'Úsalo aquí,',
-  titleAccent: 'o autoalójalo.',
+  titleAccent: 'o autoalójalo',
   intro:
-    'GenHTTP Lambda es de código abierto con licencia MIT. genhttp.dev lo ejecuta para que lo use quien quiera, y la edición Community es la misma plataforma como imagen Docker, para quien prefiera ejecutarla por su cuenta. Las dos crean y alojan las mismas apps; lo que cambia es dónde viven y quién se ocupa de ellas.',
+    'GenHTTP Lambda es un creador de apps con IA de código abierto bajo licencia MIT. Usa la plataforma alojada en genhttp.dev o ejecuta la edición Community en tu propio servidor como un único contenedor Docker. Ambas ejecutan exactamente las mismas apps; solo eliges dónde viven y quién gestiona el servidor.',
 
   cloud: {
     kicker: 'Nube',
     name: 'genhttp.dev',
-    summary: 'Abre este sitio y empieza. El servidor, sus actualizaciones y sus límites los cuidamos nosotros.',
-    points: ['Nada que instalar ni ejecutar', 'Las apps responden en una dirección de genhttp.run', 'El agente de creación incluido'],
-    action: 'Crea algo',
+    summary: 'Abre el sitio y empieza a crear. Nosotros nos encargamos del alojamiento, las actualizaciones y el mantenimiento del servidor.',
+    points: ['Nada que instalar ni mantener', 'Las apps funcionan en una dirección de genhttp.run', 'Incluye el agente de creación integrado'],
+    action: 'Crear una app',
   },
   community: {
     kicker: 'Autoalojado',
     name: 'Edición Community',
-    summary: 'Un contenedor Docker en una máquina tuya. El servidor, sus actualizaciones y sus límites los cuidas tú.',
-    points: ['Un contenedor, un volumen, sin servidor de base de datos', 'Las apps responden en tu dirección', 'El agente de creación como contenedor adicional'],
-    action: 'Ejecútalo tú mismo',
+    summary: 'Ejecuta un contenedor Docker en tu propio servidor. Tú controlas el alojamiento, las actualizaciones y los límites.',
+    points: ['Un solo contenedor y un volumen, sin servidor de base de datos aparte', 'Las apps funcionan en tu propia dirección o dominio', 'Agente de creación opcional como contenedor adicional'],
+    action: 'Autoalojarlo',
   },
 
-  sameTitle: 'Igual en las dos',
-  sameText: 'La edición Community no es una versión reducida. Cada app recibe lo mismo allí donde se ejecute:',
+  sameTitle: 'Incluido en ambas ediciones',
+  sameText: 'La edición Community incluye todas las funciones. Cada app dispone de las mismas capacidades en ambas ediciones:',
   same: [
-    'El agente de creación',
-    'Tu propio agente por MCP',
-    'La API REST',
-    'El editor, simple y completo',
+    'Agente de creación integrado',
+    'Conecta tu propio agente por MCP',
+    'API REST completa',
+    'Vistas simple y completa del editor',
     'Borradores con datos de prueba',
-    'Versiones, y vuelta atrás',
+    'Historial de versiones y restauración',
     'Registros, archivos, claves y contraseñas',
     'Analítica sin cookies',
     'Dominios propios',
-    'Git y descargas',
-    'La galería y el código publicado',
+    'Acceso por Git y descarga de proyectos',
+    'Galería y publicación como código abierto',
   ],
 
-  differTitle: 'Qué cambia',
-  aspect: 'Pregunta',
+  differTitle: 'En qué se diferencian',
+  aspect: 'Aspecto',
   rows: (offline) => [
-    ['Dónde se ejecutan las apps', 'En nuestro servidor', 'En el tuyo, en un contenedor con un volumen'],
-    ['Cómo empezar', 'Abre la página de creación, sin cuenta', 'Inicia la imagen y abre su dirección'],
-    ['Quién cuida el servidor', 'Nosotros', 'Tú'],
-    ['Cuánto cuesta', 'Nada para probar; producción para entidades sin ánimo de lucro bajo petición, para empresas por acuerdo', 'Nada; el servidor corre de tu cuenta'],
-    ['Dónde responde una app', 'En un subdominio de genhttp.run', 'Bajo tu dirección, o en subdominios de un dominio que le des'],
-    ['Un dominio propio', 'Para apps en producción, registrado por ti', 'Para cualquier app que pases a producción'],
-    ['Apps que nadie usa', `Se desconectan tras ${offline} días sin visitas ni cambios, salvo las que están en producción`, 'Como tú lo configures'],
-    ['Límites y reglas', 'Los nuestros, y nuestras condiciones de uso', 'Los tuyos, definidos en el panel de administración'],
-    ['El agente de creación', 'Incluido, con un número de creaciones al día', 'Opcional, con tu propia suscripción de Claude o clave de API'],
-    ['Informes de uso', 'Ninguno', 'Una vez al día: la versión, la máquina, las opciones y recuentos de las apps, nunca una app ni una persona. Puedes desactivarlo.'],
+    ['Dónde se ejecutan las apps', 'En nuestros servidores', 'En tu servidor, en un contenedor con un volumen'],
+    ['Cómo empezar', 'Abre la página de creación, sin necesidad de cuenta', 'Inicia la imagen de Docker y abre su URL'],
+    ['Mantenimiento del servidor', 'A nuestro cargo', 'A tu cargo'],
+    ['Coste', 'Gratis para probar; producción disponible para organizaciones sin ánimo de lucro bajo solicitud y para empresas mediante acuerdo', 'Software gratuito; solo pagas tu propio servidor'],
+    ['URL de las apps', 'Subdominio en genhttp.run', 'Ruta bajo tu URL o subdominios en tu propio dominio'],
+    ['Dominio propio', 'Disponible para apps en producción (tú registras el dominio)', 'Disponible para cualquier app que pases a producción'],
+    ['Apps inactivas', `Se desconectan tras ${offline} días sin visitas ni cambios (salvo las de producción)`, 'Lo configuras tú'],
+    ['Límites y normas', 'Definidos por nosotros según nuestras condiciones de uso', 'Definidos por ti en el panel de administración'],
+    ['Agente de creación', 'Incluido, con un cupo diario de solicitudes', 'Opcional, con tu propia suscripción de Claude o clave de API'],
+    ['Informes de uso', 'Ninguno', 'Resumen anónimo diario (versión, entorno, configuración y totales agregados; nunca contenido de las apps ni datos personales). Se puede desactivar.'],
   ],
 
-  moveTitle: 'Pasar de una a otra',
+  moveTitle: 'Pasar de una edición a otra',
   move:
-    'Las mismas apps funcionan en las dos, y tu agente pasa una con git: crea la app en el otro lado, copia los archivos de la antigua y los envía con push. Una descarga es un proyecto .NET que funciona en cualquier sitio, con sus registros en un archivo SQLite.',
+    'Las mismas apps funcionan en ambas ediciones. Puedes mover una app con Git creando una app de destino y haciendo push de los archivos, o descargar un proyecto .NET independiente con su base de datos SQLite incluida.',
 
-  pickTitle: 'Cuál te conviene',
+  pickTitle: 'Qué opción te conviene más',
   pickCloud: {
-    title: 'genhttp.dev, si',
+    title: 'Elige genhttp.dev para',
     points: [
-      'quieres una app en línea sin ejecutar nada',
-      'la gente que la usa está en cualquier parte',
-      'prefieres no ocuparte de un servidor',
+      'Poner una app en línea rápido sin gestionar un servidor',
+      'Compartir apps públicas con usuarios de cualquier lugar',
+      'Dejar en nuestras manos el alojamiento, la seguridad y las actualizaciones',
     ],
   },
   pickCommunity: {
-    title: 'La edición Community, si',
+    title: 'Elige la edición Community para',
     points: [
-      'tus apps y sus registros deben quedarse en una máquina tuya',
-      'son herramientas para tu equipo, dentro de tu propia red',
-      'quieres definir tú los límites y las reglas',
+      'Mantener las apps y sus registros en tu propia infraestructura',
+      'Crear herramientas internas para tu equipo o tu red privada',
+      'Tener control total sobre los límites, las normas y la retención',
     ],
   },
 
-  startTitle: 'Cómo empezar',
+  startTitle: 'Empezar',
   startCloud: {
     title: 'En genhttp.dev',
-    text: 'Describe lo que necesitas en la página de creación, o conecta el agente que ya usas. No hay que crear ninguna cuenta.',
+    text: 'Describe una app en la página de creación o conecta tu propio agente de programación. No necesitas cuenta.',
   },
   startCommunity: {
-    title: 'En tu servidor',
-    text: 'Un comando lo pone en marcha. Abre su dirección, conecta tu agente y crea; el README explica el resto.',
+    title: 'En tu propio servidor',
+    text: 'Inicia el contenedor con un solo comando, abre su dirección y conecta tu agente. Encontrarás todos los detalles de configuración en el README.',
   },
   connect: 'Conecta tu agente',
   readme: 'Lee el README',
-  dockerHub: 'La imagen en Docker Hub',
+  dockerHub: 'Ver en Docker Hub',
 
   sourceTitle: 'Código abierto',
   source: (github) => (
     <>
-      GenHTTP Lambda se publica con licencia MIT. Su código, sus incidencias y sus versiones están en {github('GitHub')}.
+      GenHTTP Lambda se publica bajo la licencia MIT. El código fuente, las incidencias y las versiones están en{' '}
+      {github('GitHub')}.
     </>
   ),
 };

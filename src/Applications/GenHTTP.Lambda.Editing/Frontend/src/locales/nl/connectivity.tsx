@@ -2,65 +2,68 @@ import type { EditorMessages } from '../en';
 
 export const connectivity: EditorMessages['connectivity'] = {
   hint:
-    'Of de code met andere servers mag verbinden: een API aanroepen, een socket openen, mail versturen. Lambdas delen één server, dus dat wordt per lambda toegestaan: als het pakket het bevat en de operator van deze site het niet heeft geweigerd, of zodra de operator het heeft toegestaan.',
+    'Bepaalt of server-side C#-code uitgaande netwerkverbindingen mag maken (HTTP-verzoeken, sockets, SMTP). Omdat lambdas een server delen, wordt uitgaande connectiviteit per lambda ingeschakeld via het pakket of na goedkeuring door de beheerder.',
 
   /** The state, as the heading of the card at the top of the section. */
-  included: (tier) => `Inbegrepen bij ${tier}`,
-  includedText: (tier) => `De code mag met andere servers verbinden: ${tier} bevat dat.`,
+  included: (tier) => `Inbegrepen in ${tier}`,
+  includedText: (tier) => `Uitgaande verbindingen zijn automatisch ingeschakeld als onderdeel van het ${tier}-pakket.`,
   allowed: 'Toegestaan',
   /** `ago` is a relative time, such as "3 days ago". */
-  allowedText: (ago) => <>De operator van deze site heeft het {ago} toegestaan. De code mag met andere servers verbinden.</>,
-  requested: 'Wacht op de operator',
+  allowedText: (ago) => <>De beheerder van deze site heeft dit {ago} goedgekeurd. Server-side code kan verbinding maken met externe diensten.</>,
+  requested: 'Wacht op goedkeuring',
   requestedText: (ago) => (
-    <>Gevraagd {ago}. Zodra de operator van deze site het toestaat, wordt code die verbindt gecompileerd - tot die tijd wordt die geweigerd.</>
+    <>
+      Verzoek {ago} ingediend. Code die uitgaande verbindingen maakt wordt gecompileerd zodra de beheerder van deze site
+      dit verzoek goedkeurt.
+    </>
   ),
   declined: 'Afgewezen',
-  declinedText: (ago) => <>De operator van deze site heeft het {ago} afgewezen. Je kunt het opnieuw vragen en meer vertellen over waarvoor het dient.</>,
+  declinedText: (ago) => <>De beheerder van deze site heeft dit {ago} afgewezen. Je kunt een nieuw verzoek indienen met meer uitleg over wat je app nodig heeft.</>,
   none: 'Niet toegestaan',
   noneText:
-    'De code mag niet met andere servers verbinden: code die een API aanroept, een socket opent of mail verstuurt wordt niet gecompileerd. Vraag het hieronder aan als de lambda het nodig heeft.',
+    'Uitgaande server-side verbindingen zijn geblokkeerd; code die externe API’s aanroept, sockets opent of e-mail verstuurt wordt niet gecompileerd. Dien hieronder een verzoek in als deze lambda uitgaande toegang nodig heeft.',
   /** Above the note of the operator, as they wrote it. */
-  operatorSaid: 'De operator zei',
+  operatorSaid: 'Opmerking van beheerder',
   /** Above what the owner said the lambda connects to, and why. */
-  purposeSaid: 'Waarvoor het dient',
+  purposeSaid: 'Opgegeven doel',
 
   /** Above the card, when the code online or the newest connects and may not. */
-  connects: 'De code verbindt met andere servers, wat deze lambda niet mag: de code wordt niet gecompileerd totdat dat is toegestaan.',
+  connects: 'Je code maakt uitgaande verbindingen, wat voor deze lambda nog niet is toegestaan. Compileren mislukt totdat dit is goedgekeurd.',
   /** The same, while a request waits. */
-  connectsWaiting: 'De code verbindt met andere servers: ze wordt gecompileerd zodra de operator het toestaat.',
+  connectsWaiting: 'Je code maakt uitgaande verbindingen en wordt gecompileerd zodra de beheerder je verzoek goedkeurt.',
 
   /** The form that asks for it. */
-  askTitle: 'Vraag het aan',
-  askAgainTitle: 'Vraag het opnieuw aan',
-  editTitle: 'Waarvoor het dient',
-  purpose: 'Waarmee verbindt het, en waarom?',
-  purposeHint: 'Noem de servers of diensten, en wat de lambda ermee doet. De operator van deze site leest het om te beslissen.',
-  purposeExample: 'api.open-meteo.com, voor de weersverwachting op de voorpagina',
-  send: 'Verstuur het verzoek',
+  askTitle: 'Connectiviteit aanvragen',
+  askAgainTitle: 'Opnieuw aanvragen',
+  editTitle: 'Verzoek bewerken',
+  purpose: 'Met welke diensten maakt de lambda verbinding, en waarom?',
+  purposeHint: 'Noem de externe API’s of hosts en wat je lambda ermee doet. De beheerder van deze site beoordeelt dit.',
+  purposeExample: 'api.open-meteo.com om weersverwachtingen op te halen voor de startpagina',
+  send: 'Verzoek versturen',
   save: 'Opslaan',
   cancel: 'Annuleren',
-  edit: 'Wijzig waarvoor het dient',
-  asked: 'Gevraagd. De operator van deze site beslist.',
+  edit: 'Doel bewerken',
+  asked: 'Verzoek verstuurd. De beheerder van deze site beoordeelt het.',
   askFailed: 'Het verzoek kon niet worden verstuurd.',
   withdraw: 'Verzoek intrekken',
-  withdrawn: 'Het verzoek is ingetrokken.',
-  giveUp: 'Opgeven',
-  givenUp: 'De code mag niet langer met andere servers verbinden.',
-  giveUpTitle: 'Stoppen met verbinden met andere servers?',
+  withdrawn: 'Verzoek ingetrokken.',
+  giveUp: 'Connectiviteit intrekken',
+  givenUp: 'Uitgaande connectiviteit uitgeschakeld.',
+  giveUpTitle: 'Uitgaande connectiviteit uitschakelen?',
   giveUpText:
-    'Vanaf het volgende verzoek mag de code niet meer met andere servers verbinden, en de versie die online staat werkt niet meer waar dat nodig is. Vraag het opnieuw aan om het terug te krijgen.',
-  keep: 'Behouden',
-  failed: 'Dat is niet gelukt.',
+    'Uitgaande server-side verbindingen worden direct geblokkeerd en functies die ervan afhankelijk zijn werken niet meer. Je kunt later opnieuw toegang aanvragen.',
+  keep: 'Ingeschakeld houden',
+  failed: 'Er is iets misgegaan.',
 
   /** What counts as connecting, as a short list beside the card. */
-  coversTitle: 'Wat telt mee',
-  covers: ['HttpClient en WebRequest', 'Sockets en WebSocket-clients', 'Mail (SmtpClient)', 'DNS en ping', 'XML geladen vanaf een adres'],
+  coversTitle: 'Betrokken API’s',
+  covers: ['HttpClient en WebRequest', 'Sockets en WebSocket-clients', 'E-mail (SmtpClient)', 'DNS-lookups en ping', 'Externe XML laden'],
   /** Under the list: what needs none of this. */
   notCovered:
-    'Niet wat in de browser gebeurt: de pagina’s van de lambda mogen zelf bij andere sites ophalen, en bezoekers, webhooks en websockets bereiken de lambda zoals altijd. Een openbare API die browsers mogen aanroepen, roep je het best aan vanaf de pagina - daarvoor is geen toestemming nodig.',
+    'Verzoeken vanuit de browser zijn niet beperkt: je frontend kan openbare API’s rechtstreeks vanuit de browser aanroepen, en inkomende verzoeken, webhooks en WebSockets werken altijd. Roep openbare API’s die CORS ondersteunen bij voorkeur vanuit de browser aan.',
 
   /** In the dialog that says a deployment was refused, when the reason is the lambda's connectivity. */
-  refused: 'De code verbindt met andere servers',
-  refusedText: 'Deze lambda mag dat nog niet. Vraag het aan, dan beslist de operator van deze site.',
-  openConnectivity: 'Vraag het aan',
+  refused: 'Uitgaande connectiviteit vereist',
+  refusedText: 'Deze code maakt verbinding met externe servers, waarvoor goedkeuring van de beheerder nodig is voor deze lambda.',
+  openConnectivity: 'Connectiviteit aanvragen',
 };

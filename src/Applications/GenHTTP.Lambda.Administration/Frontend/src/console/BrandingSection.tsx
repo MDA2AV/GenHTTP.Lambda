@@ -63,7 +63,7 @@ export function BrandingSection({ access }: { access: Access }) {
     if (error instanceof ApiError && error.status === 404) {
       // the panel answers, so it is not the token: this installation's host
       // does not let its operator brand it
-      setFailure('How this installation presents itself is its host’s, and is not changed here.');
+      setFailure('Branding is managed by the host and cannot be changed here.');
     } else if (refusedToken(error)) {
       deny();
     } else {
@@ -88,7 +88,7 @@ export function BrandingSection({ access }: { access: Access }) {
         setShared(files);
         take(branding);
       })
-      .catch((error) => fail(error, 'The branding could not be read.'));
+      .catch((error) => fail(error, 'Could not load branding settings.'));
   }, [token, take, fail]);
 
   // a picture chosen is let go of once another is, or none, or the section closes
@@ -173,7 +173,7 @@ export function BrandingSection({ access }: { access: Access }) {
     }
 
     if (!limits.types.includes(file.type)) {
-      setProblems((was) => ({ ...was, logo: 'That is no PNG, JPEG, GIF, WebP or SVG image.' }));
+      setProblems((was) => ({ ...was, logo: 'Please choose a PNG, JPEG, GIF, WebP, or SVG image.' }));
       return;
     }
 
@@ -183,7 +183,7 @@ export function BrandingSection({ access }: { access: Access }) {
   /** A picture for the logo, from this computer or a shared one. */
   function takePicture(file: Blob, called: string) {
     if (limits && file.size > limits.logoBytes) {
-      setProblems((was) => ({ ...was, logo: `That picture is ${bytes(file.size)}; a logo may be ${bytes(limits.logoBytes)} at most.` }));
+      setProblems((was) => ({ ...was, logo: `Image is ${bytes(file.size)}; maximum allowed logo size is ${bytes(limits.logoBytes)}.` }));
       return;
     }
 
@@ -201,7 +201,7 @@ export function BrandingSection({ access }: { access: Access }) {
 
       takePicture(await response.blob(), picture.name);
     } catch {
-      setProblems((was) => ({ ...was, logo: `${picture.name} could not be read.` }));
+      setProblems((was) => ({ ...was, logo: `Could not read ${picture.name}.` }));
     }
   }
 
@@ -231,9 +231,9 @@ export function BrandingSection({ access }: { access: Access }) {
         }
 
         refused = kindOf(called, shared.limits) !== 'font'
-          ? `${file.name} is no WOFF2, WOFF, TrueType or OpenType font.`
+          ? `${file.name} is not a WOFF2, WOFF, TrueType, or OpenType font.`
           : there
-            ? `There is another shared file called ${there.name}: choose it from the list, or replace it under Shared files.`
+            ? `A shared file named ${there.name} already exists. Select it from the list or replace it under Shared files.`
             : refusal(called, file, shared.limits);
 
         if (refused !== null) {
@@ -298,12 +298,12 @@ export function BrandingSection({ access }: { access: Access }) {
       take(now);
       show(now);
 
-      toast('The branding is saved. Every page shows it from the next one anybody opens.', 'success');
+      toast('Branding saved. New pages will reflect these changes immediately.', 'success');
     } catch (error) {
       if (refusedToken(error) && !(error instanceof ApiError && error.status === 404)) {
         deny();
       } else {
-        toast(error instanceof ApiError ? error.message : 'The branding could not be saved.', 'error');
+        toast(error instanceof ApiError ? error.message : 'Could not save branding.', 'error');
 
         // what did get saved before the rest was refused
         api.admin.branding(token).then((read) => {
@@ -328,12 +328,12 @@ export function BrandingSection({ access }: { access: Access }) {
       show(read);
       setConfirming(false);
 
-      toast('The pages show GenHTTP Lambda again.', 'success');
+      toast('Branding reset to GenHTTP Lambda defaults.', 'success');
     } catch (error) {
       if (refusedToken(error)) {
         deny();
       } else {
-        toast(error instanceof ApiError ? error.message : 'The branding could not be reset.', 'error');
+        toast(error instanceof ApiError ? error.message : 'Could not reset branding.', 'error');
       }
     } finally {
       setResetting(false);
@@ -348,15 +348,15 @@ export function BrandingSection({ access }: { access: Access }) {
   return (
     <Section
       title="Branding"
-      hint="What the installation's pages show in place of GenHTTP Lambda, and the colours and fonts they are drawn with. No restart needed."
+      hint="Customize the site name, logo, accent colors, and fonts used across this installation. Applies immediately without restarting."
       actions={own && (
         <button type="button" onClick={() => setConfirming(true)} className={`btn-ghost ${actionButton}`}>
-          Go back to GenHTTP Lambda
+          Reset to defaults
         </button>
       )}
     >
       {saved === null || preview === null ? (
-        <Reading what="the branding" failure={failure} />
+        <Reading what="branding" failure={failure} />
       ) : (
         <form
           onSubmit={(event) => {
@@ -367,7 +367,7 @@ export function BrandingSection({ access }: { access: Access }) {
         >
           <DraftFaces text={fonts.text} headings={fonts.headings} />
 
-          <Card title="Preview" hint="The front page and a browser tab, as they will look once saved.">
+          <Card title="Preview" hint="Live preview of the header and browser tab in light and dark themes.">
             <div className="grid gap-3 lg:grid-cols-2">
               <BrandPreview brand={drafted} theme={preview.colors.light} dark={false} text={fonts.text.length > 0} headings={fonts.headings.length > 0} />
               <BrandPreview brand={drafted} theme={preview.colors.dark} dark text={fonts.text.length > 0} headings={fonts.headings.length > 0} />
@@ -375,7 +375,7 @@ export function BrandingSection({ access }: { access: Access }) {
           </Card>
 
           <div className="surface divide-y divide-grey-300 dark:divide-ink-800">
-            <Row id="branding-name" title="Name" note="What the pages call the installation. Empty for GenHTTP Lambda.">
+            <Row id="branding-name" title="Site name" note="Shown in navigation and page titles. Leave empty to use GenHTTP Lambda.">
               <div className="relative">
                 <input
                   id="branding-name"
@@ -398,9 +398,9 @@ export function BrandingSection({ access }: { access: Access }) {
               title="Logo"
               note={
                 <>
-                  Beside the name, at the height of a line, and the icon of the browser tab. A square mark reads best, and one with
-                  a background of its own on both themes. PNG, JPEG, GIF, WebP or SVG, {limits ? bytes(limits.logoBytes) : ''} at
-                  most. Without one, the first letter of the name on a plate of the accent.
+                  Displayed next to the site name and as the browser tab icon. Square marks work best across both
+                  themes. Supports PNG, JPEG, GIF, WebP, or SVG up to {limits ? bytes(limits.logoBytes) : ''}. Defaults
+                  to an accent-colored monogram if omitted.
                 </>
               }
             >
@@ -421,8 +421,8 @@ export function BrandingSection({ access }: { access: Access }) {
 
             <Row
               id="branding-accent"
-              title="Accent"
-              note="Links, buttons and marks, and the first light of the moving background. Text in it takes a shade of it that can be read, in each theme."
+              title="Primary accent"
+              note="Used for links, primary buttons, highlights, and the ambient hero glow. Text contrast is automatically adjusted for light and dark themes."
             >
               <ColorField
                 id="branding-accent"
@@ -435,8 +435,8 @@ export function BrandingSection({ access }: { access: Access }) {
 
             <Row
               id="branding-second"
-              title="Second accent"
-              note="What the platform draws in purple, such as a tier's badge, and the second light of the moving background - without one, the neighbour of the accent."
+              title="Secondary accent"
+              note="Used for badges and the secondary ambient glow. Automatically derived from the primary accent if left empty."
             >
               <ColorField
                 id="branding-second"
@@ -449,11 +449,12 @@ export function BrandingSection({ access }: { access: Access }) {
 
             <Row
               id="branding-font-text"
-              title="Font"
+              title="Body font"
               note={
                 <>
-                  What the pages are set in; code keeps its own. One variable font, or a file for each weight - WOFF2 is the smallest.
-                  Served from here, so no visitor&rsquo;s browser asks anybody else. Its license has to allow it on the web.
+                  Used for UI text across the site (code blocks keep their monospace font). Upload a variable font or
+                  individual weight files (WOFF2 recommended). Self-hosted directly from this server with no third-party
+                  requests; ensure your font license permits web hosting.
                 </>
               }
             >
@@ -472,7 +473,7 @@ export function BrandingSection({ access }: { access: Access }) {
               />
             </Row>
 
-            <Row id="branding-font-headings" title="Font of headings" note="Headings, and the name in the bar. Without one, the font above.">
+            <Row id="branding-font-headings" title="Heading font" note="Used for headings and the navbar title. Falls back to the body font if unset.">
               <FontField
                 id="branding-font-headings"
                 chosen={fonts.headings}
@@ -501,55 +502,54 @@ export function BrandingSection({ access }: { access: Access }) {
               </button>
             )}
 
-            <span className="text-[13px] text-slate-500">{changed ? 'Not saved yet.' : 'Everything is saved.'}</span>
+            <span className="text-[13px] text-slate-500">{changed ? 'Unsaved changes.' : 'All changes saved.'}</span>
           </div>
 
-          <Card title="Where it shows">
+          <Card title="Where branding applies">
             <ul className="list-disc space-y-1.5 pl-5 text-[13px] text-slate-600 dark:text-slate-400">
-              <li>The bar, the colours and the fonts of every page: the front page, the showcase, the editor, the published sources and this panel.</li>
-              <li>The end of every page&rsquo;s title, the name a link preview gives the site, and the icon of the tab and of a phone&rsquo;s home screen.</li>
+              <li>Navigation bar, colors, and fonts across the landing pages, showcase, editor, published sources, and admin panel.</li>
+              <li>Page title suffixes, Open Graph site names, favicons, and mobile home screen icons.</li>
               <li>
-                Link previews show the logo where it is a PNG, JPEG, GIF or WebP image, and no picture otherwise - the site&rsquo;s
-                own have GenHTTP Lambda drawn into them.
+                Link preview images use your logo when it is a PNG, JPEG, GIF, or WebP file (omitted for SVG logos).
               </li>
-              <li>The &ldquo;Made with&rdquo; line, the pages of the hosting domain and a lambda&rsquo;s repository name it, in what is written after the change.</li>
+              <li>The &ldquo;Made with&rdquo; footer, hosting pages, and newly generated lambda repositories.</li>
             </ul>
             <p className="mt-3 text-[13px] text-slate-500">
-              Not in the apps built here, whose looks are their own - for a house style, share its files under{' '}
-              <Link to="/admin/shared" className="text-accent-600 hover:underline dark:text-accent-400">Shared files</Link> and name them in the{' '}
-              <Link to="/admin/guide" className="text-accent-600 hover:underline dark:text-accent-400">Guide</Link>. GenHTTP Lambda stays named where
-              the software is meant.
+              Apps built on this platform keep their own styling. To share custom styles or assets with agents, upload
+              them under{' '}
+              <Link to="/admin/shared" className="text-accent-600 hover:underline dark:text-accent-400">Shared files</Link> and reference them in the{' '}
+              <Link to="/admin/guide" className="text-accent-600 hover:underline dark:text-accent-400">Guide</Link>.
             </p>
           </Card>
 
-          <Card title="For agents">
+          <Card title="API & MCP access">
             <p className="text-[13px] text-slate-600 dark:text-slate-400">
-              An agent you give the admin token changes the same: below <code className="font-mono text-[12px]">/api/v1/admin/branding</code> - the
-              name, <code className="font-mono text-[12px]">/logo</code>, <code className="font-mono text-[12px]">/colors</code> and{' '}
-              <code className="font-mono text-[12px]">/fonts</code> - or with <code className="font-mono text-[12px]">customize_installation</code> on
-              the operator&apos;s MCP endpoint, <code className="font-mono text-[12px]">/admin/mcp</code>.
+              Manage branding programmatically with your admin token via <code className="font-mono text-[12px]">/api/v1/admin/branding</code>{' '}
+              (<code className="font-mono text-[12px]">/logo</code>, <code className="font-mono text-[12px]">/colors</code>,{' '}
+              <code className="font-mono text-[12px]">/fonts</code>) or <code className="font-mono text-[12px]">customize_installation</code> on{' '}
+              <code className="font-mono text-[12px]">/admin/mcp</code>.
             </p>
           </Card>
         </form>
       )}
 
       <Dialog
-        title="Go back to GenHTTP Lambda?"
+        title="Reset branding to defaults?"
         open={confirming}
         onClose={() => setConfirming(false)}
         footer={
           <>
-            <button type="button" onClick={() => setConfirming(false)} className="btn-ghost">Keep it</button>
+            <button type="button" onClick={() => setConfirming(false)} className="btn-ghost">Cancel</button>
             <button type="button" onClick={() => void reset()} disabled={resetting} className="btn-primary">
               {resetting && <IconSpinner />}
-              Go back
+              Reset
             </button>
           </>
         }
       >
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          The pages show GenHTTP Lambda again, with its own mark, colours and fonts, from the next one anybody opens. The name, the
-          logo and the colours are deleted: to bring the logo back, upload it again. The files of the fonts stay shared.
+          Restores the default GenHTTP Lambda name, logo, colors, and fonts. Your custom name, logo, and colors will be
+          removed; uploaded font files remain in Shared files.
         </p>
       </Dialog>
     </Section>

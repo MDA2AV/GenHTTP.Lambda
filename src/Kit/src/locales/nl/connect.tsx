@@ -1,21 +1,21 @@
 import type { KitMessages } from '../en';
 
 export const connect: KitMessages['connect'] = {
-  address: 'Adres voor je agent',
-  editorLink: 'Editorlink – voor je agent, en voor niemand anders',
+  address: 'MCP-serveradres',
+  editorLink: 'Editorlink (deel deze alleen met je agent)',
   yourAgent: 'Je agent',
   terminal: 'Terminal',
   setups: {
-    claudeCode: 'Voer dit één keer uit in een terminal. Daarna kan Claude Code hier vanuit elk project apps maken en aanpassen.',
+    claudeCode: 'Voer dit eenmalig uit in je terminal. Daarna kan Claude Code hier vanuit elk project apps maken en bijwerken.',
     claude: (strong) => (
       <>
-        Ga in Claude op het web of op je desktop naar {strong('Instellingen')}, dan naar {strong('Connectors')}, en
-        kies {strong('Add custom connector')}. Plak het adres hierboven en sla op. Meer hoeft niet.
+        Open in Claude op het web of de desktop-app {strong('Instellingen')}, ga naar {strong('Connectors')} en selecteer{' '}
+        {strong('Add custom connector')}. Plak het adres hierboven en sla op. Een API-sleutel of inloggen is niet nodig.
       </>
     ),
-    cursor: 'Voeg dit toe aan de MCP-instellingen van Cursor, of aan het bestand hieronder, en herlaad.',
-    vscode: 'Sla dit op in je project en start de server vanuit de MCP-weergave van Copilot Chat.',
+    cursor: 'Voeg dit toe aan je MCP-instellingen in Cursor, of aan het bestand hieronder, en herlaad.',
+    vscode: 'Sla dit op in je project en start daarna de server vanuit het MCP-overzicht in Copilot Chat.',
   },
   elsewhere:
-    'Gebruik je iets anders? Windsurf, Codex, Zed en de meeste andere agents kunnen in hun instellingen een remote MCP-server toevoegen. Geef ze het adres hierboven.',
+    'Gebruik je een andere tool? Windsurf, Codex, Zed en de meeste andere agents ondersteunen externe MCP-servers in hun instellingen met het adres hierboven.',
 };

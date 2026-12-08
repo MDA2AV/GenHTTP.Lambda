@@ -8,31 +8,31 @@ export const terms = {
    */
   binding: null as ((english: (text: string) => ReactNode) => ReactNode) | null,
   intro:
-    'This is a free service for trying things out. It runs code written by strangers on shared infrastructure, which is only workable if everybody keeps to a few rules.',
+    'This is a free platform for building and trying out web apps on shared infrastructure. Keeping it open and reliable requires everyone to follow a few straightforward rules.',
   sections: {
-    forbiddenTitle: 'What you may not put here',
+    forbiddenTitle: 'Prohibited use',
     forbidden: [
-      "No malware, no phishing, no crypto miners. Nothing that attacks, scans, floods or otherwise interferes with other systems, here or anywhere else. Nothing that harasses anybody. Nothing you have no right to publish - that includes other people's code, text, images and trademarks.",
-      'Do not use a lambda to store or forward personal data about other people. There is nothing private about a public address, and this platform offers you no way to keep such data safe.',
+      'Do not host malware, phishing pages, or crypto miners. Do not run anything that attacks, scans, floods, or disrupts other systems, harasses people, or uses code, text, images, or trademarks you do not have the right to publish.',
+      'Do not use a lambda to collect, store, or forward personal data about other people. Public links are not private, and this platform is not designed to safeguard personal data.',
     ],
-    actionTitle: 'What we may do about it',
+    actionTitle: 'Enforcement',
     action:
-      'Anything deployed here can be taken offline or removed at any time, with no notice and no obligation to explain. In practice that happens when something breaks the rules above, when it threatens the machine everybody else is sharing, or when somebody reports it and they turn out to be right. A lambda can also be blocked: it stays offline and can no longer be changed, and the addresses it was changed from can be refused by the whole site for two weeks.',
-    lastingTitle: 'How long anything lasts',
+      'We may take any lambda offline or delete it at any time without prior notice or explanation. In practice, this happens when an app violates these rules, threatens shared infrastructure stability, or receives a verified abuse report. We may also block a lambda so it remains offline and read-only, and block the IP addresses used to modify it across the site for two weeks.',
+    lastingTitle: 'Retention and availability',
     lasting: (hours: number, days: number) =>
-      `A deployment stays reachable for about ${hours} hours. A lambda you have not opened is removed, with every version of its code, about ${days} days after you last touched it. Saving or deploying counts as touching it, so anything you are working on stays. Nothing here is a backup: keep your own copy of code you care about.`,
-    keyTitle: 'Your editor link is your password',
-    key: 'Anybody who has the editor link can read and change that lambda, and there is no account and no password behind it. If you publish the link, you have published the ability to change it. There is no way to recover one that is lost.',
+      `A deployment stays active for approximately ${hours} hours without traffic, and an unused lambda along with all its versions is deleted about ${days} days after the last visit or edit. Saving or deploying resets the timer. This platform is not a backup service, so always keep your own copy of any code you care about.`,
+    keyTitle: 'Your editor link is your access key',
+    key: 'Anyone who has a lambda’s editor link can view and modify it; there is no separate account or password. Treat the link like a password: if you share it publicly, anyone can edit your app, and lost links cannot be recovered.',
     warrantyTitle: 'No warranty',
     warranty:
-      'The service is provided as it is, with no guarantee that it works, keeps working, or keeps anything you put into it. It may be restarted, changed or switched off at any time. Do not build anything on it that matters to you or to anybody else.',
-    reportTitle: 'Reporting something',
+      'This service is provided as is, without warranties of any kind regarding uptime, functionality, or data retention. It may be restarted, modified, or discontinued at any time. Do not rely on it for critical or sensitive workloads.',
+    reportTitle: 'Reporting abuse',
     report: (mailbox: ReactNode, front: (text: string) => ReactNode) => (
       <>
-        If a lambda hosted here is doing something it should not, write to {mailbox} with its address. See{' '}
-        {front('the front page')} for what to include.
+        If a hosted lambda violates these terms, please email {mailbox} with its address. See {front('the home page')}{' '}
+        for what details to include.
       </>
     ),
   },
-  change: 'These terms can change. The version that applies is the one on this page.',
+  change: 'We may update these terms at any time. The current version published on this page applies.',
 };

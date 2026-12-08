@@ -6,31 +6,31 @@ export const terms: Messages['terms'] = {
     <>Bu çeviri yalnızca bilgilendirme amaçlıdır. Hukuken bağlayıcı olan {english('İngilizce metindir')}.</>
   ),
   intro:
-    'Bu, bir şeyleri denemek için sunulan ücretsiz bir hizmettir. Tanımadığımız kişilerin yazdığı kodu ortak altyapıda çalıştırır. Bu da ancak herkes birkaç kurala uyarsa yürür.',
+    'Bu platform, ortak altyapı üzerinde web uygulamaları oluşturmak ve denemek için sunulan ücretsiz bir hizmettir. Platformu açık ve güvenilir tutabilmemiz için herkesin birkaç temel kurala uyması gerekir.',
   sections: {
-    forbiddenTitle: 'Buraya koyamayacaklarınız',
+    forbiddenTitle: 'Yasaklı kullanımlar',
     forbidden: [
-      'Kötü amaçlı yazılım, oltalama (phishing) ve kripto madencisi yasaktır. Burada ya da herhangi bir yerde diğer sistemlere saldıran, onları tarayan, trafiğe boğan ya da işleyişlerini başka bir şekilde bozan hiçbir şey koyamazsınız. Kimseyi taciz eden bir şey koyamazsınız. Yayınlama hakkınız olmayan hiçbir şeyi de koyamazsınız; başkalarının kodu, metinleri, görselleri ve markaları da buna dahildir.',
-      'Bir lambdayı başkalarına ait kişisel verileri saklamak ya da iletmek için kullanmayın. Herkese açık bir adreste gizli hiçbir şey yoktur ve bu platform bu tür verileri güvende tutmanız için size hiçbir yol sunmaz.',
+      'Kötü amaçlı yazılım, oltalama sayfaları veya kripto madencileri barındırmayın. Başka sistemlere saldıran, tarayan, aşırı yük bindiren veya işleyişini bozan, kişileri taciz eden ya da yayınlama hakkına sahip olmadığınız kod, metin, görsel veya ticari markaları kullanan hiçbir içerik çalıştırmayın.',
+      'Bir lambdayı başka kişilere ait kişisel verileri toplamak, saklamak veya iletmek için kullanmayın. Herkese açık linkler gizli değildir ve bu platform kişisel verileri korumak üzere tasarlanmamıştır.',
     ],
-    actionTitle: 'Neler yapabiliriz',
+    actionTitle: 'Yaptırımlar',
     action:
-      'Burada yayına alınan her şey, herhangi bir zamanda, haber verilmeden ve açıklama yapma zorunluluğu olmadan yayından kaldırılabilir ya da silinebilir. Pratikte bu şu durumlarda olur: bir şey yukarıdaki kuralları ihlal ettiğinde, herkesin paylaştığı makineyi tehdit ettiğinde ya da biri onu bildirdiğinde ve bildirim haklı çıktığında. Bir lambda ayrıca engellenebilir: yayından kalkmış olarak kalır, artık değiştirilemez ve değiştirildiği adresler tüm site tarafından iki hafta boyunca reddedilebilir.',
-    lastingTitle: 'Ne kadar süre kalır',
+      'Herhangi bir lambdayı önceden bildirimde bulunmaksızın ve gerekçe gösterme zorunluluğu olmaksızın istediğimiz zaman yayından kaldırabilir veya silebiliriz. Uygulamada bu işlem; bir uygulama bu kuralları ihlal ettiğinde, ortak altyapının kararlılığını tehdit ettiğinde veya doğrulanan bir kötüye kullanım bildirimi alındığında gerçekleştirilir. Ayrıca bir lambdayı yayından kaldırılmış ve salt okunur durumda kalacak şekilde engelleyebilir, onu değiştirmek için kullanılan IP adreslerinin site genelinde erişimini iki hafta boyunca kısıtlayabiliriz.',
+    lastingTitle: 'Saklama süresi ve erişilebilirlik',
     lasting: (hours, days) =>
-      `Yayına alınan bir sürüm yaklaşık ${hours} saat erişilebilir kalır. Açmadığınız bir lambda, ona en son dokunduğunuz andan yaklaşık ${days} gün sonra kodunun tüm sürümleriyle birlikte silinir. Kaydetmek ya da yayına almak da dokunmak sayılır; yani üzerinde çalıştığınız her şey kalır. Buradaki hiçbir şey yedek değildir: önem verdiğiniz kodun bir kopyasını kendiniz saklayın.`,
-    keyTitle: 'Editör linkiniz şifrenizdir',
-    key: 'Editör linkine sahip olan herkes o lambdayı okuyabilir ve değiştirebilir. Arkasında bir hesap ya da şifre yoktur. Linki yayınlarsanız, lambdayı değiştirme imkânını da yayınlamış olursunuz. Kaybolan bir linki kurtarmanın hiçbir yolu yoktur.',
+      `Yayına alınan bir uygulama trafik almadığında yaklaşık ${hours} saat boyunca etkin kalır; kullanılmayan bir lambda ise son ziyaret veya düzenlemeden yaklaşık ${days} gün sonra tüm sürümleriyle birlikte silinir. Kaydetme veya yayına alma işlemleri bu süreyi sıfırlar. Bu platform bir yedekleme hizmeti değildir; bu nedenle önem verdiğiniz kodların kendi kopyasını her zaman saklayın.`,
+    keyTitle: 'Editör linkiniz erişim anahtarınızdır',
+    key: 'Bir lambdanın editör linkine sahip olan herkes o lambdayı görüntüleyebilir ve değiştirebilir; ayrıca bir hesap veya parola bulunmaz. Bu linke bir parola gibi davranın: herkese açık paylaşırsanız herkes uygulamanızı düzenleyebilir ve kaybolan linkler kurtarılamaz.',
     warrantyTitle: 'Garanti yok',
     warranty:
-      'Hizmet olduğu gibi sunulur. Çalışacağına, çalışmaya devam edeceğine ya da içine koyduğunuz herhangi bir şeyi saklayacağına dair hiçbir garanti yoktur. Her an yeniden başlatılabilir, değiştirilebilir ya da kapatılabilir. Sizin ya da başkaları için önemli olan hiçbir şeyi bunun üzerine kurmayın.',
-    reportTitle: 'Sorun bildirmek',
+      'Bu hizmet “olduğu gibi” sunulur; kesintisiz çalışma, işlevsellik veya veri saklama konusunda hiçbir garanti verilmez. Hizmet herhangi bir zamanda yeniden başlatılabilir, değiştirilebilir veya sonlandırılabilir. Kritik veya hassas iş yükleriniz için bu platforma güvenmeyin.',
+    reportTitle: 'Kötüye kullanım bildirimi',
     report: (mailbox, front) => (
       <>
-        Burada barındırılan bir lambda yapmaması gereken bir şey yapıyorsa, adresini belirterek {mailbox} adresine
-        yazın. Neleri eklemeniz gerektiğini {front('ana sayfada')} bulabilirsiniz.
+        Burada barındırılan bir lambda bu koşulları ihlal ediyorsa, lütfen adresini belirterek {mailbox} adresine e-posta
+        gönderin. Hangi bilgilerin eklenmesi gerektiğini {front('ana sayfada')} görebilirsiniz.
       </>
     ),
   },
-  change: 'Bu koşullar değişebilir. Geçerli olan, bu sayfadaki sürümdür.',
+  change: 'Bu koşulları istediğimiz zaman güncelleyebiliriz. Bu sayfada yayımlanan güncel sürüm geçerlidir.',
 };

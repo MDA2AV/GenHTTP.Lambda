@@ -20,19 +20,19 @@ import type { Access } from './context';
 import { bytes, Card, count, duration, Fact, Facts, More, plural, Reading, Setting, since } from './parts';
 
 const ACCESS: { value: ModelAccess; label: string }[] = [
-  { value: 'open', label: 'Everybody' },
-  { value: 'password', label: 'With the password' },
-  { value: 'off', label: 'Nobody' },
+  { value: 'open', label: 'Everyone' },
+  { value: 'password', label: 'Password required' },
+  { value: 'off', label: 'Disabled' },
 ];
 
 const ENDINGS: Record<string, string> = {
   completed: 'completed',
-  asked: 'asked back',
+  asked: 'asked a question',
   declined: 'declined',
   cancelled: 'stopped',
-  'timed-out': 'out of time',
-  'out-of-steps': 'out of steps',
-  'sign-in-failed': 'could not sign in',
+  'timed-out': 'timed out',
+  'out-of-steps': 'step limit reached',
+  'sign-in-failed': 'authentication failed',
   failed: 'failed',
   lost: 'lost',
 };
@@ -75,7 +75,7 @@ export function AgentSection({ access }: { access: Access }) {
         setAgent(read);
         setRunner(read.runner ?? null);
       })
-      .catch((problem) => fail(problem, 'The settings of the agent could not be read.'));
+      .catch((problem) => fail(problem, 'Could not load build agent settings.'));
 
     // the figures are their own, and a section without them still works
     api.admin.agentUsage(token).then(setUsage).catch(() => setUsage(null));
@@ -95,7 +95,7 @@ export function AgentSection({ access }: { access: Access }) {
       if (refusedToken(problem)) {
         deny();
       } else {
-        toast(problem instanceof ApiError ? problem.message : 'The settings of the agent could not be saved.', 'error');
+        toast(problem instanceof ApiError ? problem.message : 'Could not save build agent settings.', 'error');
       }
     } finally {
       setSaving(null);
@@ -107,10 +107,10 @@ export function AgentSection({ access }: { access: Access }) {
   return (
     <Section
       title="Build agent"
-      hint="Whether it builds and changes apps here, on which of its options, and what a run may take. Applies to the next request; a run under way goes on as it was asked for."
+      hint="Controls whether the built-in agent can build and edit apps, which models and options are available, and per-run limits. Changes apply to new requests without interrupting running jobs."
     >
       {agent === null ? (
-        <Reading what="the settings of the agent" failure={error} />
+        <Reading what="build agent settings" failure={error} />
       ) : (
         <div className="space-y-6">
           <Status agent={agent} runner={runner} />
@@ -118,28 +118,28 @@ export function AgentSection({ access }: { access: Access }) {
           <div className="space-y-3">
             <Setting
               id="agent-builds"
-              title="Build new apps in the workspace on /build"
+              title="Allow building new apps on /build"
               on={agent.builds}
               saving={saving === 'builds'}
               onToggle={() => save('builds', { builds: !agent.builds },
-                agent.builds ? 'No new apps are built; the workspace leads to connecting an agent.' : 'New apps are built again.')}
+                agent.builds ? 'Built-in app creation disabled.' : 'Built-in app creation enabled.')}
             >
               {agent.builds
-                ? 'Visitors describe what they want and the agent creates it.'
-                : 'The workspace only leads to connecting an agent of one’s own over MCP.'}
+                ? 'Visitors can describe an app on /build and have the built-in agent create it.'
+                : 'Disabled. The /build page guides visitors to connect their own MCP agent instead.'}
             </Setting>
 
             <Setting
               id="agent-changes"
-              title="Let owners ask the agent about their apps"
+              title="Allow editing existing apps with the built-in agent"
               on={agent.changes}
               saving={saving === 'changes'}
               onToggle={() => save('changes', { changes: !agent.changes },
-                agent.changes ? 'Owners can no longer ask the agent.' : 'Owners can ask the agent again.')}
+                agent.changes ? 'Built-in agent changes disabled.' : 'Built-in agent changes enabled.')}
             >
               {agent.changes
-                ? 'In the workspace on /build and the Change section of the editor: questions, settings and changes.'
-                : 'The workspace and the Change section only explain how to connect an agent of one’s own.'}
+                ? 'Owners can chat with the built-in agent on /build and in the editor’s Change section.'
+                : 'Disabled. Both /build and the Change section guide owners to use their own MCP agent.'}
             </Setting>
           </div>
 
@@ -157,7 +157,7 @@ export function AgentSection({ access }: { access: Access }) {
           ))}
 
           {agent.limitSupport && (agent.limitSupport.time || agent.limitSupport.steps) && (
-            <LimitsCard agent={agent} saving={saving === 'limits'} onSave={(limits, guarded) => save('limits', { limits, guardedLimits: guarded }, 'The limits of a run are saved.')} />
+            <LimitsCard agent={agent} saving={saving === 'limits'} onSave={(limits, guarded) => save('limits', { limits, guardedLimits: guarded }, 'Run limits saved.')} />
           )}
 
           <UsageCard usage={usage} options={options} />
@@ -180,36 +180,36 @@ function Status({ agent, runner }: { agent: AdminAgentSettings; runner: AgentRun
   const bad = 'text-red-600 dark:text-red-400';
 
   return (
-    <Card title="Agent" more={agent.agent ? { to: '/admin/integrations', label: 'What it is and sends where' } : undefined}>
+    <Card title="Agent status" more={agent.agent ? { to: '/admin/integrations', label: 'Provider details' } : undefined}>
       <Facts>
-        <Fact label="Is">
+        <Fact label="Provider">
           {agent.agent ? (
             <>
               {agent.agent.agent}
               {agent.agent.vendor && <span className="text-slate-500"> · {agent.agent.vendor}</span>}
             </>
           ) : (
-            <span className={bad}>None - LAMBDA_AGENT_URL is not set</span>
+            <span className={bad}>Not configured (LAMBDA_AGENT_URL is unset)</span>
           )}
         </Fact>
 
         {agent.agent && (
-          <Fact label="State">
-            {runner?.reachable ? 'Answering' : <span className={bad}>Not answering</span>}
+          <Fact label="Connection">
+            {runner?.reachable ? 'Online' : <span className={bad}>Unreachable</span>}
           </Fact>
         )}
 
         {runner?.reachable && (
-          <Fact label="Runs of this installation">
-            {plural(runner.running, 'working', 'working')} · {plural(runner.queued, 'waiting', 'waiting')}
+          <Fact label="Active runs">
+            {runner.running} running · {runner.queued} queued
           </Fact>
         )}
 
-        <Fact label="Password">{agent.passwordSet ? 'Set - LAMBDA_AGENT_PASSWORD' : 'Not set - LAMBDA_AGENT_PASSWORD'}</Fact>
+        <Fact label="Site password">{agent.passwordSet ? 'Configured (LAMBDA_AGENT_PASSWORD)' : 'Not configured (LAMBDA_AGENT_PASSWORD)'}</Fact>
 
-        <Fact label="Builds and changes a day">
+        <Fact label="Daily allowance">
           <span className="inline-flex flex-wrap items-center gap-x-2">
-            {plural(agent.perDay, 'per address', 'per address')}
+            {agent.perDay} per IP / day
             <More to="/admin/limits">Limits</More>
           </span>
         </Fact>
@@ -230,14 +230,14 @@ function OptionCard({ option, saving, onAccess, onDefault }: {
   return (
     <Card
       title={option.label}
-      hint="Who may choose each value. One with the password runs on the limits for such runs below. The default is everybody’s."
+      hint="Choose who can select each option. Password-protected options use the extended run limits below. The default must be open to everyone."
       flush
     >
       <table className="w-full text-[13px]">
         <thead className="text-left text-xs text-slate-500">
           <tr className="border-b border-grey-300 dark:border-ink-800">
             <th className="px-4 py-2 font-medium">{option.label}</th>
-            <th className="px-4 py-2 font-medium">Who</th>
+            <th className="px-4 py-2 font-medium">Access</th>
             <th className="px-4 py-2 text-center font-medium">Default</th>
           </tr>
         </thead>
@@ -252,14 +252,14 @@ function OptionCard({ option, saving, onAccess, onDefault }: {
                   <span className="font-medium">{value.label}</span>
                   <span className="ml-2 font-mono text-[12px] text-slate-500">{value.name}</span>
                   {value.description && <div className="mt-0.5 text-xs text-slate-500">{value.description}</div>}
-                  {unoffered && <div className="mt-0.5 text-xs text-amber-600 dark:text-amber-400">Offered to nobody: there is no password</div>}
+                  {unoffered && <div className="mt-0.5 text-xs text-amber-600 dark:text-amber-400">Unavailable until LAMBDA_AGENT_PASSWORD is set</div>}
                 </td>
                 <td className="px-4 py-2.5">
                   <select
-                    aria-label={`Who may choose ${value.label}`}
+                    aria-label={`Access for ${value.label}`}
                     value={value.access}
                     disabled={isDefault || saving !== null}
-                    title={isDefault ? 'The default is everybody’s. Make another the default first.' : undefined}
+                    title={isDefault ? 'The default option must remain open to everyone. Select another default first.' : undefined}
                     onChange={(event) => onAccess(value, event.target.value as ModelAccess)}
                     className="field py-1 text-[13px] disabled:opacity-60"
                   >
@@ -270,10 +270,10 @@ function OptionCard({ option, saving, onAccess, onDefault }: {
                   <input
                     type="radio"
                     name={`agent-default-${option.name}`}
-                    aria-label={`${value.label} by default`}
+                    aria-label={`Set ${value.label} as default`}
                     checked={isDefault}
                     disabled={value.access !== 'open' || saving !== null}
-                    title={value.access !== 'open' ? 'Only a value for everybody can be the default.' : undefined}
+                    title={value.access !== 'open' ? 'Only options open to everyone can be set as default.' : undefined}
                     onChange={() => onDefault(value)}
                     className="h-4 w-4 accent-accent-500"
                   />
@@ -335,9 +335,9 @@ function LimitsCard({ agent, saving, onSave }: { agent: AdminAgentSettings; savi
   const valid = Object.values(parsed).every((value) => value !== undefined);
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial());
 
-  const defaults = `The agent gives a run ${support.defaultSeconds ? duration(support.defaultSeconds) : 'no time limit'}${
+  const defaults = `Default runner limits: ${support.defaultSeconds ? duration(support.defaultSeconds) : 'no time limit'}${
     support.steps ? ` and ${support.defaultSteps ? plural(support.defaultSteps, 'step') : 'no step limit'}` : ''
-  } where nothing is set.`;
+  }.`;
 
   const field = (key: keyof typeof draft, label: string, unit: string, disabled: boolean) => (
     <label className="block text-[13px]">
@@ -359,7 +359,7 @@ function LimitsCard({ agent, saving, onSave }: { agent: AdminAgentSettings; savi
   );
 
   return (
-    <Card title="What a run may take" hint={`Empty for the agent’s own limit, 0 for none. ${defaults}`}>
+    <Card title="Run limits" hint={`Leave empty to use the runner default, or enter 0 for no limit. ${defaults}`}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -375,12 +375,12 @@ function LimitsCard({ agent, saving, onSave }: { agent: AdminAgentSettings; savi
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-3">
-            <p className="text-[13px] font-medium">A run</p>
+            <p className="text-[13px] font-medium">Standard run</p>
             {field('time', 'Time', 'minutes', !support.time)}
             {field('steps', 'Steps', 'steps', !support.steps)}
           </div>
           <div className="space-y-3">
-            <p className="text-[13px] font-medium">A run with the password</p>
+            <p className="text-[13px] font-medium">Password-authenticated run</p>
             {field('guardedTime', 'Time', 'minutes', !support.time)}
             {field('guardedSteps', 'Steps', 'steps', !support.steps)}
           </div>
@@ -391,7 +391,7 @@ function LimitsCard({ agent, saving, onSave }: { agent: AdminAgentSettings; savi
             {saving && <IconSpinner className="h-3.5 w-3.5" />}
             Save limits
           </button>
-          {!valid && <span className="text-xs text-red-600 dark:text-red-400">Whole numbers, 0 or more - or empty.</span>}
+          {!valid && <span className="text-xs text-red-600 dark:text-red-400">Enter a whole number (0 or higher), or leave empty.</span>}
         </div>
       </form>
     </Card>
@@ -413,12 +413,12 @@ function UsageCard({ usage, options }: { usage: AgentUsage | null; options: Admi
     options.find((o) => o.name === option)?.values.find((v) => v.name === value)?.label ?? value;
 
   return (
-    <Card title={`Used in the last ${plural(usage.days, 'day')}`} flush>
+    <Card title={`Usage (last ${plural(usage.days, 'day')})`} flush>
       <div className="p-4">
         <Facts>
-          <Fact label="Runs">{count(usage.runs)}</Fact>
-          <Fact label="Of them new apps">{count(usage.builds)}</Fact>
-          <Fact label="Worked">{took(usage.seconds)}</Fact>
+          <Fact label="Total runs">{count(usage.runs)}</Fact>
+          <Fact label="New apps">{count(usage.builds)}</Fact>
+          <Fact label="Total time">{took(usage.seconds)}</Fact>
         </Facts>
       </div>
 
@@ -426,9 +426,9 @@ function UsageCard({ usage, options }: { usage: AgentUsage | null; options: Admi
         <table className="w-full border-t border-grey-300 text-[13px] dark:border-ink-800">
           <thead className="text-left text-xs text-slate-500">
             <tr className="border-b border-grey-300 dark:border-ink-800">
-              <th className="px-4 py-2 font-medium">On</th>
+              <th className="px-4 py-2 font-medium">Option</th>
               <th className="px-4 py-2 text-right font-medium">Runs</th>
-              <th className="px-4 py-2 text-right font-medium">Worked</th>
+              <th className="px-4 py-2 text-right font-medium">Total time</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-grey-300 dark:divide-ink-800">
@@ -466,7 +466,7 @@ function RunsCard({ runs }: { runs: AdminAgentRun[] | null }) {
   }
 
   return (
-    <Card title="Newest runs" hint="Kept for a while after they ended. Files open as they were sent or handed back." flush>
+    <Card title="Recent runs" hint="Retained temporarily for troubleshooting. Attached and returned files can be opened directly." flush>
       <ul className="divide-y divide-grey-300 dark:divide-ink-800">
         {runs.map((run) => (
           <li key={`${run.ref}-${run.created}`} className="px-4 py-3 text-[13px]">

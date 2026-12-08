@@ -13,57 +13,57 @@ export const source: SourceMessages = {
   lambda: {
     label: 'Lambda nedir?',
     text: (platform) =>
-      `${platform} üzerinde çalışan bir web uygulaması: biri ne istediğini söyler, bir yapay zekâ ajanı onu C# ile yazar ve uygulama birkaç dakika içinde kendi adresinde yayına girer. Her sürüm, neyi değiştirdiğiyle birlikte saklanır.`,
+      `${platform} üzerinde barındırılan bir web uygulaması: neye ihtiyacınız olduğunu anlatın, bir yapay zekâ ajanı C# ile yazsın ve tam sürüm geçmişiyle dakikalar içinde kendi URL adresinde yayına girsin.`,
     build: 'Kendi uygulamanızı oluşturun',
   },
 
   catalog: {
     eyebrow: 'Açık kaynak',
-    title: 'Buradaki uygulamaların nasıl yapıldığını görün',
+    title: 'Açık kaynak uygulamaları keşfedin',
     intro:
-      'Sahiplerinin kodunu yayımladığı lambdalar: her sürüm, neyi değiştirdiği, dokümantasyonu ve testleri. Burada okuyun ya da .NET’in çalıştığı her yerde çalışan bir proje olarak indirin.',
+      'Sahiplerinin kaynak kodunu yayımladığı uygulamalar; sürüm geçmişi, dokümantasyon ve testlerle birlikte. Kodu çevrimiçi inceleyin veya bağımsız bir .NET projesi olarak indirin.',
     searchLabel: 'Projelerde ara',
-    searchPlaceholder: 'Ada ya da ne yaptığına göre arayın',
-    orderLabel: 'Sıralama',
+    searchPlaceholder: 'Ada veya açıklamaya göre arayın',
+    orderLabel: 'Sırala',
     orders: {
       stars: 'En çok yıldız alanlar',
-      updated: 'Son değiştirilenler',
+      updated: 'Son güncellenenler',
       published: 'Yeni yayımlananlar',
     },
     counted: (total) => `${total} proje`,
     failed: 'Projeler yüklenemedi.',
     loadingMore: 'Daha fazlası yükleniyor…',
     showMore: 'Daha fazla göster',
-    nothingTitle: 'Henüz yayımlanan bir şey yok',
+    nothingTitle: 'Henüz yayımlanmış proje yok',
     nothing: (tab) => (
       <>
-        Başkalarının bir şeyler öğrenebileceği bir şey mi yaptınız? Kontrol panelini açın, {tab('Açık kaynak')}{' '}
-        bölümünü seçin ve bir lisans belirleyin; kodu burada görünür.
+        Başkalarının öğrenebileceği bir şey mi yaptınız? Uygulamanızın editörünü açın, {tab('Açık kaynak')} sekmesine
+        gidin, bir lisans seçin ve kodunu burada yayımlayın.
       </>
     ),
-    noMatchTitle: 'Eşleşen bir şey yok',
-    noMatch: (query) => `Yayımlanan hiçbir projede “${query}” geçmiyor.`,
+    noMatchTitle: 'Eşleşen proje yok',
+    noMatch: (query) => `“${query}” ile eşleşen yayımlanmış proje yok.`,
     clear: 'Tüm projeleri göster',
-    yoursTitle: 'Sizinkini de yayımlayın',
+    yoursTitle: 'Projenizi yayımlayın',
     yours: (tab) => (
       <>
-        Lambdanızın kontrol panelini açıp {tab('Açık kaynak')} bölümünü seçin ya da onu yapan ajandan yayımlamasını
-        isteyin. Bunu yalnızca editör anahtarına sahip olan, seçtiği lisansla yapabilir. Uygulamanın sakladıkları
-        (kayıtları, dosyaları ve anahtarları) asla buna dahil değildir.
+        Uygulamanızın editörünü açıp {tab('Açık kaynak')} sekmesine gidin veya ajanınızdan yayımlamasını isteyin.
+        Yalnızca editör anahtarına sahip olan kişi seçtiği lisansla yayımlayabilir; uygulama verileri (kayıtlar,
+        dosyalar ve gizli değerler) asla dahil edilmez.
       </>
     ),
     build: 'Uygulama oluşturun',
     online: 'Yayında',
     offline: 'Yayında değil',
-    changed: (ago) => `${ago} değiştirildi`,
+    changed: (ago) => `${ago} güncellendi`,
     stars: (count) => `${count} yıldız`,
   },
 
   project: {
     loading: 'Kaynak kodu yükleniyor…',
     failed: 'Kaynak kodu yüklenemedi.',
-    missingTitle: 'Burada yayımlanmış bir kaynak kodu yok',
-    missing: 'Sahibi onu kaldırmış olabilir ya da bu adreste hiç lambda olmamış olabilir.',
+    missingTitle: 'Yayımlanmış kaynak kodu bulunamadı',
+    missing: 'Sahibi yayımdan kaldırmış olabilir veya bu adreste bir lambda bulunmuyor olabilir.',
     all: 'Tüm projeler',
     by: (name) => `${name} tarafından`,
     versions: (count) => `${count} sürüm`,
@@ -72,9 +72,9 @@ export const source: SourceMessages = {
     openApp: 'Uygulamayı aç',
     opens: (address) => `${address} adresini yeni sekmede açar`,
     published: (ago) => `${capital(ago)} yayımlandı`,
-    changed: (ago) => `${capital(ago)} değiştirildi`,
-    picture: (name) => `${name}, göründüğü hâliyle`,
-    tabsLabel: 'Okunacaklar',
+    changed: (ago) => `${capital(ago)} güncellendi`,
+    picture: (name) => `${name} ekran görüntüsü`,
+    tabsLabel: 'Proje bölümleri',
     tabs: {
       code: 'Kod',
       docs: 'Dokümantasyon',
@@ -85,45 +85,45 @@ export const source: SourceMessages = {
 
   versions: {
     label: 'Sürüm',
-    choose: 'Başka bir sürümü oku',
-    newest: 'en yeni',
+    choose: 'Sürüm değiştir',
+    newest: 'en güncel',
     online: 'yayında',
     older: (version, ago, newest) =>
-      `Şu anda ${ago} kaydedilen ${version}. sürümü okuyorsunuz. En yenisi ${newest}. sürüm.`,
-    toNewest: 'En yenisini oku',
-    noChange: 'Neyi değiştirdiğine dair bir not yok',
+      `${ago} kaydedilen ${version}. sürümü görüntülüyorsunuz. En günceli ${newest}. sürüm.`,
+    toNewest: 'En güncelini görüntüle',
+    noChange: 'Değişiklik notu eklenmemiş',
   },
 
   star: {
     star: 'Yıldız ver',
     add: 'Bu projeye yıldız ver',
-    remove: 'Yıldızınızı geri alın',
+    remove: 'Yıldızı kaldır',
     count: (count) => `${count} yıldız`,
-    failed: 'Yıldız kaydedilemedi.',
+    failed: 'Yıldız güncellenemedi.',
   },
   clone: {
     button: 'Kod',
-    title: 'git ile klonla',
+    title: 'Git ile klonla',
     what: (oldest, newest) =>
       oldest === newest
-        ? `Sürümü, main’in v${newest} etiketli commit’idir.`
-        : `Her sürüm main’in bir commit’i olarak gelir, v${oldest} ile v${newest} arası etiketlenir - main en yenisidir.`,
+        ? `main üzerindeki mevcut sürümü (v${newest} etiketiyle) içerir.`
+        : `main üzerindeki tüm sürümleri v${oldest}–v${newest} etiketleriyle içerir; main en güncel sürümdedir.`,
     readOnly:
-      'Salt okunur. Üzerine bir şey kurmak için kendi lambdanızı başlatın ve bu dosyaları oraya taşıyın - klondaki AGENTS.md nasıl yapılacağını, lisansı ise neler yapabileceğinizi söyler.',
+      'Salt okunur depo. Üzerine geliştirmek için kendi lambdanızı oluşturun ve bu dosyaları oraya kopyalayın (depodaki AGENTS.md dosyasına bakın ve lisansı kontrol edin).',
   },
 
   download: {
-    title: (version) => `${version}. sürüm, proje olarak`,
+    title: (version) => `${version}. sürümü indir`,
     what:
-      'Dockerfile, dokümantasyonu, testleri ve lisansıyla birlikte bir .NET 10 projesi. Uygulamanın sakladıkları (kayıtları, kaydettiği dosyalar ve anahtarları) buna dahil değildir.',
+      'Dockerfile, dokümantasyon, testler ve lisans içeren bağımsız bir .NET 10 projesi. Uygulama verileri (kayıtlar, kaydedilen dosyalar ve gizli değerler) asla dahil edilmez.',
     zip: 'ZIP olarak indir',
-    preparing: 'Proje hazırlanıyor…',
-    slow: 'Bir sürüm ilk kez indirildiğinde, siz beklerken paketlenir.',
-    failed: 'Proje hazırlanamadı. Birazdan tekrar deneyin.',
-    run: 'Çalıştırın',
+    preparing: 'İndirme hazırlanıyor…',
+    slow: 'Bir sürümün ilk indirilmesi istek üzerine paketlenir ve biraz zaman alabilir.',
+    failed: 'Proje indirmesi hazırlanamadı. Lütfen tekrar deneyin.',
+    run: 'Yerelde çalıştırın',
     local: '.NET 10 SDK ile:',
-    container: 'Ya da bir container içinde:',
-    agent: 'Ya da klasörü kendi kodlama ajanınıza verip üzerine geliştirmeye devam edin - lisansına uyarak.',
+    container: 'Veya Docker ile:',
+    agent: 'Veya lisans koşulları çerçevesinde üzerine geliştirmek için klasörü kodlama ajanınızla açın.',
     copy: 'Kopyala',
     copied: 'Kopyalandı',
   },
@@ -131,17 +131,17 @@ export const source: SourceMessages = {
   tree: {
     label: 'Dosyalar',
     files: (count) => `${count} dosya`,
-    packing: 'Bu sürüm paketleniyor…',
-    packingSlow: 'Bir sürüm, biri onu ilk kez okuduğunda paketlenir; büyük bir sürümde bu biraz zaman alır.',
+    packing: 'Sürüm dosyaları yükleniyor…',
+    packingSlow: 'Bir sürüm ilk kez açıldığında istek üzerine paketlenir; bu işlem büyük projelerde biraz zaman alabilir.',
     failed: 'Bu sürümün dosyaları yüklenemedi.',
-    legend: 'Hangisi ne',
+    legend: 'Dosya kategorileri',
     kinds: {
-      code: 'Lambdanın kendi kodu ve onunla birlikte tutulan her şey',
-      resource: 'Okuduğu ve sunduğu şeyler: sayfalar, betikler, stiller, resimler ve veritabanı migration’ları',
-      docs: 'Ne olduğu ve neden bu şekilde yapıldığı',
-      tests: 'Nasıl test edildiği',
-      platform: 'Platformun yerini tutanlar',
-      project: 'Host, build, container ve lisans',
+      code: 'Lambdanın C# kodu ve destekleyici kaynak dosyaları',
+      resource: 'Sunulan varlıklar ve migration’lar: sayfalar, betikler, stiller, görseller ve veritabanı migration’ları',
+      docs: 'Ürün özeti ve tasarım kararları',
+      tests: 'Test dokümantasyonu ve betikleri',
+      platform: 'Bağımsız çalıştırma için yerel platform uyumluluk katmanları',
+      project: 'Host giriş noktası, proje dosyası, Dockerfile ve lisans',
     },
     short: {
       code: 'Kod',
@@ -156,41 +156,41 @@ export const source: SourceMessages = {
   file: {
     loading: 'Yükleniyor…',
     failed: 'Bu dosya yüklenemedi.',
-    missing: (path) => `Bu sürümde ${path} yok.`,
-    binary: 'Bu dosya metin değil.',
-    tooLarge: 'Bu dosya burada gösterilemeyecek kadar uzun.',
+    missing: (path) => `Bu sürümde ${path} bulunmuyor.`,
+    binary: 'Binary dosya görüntülenemiyor.',
+    tooLarge: 'Bu dosya burada görüntülenemeyecek kadar büyük.',
     download: 'İndir',
     raw: 'Ham',
-    rawTitle: 'Dosyayı olduğu gibi aç',
+    rawTitle: 'Ham dosyayı aç',
     copy: 'Kopyala',
     copied: 'Kopyalandı',
     lines: (count) => `${count} satır`,
-    plain: 'Uzun olduğu için renklendirilmeden gösteriliyor.',
+    plain: 'Büyük dosyalar için sözdizimi vurgulama devre dışı bırakıldı.',
     line: (line) => `Satır ${line}`,
   },
 
   docs: {
     pages: 'Sayfalar',
-    product: 'Ne olduğu',
+    product: 'Genel bakış',
     decisions: 'Kararlar',
     loading: 'Yükleniyor…',
     failed: 'Bu sayfa yüklenemedi.',
-    noneTitle: 'Bu sürüm hakkında bir şey yazılmamış',
-    none: 'Dokümantasyonu docs/ içinde olurdu: uygulamanın ne olduğu, kimin için olduğu ve neden bu şekilde yapıldığı.',
+    noneTitle: 'Bu sürümde dokümantasyon yok',
+    none: 'Dokümantasyon docs/ klasöründe yer alır; uygulamanın ne yaptığını, kimler için olduğunu ve temel tasarım kararlarını açıklar.',
   },
 
   tests: {
     files: 'Scriptler ve veriler',
-    noneTitle: 'Bu sürüm testleri hakkında bir şey söylemiyor',
-    none: 'Nasıl test edildiği, çalıştırdığı scriptlerle birlikte tests/README.md içinde olurdu.',
+    noneTitle: 'Bu sürümde test notu yok',
+    none: 'Test talimatları, varsa test betikleriyle birlikte tests/README.md dosyasında yer alır.',
   },
 
   changes: {
-    title: 'Tüm sürümler, en yenisi başta',
-    intro: 'Bir sürüm, kaydedildikten sonra bir daha değişmez. Her biri neyi değiştirdiğini tek satırda söyler.',
-    agent: 'Bir ajan yazdı',
+    title: 'Sürüm geçmişi',
+    intro: 'Kaydedilen sürümler değiştirilemez. Her kayıt, o sürümde nelerin değiştiğini açıklar.',
+    agent: 'Bir ajan tarafından oluşturuldu',
     online: 'yayında',
-    browse: 'Kodu oku',
+    browse: 'Koda göz at',
     noChange: 'Not yok',
   },
 };

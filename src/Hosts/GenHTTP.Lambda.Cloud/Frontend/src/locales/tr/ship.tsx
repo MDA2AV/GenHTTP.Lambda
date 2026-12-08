@@ -2,35 +2,35 @@ import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
   eyebrow: 'Vibe coding için ücretsiz hosting',
-  title: 'Localhost’tan herkesin ekranına.',
+  title: 'Localhost’tan canlı bir linke',
   intro:
-    'Claude Code, Codex ya da Cursor ile bir uygulama yaptınız ama yalnızca sizin bilgisayarınızda çalışıyor. Ajanınızdan onu burada yayınlamasını isteyin. Birkaç dakika sonra herkesin açabileceği bir linki, kendi veritabanı ve onu açmış herkesle canlı bir bağlantısı olur. Böylece insanlar orada birlikte oynayabilir, sohbet edebilir, paylaşım yapabilir.',
+    'Claude Code, Codex veya Cursor ile yalnızca bilgisayarınızda çalışan bir uygulama mı geliştirdiniz? Ajanınızı bağlayın ve uygulamayı burada yayınlamasını söyleyin. Birkaç dakika içinde, kendi veritabanına ve tüm ziyaretçiler için gerçek zamanlı güncellemelere sahip herkese açık bir adreste yayına girer.',
   facts: ['Ücretsiz', 'Üyelik yok', 'Kredi kartı yok', 'Kurulum yok'],
 
   stepsTitle: 'Localhost’taki uygulamanızı üç adımda yayınlayın',
   step: (n) => `Adım ${n}`,
   steps: [
     {
-      title: 'Bir kez bağlayın',
-      body: 'Claude Code, Codex, Cursor ya da hangi ajanla çalışıyorsanız, ona tek bir adres ekleyin: bir uzak MCP sunucusu. Bir dakikadan kısa sürer ve yalnızca bir kez yaparsınız.',
+      title: 'Ajanınızı bir kez bağlayın',
+      body: 'Uzak MCP sunucu adresimizi Claude Code, Codex, Cursor veya uyumlu herhangi bir ajana ekleyin. Kurulum bir dakikadan kısa sürer ve yalnızca bir kez yapılması yeterlidir.',
     },
     {
       title: 'Yayınlamasını isteyin',
-      body: 'Ajanınıza uygulamayı burada yayınlamasını söyleyin. Ajan uygulamanızı paketler, yayınlar ve yanıt verip vermediğini kontrol eder. GitHub reposu, deploy pipeline’ı ya da Docker gerekmez.',
+      body: 'Ajanınıza uygulamayı burada yayına almasını söyleyin. Bir GitHub deposu, CI pipeline’ı veya Docker kurulumu gerektirmeden uygulamanızı uyarlar, yayına alır ve yanıt verdiğini doğrular.',
     },
     {
       title: 'Linki paylaşın',
-      body: 'Herkese açık bir adres ve özel bir editör linki alırsınız. İlkini herkese gönderin. İkincisini saklayın, uygulamayı sonra onunla değiştirirsiniz.',
+      body: 'Herkese açık bir adres ve size özel bir editör linki alırsınız. Herkese açık linki istediğiniz kişiyle paylaşın, daha sonra güncelleme yapmak için de editör linkini saklayın.',
     },
   ],
 
-  togetherTitle: 'Sadece hosting değil. Veritabanı ve çok oyunculu mod dahil.',
+  togetherTitle: 'Statik barındırmadan fazlası: dahili veritabanı ve çok oyunculu destek',
   together:
-    'Çoğu hosting hizmeti her ziyaretçiye uygulamanın ayrı bir kopyasını verir ve herkes tek başına oynar: bir tarayıcının localStorage’da tuttuğunu bir sonraki hiç görmez. Burada her uygulamanın kendi veritabanı ve onu açmış herkesle canlı bir bağlantısı var. Birinin yaptığı hamle diğerlerinin ekranında anında görünür. Paylaşılanlar da ertesi gün hâlâ orada olur.',
-  sayLike: 'Sonra projenizde şuna benzer bir şey söyleyin',
+    'Statik barındırma hizmetleri her tarayıcıya ayrı bir kopya sunar; bu nedenle localStorage’a kaydedilen veriler tek bir cihazda kalır. Burada ise her uygulamanın kendi veritabanı ve gerçek zamanlı sunucu iletişimi vardır. Yapılan işlemler herkese anında görünür ve veriler ziyaretler arasında korunur.',
+  sayLike: 'Ardından projenizin içinde şuna benzer bir istem deneyin',
   asks: [
     'Bu uygulamayı GenHTTP Lambda’da yayınla ve linki bana gönder.',
-    'Yüksek skorları ortak yap, herkes aynı skor tablosunu görsün.',
+    'Yüksek skorları ortak hale getir, böylece herkes aynı canlı skor tablosunu görsün.',
   ],
 
   questionsTitle: 'Yayınlamadan önce',
@@ -38,65 +38,66 @@ export const ship: Messages['ship'] = {
     [
       'Gerçekten ücretsiz mi?',
       <>
-        Evet. Üyelik yok, kredi kartı yok, deneme süresi yok. Uygulamanız insanlar kullandığı sürece yayında kalır. Tek bir
-        ziyaret ya da değişiklik olmadan {offline} gün geçerse yayından kalkar, {removed} gün geçerse silinir.
+        Evet; üyelik, kredi kartı veya deneme süresi yoktur. Uygulamanız kullanıldığı sürece yayında kalır. Ziyaret veya
+        güncelleme olmadan {offline} gün geçerse yayından kaldırılır, {removed} gün sonra ise silinir.
       </>,
     ],
     [
-      'Claude Code, Codex ya da Cursor uygulamamı burada yayınlayabilir mi?',
-      'Evet; uzak MCP sunucusu ekleyebilen her ajan yayınlayabilir. Yukarıdaki adresle bir kez bağlayın, sonra yayınlamasını isteyin: ajan uygulamayı yayınlar, yanıt verip vermediğini kontrol eder ve linki size gönderir.',
+      'Claude Code, Codex veya Cursor uygulamamı burada yayına alabilir mi?',
+      'Evet; uzak MCP sunucularını destekleyen diğer tüm ajanlar da bunu yapabilir. MCP adresini bir kez ekleyin, ardından uygulamanızı yayınlamasını isteyin. Ajanınız uygulamayı yayına alır, çalıştığını doğrular ve linki size iletir.',
     ],
     [
       'Arkadaşlarım localhost linkimi neden açamıyor?',
-      'Çünkü localhost sizin kendi bilgisayarınızdır: adres yalnızca orada ve yalnızca uygulama çalışırken işe yarar. Bir tünel, laptopunuz açık kaldığı sürece ona herkese açık bir adres ödünç verir. Burada yayınlanan uygulama ise bizim sunucularımızda çalışır; linki, laptopunuz kapalıyken de açılır.',
+      'Çünkü localhost yalnızca uygulama çalışırken kendi bilgisayarınızı gösterir. Tüneller ise dizüstü bilgisayarınızı kapattığınız anda durur. Uygulamayı burada yayınladığınızda sunucularımızda barındırılır ve linkiniz kesintisiz çalışmaya devam eder.',
     ],
     [
-      'Sunucu, backend ya da Supabase gerekir mi?',
-      'Hayır. Her uygulamanın kendi veritabanı, dosya depolama alanı ve onu açmış herkesle canlı bir bağlantısı vardır. Kiralanacak bir sunucu ya da kurulacak ikinci bir servis yoktur; sizin tarafınızda çalışır halde tutmanız gereken bir şey de yoktur.',
+      'Sunucu, backend veya Supabase gerekir mi?',
+      'Hayır. Her uygulama kendi veritabanı, dosya depolama alanı ve gerçek zamanlı güncellemelerle birlikte hazır gelir; yapılandırılacak veya ücret ödenecek ek bir backend hizmetine gerek yoktur.',
     ],
     [
-      'Oyunumu sunucu çalıştırmadan çok oyunculu yapabilir miyim?',
-      'Evet. Bir tarayıcının localStorage’da tuttuğunu bir sonraki hiç görmez; bu yüzden ortak kısmın bir sunucuda durması gerekir. Burada o sunucu bizim. Ajanınızdan oyunu çok oyunculu yapmasını isteyin; her hamle, oyunu açmış herkese ulaşır.',
+      'Sunucu çalıştırmadan oyunumu çok oyunculu yapabilir miyim?',
+      'Evet. Her uygulama sunucularımızda gerçek bir backend ile çalıştığından, ajanınızdan oyununuzu çok oyunculu yapmasını istemeniz yeterlidir; hamleler ve skorlar oyunu açan tüm tarayıcılarda senkronize olur.',
     ],
     [
-      'Uygulamamın belli bir şekilde yapılmış olması gerekiyor mu?',
-      'Hayır, bununla ajanınız ilgilenir. Sayfalar, görseller ve stiller olduğu gibi yüklenir. Sunucuda çalışması gereken kısmı ise ajan bu platforma uyarlar. Siz uygulamanın ne yapacağını anlatırsınız, teknik kısmı ajan halleder.',
+      'Uygulamamın belirli bir framework veya yapı kullanması gerekiyor mu?',
+      'Hayır. Dönüşümü ajanınız üstlenir: ön yüz sayfaları, stiller ve görseller olduğu gibi yüklenir; sunucu tarafındaki mantık ise GenHTTP Lambda üzerinde çalışacak şekilde uyarlanır.',
     ],
     [
-      'Sonradan nasıl değiştiririm?',
-      'Yayınlandığında aldığınız editör linkiyle. Bir sonraki değişiklikle birlikte ajanınıza verin ya da tarayıcınızda açın. Her değişiklik aynı adreste yeni bir sürüm olur. İstediğiniz zaman eski bir sürüme dönebilirsiniz.',
+      'Sonradan nasıl güncellerim?',
+      'Yayınladığınızda verilen editör linkini saklayın. Sonraki değişiklikler için bu linki ajanınıza verin veya tarayıcınızda açın. Her güncelleme aynı adreste yeni bir sürüm oluşturur ve istediğiniz zaman eski bir sürüme geri dönebilirsiniz.',
     ],
     [
-      'git ile push edebilir miyim?',
-      'Evet. Her uygulama aynı zamanda bir git deposudur: editördeki Klonla altındaki adresten klonlayın, kendi araçlarınız ya da ajanınızla değiştirin ve push edin. main’e push edilen her commit sonraki sürüm olur, push ettiğiniz bir dal ise kendi önizlemesi olan bir taslak olur.',
+      'Değişiklikleri Git ile push edebilir miyim?',
+      'Evet. Her uygulama aynı zamanda bir Git deposudur. Editörden klonlama adresini kopyalayın, değişiklikleri yerel olarak yapıp push edin: main dalındaki commit’ler yeni sürümler oluşturur; bir dal push ettiğinizde ise kendi önizleme adresine sahip bir taslak oluşturulur.',
     ],
     [
-      'API anahtarlarım nereye gider?',
-      'Koda değil. Ajanınız anahtarı adıyla ister, değerini siz editöre yazarsınız. Kimse onu geri okuyamaz; ne editör ne de ajan.',
+      'API anahtarlarım nereye kaydedilir?',
+      'Asla kodunuzun içine değil. Ajanınız ihtiyaç duyduğu anahtarın adını belirtir, değerini ise editöre siz girersiniz. Değerler şifrelenmiş olarak saklanır; ne editör ne de ajan tarafından bir daha okunamaz.',
     ],
     [
-      'Kodumu alıp götürebilir miyim?',
-      'Evet, kod sizin. İstediğiniz zaman editörden, kendi başına çalışan bir proje olarak indirin; veritabanı da dahil. Ya da git ile klonlayın; her sürüm de dahil.',
+      'Kodumu daha sonra dışa aktarabilir miyim?',
+      'Evet, kod size aittir. İstediğiniz zaman editörden veritabanıyla birlikte tek başına çalışabilen bir proje indirebilir veya tüm Git geçmişini klonlayabilirsiniz.',
     ],
     [
-      'Bunu bunun yerine kendi sunucumda barındırabilir miyim?',
+      'Bunun yerine kendi sunucumda barındırabilir miyim?',
       <>
-        Evet. GenHTTP Lambda açık kaynaktır; Community sürümü aynı platformdur, tek bir Docker konteyneri olarak, kendi
-        sunucunuz ve kendi ajanınız için. {selfHosting('Bulut mu, kendi sunucunuz mu')} neyin farklı olduğunu anlatır.
+        Evet. GenHTTP Lambda açık kaynaktır ve Community sürümü, aynı platformu kendi sunucunuzda tek bir Docker
+        konteyneri içinde çalıştırır. Ayrıntılar için {selfHosting('Bulut ve kendi sunucunda barındırma')} sayfasına
+        bakabilirsiniz.
       </>,
     ],
     [
       'Uygulamamı kimler görebilir?',
-      <>Linki verdiğiniz herkes. Siz {showcase('vitrine')} eklemedikçe hiçbir yerde listelenmez.</>,
+      <>Linke sahip olan herkes. Siz {showcase('Vitrin')} bölümüne eklemediğiniz sürece uygulamanız herkese açık listelenmez.</>,
     ],
     [
-      'Yayınlayamayacağım bir şey var mı?',
+      'Yayınlayabileceklerim konusunda herhangi bir kısıtlama var mı?',
       <>
-        Birkaç şey var; örneğin insanlara zarar veren ya da onları kandıran her şey. {terms('Kullanım koşulları')} kısa
-        ve sade bir dille yazıldı.
+        Oltalama, kötü amaçlı yazılım veya istismar edici içerik yasağı gibi standart güvenlik kuralları geçerlidir.{' '}
+        {terms('Kullanım koşullarımız')} kısa ve anlaşılırdır.
       </>,
     ],
   ],
-  noAgent: 'Ajanınız yok mu? Burada oluşturun',
+  noAgent: 'Kendi ajanınız yok mu? Burada oluşturun',
 
 };

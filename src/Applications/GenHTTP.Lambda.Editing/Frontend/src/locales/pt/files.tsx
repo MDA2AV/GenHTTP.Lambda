@@ -6,32 +6,32 @@ export const files: EditorMessages['files'] = {
   optionOnline: ' (no ar)',
   count: (files) => (files === 1 ? '1 arquivo' : `${files} arquivos`),
   usage: (files, used, of) => `${files}, ${used} de ${of}`,
-  dataPublic: 'Públicos: o código no ar serve os dados com Workspace.',
-  dataPrivate: 'Privados: só a lambda acessa. Não fazem parte de nenhuma versão.',
+  dataPublic: 'Público: servido pela versão no ar via Workspace.',
+  dataPrivate: 'Privado desta lambda e não faz parte de nenhuma versão.',
   uploadFailed: (path) => `Não foi possível enviar ${path}.`,
   deleteFolder: (path, held) =>
     held > 0
-      ? `Excluir a pasta ${path} e ${held === 1 ? 'o arquivo' : `os ${held} arquivos`} dentro dela?`
+      ? `Excluir ${path} e ${held === 1 ? '1 arquivo' : `${held} arquivos`} dentro?`
       : `Excluir a pasta ${path}?`,
-  deleteFile: (path) => `Excluir ${path}? A lambda não vai mais encontrar esse arquivo.`,
-  deleteFailed: 'Não foi possível excluir.',
-  full: 'O espaço de dados está cheio',
+  deleteFile: (path) => `Excluir ${path}? Sua lambda não conseguirá mais ler esse arquivo.`,
+  deleteFailed: 'Não foi possível excluir o item.',
+  full: 'Limite de armazenamento atingido',
   uploadInto: (folder) => `Enviar para ${folder}`,
   upload: 'Enviar',
-  reading: 'Lendo…',
-  noData: 'Nada ainda. O que a lambda salvar enquanto roda aparece aqui.',
+  reading: 'Carregando…',
+  noData: 'Nenhum arquivo ainda. Os arquivos gravados pela sua lambda em execução aparecem aqui.',
   delete: (path) => `Excluir ${path}`,
   deleteShort: 'Excluir',
   fileFailed: 'Não foi possível ler o arquivo.',
-  pick: 'Escolha um arquivo para ver o que tem nele.',
+  pick: 'Selecione um arquivo para inspecionar.',
   tooLarge: (name, size) => (
     <>
-      {name} tem {size}, grande demais para mostrar aqui.
+      {name} ({size}) é grande demais para visualizar aqui.
     </>
   ),
   download: 'Baixar',
-  readingFile: (name) => `Lendo ${name}…`,
-  missing: (name) => `Esta versão não tem nenhum arquivo chamado ${name}.`,
+  readingFile: (name) => `Carregando ${name}…`,
+  missing: (name) => `Não existe nenhum arquivo chamado ${name} nesta versão.`,
   saved: 'salvo',
-  notText: 'Não é texto. Baixe para ver o conteúdo.',
+  notText: 'Arquivo binário. Baixe para ver o conteúdo.',
 };

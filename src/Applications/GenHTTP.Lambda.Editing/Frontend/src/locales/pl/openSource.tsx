@@ -3,61 +3,61 @@ import { counted } from '@genhttp-lambda/kit/locales/pl/plural';
 
 export const openSource: EditorMessages['openSource'] = {
   loading: 'Ładowanie…',
-  loadFailed: 'Nie udało się sprawdzić, czy kod jest opublikowany.',
+  loadFailed: 'Nie udało się załadować statusu open source.',
   hint: (tool) => (
     <>
-      Opublikowaną lambdę każdy może czytać, oznaczać gwiazdką i pobierać na jej własnej stronie w dziale Open source
-      – każdą jej wersję, na wybranej przez ciebie licencji, i nigdy z danymi, które przechowuje. Opublikować ją albo
-      wycofać publikację może tylko osoba z kluczem edytora. Agent może zrobić to samo narzędziem {tool}.
+      Publikacja sprawia, że każda wersja kodu tej lambdy staje się publicznie dostępna do przeglądania, oznaczania
+      gwiazdką i pobierania na wybranej przez ciebie licencji. Dane z działania aplikacji nigdy nie są dołączane.
+      Opublikować lambdę lub cofnąć jej publikację może wyłącznie osoba z kluczem edytora (lub agent za pomocą {tool}).
     </>
   ),
   hintSimple:
-    'Każdy może na osobnej stronie przeczytać, jak zbudowana jest twoja aplikacja, i rozwijać ją na wybranej przez ciebie licencji – ale nigdy z tym, co przechowuje. Opublikować ją albo wycofać publikację możesz tylko ty.',
-  open: 'Otwórz stronę z kodem',
-  switch: 'Opublikuj kod tej aplikacji',
-  publishedNow: (license) => `Opublikowany na licencji ${license}. Każdy może go czytać i pobierać.`,
-  off: 'Wyłączone. Nikt nie widzi kodu, dopóki go nie opublikujesz.',
+    'Publikacja pozwala każdemu podejrzeć, jak zbudowana jest twoja aplikacja, i korzystać z niej na wybranej przez ciebie licencji. Dane twojej aplikacji pozostają prywatne, a publikację możesz cofnąć w dowolnym momencie.',
+  open: 'Otwórz stronę open source',
+  switch: 'Opublikuj kod źródłowy',
+  publishedNow: (license) => `Opublikowano na licencji ${license}. Każdy może przeglądać i pobierać kod.`,
+  off: 'Prywatne. Nikt nie zobaczy kodu, dopóki go nie opublikujesz.',
   keptStars: (stars) =>
     stars === 1
-      ? 'Zdobyta gwiazdka zostanie zachowana na wypadek ponownej publikacji.'
-      : `Zdobyte gwiazdki (${stars}) zostaną zachowane na wypadek ponownej publikacji.`,
-  published: 'Opublikowano. Każdy może teraz czytać kod.',
+      ? 'Twoja 1 gwiazdka zostanie zachowana na wypadek ponownej publikacji.'
+      : `Twoje gwiazdki (${stars}) zostaną zachowane na wypadek ponownej publikacji.`,
+  published: 'Opublikowano. Kod źródłowy jest teraz publiczny.',
   saved: 'Zapisano.',
-  saveFailed: 'Nie udało się opublikować kodu.',
-  withdrawn: 'Publikacja wycofana. Strony już nie ma.',
-  withdrawFailed: 'Nie udało się wycofać publikacji.',
+  saveFailed: 'Nie udało się opublikować kodu źródłowego.',
+  withdrawn: 'Wycofano publikację. Publiczna strona z kodem źródłowym została usunięta.',
+  withdrawFailed: 'Nie udało się wycofać publikacji kodu źródłowego.',
   whatTitle: 'Co jest publikowane',
   what: [
-    'Kod – taki, jaki jest teraz, i każdy jego wcześniejszy stan',
-    'Wszystko, co aplikacja pokazuje: strony, style i obrazki',
-    'To, co o niej napisano: do czego służy i jak jest testowana',
-    'Każda zmiana, przez którą przeszła – każda w jednej linijce',
+    'Kod twojej aplikacji, w tym wszystkie jego wcześniejsze stany',
+    'Strony, style i obrazy serwowane przez aplikację',
+    'Opis aplikacji i notatki o testach',
+    'Krótka notatka do każdej zmiany',
   ],
-  neverTitle: 'Czego nigdy się nie publikuje',
+  neverTitle: 'Co pozostaje prywatne',
   never: [
-    'To, co aplikacja przechowuje: jej wpisy, zapisane pliki, klucze i hasła',
-    'Twoje prośby, sformułowane twoimi słowami',
-    'Kto z niej korzysta: odwiedzający i to, co robili',
-    'Link do edytora',
+    'Wpisy, zapisane pliki oraz klucze i hasła',
+    'Twoje oryginalne polecenia z czatu',
+    'Statystyki odwiedzin i logi aktywności',
+    'Twój link do edytora',
   ],
   careful:
-    'Wszystko, co jest w kodzie, staje się publiczne – także jego wcześniejsze stany. Hasłom i kluczom nie miejsce w kodzie: ich miejsce jest wśród kluczy i haseł aplikacji, które są przechowywane osobno od kodu i nigdy nie są publikowane.',
+    'Cały kod staje się publiczny, w tym jego wcześniejsze stany. Nigdy nie umieszczaj haseł ani kluczy API bezpośrednio w kodzie; przechowuj je w kluczach i hasłach, aby pozostały prywatne.',
   licenseLabel: 'Licencja',
   licenseHint:
-    'Co inni mogą robić z kodem. MIT, najpopularniejsza, pozwala każdemu zrobić z nim prawie wszystko, o ile przy kodzie zostanie twoje nazwisko.',
-  readLicense: 'Przeczytaj licencję',
-  authorLabel: 'Nazwa w licencji',
+    'Określa, jak inni mogą korzystać z twojego kodu. Najczęstszym wyborem jest MIT – pozwala na ponowne użycie pod warunkiem zachowania informacji o autorze.',
+  readLicense: 'Przeczytaj treść licencji',
+  authorLabel: 'Nazwa autora',
   optional: 'opcjonalnie',
   authorPlaceholder: (key) => `Autorzy aplikacji ${key}`,
   authorHint:
-    'Twoje imię i nazwisko albo nazwa organizacji, widoczne na stronie z kodem i w licencji. Jeśli zostawisz to pole puste, licencja wskaże autorów tej aplikacji.',
+    'Twoje imię i nazwisko lub nazwa organizacji wyświetlane na stronie z kodem źródłowym i w pliku licencji. Jeśli zostawisz to pole puste, zostaną wskazani autorzy aplikacji.',
   publish: 'Opublikuj',
   save: 'Zapisz zmiany',
-  allSaved: 'Wszystko zapisane.',
+  allSaved: 'Wszystkie zmiany zapisane.',
   takeDown: 'Wycofaj publikację',
-  confirm: 'Wycofać publikację kodu?',
+  confirm: 'Wycofać publikację kodu źródłowego?',
   confirmText:
-    'Strona i pobrania znikną od razu. Kto już pobrał kod, zachowuje go na licencji, na której go dostał. Zdobyte gwiazdki zostaną zachowane na wypadek ponownej publikacji.',
+    'Publiczna strona z kodem źródłowym i pliki do pobrania znikną od razu. Osoby, które już pobrały kod, mogą dalej z niego korzystać na warunkach jego licencji. Dotychczasowe gwiazdki zostaną zachowane na wypadek ponownej publikacji.',
   keep: 'Zostaw opublikowany',
   stars: (count) => counted(count, 'gwiazdka', 'gwiazdki', 'gwiazdek'),
   sidebar: 'Kod źródłowy',

@@ -13,100 +13,100 @@ export const selfHosting = {
 
   eyebrow: 'Open source · cloud or self-hosted',
   title: 'Use it here,',
-  titleAccent: 'or self-host it.',
+  titleAccent: 'or self-host it',
   intro:
-    'GenHTTP Lambda is open source under the MIT license. genhttp.dev runs it for anybody to use, and the community edition is the same platform as a Docker image, for anybody who would rather run it themselves. Both build and host the same apps; what differs is where they live and who looks after them.',
+    'GenHTTP Lambda is an open source AI app builder under the MIT license. Use the hosted platform on genhttp.dev, or run the community edition on your own server as a single Docker container. Both run the exact same apps; you just choose where they live and who manages the server.',
 
   /** The two editions, side by side, in the same words and the same order. */
   cloud: {
     kicker: 'Cloud',
     name: 'genhttp.dev',
-    summary: 'Open this site and start. The server, its updates and its limits are ours to look after.',
-    points: ['Nothing to install or run', 'Apps answer at an address on genhttp.run', 'The build agent included'],
-    action: 'Build something',
+    summary: 'Open the site and start building. We handle hosting, updates, and server maintenance.',
+    points: ['Nothing to install or maintain', 'Apps run at a genhttp.run address', 'Built-in build agent included'],
+    action: 'Create an app',
   },
   community: {
     kicker: 'Self-hosted',
     name: 'Community edition',
-    summary: 'One Docker container on a machine of yours. The server, its updates and its limits are yours to look after.',
-    points: ['One container, one volume, no database server', 'Apps answer at your address', 'The build agent as an extra container'],
-    action: 'Run it yourself',
+    summary: 'Run one Docker container on your own server. You control hosting, updates, and limits.',
+    points: ['Single container and volume, no separate database server', 'Apps run on your own address or domain', 'Optional build agent as a companion container'],
+    action: 'Self-host it',
   },
 
-  sameTitle: 'The same in both',
-  sameText: 'The community edition is not a smaller version. Every app gets the same things wherever it runs:',
+  sameTitle: 'Included in both editions',
+  sameText: 'The community edition has the full feature set. Every app gets the same capabilities in both editions:',
   /** What every app gets in both editions, a few words each. */
   same: [
-    'The build agent',
-    'Your own agent over MCP',
-    'The REST API',
-    'The editor, simple and full',
+    'Built-in build agent',
+    'Connect your own agent over MCP',
+    'Full REST API',
+    'Simple and full editor views',
     'Drafts with test data',
-    'Versions, and a way back',
+    'Version history and rollback',
     'Records, files, keys and passwords',
-    'Analytics without cookies',
-    'Domains of their own',
-    'Git and downloads',
-    'The showcase and published code',
+    'Cookie-free analytics',
+    'Custom domains',
+    'Git access and project downloads',
+    'Showcase and open source publishing',
   ],
 
-  differTitle: 'What differs',
+  differTitle: 'How they differ',
   /** The heading of the column of rows. */
-  aspect: 'Question',
+  aspect: 'Aspect',
   /** Each row: what it is about, then genhttp.dev, then the community edition. */
   rows: (offline: number) => [
-    ['Where the apps run', 'On our server', 'On yours, in one container with one volume'],
-    ['Getting started', 'Open the build page - no account', 'Start the image, then open its address'],
-    ['Who looks after the server', 'We do', 'You do'],
-    ['What it costs', 'Nothing to try; production for non-profits on request, for companies by agreement', 'Nothing; the server is yours to pay for'],
-    ['Where an app answers', 'At a subdomain of genhttp.run', 'Below your address, or at subdomains of a domain you give it'],
-    ['A domain of its own', 'For apps in production, registered by you', 'For any app you move to production'],
-    ['Apps nobody uses', `Offline after ${offline} days without a visit or a change, unless in production`, 'As you set it'],
-    ['Limits and rules', 'Ours, and our terms of service', 'Yours, set in the admin panel'],
-    ['The build agent', 'Included, a number of builds a day', 'Optional, with your own Claude subscription or API key'],
-    ['Usage reports', 'None', 'Once a day: the version, the machine, the options and counts over the apps - never an app or a person. You can switch it off.'],
+    ['Where apps run', 'On our hosted servers', 'On your server, in one container with one volume'],
+    ['Getting started', 'Open the build page, no account needed', 'Start the Docker image and open its URL'],
+    ['Server maintenance', 'Managed by us', 'Managed by you'],
+    ['Cost', 'Free to try; production available for non-profits on request and companies by agreement', 'Free software; you only pay for your own server'],
+    ['App URLs', 'Subdomain on genhttp.run', 'Path under your URL, or subdomains on your own domain'],
+    ['Custom domain', 'Available for production apps (you register the domain)', 'Available for any app you move to production'],
+    ['Inactive apps', `Taken offline after ${offline} days without visits or changes (except production apps)`, 'Configured by you'],
+    ['Limits and rules', 'Set by us under our terms of service', 'Set by you in the admin panel'],
+    ['Build agent', 'Included with a daily request allowance', 'Optional, using your own Claude subscription or API key'],
+    ['Usage reports', 'None', 'Daily anonymous summary (version, environment, settings, and aggregate counts, never app content or personal data). Can be turned off.'],
   ],
 
-  moveTitle: 'Moving between them',
+  moveTitle: 'Moving between editions',
   move:
-    'The same apps run on both, and your agent moves one with git: it creates the app on the other side, copies the files of the old one over and pushes them. A download is a .NET project that runs anywhere, with its records in a SQLite file.',
+    'The same apps run on both editions. Move an app with Git by creating a target app and pushing the files over, or download a standalone .NET project with its SQLite database included.',
 
-  pickTitle: 'Which one suits you',
+  pickTitle: 'Which option fits best',
   pickCloud: {
-    title: 'genhttp.dev, if',
+    title: 'Choose genhttp.dev for',
     points: [
-      'you want an app online without running anything',
-      'the people using it are anywhere',
-      'you would rather not look after a server',
+      'Getting an app online quickly without running a server',
+      'Sharing public apps with users anywhere',
+      'Letting us handle hosting, security, and updates',
     ],
   },
   pickCommunity: {
-    title: 'The community edition, if',
+    title: 'Choose the community edition for',
     points: [
-      'your apps and their records should stay on a machine of yours',
-      'they are tools for your team, inside your own network',
-      'you want to set the limits and the rules yourself',
+      'Keeping apps and records on your own infrastructure',
+      'Building internal tools for your team or private network',
+      'Full control over limits, rules, and retention',
     ],
   },
 
-  startTitle: 'Getting started',
+  startTitle: 'Get started',
   startCloud: {
     title: 'On genhttp.dev',
-    text: 'Describe what you need on the build page, or connect the agent you already use. There is no account to make.',
+    text: 'Describe an app on the build page or connect your own coding agent. No account is required.',
   },
   startCommunity: {
-    title: 'On your server',
-    text: 'One command starts it. Open its address, connect your agent and build - the README says the rest.',
+    title: 'On your own server',
+    text: 'Start the container with a single command, open its address, and connect your agent. Full setup details are in the README.',
   },
   connect: 'Connect your agent',
   readme: 'Read the README',
-  dockerHub: 'The image on Docker Hub',
+  dockerHub: 'View on Docker Hub',
 
   sourceTitle: 'Open source',
   /** Under the comparison: the license, and where the code is. */
   source: (github: (text: string) => ReactNode) => (
     <>
-      GenHTTP Lambda is released under the MIT license. Its code, its issues and its releases are on {github('GitHub')}.
+      GenHTTP Lambda is released under the MIT license. Source code, issues, and releases are on {github('GitHub')}.
     </>
   ),
 };

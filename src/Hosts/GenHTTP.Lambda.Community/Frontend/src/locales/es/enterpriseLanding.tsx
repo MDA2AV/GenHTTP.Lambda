@@ -1,51 +1,51 @@
 import type { Messages } from '../en';
 
 export const enterpriseLanding: Messages['enterpriseLanding'] = {
-  eyebrow: 'Apps para su trabajo',
-  headline: 'Describa la app que necesita su trabajo.',
-  headlineAccent: 'Un agente de IA la crea y la pone en línea aquí.',
+  eyebrow: 'Apps para su equipo',
+  headline: 'Describa la herramienta que necesita su equipo.',
+  headlineAccent: 'Un agente de IA la crea y la aloja aquí.',
   intro:
-    'Un formulario, un calendario de reservas, una lista para su equipo: diga con sus propias palabras qué debe hacer. En pocos minutos tendrá un enlace para compartir con sus compañeros, y más adelante cambiará la app de la misma manera, sin escribir código.',
-  describe: 'Describir una app',
+    'Formularios, calendarios de reservas o listas de seguimiento: describa lo que necesita con sus propias palabras. En pocos minutos tendrá un enlace para compartir con sus compañeros y más adelante podrá actualizar la app de la misma manera, sin programar.',
+  describe: 'Crear una app',
   own: 'Usar su propio agente de IA',
 
-  examplesTitle: 'Qué crea la gente aquí',
+  examplesTitle: 'Lo que crean los equipos aquí',
   examples: [
-    { title: 'Formularios y solicitudes', text: 'Vacaciones, compras, comentarios: las personas lo rellenan y quien decide lo aprueba.' },
-    { title: 'Reservas', text: 'Salas de reuniones, puestos, equipos: quién tiene qué y cuándo.' },
-    { title: 'Listas y seguimientos', text: 'Solicitudes de soporte, inventario, incorporaciones: qué está abierto y quién se ocupa.' },
-    { title: 'Páginas para un equipo', text: 'Un horario, un manual, noticias: un único enlace que todos abren.' },
+    { title: 'Formularios y aprobaciones', text: 'Solicitudes de vacaciones, compras y formularios de opinión con procesos de revisión claros.' },
+    { title: 'Reservas', text: 'Salas de reuniones, puestos compartidos y calendarios de equipamiento para que todos vean qué está disponible.' },
+    { title: 'Listas y seguimientos', text: 'Solicitudes de soporte, inventarios y listas de incorporación con responsables claros.' },
+    { title: 'Páginas de equipo', text: 'Horarios, manuales y anuncios en un único enlace que cualquier persona del equipo puede abrir.' },
   ],
 
   stepsTitle: 'Cómo funciona',
   steps: [
     {
-      title: 'Descríbala',
-      text: 'Diga qué debe hacer la app, como se lo explicaría a un compañero. Las ideas bajo el cuadro son un punto de partida.',
+      title: 'Describa lo que necesita',
+      text: 'Explique qué debe hacer la app tal como se lo contaría a un compañero, o elija una de las ideas iniciales bajo el cuadro de texto.',
     },
     {
       title: 'Comparta el enlace',
-      text: 'Unos minutos después está en línea aquí. Envíe su enlace a quienes la usan y conserve su enlace de edición: es la forma de cambiar la app.',
+      text: 'En pocos minutos su app estará en línea aquí. Comparta el enlace de la app con su equipo y guarde su enlace de edición para hacer cambios más adelante.',
     },
     {
-      title: 'Pida más',
-      text: 'En el mismo cuadro: algo nuevo, algo distinto o cómo le va: quién la usó y qué se introdujo. Las versiones anteriores se conservan, así que la anterior puede volver a ponerse en línea.',
+      title: 'Haga cambios cuando quiera',
+      text: 'Vuelva al mismo chat para añadir funciones, hacer ajustes o consultar el uso y los datos enviados. Las versiones anteriores quedan guardadas para que siempre pueda volver atrás.',
     },
   ],
 
   questionsTitle: 'Conviene saber',
   questions: (showcase) => [
-    ['¿Necesito saber programar?', 'No. Usted describe qué debe hacer la app y el agente la escribe. Nunca tiene que mirar el código.'],
-    ['¿Quién puede abrir mi app?', 'Quien tenga su enlace y pueda acceder a este sitio. Envíelo a las personas que deban usarla.'],
-    ['¿Dónde se guarda lo que introduce la gente?', 'Cada app guarda sus propios registros en esta instalación, que gestiona su organización.'],
+    ['¿Necesito saber programar?', 'No. Describa qué debe hacer su app y el agente se encarga de todo. Nunca tendrá que ver el código.'],
+    ['¿Quién puede abrir mi app?', 'Cualquier persona con el enlace que tenga acceso a este sitio. Compártalo con los compañeros que la necesiten.'],
+    ['¿Dónde se guardan los datos enviados?', 'Cada app guarda sus propios registros directamente en esta instalación, gestionada por su organización.'],
     [
-      '¿Cómo vuelvo a mi app?',
-      'Este navegador recuerda las apps que creó aquí, junto al cuadro donde las creó. En otro dispositivo, abra el enlace de edición que recibió con la app; guárdelo en un lugar seguro, porque nadie puede recuperarlo.',
+      '¿Cómo encuentro mi app más adelante?',
+      'Este navegador guarda las apps que crea en la barra lateral de la página de creación. Para abrir una app en otro dispositivo, use su enlace de edición y guárdelo en un lugar seguro, ya que no se puede recuperar.',
     ],
     [
-      'Algo no funciona. ¿Qué hago?',
-      'Cuente al agente qué falla, igual que le pidió la app. Si un cambio empeoró las cosas, ponga de nuevo en línea la versión anterior en el editor de la app.',
+      '¿Qué pasa si algo deja de funcionar?',
+      'Dígale al agente qué falló en el mismo chat. Si un cambio reciente causó un problema, puede volver a poner en línea la versión anterior desde el editor de la app.',
     ],
-    ['¿Qué han creado los compañeros?', <>Las apps que decidieron mostrar están en la {showcase('galería')}.</>],
+    ['¿Puedo ver qué han creado otros compañeros?', <>Explore las apps internas compartidas en la {showcase('galería')}.</>],
   ],
 };

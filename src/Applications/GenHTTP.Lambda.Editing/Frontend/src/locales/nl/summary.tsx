@@ -1,43 +1,42 @@
 import type { EditorMessages } from '../en';
-import { many } from './language';
 
 export const summary: EditorMessages['summary'] = {
-  reading: 'Status laden…',
+  reading: 'Overzicht laden…',
   readDocs: 'Documentatie lezen',
   hint: (since, kept, retention, tier) =>
-    `Het verkeer wordt geteld sinds de laatste start van de server (${since}). ` +
+    `Verkeer wordt geteld sinds de laatste start van de server (${since}). ` +
     (kept
-      ? `Een lambda blijft online zolang mensen hem gebruiken. Na ${retention} dagen zonder bezoek en zonder wijzigingen wordt hij verwijderd.`
-      : `Deze lambda heeft het pakket ${tier}. Daardoor blijft hij online en bewaard, hoe stil het ook wordt.`),
+      ? `Deze lambda blijft online zolang hij actief is en wordt verwijderd na ${retention} dagen zonder bezoeken of wijzigingen.`
+      : `Deze lambda zit in de ${tier}-tier en blijft daarom altijd online en bewaard, ongeacht activiteit.`),
   onlineFor: (duration, version) => (
     <>
       Al {duration('een tijdje')} online, met versie {version}.
     </>
   ),
-  offline: 'Offline. Er wordt niets geserveerd tot je een versie deployt.',
-  nothing: 'Er is nog niets geschreven.',
+  offline: 'Offline. Deploy een versie om verzoeken te verwerken.',
+  nothing: 'Nog geen code opgeslagen.',
   requestsToday: 'requests vandaag',
   lastHour: (count) => `${count} in het afgelopen uur`,
-  hourly: 'Requests per uur, afgelopen dag',
+  hourly: 'Verzoeken per uur (afgelopen 24 uur)',
   failed: 'mislukt',
   failedTitle: (failed, rejected) =>
-    `${many(failed, 'serverfout', 'serverfouten')}, ${rejected} niet gevonden of geweigerd, afgelopen dag`,
+    `${failed === 1 ? '1 serverfout' : `${failed} serverfouten`} en ${rejected} niet-gevonden of geweigerde verzoeken in de afgelopen 24 uur`,
   average: 'gemiddelde responstijd',
   noneYet: 'nog geen',
   lastVisit: 'laatste bezoek',
-  problems: 'Er ging onlangs iets mis',
+  problems: 'Recente fouten gedetecteerd',
   openLog: 'Logs openen',
-  latest: 'Laatste wijziging',
+  latest: 'Nieuwste versie',
   allVersions: 'Alle versies',
   noDescription: 'Geen beschrijving',
   version: (version) => `Versie ${version}`,
   notOnline: 'nog niet online',
-  wanted: 'Wat er gevraagd werd',
+  wanted: 'Verzoek',
   noVersions: 'Nog geen versies.',
   inProgress: 'In de maak',
   allFeatures: 'Alle concepten',
-  previewOnline: 'De voorvertoning staat online',
-  previewOffline: 'De voorvertoning staat offline',
+  previewOnline: 'Voorbeeld draait',
+  previewOffline: 'Voorbeeld offline',
   behind: 'verouderd',
   storage: 'Opslag',
   versionAllowance: 'Code en resources',

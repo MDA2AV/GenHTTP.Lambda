@@ -30,16 +30,16 @@ const IconLink = ({ className = 'h-4 w-4' }: { className?: string }) => (
  * find it, then what it is being worked on with, then what it may do.
  */
 export const FEATURES: Feature[] = [
-  { id: 'database', label: 'Database', hint: 'Keeps records in a database of its own', icon: IconDatabase },
-  { id: 'workspace', label: 'Workspace', hint: 'Keeps files - switched on unless its owner switched it off', icon: IconFolder },
-  { id: 'secrets', label: 'Secrets', hint: 'Keeps API keys and passwords', icon: IconKey },
-  { id: 'analytics', label: 'Analytics', hint: 'Has its visits counted', icon: IconChart },
-  { id: 'showcase', label: 'Showcase', hint: 'Is listed in the showcase', icon: IconStar },
-  { id: 'source', label: 'Open source', hint: 'Has its code published', icon: IconCode },
-  { id: 'domain', label: 'Domain', hint: 'Has a domain of its own configured', icon: IconLink },
-  { id: 'drafts', label: 'Drafts', hint: 'Has a feature open, being worked on', icon: IconDraft },
-  { id: 'connects', label: 'Connects out', hint: 'May connect to other servers, by its tier or your decision', icon: IconGlobe },
-  { id: 'requested', label: 'Asks to connect', hint: 'Asks to connect to other servers, and waits for you', icon: IconGlobe },
+  { id: 'database', label: 'Database', hint: 'Uses a dedicated database', icon: IconDatabase },
+  { id: 'workspace', label: 'Workspace', hint: 'Uses runtime file storage (enabled by default)', icon: IconFolder },
+  { id: 'secrets', label: 'Secrets', hint: 'Stores encrypted API keys or passwords', icon: IconKey },
+  { id: 'analytics', label: 'Analytics', hint: 'Visitor analytics enabled', icon: IconChart },
+  { id: 'showcase', label: 'Showcase', hint: 'Listed in the public showcase', icon: IconStar },
+  { id: 'source', label: 'Open source', hint: 'Source code published', icon: IconCode },
+  { id: 'domain', label: 'Domain', hint: 'Custom domain configured', icon: IconLink },
+  { id: 'drafts', label: 'Drafts', hint: 'Has one or more active drafts', icon: IconDraft },
+  { id: 'connects', label: 'Outbound access', hint: 'Allowed to make outbound network calls', icon: IconGlobe },
+  { id: 'requested', label: 'Connectivity pending', hint: 'Waiting for outbound connectivity approval', icon: IconGlobe },
 ];
 
 export const feature = (id: string) => FEATURES.find((f) => f.id === id);
@@ -62,10 +62,10 @@ export function UseMarks({ uses, connectivity }: { uses?: AdminLambdaUses | null
   add('analytics', uses.analyticsSince != null, 'Analytics', <IconChart className="h-3.5 w-3.5" />);
   add('showcase', uses.showcase, 'In the showcase', <IconStar className="h-3.5 w-3.5" />);
   add('source', uses.source, 'Code published', <IconCode className="h-3.5 w-3.5" />);
-  add('drafts', uses.drafts > 0, uses.drafts === 1 ? 'A draft open' : `${uses.drafts} drafts open`, <IconDraft className="h-3.5 w-3.5" />);
-  add('requested', connectivity?.status === 'Requested', 'Asks to connect to other servers', <IconGlobe className="h-3.5 w-3.5" />, 'text-amber-600 dark:text-amber-400');
-  add('connects', connectivity?.status !== 'Requested' && connectivity?.allowed === true, 'May connect to other servers', <IconGlobe className="h-3.5 w-3.5" />);
-  add('simple', uses.view === 'Simple', 'Opens in the simple view, for an owner who does not write code', <IconViewSimple className="h-3.5 w-3.5" />);
+  add('drafts', uses.drafts > 0, uses.drafts === 1 ? '1 active draft' : `${uses.drafts} active drafts`, <IconDraft className="h-3.5 w-3.5" />);
+  add('requested', connectivity?.status === 'Requested', 'Pending outbound connectivity approval', <IconGlobe className="h-3.5 w-3.5" />, 'text-amber-600 dark:text-amber-400');
+  add('connects', connectivity?.status !== 'Requested' && connectivity?.allowed === true, 'Outbound connectivity allowed', <IconGlobe className="h-3.5 w-3.5" />);
+  add('simple', uses.view === 'Simple', 'Simple view (no-code default)', <IconViewSimple className="h-3.5 w-3.5" />);
 
   if (marks.length === 0) {
     return <span className="text-slate-400">—</span>;
@@ -90,12 +90,12 @@ export function connectivityWord(connectivity?: Connectivity | null): string {
 
   switch (connectivity.status) {
     case 'Requested':
-      return 'Asks, waiting for you';
+      return 'Pending approval';
     case 'Allowed':
-      return 'Allowed by you';
+      return 'Approved by operator';
     case 'Declined':
       return 'Declined';
     default:
-      return connectivity.included ? 'Included with its tier' : 'Not allowed';
+      return connectivity.included ? 'Included in tier' : 'Not allowed';
   }
 }

@@ -289,7 +289,7 @@ export function DayChart({ day, dark, label, stretch, height = 150 }: { day: Typ
       )}
 
       <button type="button" onClick={() => setTable((was) => !was)} className="mt-2 text-xs text-accent-600 hover:underline dark:text-accent-400">
-        {table ? 'Hide the table' : 'Show as a table'}
+        {table ? 'Hide table' : 'Show table'}
       </button>
     </div>
   );

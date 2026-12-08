@@ -1,7 +1,7 @@
 import type { KitMessages } from '../en';
 
 export const shell: KitMessages['shell'] = {
-  main: 'Navigazione principale',
+  main: 'Home',
   build: 'Crea un’app',
   ship: 'Pubblica',
   showcase: 'Vetrina',
@@ -10,8 +10,8 @@ export const shell: KitMessages['shell'] = {
   sourceOnGitHub: 'GenHTTP Lambda su GitHub',
   lightMode: 'Passa al tema chiaro',
   darkMode: 'Passa al tema scuro',
-  openMenu: 'Apri il menu',
-  closeMenu: 'Chiudi il menu',
+  openMenu: 'Apri menu',
+  closeMenu: 'Chiudi menu',
   language: 'Lingua',
   terms: 'Termini di servizio',
   privacy: 'Informativa sulla privacy',
@@ -24,9 +24,9 @@ export const common: KitMessages['common'] = {
   loading: 'Caricamento…',
   loadingEditor: 'Caricamento dell’editor…',
   editorFailed: 'Impossibile caricare l’editor',
-  pageFailed: 'Impossibile caricare la pagina',
-  editorFailedWhy: 'Di solito vuol dire che il sito è stato aggiornato mentre questa scheda era aperta.',
-  reload: 'Ricarica la pagina',
+  pageFailed: 'Impossibile caricare questa pagina',
+  editorFailedWhy: 'Probabilmente il sito è stato aggiornato mentre questa scheda era aperta.',
+  reload: 'Ricarica pagina',
   backToStart: 'Torna alla home',
   tryAgain: 'Riprova',
   copy: 'Copia',
@@ -40,29 +40,29 @@ export const common: KitMessages['common'] = {
 export const notFound: KitMessages['notFound'] = {
   title: 'Pagina non trovata',
   heading: 'Questa pagina non esiste',
-  text: 'Forse il link è vecchio, oppure la lambda a cui puntava è stata eliminata.',
+  text: 'Il link potrebbe non essere più valido, oppure la lambda a cui puntava è stata eliminata.',
 };
 
 export const abuse: KitMessages['abuse'] = {
   report: 'Segnala un abuso',
   title: 'Segnala una lambda',
-  write: 'Scrivici',
+  write: 'Invia segnalazione',
   subject: 'Segnalazione di abuso',
   intro:
-    'Qui chiunque può mettere online del codice, quindi a volte qualcuno pubblica cose che non dovrebbe. Se una pagina ospitata qui cerca di ingannare le persone, attacca qualcosa o usa materiale senza averne il diritto, diccelo e la rimuoviamo.',
+    'Dato che qui chiunque può ospitare app, possono verificarsi abusi. Se una pagina su questa piattaforma fa phishing, sferra un attacco o viola il copyright, segnalacelo e la rimuoveremo.',
   how: (mailbox, strong, path) => (
     <>
-      Scrivi a {mailbox} indicando {strong('l’indirizzo della pagina')} (è simile a {path}) e una frase su cosa non va.
-      Uno screenshot aiuta. Non ti serve un account e non devi essere un utente di questo sito.
+      Scrivi a {mailbox} indicando {strong('l’indirizzo della pagina')} (ad esempio {path}) e una breve nota che
+      spieghi il problema. Uno screenshot aiuta. Non ti serve un account per inviare una segnalazione.
     </>
   ),
   next: (strong, terms) => (
     <>
-      {strong('Cosa succede dopo.')} Una persona legge la tua segnalazione. Se la lambda viola i{' '}
-      {terms('termini di servizio')}, viene messa offline, di solito entro un giorno. Non ti diremo chi l’ha pubblicata
-      e non possiamo promettere di rispondere a ogni segnalazione, ma le leggiamo tutte.
+      {strong('Cosa succede dopo:')} Esaminiamo personalmente ogni segnalazione. Se la pagina viola i nostri{' '}
+      {terms('termini di servizio')}, la mettiamo offline, di solito entro un giorno. Non condividiamo chi l’ha
+      pubblicata e non possiamo rispondere a ogni messaggio, ma leggiamo tutte le segnalazioni.
     </>
   ),
   danger:
-    'Se qualcuno è in pericolo immediato o è in corso un reato, contatta anche le autorità locali. Noi possiamo rimuovere una pagina, ma non possiamo fare altro.',
+    'Se qualcuno è in pericolo immediato o è in corso un reato, contatta anche le autorità locali. Noi possiamo solo rimuovere le pagine ospitate.',
 };

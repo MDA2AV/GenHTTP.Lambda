@@ -11,22 +11,22 @@ import { Card, Notice, Reading, Tile, Tiles, actionButton, bytes, plural, share,
 
 /** What each part of the data directory is, as the operator reads it. */
 const PARTS: Record<string, { label: string; note: string }> = {
-  versions: { label: 'Versions', note: 'The code and resources of every version kept, each file once per lambda - the drafts’ files among them' },
-  drafts: { label: 'Drafts', note: 'Features being worked on, each with a copy of the data' },
-  databases: { label: 'Databases', note: 'The records of the lambdas' },
-  workspaces: { label: 'Workspaces', note: 'The files the lambdas saved' },
-  pictures: { label: 'Pictures', note: 'The logo and the pictures of the showcase' },
-  shared: { label: 'Shared files', note: 'The fonts, pictures and texts shared across the installation' },
-  git: { label: 'Git histories', note: 'The commits of the lambdas that were cloned' },
-  sources: { label: 'Published sources', note: 'Versions packed for /source - made again when missing' },
-  compiled: { label: 'Compiled lambdas', note: 'What they were compiled to - made again when missing' },
-  resources: { label: 'Unpacked resources', note: 'What they serve, unpacked - made again when missing' },
-  staging: { label: 'Staging', note: 'Archives on their way in or out - emptied as the server starts' },
-  platform: { label: 'The platform’s database', note: 'The lambdas, their versions and settings, the secrets' },
-  analytics: { label: 'Analytics', note: 'What was counted of the visits, for a year' },
-  locations: { label: 'Address locations', note: 'Where an address is, for the log and the analytics - downloaded again when missing' },
-  crawlers: { label: 'Crawler lists', note: 'What the analytics tell bots by - downloaded again when missing' },
-  other: { label: 'Other', note: 'The secrets key, how the last run ended, whatever else is there' },
+  versions: { label: 'Versions', note: 'Deduplicated code and resources for retained versions and drafts' },
+  drafts: { label: 'Drafts', note: 'Active feature drafts and their isolated test data copies' },
+  databases: { label: 'Databases', note: 'Lambda databases' },
+  workspaces: { label: 'Workspaces', note: 'Runtime files saved by lambdas' },
+  pictures: { label: 'Images', note: 'Site logo and showcase screenshots' },
+  shared: { label: 'Shared files', note: 'Fonts, images, and static files shared across the installation' },
+  git: { label: 'Git repositories', note: 'Cached Git history for cloned lambdas' },
+  sources: { label: 'Published sources', note: 'Packaged archives for /source (regenerated on demand if missing)' },
+  compiled: { label: 'Compiled assemblies', note: 'Cached Roslyn build output (regenerated on demand if missing)' },
+  resources: { label: 'Unpacked resources', note: 'Extracted static assets for serving (regenerated on demand if missing)' },
+  staging: { label: 'Staging', note: 'Temporary import/export archives (cleared on startup)' },
+  platform: { label: 'Platform database', note: 'Lambda metadata, version records, settings, and encrypted secrets' },
+  analytics: { label: 'Analytics', note: 'Aggregated visitor statistics (kept for 12 months)' },
+  locations: { label: 'IP geolocation', note: 'Local GeoIP databases for logs and analytics (re-downloaded if missing)' },
+  crawlers: { label: 'Crawler lists', note: 'Verified bot and crawler IP lists (re-downloaded if missing)' },
+  other: { label: 'Other', note: 'Encryption key, crash state, and miscellaneous files' },
 };
 
 /**
@@ -48,12 +48,12 @@ export function StorageSection({ access }: { access: Access }) {
 
     try {
       setStorage(await api.admin.measureStorage(token));
-      toast('Measured again.', 'success');
+      toast('Storage usage recalculated.', 'success');
     } catch (error) {
       if (refusedToken(error)) {
         deny();
       } else {
-        toast('The storage could not be measured.', 'error');
+        toast('Could not recalculate storage usage.', 'error');
       }
     } finally {
       setMeasuring(false);
@@ -63,7 +63,7 @@ export function StorageSection({ access }: { access: Access }) {
   useEffect(() => {
     api.admin.storage(token)
       .then(setStorage)
-      .catch((error) => (refusedToken(error) ? deny() : setFailure('The storage could not be read.')));
+      .catch((error) => (refusedToken(error) ? deny() : setFailure('Could not load storage usage.')));
   }, [token, deny]);
 
   if (storage === null) {
@@ -84,47 +84,48 @@ export function StorageSection({ access }: { access: Access }) {
       title="Storage"
       hint={
         <>
-          Everything the platform keeps is in its data directory, <span className="font-mono">{storage.directory}</span>. The free space is read as
-          this page opens; what takes the room is measured every hour, by walking over every file.
+          All installation data lives in <span className="font-mono">{storage.directory}</span>. Free disk space is
+          checked live; directory usage is scanned hourly.
         </>
       }
       actions={
         <button type="button" onClick={measure} disabled={measuring} className={`btn-ghost ${actionButton}`}
-                title="Walks over every file now, rather than at the next hour">
+                title="Scan all files now instead of waiting for the hourly job">
           {measuring && <IconSpinner />}
-          Measure again
+          Recalculate
         </button>
       }
     >
       {state && disk && (
         <div className="mb-6">
-          <Notice tone={state === 'bad' ? 'problem' : 'wanted'} title={state === 'bad' ? 'The volume has almost run out of room' : 'The volume is running out of room'}>
-            {bytes(disk.free)} are left. Lambdas that cannot write their data fail, and so does saving a version. Removing old drafts and
-            lambdas nobody uses frees the most; the compiled lambdas, unpacked resources and published sources are made again when they are missing.
+          <Notice tone={state === 'bad' ? 'problem' : 'wanted'} title={state === 'bad' ? 'Critically low disk space' : 'Low disk space'}>
+            {bytes(disk.free)} remaining. Saves and runtime data writes will fail if disk space runs out. Deleting old
+            drafts and unused lambdas frees the most space; compiled assemblies, unpacked resources, and published
+            source archives regenerate automatically if cleared.
           </Notice>
         </div>
       )}
 
       <Tiles columns={3}>
         <Tile label="Free" value={disk ? bytes(disk.free) : 'unknown'} tone={state === 'bad' ? 'bad' : state === 'warn' ? 'warn' : undefined}
-              detail={disk ? `${share(disk.free, disk.size)} of the volume` : 'the system does not say'}>
-          {disk && <Fill used={disk.size - disk.free} of={disk.size} label="Used of the volume" />}
+              detail={disk ? `${share(disk.free, disk.size)} of volume` : 'unavailable from host'}>
+          {disk && <Fill used={disk.size - disk.free} of={disk.size} label="Disk space used" />}
         </Tile>
-        <Tile label="Taken by this installation" value={bytes(ours)} detail={`${plural(files, 'file')}, ${plural(storage.lambdas, 'lambda')}`} />
-        <Tile label="The volume" value={disk ? bytes(disk.size) : 'unknown'}
-              detail={storage.measured ? `measured ${since(storage.measured)} ago` : 'not measured yet'} />
+        <Tile label="Used by this installation" value={bytes(ours)} detail={`${plural(files, 'file')}, ${plural(storage.lambdas, 'lambda')}`} />
+        <Tile label="Volume size" value={disk ? bytes(disk.size) : 'unknown'}
+              detail={storage.measured ? `scanned ${since(storage.measured)} ago` : 'not scanned yet'} />
       </Tiles>
 
       {disk && (
         <div className="mt-6">
-          <Card title="The volume" hint="What this installation takes of it, what everything else on it takes, and what is free.">
+          <Card title="Volume breakdown" hint="Space used by this installation, other files on the volume, and free space.">
             <Segments
-              label="The volume"
+              label="Volume"
               dark={dark}
               unit={bytes}
               parts={[
                 { label: 'This installation', value: ours, color: BLUE },
-                { label: 'Everything else on it', value: Math.max(0, disk.size - disk.free - ours), color: GREY },
+                { label: 'Other files on volume', value: Math.max(0, disk.size - disk.free - ours), color: GREY },
                 { label: 'Free', value: disk.free, color: ['#d2e3fc', '#394457'] },
               ]}
             />
@@ -133,10 +134,10 @@ export function StorageSection({ access }: { access: Access }) {
       )}
 
       <div className="mt-6">
-        <Card title="What the data directory holds" hint="By part, the largest first.">
+        <Card title="Data directory breakdown" hint="Sorted by size, largest first.">
           <Ranked
             limit={Object.keys(PARTS).length}
-            empty="Nothing was measured yet."
+            empty="Not scanned yet."
             rows={storage.parts.map((part) => ({
               key: part.kind,
               label: (
@@ -165,18 +166,18 @@ export function StorageSection({ access }: { access: Access }) {
       </div>
 
       <div className="mt-6">
-        <Card title="The largest lambdas" hint="What each takes: its data against what its tier allows it, its versions, its drafts and what is kept for it." flush>
+        <Card title="Largest lambdas" hint="Runtime data against tier quota, plus versions, drafts, and cached artifacts." flush>
           <LambdaTable lambdas={storage.largest} />
         </Card>
       </div>
 
       <div className="mt-6">
         <Card
-          title="Beyond their allowance"
-          hint="Lambdas whose data is more than their tier allows - after a move to a tier with less room, or a lower limit. It is kept and read as before; nothing more is written until it is within the allowance."
+          title="Over storage quota"
+          hint="Lambdas exceeding their tier’s data quota (typically after a tier change or reduced limit). Existing data stays readable, but new writes are blocked until usage drops below the limit."
           flush
         >
-          {storage.over.length === 0 ? <Empty>Every lambda is within its allowance.</Empty> : <LambdaTable lambdas={storage.over} />}
+          {storage.over.length === 0 ? <Empty>All lambdas are within their storage quota.</Empty> : <LambdaTable lambdas={storage.over} />}
         </Card>
       </div>
     </Section>
@@ -185,7 +186,7 @@ export function StorageSection({ access }: { access: Access }) {
 
 function LambdaTable({ lambdas }: { lambdas: AdminLambdaStorage[] }) {
   if (lambdas.length === 0) {
-    return <Empty>No lambda was measured yet.</Empty>;
+    return <Empty>No lambdas scanned yet.</Empty>;
   }
 
   return (
@@ -195,11 +196,11 @@ function LambdaTable({ lambdas }: { lambdas: AdminLambdaStorage[] }) {
           <tr className="border-b border-grey-300 dark:border-ink-800">
             <th className="px-4 py-2 font-medium">Lambda</th>
             <th className="px-3 py-2 font-medium">Tier</th>
-            <th className="w-48 px-3 py-2 font-medium">Data, of its allowance</th>
+            <th className="w-48 px-3 py-2 font-medium">Data / quota</th>
             <th className="px-3 py-2 text-right font-medium">Versions</th>
             <th className="px-3 py-2 text-right font-medium">Drafts</th>
-            <th className="px-3 py-2 text-right font-medium" title="Its git history, its packed source, what it was compiled and unpacked to">Kept for it</th>
-            <th className="px-4 py-2 text-right font-medium">All of it</th>
+            <th className="px-3 py-2 text-right font-medium" title="Git history, packaged source, compiled assemblies, and unpacked resources">Cached</th>
+            <th className="px-4 py-2 text-right font-medium">Total</th>
           </tr>
         </thead>
         <tbody>

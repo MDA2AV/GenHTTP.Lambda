@@ -3,22 +3,22 @@ import type { Messages } from '../en';
 export const imprint: Messages['imprint'] = {
   title: 'Nota prawna',
   intro:
-    'Kto prowadzi ten serwis. Niemieckie prawo wymaga, żeby każdy serwis prowadzony z Niemiec podawał te dane w jednym, łatwym do znalezienia miejscu (§ 5 DDG). To właśnie to miejsce.',
+    'Dane operatora tego serwisu wymagane przez niemieckie prawo (§ 5 DDG).',
   sections: {
     providerTitle: 'Usługodawca',
     contactTitle: 'Kontakt',
     contact: (mail, abuse) => (
       <>
-        E-mail: {mail}. Jeśli chcesz zgłosić lambdę, która wyrządza szkody, napisz na {abuse}.
+        E-mail: {mail}. Aby zgłosić nadużycie lub szkodliwą lambdę, napisz na adres {abuse}.
       </>
     ),
     editorialTitle: 'Odpowiedzialność za treść',
     editorial:
-      'Osoba odpowiedzialna za strony tego serwisu zgodnie z § 18 ust. 2 niemieckiej ustawy MStV (ale nie za hostowane tu lambdy, które piszą ich właściciele):',
+      'Osoba odpowiedzialna za strony tego serwisu zgodnie z § 18 ust. 2 MStV (nie obejmuje to lambd hostowanych przez użytkowników, które są tworzone i prowadzone przez ich właścicieli):',
     dsaTitle: 'Punkt kontaktowy zgodnie z aktem o usługach cyfrowych',
     dsa: (mail) => (
       <>
-        Organy państwowe, Komisja Europejska i każdy, kto korzysta z tej usługi, mogą się z nami skontaktować pod adresem {mail}, po niemiecku lub po angielsku (art. 11 i 12 DSA).
+        Organy państwowe, Komisja Europejska oraz użytkownicy tej usługi mogą kontaktować się z nami pod adresem {mail} po niemiecku lub po angielsku (art. 11 i 12 DSA).
       </>
     ),
   },

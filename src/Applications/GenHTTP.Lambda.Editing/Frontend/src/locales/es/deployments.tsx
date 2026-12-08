@@ -2,11 +2,11 @@ import type { EditorMessages } from '../en';
 
 export const deployments: EditorMessages['deployments'] = {
   hint: (until) =>
-    `Un despliegue sigue en línea mientras la gente lo usa${until ? ` (si nadie lo usa, hasta ${until})` : ''}. Volver a desplegar, o cualquier visita, reinicia ese plazo.`,
+    `Los despliegues permanecen en línea mientras tienen actividad${until ? ` (actualmente hasta ${until} si no hay tráfico)` : ''}. Cualquier visita o nuevo despliegue reinicia este plazo.`,
   takeOffline: 'Desconectar',
-  readFailed: 'No se pudo leer el historial.',
-  reading: 'Leyendo el historial…',
-  none: 'Todavía no se ha desplegado nada.',
+  readFailed: 'No se pudo cargar el historial de despliegues.',
+  reading: 'Cargando el historial de despliegues…',
+  none: 'Todavía no hay despliegues.',
   noDescription: 'Sin descripción',
   deployed: (when, by) => `Desplegado ${when} (${by})`,
   duration: 'Tiempo en línea',
@@ -15,12 +15,12 @@ export const deployments: EditorMessages['deployments'] = {
     replaced: 'reemplazado',
     stopped: 'desconectado',
     expired: 'caducado',
-    admin: 'por el operador',
+    admin: 'detenido por el operador',
     ended: 'finalizado',
   },
-  putBack: (version) => `Volver a poner en línea la versión ${version}`,
-  timeline: 'Lo que estuvo en línea en los últimos siete días',
+  putBack: (version) => `Restaurar versión ${version}`,
+  timeline: 'Versiones activas en los últimos 7 días',
   block: (version, from, to) => `Versión ${version}: ${from} – ${to ?? 'ahora'}`,
-  weekAgo: 'hace una semana',
+  weekAgo: 'hace 7 días',
   now: 'ahora',
 };

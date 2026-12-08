@@ -1,22 +1,22 @@
 {
   "about": "The words every language has fixed for the platform, and how each language sets its text. scripts/translations.mjs puts a language's part into each request for a translator, beside its register from the table in docs/steering/translations.md. A word that changes in a language changes here first, then in its catalogs.",
   "languages": {
-    "id": { "name": "Indonesian", "style": "Quotes “…”." },
-    "de": { "name": "German", "style": "Quotes „…“. A dash is – with spaces." },
-    "es": { "name": "Spanish", "style": "Quotes «…»." },
+    "id": { "name": "Indonesian", "style": "Quotes “...”. Natural, concise Indonesian product copy; avoid literal English phrasing." },
+    "de": { "name": "German", "style": "Quotes „...“. A dash is – with spaces, used sparingly. Natural, idiomatic German product copy; avoid English calques (e.g. 'indem Sie ...', 'Oder ... oder ...'), keep natural German word order around inline links." },
+    "es": { "name": "Spanish", "style": "Quotes «...». Natural, clear Spanish product copy; avoid literal English phrasing and respect formal/informal split." },
     "fr": {
       "name": "French",
-      "style": "Quotes « … », apostrophe ’. Write an ordinary space before ? ! : ; » and after «: it becomes a non-breaking one by itself.",
+      "style": "Quotes « ... », apostrophe ’. Write an ordinary space before ? ! : ; » and after «: it becomes a non-breaking one by itself. Natural, crisp French product copy; avoid English calques.",
       "typography": { "nbspBefore": "?!:;»", "nbspAfter": "«" }
     },
-    "it": { "name": "Italian", "style": "Quotes «…», apostrophe ’." },
-    "nl": { "name": "Dutch", "style": "Quotes ‘…’, apostrophe ’." },
-    "pl": { "name": "Polish", "style": "Quotes „…”." },
-    "pt": { "name": "Brazilian Portuguese", "style": "Quotes “…”." },
-    "pt-pt": { "name": "European Portuguese", "style": "Quotes «…». Portugal's spelling and words (ecrã, ficheiro, guardar), never Brazil's." },
-    "tr": { "name": "Turkish", "style": "Quotes “…”. A suffix on a name or code takes ’ (GenHTTP’nin)." },
-    "ja": { "name": "Japanese", "style": "Quotes 「…」. No space between Japanese and a number or a Latin word (バージョン3, lambdaを作成)." },
-    "ko": { "name": "Korean", "style": "Quotes ‘…’ or “…”." }
+    "it": { "name": "Italian", "style": "Quotes «...», apostrophe ’. Natural, clear Italian product copy; respect formal/informal split." },
+    "nl": { "name": "Dutch", "style": "Quotes ‘...’, apostrophe ’. Natural, direct Dutch product copy; avoid literal English phrasing." },
+    "pl": { "name": "Polish", "style": "Quotes „...”. Natural, idiomatic Polish product copy; inflect terms naturally." },
+    "pt": { "name": "Brazilian Portuguese", "style": "Quotes “...”. Natural, clear Brazilian Portuguese product copy; avoid literal English phrasing." },
+    "pt-pt": { "name": "European Portuguese", "style": "Quotes «...». Portugal's spelling and words (ecrã, ficheiro, guardar), never Brazil's. Natural, clear European Portuguese." },
+    "tr": { "name": "Turkish", "style": "Quotes “...”. A suffix on a name or code takes ’ (GenHTTP’nin). Natural Turkish word order and clear product copy." },
+    "ja": { "name": "Japanese", "style": "Quotes 「...」. No space between Japanese and a number or a Latin word (バージョン3, lambdaを作成). Natural Japanese software UI phrasing." },
+    "ko": { "name": "Korean", "style": "Quotes ‘...’ or “...”. Natural, clear Korean software UI phrasing." }
   },
   "terms": [
     {
@@ -88,14 +88,59 @@
       "id": "disimpan aplikasi Anda", "de": "von Ihrer App gespeichert", "es": "guardado por tu app", "fr": "enregistré par votre application", "it": "salvato dalla tua app", "nl": "opgeslagen door je app", "pl": "zapisane przez twoją aplikację", "pt": "salvo pelo seu app", "pt-pt": "guardado pela tua app", "tr": "uygulamanızın kaydettikleri", "ja": "アプリが保存したもの", "ko": "앱이 저장한 것"
     },
     {
+      "en": "editor",
+      "note": "the management interface for an app or lambda; used consistently everywhere",
+      "id": "editor", "de": "Editor", "es": "editor", "fr": "éditeur", "it": "editor", "nl": "editor", "pl": "edytor", "pt": "editor", "pt-pt": "editor", "tr": "editör", "ja": "エディター", "ko": "에디터"
+    },
+    {
       "en": "editor link",
-      "note": "the private link that is the only way back in",
+      "note": "the private link that grants edit access to an app",
       "id": "link editor", "de": "Editor-Link", "es": "enlace de edición", "fr": "lien d’édition", "it": "link di modifica", "nl": "editorlink", "pl": "link do edytora", "pt": "link de edição", "pt-pt": "link de edição", "tr": "editör linki", "ja": "編集用リンク", "ko": "에디터 링크"
     },
     {
-      "en": "control center",
-      "note": "the editor",
-      "id": "pusat kontrol", "de": "Kontrollzentrum", "es": "centro de control", "fr": "tableau de bord", "it": "pannello di controllo", "nl": "dashboard", "pl": "centrum sterowania", "pt": "painel de controle", "pt-pt": "painel de controlo", "tr": "kontrol paneli", "ja": "管理画面", "ko": "관리 화면"
+      "en": "editor key",
+      "note": "the private key inside the editor link that grants edit access",
+      "id": "kunci editor", "de": "Editor-Schlüssel", "es": "clave de edición", "fr": "clé d’édition", "it": "chiave di modifica", "nl": "editorsleutel", "pl": "klucz edytora", "pt": "chave de edição", "pt-pt": "chave de edição", "tr": "editör anahtarı", "ja": "編集用キー", "ko": "에디터 키"
+    },
+    {
+      "en": "public key",
+      "note": "the public identifier in a lambda's URL",
+      "id": "kunci publik", "de": "öffentlicher Schlüssel", "es": "clave pública", "fr": "clé publique", "it": "chiave pubblica", "nl": "publieke sleutel", "pl": "klucz publiczny", "pt": "chave pública", "pt-pt": "chave pública", "tr": "genel anahtar", "ja": "公開キー", "ko": "공개 키"
+    },
+    {
+      "en": "history",
+      "note": "the list of past versions of an app in the simple view",
+      "id": "riwayat", "de": "Verlauf", "es": "historial", "fr": "historique", "it": "cronologia", "nl": "geschiedenis", "pl": "historia", "pt": "histórico", "pt-pt": "histórico", "tr": "geçmiş", "ja": "履歴", "ko": "기록"
+    },
+    {
+      "en": "preview",
+      "note": "the temporary address where a draft or feature can be tested before going online",
+      "id": "pratinjau", "de": "Vorschau", "es": "vista previa", "fr": "aperçu", "it": "anteprima", "nl": "voorbeeld", "pl": "podgląd", "pt": "prévia", "pt-pt": "pré-visualização", "tr": "önizleme", "ja": "プレビュー", "ko": "미리보기"
+    },
+    {
+      "en": "operator",
+      "note": "the person or organization running the installation",
+      "id": "operator", "de": "Betreiber", "es": "operador", "fr": "opérateur", "it": "gestore", "nl": "beheerder", "pl": "operator", "pt": "operador", "pt-pt": "operador", "tr": "operatör", "ja": "運営者", "ko": "운영자"
+    },
+    {
+      "en": "build agent",
+      "note": "the installation's built-in AI agent that builds and changes apps",
+      "id": "agen pembuat", "de": "Build-Agent", "es": "agente de creación", "fr": "agent de création", "it": "agente di creazione", "nl": "bouwagent", "pl": "agent budujący", "pt": "agente de criação", "pt-pt": "agente de criação", "tr": "oluşturma ajanı", "ja": "ビルドエージェント", "ko": "빌드 에이전트"
+    },
+    {
+      "en": "workspace",
+      "note": "the writable file storage for a lambda in the full view (in simple view: saved by your app)",
+      "id": "workspace", "de": "Workspace", "es": "espacio de trabajo", "fr": "espace de travail", "it": "workspace", "nl": "workspace", "pl": "przestrzeń robocza", "pt": "workspace", "pt-pt": "espaço de trabalho", "tr": "çalışma alanı", "ja": "ワークスペース", "ko": "워크스페이스"
+    },
+    {
+      "en": "secrets",
+      "note": "encrypted keys and passwords in the full view (in simple view: keys and passwords)",
+      "id": "rahasia", "de": "Secrets", "es": "secretos", "fr": "secrets", "it": "segreti", "nl": "secrets", "pl": "sekrety", "pt": "segredos", "pt-pt": "segredos", "tr": "gizli değerler", "ja": "シークレット", "ko": "시크릿"
+    },
+    {
+      "en": "custom domain",
+      "note": "connecting your own domain name to a lambda",
+      "id": "domain kustom", "de": "eigene Domain", "es": "dominio propio", "fr": "domaine personnalisé", "it": "dominio personalizzato", "nl": "eigen domein", "pl": "własna domena", "pt": "domínio próprio", "pt-pt": "domínio próprio", "tr": "özel alan adı", "ja": "独自ドメイン", "ko": "사용자 지정 도메인"
     },
     {
       "en": "agent",

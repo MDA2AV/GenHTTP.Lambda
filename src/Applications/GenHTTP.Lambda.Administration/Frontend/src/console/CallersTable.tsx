@@ -32,14 +32,14 @@ export function CallersTable({
             <tr>
               <td colSpan={6} className="px-3 py-3 text-slate-500">
                 <span className="inline-flex items-center gap-2">
-                  <IconSpinner /> Reading the whole log…
+                  <IconSpinner /> Loading callers…
                 </span>
               </td>
             </tr>
           ) : callers.length === 0 ? (
             <tr>
               <td colSpan={6} className="px-3 py-3 text-slate-500">
-                Nothing with an address on it yet.
+                No client IP addresses recorded in the log buffer yet.
               </td>
             </tr>
           ) : (

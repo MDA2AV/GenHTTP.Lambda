@@ -32,42 +32,42 @@ interface Limit {
 
 /** What each tier has, the same for every tier: a column each. */
 const TIER: (Limit & { key: keyof TierLimits })[] = [
-  { key: 'label', title: 'Called', unit: '', text: true,
-    note: 'What the pages call the tier, as written, in every language. Empty for its own name, which the pages translate. The API and the code use the name only.' },
-  { key: 'buildBytes', title: 'Build', unit: 'MB', bytes: true,
-    note: 'A version: its code - the C#, and the documentation, the tests and whatever else is kept with it - and its resources, together. Kept in every version. The C# is compiled, so this also bounds what the compiler spends, which the whole server shares.' },
-  { key: 'dataBytes', title: 'Data', unit: 'MB', bytes: true,
-    note: 'What a lambda keeps while it runs: its database and its workspace, together. Holds from the next write; nothing already stored is removed.' },
-  { key: 'analyticsDays', title: 'Analytics shown', unit: 'days',
-    note: 'How far back the owner sees what was counted of their visitors. A year is kept of every lambda, so at most 365; moved to a tier that shows more, a lambda shows what was counted before.' },
-  { key: 'connectivity', title: 'Connects by default', unit: '', flag: true,
-    note: 'Whether its code may connect to other servers while nothing was decided about the lambda. What is allowed or declined in Connectivity comes first. Switched off, the lambdas of the tier that connect are built again.' },
+  { key: 'label', title: 'Display label', unit: '', text: true,
+    note: 'Custom badge label shown verbatim in all languages. Leave empty to use the translated tier name. API and code always use the internal tier name.' },
+  { key: 'buildBytes', title: 'Version size', unit: 'MB', bytes: true,
+    note: 'Combined size limit per version for code (C#, docs, tests) and resources. Also bounds Roslyn compilation work.' },
+  { key: 'dataBytes', title: 'Runtime data', unit: 'MB', bytes: true,
+    note: 'Combined storage quota for a lambda’s database and workspace. Enforced on new writes without deleting existing data.' },
+  { key: 'analyticsDays', title: 'Analytics window', unit: 'days',
+    note: 'Maximum analytics history visible to owners (up to 365 days). Full 12-month data is always stored, so upgrading a tier immediately reveals older history.' },
+  { key: 'connectivity', title: 'Outbound connectivity by default', unit: '', flag: true,
+    note: 'Whether lambdas in this tier can make outbound connections without explicit approval. Per-lambda decisions in Connectivity take precedence.' },
 ];
 
 /** Only the sandbox's: production and system lambdas are kept online and kept. */
 const LIFETIME: Limit[] = [
-  { key: 'offlineAfterHours', title: 'Offline after', unit: 'hours',
-    note: 'Without visits or edits. Its address stops answering until it is used or deployed again. A lambda moved into the sandbox gets the whole time from the move.' },
-  { key: 'removedAfterHours', title: 'Removed after', unit: 'hours',
-    note: 'Without visits or edits: versions, features and data, all of it.' },
+  { key: 'offlineAfterHours', title: 'Take offline after', unit: 'hours',
+    note: 'Hours of inactivity (no visits or edits) before a Sandbox lambda goes offline. Moving a lambda into Sandbox starts a fresh window.' },
+  { key: 'removedAfterHours', title: 'Delete after', unit: 'hours',
+    note: 'Hours of inactivity before a Sandbox lambda, its versions, drafts, and data are permanently deleted.' },
 ];
 
 /** The same for every lambda, whatever its tier. */
 const EVERY_LAMBDA: Limit[] = [
-  { key: 'versions', title: 'Versions kept', unit: '',
-    note: 'Older ones are removed when a new one is saved, never the one online.' },
-  { key: 'features', title: 'Features open at once', unit: '',
-    note: 'Each holds a copy of the files, the workspace and the database.' },
+  { key: 'versions', title: 'Retained versions', unit: '',
+    note: 'Maximum versions kept per lambda. Oldest versions are pruned on save; the active online version is never pruned.' },
+  { key: 'features', title: 'Active drafts', unit: '',
+    note: 'Maximum concurrent drafts per lambda. Each draft holds a copy of files, workspace, and database.' },
 ];
 
 /** Counted per caller rather than per lambda, so there is no tier to them. */
 const EVERYBODY: Limit[] = [
-  { key: 'showcaseImageBytes', title: 'Showcase picture', unit: 'MB', bytes: true,
-    note: 'Every visitor of the showcase downloads it.' },
+  { key: 'showcaseImageBytes', title: 'Showcase image', unit: 'MB', bytes: true,
+    note: 'Maximum upload size for showcase screenshots.' },
   { key: 'requestsPerSecond', title: 'Requests per second', unit: '',
-    note: 'Per client, across every lambda it calls.' },
-  { key: 'buildsPerDay', title: 'Builds per day', unit: '',
-    note: 'Builds and changes the agent of this installation makes for one address. Counted in memory.' },
+    note: 'Per-client rate limit across all hosted lambdas.' },
+  { key: 'buildsPerDay', title: 'Agent requests per day', unit: '',
+    note: 'Daily build and change requests per client IP for the built-in agent (tracked in memory).' },
 ];
 
 /** The tiers a new lambda may start in: the installation's own are not among them. */
@@ -177,7 +177,7 @@ export function LimitsSection({ access }: { access: Access }) {
         setSaved(limits);
         setDraft(toDraft(limits));
       })
-      .catch((problem) => fail(problem, 'The limits could not be read.'));
+      .catch((problem) => fail(problem, 'Could not load limits.'));
   }, [token, fail]);
 
   const original = useMemo(() => (saved === null ? {} : toDraft(saved)), [saved]);
@@ -198,12 +198,12 @@ export function LimitsSection({ access }: { access: Access }) {
       setSaved(result);
       setDraft(toDraft(result));
 
-      toast('The limits are saved. They apply to the next save, upload, write, connection or sweep.', 'success');
+      toast('Limits saved. Changes apply immediately to subsequent operations.', 'success');
     } catch (problem) {
       if (refusedToken(problem)) {
         deny();
       } else {
-        toast(problem instanceof ApiError ? problem.message : 'The limits could not be saved.', 'error');
+        toast(problem instanceof ApiError ? problem.message : 'Could not save limits.', 'error');
       }
     } finally {
       setSaving(false);
@@ -226,14 +226,14 @@ export function LimitsSection({ access }: { access: Access }) {
   return (
     <Section
       title="Limits"
-      hint="What a lambda may have, per tier and for every lambda. A change applies to what is checked next - a save, an upload, a write, a connection to a database, the next sweep - and takes nothing away that a lambda already has. No restart needed."
+      hint="Per-tier and global resource limits. Changes take effect immediately for subsequent saves, writes, and sweeps without removing existing data or requiring a restart."
     >
       {saved === null ? (
         error !== null ? (
           <p className="text-sm text-red-500">{error}</p>
         ) : (
           <div className="flex items-center gap-2 text-sm text-slate-500">
-            <IconSpinner /> Reading the limits…
+            <IconSpinner /> Loading limits…
           </div>
         )
       ) : (
@@ -247,9 +247,9 @@ export function LimitsSection({ access }: { access: Access }) {
           <section>
             <h2 className="text-sm font-medium">Per tier</h2>
             <p className="mt-1 text-[13px] text-slate-500">
-              What one lambda may have, by what it is for: the sandbox to try something, production for an app people use, system
-              for what this installation depends on - never blocked, never in the showcase, not deleted with its editor key. A
-              demo is held to the sandbox; production never to less than the sandbox.
+              Quotas by tier: Sandbox for trials, Production for live apps, and System for core installation apps
+              (cannot be blocked, hidden from showcase, deletable only by operators). Demos use Sandbox limits, and
+              Production limits must be at least as high as Sandbox.
             </p>
 
             <div className="surface mt-3">
@@ -277,25 +277,25 @@ export function LimitsSection({ access }: { access: Access }) {
           </section>
 
           <section>
-            <h2 className="text-sm font-medium">For every lambda</h2>
+            <h2 className="text-sm font-medium">All lambdas</h2>
             <p className="mt-1 text-[13px] text-slate-500">
-              The same whatever its tier.
+              Applies equally across every tier.
             </p>
 
             <div className="surface mt-3 divide-y divide-grey-300 dark:divide-ink-800">
-              <Row limit={{ key: 'defaultTier', title: 'New lambdas start in', unit: '', note: 'The sandbox where strangers create them; production on an installation run for a team, where nothing should go offline by itself.' }} single>
+              <Row limit={{ key: 'defaultTier', title: 'Default tier for new lambdas', unit: '', note: 'Use Sandbox for public sites with expiration; use Production on private team installations where apps shouldn’t expire.' }} single>
                 <div className="min-w-0">
                   <div className="relative">
                     <select
                       id="limit-defaultTier"
-                      aria-label="New lambdas start in"
+                      aria-label="Default tier for new lambdas"
                       value={draft.defaultTier ?? ''}
                       onChange={(event) => setDraft((current) => ({ ...current, defaultTier: event.target.value }))}
                       className="field py-1.5 text-sm"
                     >
                       {STARTS.map((tier) => <option key={tier} value={tier}>{tier}</option>)}
                     </select>
-                    {changed('defaultTier') && <span className="pointer-events-none absolute inset-y-0 right-8 flex items-center"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" title="Changed, not saved yet" /></span>}
+                    {changed('defaultTier') && <span className="pointer-events-none absolute inset-y-0 right-8 flex items-center"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" title="Unsaved change" /></span>}
                   </div>
                 </div>
               </Row>
@@ -309,9 +309,9 @@ export function LimitsSection({ access }: { access: Access }) {
           </section>
 
           <section>
-            <h2 className="text-sm font-medium">For everybody</h2>
+            <h2 className="text-sm font-medium">Global & rate limits</h2>
             <p className="mt-1 text-[13px] text-slate-500">
-              Counted per visitor rather than per lambda, so there is no tier to them.
+              Applied per client or site-wide regardless of tier.
             </p>
 
             <div className="surface mt-3 divide-y divide-grey-300 dark:divide-ink-800">
@@ -337,10 +337,10 @@ export function LimitsSection({ access }: { access: Access }) {
 
             <span className="text-[13px] text-slate-500">
               {parsed === null
-                ? 'Every limit is a whole number greater than zero; sizes may have decimals, and a label is at most 24 characters.'
+                ? 'Values must be positive whole numbers (MB sizes allow decimals; labels up to 24 characters).'
                 : dirty
-                  ? 'Not saved yet.'
-                  : 'Everything is saved.'}
+                  ? 'Unsaved changes.'
+                  : 'All changes saved.'}
             </span>
           </div>
         </form>
@@ -371,7 +371,7 @@ function Kept({ tier }: { tier: string }) {
   return (
     <div>
       <span className="mb-1 block text-xs text-slate-500 sm:hidden">{tier}</span>
-      <p className="py-1.5 text-[13px] text-slate-500">never - kept online</p>
+      <p className="py-1.5 text-[13px] text-slate-500">never expires</p>
     </div>
   );
 }

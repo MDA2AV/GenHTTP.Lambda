@@ -29,63 +29,63 @@ export const frame: EditorMessages['frame'] = {
   },
   loadFailed: 'Bu lambda yüklenemedi.',
   online: (version) => `Sürüm ${version} yayında.`,
-  deployFailed: 'Lambda yayına alınamadı.',
-  offline: 'Yayından kaldırıldı. Kod hâlâ burada.',
-  offlineFailed: 'Lambda yayından kaldırılamadı.',
-  leave: 'Kaydedilmemiş değişiklikleriniz kaybolacak. Yine de çıkılsın mı?',
-  nothingTitle: 'Bu link hiçbir şey açmıyor',
+  deployFailed: 'Bu lambda yayına alınamadı.',
+  offline: 'Yayından kaldırıldı. Kodunuz hâlâ kayıtlı.',
+  offlineFailed: 'Bu lambda yayından kaldırılamadı.',
+  leave: 'Kaydedilmemiş değişiklikleriniz var. Yine de çıkılsın mı?',
+  nothingTitle: 'Geçersiz editör linki',
   createNew: 'Yeni bir lambda oluştur',
-  loading: 'Lambdanız yükleniyor…',
+  loading: 'Lambda yükleniyor…',
   moreActions: 'Diğer işlemler',
   redeploy: (version) => `${version}. sürümü yeniden yayına al`,
   takeOffline: 'Yayından kaldır',
-  copyLink: 'Linki kopyala',
-  copyPrivate: 'Özel linki kopyala',
-  privateLink: 'Bu linke sahip olan herkes lambdayı değiştirebilir. Kimseyle paylaşmayın.',
+  copyLink: 'Uygulama linkini kopyala',
+  copyPrivate: 'Editör linkini kopyala',
+  privateLink: 'Bu linke sahip olan herkes lambdayı düzenleyebilir. Kimseyle paylaşmayın.',
   rename: 'Adresi değiştir',
-  download: '.NET projesi olarak indir',
-  delete: 'Bu lambdayı sil',
+  download: '.NET projesini indir',
+  delete: 'Lambdayı sil',
   deploy: (version) => `${version}. sürümü yayına al`,
-  problems: 'Son zamanlarda bir şeyler ters gitti',
-  demoTitle: 'Bir demo: bu kurulum tarafından yayında tutulur ve salt okunurdur.',
+  problems: 'Yakın zamanda hatalar tespit edildi',
+  demoTitle: 'Bu kurulum tarafından yönetilen salt okunur demo.',
   demo: (start) => (
     <>
-      Kodunu, geçmişini, sakladıklarını ve loglarını okuyun; demo zaten bunun için var. Değiştirmek isterseniz{' '}
-      {start('bundan kendi lambdanızı oluşturun')}.
+      Kodunu, geçmişini, verilerini ve loglarını inceleyin. Düzenlemek veya özelleştirmek için{' '}
+      {start('kendi kopyanızı oluşturun')}.
     </>
   ),
-  blockedTitle: 'Bu sitenin işletmecisi tarafından engellendi.',
-  blockedReason: (reason) => `Belirtilen gerekçe: “${reason}”`,
+  blockedTitle: 'Site operatörü tarafından engellendi.',
+  blockedReason: (reason) => `Gerekçe: “${reason}”`,
   blocked: (write) => (
     <>
-      Yayından kaldırıldı; artık değiştirilemez ya da yayına alınamaz. Sahip olduğu her şey okunabilir ve indirilebilir.
-      Bunun bir hata olduğunu düşünüyorsanız {write('bize yazın')}.
+      Bu uygulama yayından kaldırıldı; artık düzenlenemez veya yayına alınamaz. Kodunu ve verilerini hâlâ inceleyebilir
+      ve indirebilirsiniz. Bunun bir hata olduğunu düşünüyorsanız {write('bize ulaşın')}.
     </>
   ),
-  keep: 'Bu linki saklayın. Bu lambdaya geri dönmenin tek yolu bu.',
+  keep: 'Bu linki kaydedin. Bu lambdaya geri dönmenin tek yolu budur.',
   gotIt: 'Anladım',
   rejected: (version) => `Sürüm ${version} yayına alınamadı`,
   refused: 'Yayına alma reddedildi',
   openCode: 'Kodu aç',
   close: 'Kapat',
-  notCompiling: 'Kod derlenmiyor. Daha önce yayında olan ne varsa hâlâ yayında.',
-  moved: (path) => `Yeni adres: ${path}.`,
+  notCompiling: 'Kod derlenmiyor. Önceki sürüm yayında kalmaya devam ediyor.',
+  moved: (path) => `Adres ${path} olarak güncellendi.`,
   deleteTitle: 'Bu lambda silinsin mi?',
   cancel: 'İptal',
   deleteForGood: 'Kalıcı olarak sil',
-  deleteFailed: 'Lambda silinemedi.',
+  deleteFailed: 'Bu lambda silinemedi.',
   deleteText: (key) => (
-    <>Tüm sürümleri, tüm verileri, geçmişi ve {key} adresi onunla birlikte silinir. Bu işlem geri alınamaz.</>
+    <>Tüm sürümler, veriler, geçmiş ve {key} adresi kalıcı olarak silinir. Bu işlem geri alınamaz.</>
   ),
   openInTab: 'Yeni sekmede aç',
   open: (address) => `${address} adresini yeni sekmede aç`,
   copyAddress: 'Adresi kopyala',
   renameFailed: 'Adres değiştirilemedi.',
-  moveIt: 'Taşı',
-  renameText: 'Eski adres hemen çalışmayı bırakır. Ona link veren her yeri güncelleyin.',
-  changing: 'Ajan bu lambdayı değiştiriyor',
-  waiting: 'Bir değişiklik sırada bekliyor',
-  follow: 'Takip et',
-  changeRunning: 'Bir değişiklik sürüyor',
-  changeEnded: 'Bir değişiklik sona erdi',
+  moveIt: 'Adresi güncelle',
+  renameText: 'Eski adres hemen çalışmayı durdurur, bu nedenle ona işaret eden tüm linkleri güncelleyin.',
+  changing: 'Ajan bu lambdayı güncelliyor',
+  waiting: 'Güncelleme ajan için sıraya alındı',
+  follow: 'İlerlemeyi görüntüle',
+  changeRunning: 'Bir güncelleme devam ediyor',
+  changeEnded: 'Güncelleme tamamlandı',
 };

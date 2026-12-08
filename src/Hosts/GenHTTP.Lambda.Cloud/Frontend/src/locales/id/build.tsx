@@ -1,21 +1,21 @@
 import type { Messages } from '../en';
 
 export const build: Messages['build'] = {
-  title: 'Buat website dengan AI.',
+  title: 'Buat website dengan AI',
   intro:
-    'Ceritakan website atau aplikasi yang Anda bayangkan dengan kata-kata Anda sendiri. AI membuatkannya untuk Anda, kami yang meng-hosting-nya, dan website online dalam hitungan menit, lengkap dengan link yang bisa Anda kirim ke siapa saja. Gratis, tanpa coding, tanpa daftar.',
+    'Jelaskan website atau aplikasi yang Anda inginkan, lalu kami akan membuat dan mengurus hosting-nya untuk Anda. Dalam beberapa menit, Anda akan mendapat link aktif untuk dibagikan, gratis dan tanpa perlu mendaftar.',
   points: [
     {
       title: 'Tanpa coding, cukup diceritakan',
-      text: 'Jelaskan dengan kata-kata Anda sendiri apa yang harus dilakukan website Anda, seperti bercerita ke teman. AI yang membuatkannya, tanpa perlu paham teknis.',
+      text: 'Jelaskan fungsi website Anda dengan bahasa sehari-hari. AI kami yang akan membuatnya untuk Anda, tanpa pengaturan teknis apa pun.',
     },
     {
       title: 'Sudah termasuk hosting gratis',
-      text: 'Website Anda berjalan di server kami. Tidak perlu beli paket hosting, server, atau domain, dan tidak ada yang perlu diinstal. Keamanan dan pembaruan kami yang urus.',
+      text: 'Website Anda berjalan di server kami dengan keamanan dan pembaruan yang ditangani secara otomatis. Tidak perlu paket hosting, server, atau domain sendiri.',
     },
     {
       title: 'Online dalam hitungan menit',
-      text: 'Anda langsung mendapat link untuk dibagikan. Website menyimpan apa yang diisi orang, seperti pendaftaran, suara, pesan, atau skor, jadi semua orang melihat hal yang sama.',
+      text: 'Bagikan link Anda segera. Website Anda menyimpan apa pun yang dikirim pengunjung, seperti pendaftaran, suara, pesan, dan skor, sehingga semua orang melihat data terbaru yang sama.',
     },
   ],
 
@@ -23,27 +23,27 @@ export const build: Messages['build'] = {
   questions: (offline, removed) => [
     [
       'Apakah AI benar-benar bisa membuat website gratis untuk saya?',
-      `Ya. Ceritakan dengan kata-kata Anda sendiri, lalu AI membuatnya, menjadikannya online, dan memberi Anda link-nya. Tanpa daftar, tanpa kartu kredit, tanpa masa percobaan. Website tetap online selama masih dipakai: setelah ${offline} hari tanpa kunjungan atau perubahan, website dimatikan, dan setelah ${removed} hari dihapus.`,
+      `Ya. Jelaskan apa yang Anda inginkan, lalu AI kami akan membuatnya, mengurus hosting-nya, dan memberi Anda link aktif. Tidak perlu mendaftar, kartu kredit, atau masa uji coba. Website Anda tetap online selama masih digunakan: setelah ${offline} hari tanpa kunjungan atau perubahan, website akan dimatikan, dan setelah ${removed} hari akan dihapus.`,
     ],
     [
-      'Apakah bisa membuat website tanpa hosting, server, atau domain?',
-      'Bisa. Website Anda berjalan di server kami, sudah termasuk hosting, keamanan, dan pembaruan. Anda langsung mendapat link, jadi tidak perlu beli domain juga.',
+      'Apakah saya perlu hosting, server, atau domain?',
+      'Tidak. Website Anda berjalan di server kami, sudah termasuk hosting, keamanan, dan pembaruan. Anda langsung menerima link siap pakai untuk dibagikan, sehingga tidak perlu membeli domain juga.',
     ],
     [
-      'Bisakah membuat aplikasi tanpa coding?',
-      'Bisa. Anda tidak akan melihat kode sama sekali. Ceritakan apa yang harus dilakukan, seperti bercerita ke teman, dan AI yang mengerjakan sisanya: website, aplikasi kecil, atau game.',
+      'Bisakah saya membuat aplikasi tanpa bisa coding?',
+      'Bisa. Anda tidak perlu menyentuh kode sama sekali. Cukup jelaskan apa yang harus dilakukan website, aplikasi, atau game Anda, dan AI akan menangani sisanya.',
     ],
     [
-      'Bisakah orang mendaftar, memberi suara, atau mengirim pesan?',
-      'Bisa. Website Anda menyimpan apa yang diisi orang, jadi semua orang yang membuka link-nya melihat pendaftaran, suara, dan skor yang sama.',
+      'Bisakah pengunjung mengirim pendaftaran, suara, atau pesan?',
+      'Bisa. Website Anda menyimpan apa yang dimasukkan orang, sehingga setiap orang yang membuka link tersebut melihat kiriman, suara, dan skor yang sama.',
     ],
     [
       'Bagaimana orang lain membukanya?',
-      'Lewat link-nya, di browser apa pun, di ponsel atau komputer. Tidak ada yang perlu diinstal, dan tidak perlu lewat app store.',
+      'Cukup kirimkan link-nya. Website terbuka di browser mana saja, baik di ponsel maupun komputer, tanpa perlu menginstal apa pun dan tanpa app store.',
     ],
     [
       'Bagaimana cara mengubahnya nanti?',
-      'Langsung di sini: website Anda tetap ada di daftar pada halaman ini, jadi Anda cukup menjelaskan apa yang perlu diganti dengan cara yang sama, atau menanyakan kabarnya. Di perangkat lain, buka link editor yang Anda dapat bersama website Anda. Kalau tidak suka dengan perubahannya, Anda bisa mengembalikannya seperti semula.',
+      'Website Anda tetap tersimpan di daftar pada halaman ini, jadi Anda bisa meminta pembaruan atau memeriksa keadaannya langsung di sini. Untuk mengedit dari perangkat lain, gunakan link editor Anda. Jika ada perubahan yang kurang sesuai, Anda bisa kembali ke versi sebelumnya kapan saja.',
     ],
   ],
 

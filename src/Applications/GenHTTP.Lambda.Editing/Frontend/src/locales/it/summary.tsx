@@ -1,42 +1,42 @@
 import type { EditorMessages } from '../en';
 
 export const summary: EditorMessages['summary'] = {
-  reading: 'Lettura dello stato…',
+  reading: 'Caricamento panoramica…',
   readDocs: 'Leggi la documentazione',
   hint: (since, kept, retention, tier) =>
-    `Il traffico è contato dall’ultimo avvio del server (${since}). ` +
+    `Il traffico è conteggiato dall’ultimo avvio del server (${since}). ` +
     (kept
-      ? `Una lambda resta online finché qualcuno la usa, e viene eliminata dopo ${retention} giorni senza visite né modifiche.`
-      : `Questa lambda è nel piano ${tier}, che la tiene online e salvata anche quando nessuno la usa.`),
+      ? `Questa lambda resta online finché è attiva e viene rimossa dopo ${retention} giorni senza visite né modifiche.`
+      : `Questa lambda si trova nel piano ${tier}, quindi resta online e salvata indipendentemente dall’attività.`),
   onlineFor: (duration, version) => (
     <>
       Online da {duration('un po’')}, con la versione {version}.
     </>
   ),
-  offline: 'Offline. Non viene servito niente finché non fai il deploy di una versione.',
-  nothing: 'Non è ancora stato scritto niente.',
+  offline: 'Offline. Fai il deploy di una versione per iniziare a servire le richieste.',
+  nothing: 'Nessun codice salvato.',
   requestsToday: 'richieste oggi',
   lastHour: (count) => `${count} nell’ultima ora`,
-  hourly: 'Richieste all’ora nelle ultime 24 ore',
+  hourly: 'Richieste all’ora (ultime 24 ore)',
   failed: 'fallite',
   failedTitle: (failed, rejected) =>
-    `${failed} errori del server, ${rejected} non trovate o rifiutate, nelle ultime 24 ore`,
+    `${failed} errori del server e ${rejected} richieste non trovate o rifiutate nelle ultime 24 ore`,
   average: 'tempo medio di risposta',
   noneYet: 'ancora nessuna',
   lastVisit: 'ultima visita',
-  problems: 'Qualcosa è andato storto di recente',
-  openLog: 'Apri il log',
-  latest: 'Ultima modifica',
+  problems: 'Errori recenti rilevati',
+  openLog: 'Apri i log',
+  latest: 'Ultima versione',
   allVersions: 'Tutte le versioni',
   noDescription: 'Nessuna descrizione',
   version: (version) => `Versione ${version}`,
   notOnline: 'non ancora online',
-  wanted: 'Cosa è stato chiesto',
+  wanted: 'Richiesta',
   noVersions: 'Ancora nessuna versione.',
   inProgress: 'In lavorazione',
   allFeatures: 'Tutte le bozze',
-  previewOnline: 'La sua anteprima è online',
-  previewOffline: 'La sua anteprima è offline',
+  previewOnline: 'Anteprima attiva',
+  previewOffline: 'Anteprima offline',
   behind: 'non aggiornata',
   storage: 'Spazio',
   versionAllowance: 'Codice e risorse',

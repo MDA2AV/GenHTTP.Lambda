@@ -2,14 +2,14 @@ import type { EditorMessages } from '../en';
 
 export const deployments: EditorMessages['deployments'] = {
   hint: (until) =>
-    `デプロイは、使われている間はオンラインのままです${until ? `（誰も使わなければ${until}まで）` : ''}。再デプロイやアクセスがあるたびに、期限はリセットされます。`,
+    `デプロイはアクセスがある間オンラインのまま維持されます${until ? `（アクセスがない場合は現在${until}まで）` : ''}。訪問または新しいデプロイがあるたびに、この期限はリセットされます。`,
   takeOffline: 'オフラインにする',
-  readFailed: '履歴を読み込めませんでした。',
-  reading: '履歴を読み込み中…',
-  none: 'まだ何もデプロイされていません。',
+  readFailed: 'デプロイ履歴を読み込めませんでした。',
+  reading: 'デプロイ履歴を読み込み中…',
+  none: 'まだデプロイはありません。',
   noDescription: '説明なし',
   deployed: (when, by) => `${when}にデプロイ（${by}）`,
-  duration: 'オンラインだった期間',
+  duration: 'オンライン時間',
   online: 'オンライン',
   short: {
     replaced: '置き換え',
@@ -18,9 +18,9 @@ export const deployments: EditorMessages['deployments'] = {
     admin: '運営者が停止',
     ended: '終了',
   },
-  putBack: (version) => `バージョン${version}をオンラインに戻す`,
-  timeline: '直近7日間にオンラインだったもの',
+  putBack: (version) => `バージョン${version}を復元`,
+  timeline: '過去7日間に稼働していたバージョン',
   block: (version, from, to) => `バージョン${version}、${from}〜${to ?? '現在'}`,
-  weekAgo: '1週間前',
+  weekAgo: '7日前',
   now: '現在',
 };

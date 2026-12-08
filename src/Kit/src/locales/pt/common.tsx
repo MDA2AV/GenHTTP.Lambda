@@ -1,7 +1,7 @@
 import type { KitMessages } from '../en';
 
 export const shell: KitMessages['shell'] = {
-  main: 'Principal',
+  main: 'Início',
   build: 'Criar app',
   ship: 'Publicar',
   showcase: 'Vitrine',
@@ -10,23 +10,23 @@ export const shell: KitMessages['shell'] = {
   sourceOnGitHub: 'GenHTTP Lambda no GitHub',
   lightMode: 'Mudar para o tema claro',
   darkMode: 'Mudar para o tema escuro',
-  openMenu: 'Abrir o menu',
-  closeMenu: 'Fechar o menu',
+  openMenu: 'Abrir menu',
+  closeMenu: 'Fechar menu',
   language: 'Idioma',
   terms: 'Termos de uso',
   privacy: 'Política de privacidade',
   imprint: 'Aviso legal',
-  writeCode: 'Escrever o código você mesmo',
+  writeCode: 'Escrever código por conta própria',
   contact: 'Contato',
 };
 
 export const common: KitMessages['common'] = {
   loading: 'Carregando…',
-  loadingEditor: 'Carregando o editor…',
-  editorFailed: 'O editor não carregou',
-  pageFailed: 'A página não carregou',
-  editorFailedWhy: 'Normalmente é porque o site foi atualizado com esta aba aberta.',
-  reload: 'Recarregar a página',
+  loadingEditor: 'Carregando editor…',
+  editorFailed: 'Não foi possível carregar o editor',
+  pageFailed: 'Não foi possível carregar esta página',
+  editorFailedWhy: 'Provavelmente o site foi atualizado enquanto esta aba estava aberta.',
+  reload: 'Recarregar página',
   backToStart: 'Voltar ao início',
   tryAgain: 'Tentar de novo',
   copy: 'Copiar',
@@ -40,29 +40,29 @@ export const common: KitMessages['common'] = {
 export const notFound: KitMessages['notFound'] = {
   title: 'Página não encontrada',
   heading: 'Esta página não existe',
-  text: 'O link pode estar desatualizado, ou a lambda para onde ele apontava foi excluída.',
+  text: 'O link pode estar desatualizado ou a lambda para a qual ele apontava foi excluída.',
 };
 
 export const abuse: KitMessages['abuse'] = {
   report: 'Denunciar abuso',
   title: 'Denunciar uma lambda',
-  write: 'Escreva para a gente',
+  write: 'Enviar denúncia',
   subject: 'Denúncia de abuso',
   intro:
-    'Qualquer pessoa pode colocar código no ar aqui, e às vezes alguém publica o que não devia. Se uma página hospedada aqui está tentando enganar pessoas, atacando alguma coisa ou usando material sem autorização, avise a gente e nós tiramos do ar.',
+    'Como qualquer pessoa pode hospedar apps aqui, podem ocorrer abusos. Se uma página nesta plataforma estiver praticando phishing, realizando um ataque ou violando direitos autorais, avise-nos e a tiraremos do ar.',
   how: (mailbox, strong, path) => (
     <>
-      Escreva para {mailbox} com {strong('o endereço da página')} (algo como {path}) e uma frase sobre o problema. Uma
-      captura de tela ajuda. Você não precisa ter conta nem usar este site.
+      Envie um e-mail para {mailbox} informando {strong('o endereço da página')} (por exemplo, {path}) e uma breve
+      descrição do problema. Uma captura de tela ajuda. Você não precisa de conta para enviar uma denúncia.
     </>
   ),
   next: (strong, terms) => (
     <>
-      {strong('O que acontece depois.')} Uma pessoa lê a denúncia. Se a lambda violar os {terms('termos de uso')}, ela
-      sai do ar, normalmente em até um dia. Não contamos quem publicou, e não podemos prometer responder a cada
-      denúncia, mas todas são lidas.
+      {strong('O que acontece em seguida:')} Analisamos cada denúncia pessoalmente. Se a página violar nossos{' '}
+      {terms('termos de serviço')}, nós a tiramos do ar, geralmente em até um dia. Não divulgamos quem a publicou e não
+      podemos responder a todas as mensagens, mas todas as denúncias são lidas.
     </>
   ),
   danger:
-    'Se alguém estiver em perigo imediato, ou se um crime estiver acontecendo, procure também as autoridades locais. Podemos remover a página, mas não podemos fazer mais nada.',
+    'Se alguém estiver em perigo imediato ou se um crime estiver acontecendo, entre em contato também com as autoridades locais. Só podemos remover páginas hospedadas.',
 };

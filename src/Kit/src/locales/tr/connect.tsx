@@ -1,22 +1,22 @@
 import type { KitMessages } from '../en';
 
 export const connect: KitMessages['connect'] = {
-  address: 'Ajanınız için adres',
-  editorLink: 'Editör linki: yalnızca ajanınız için, başka kimseyle paylaşmayın',
+  address: 'MCP sunucu adresi',
+  editorLink: 'Editör linki (yalnızca ajanınızla paylaşın)',
   yourAgent: 'Ajanınız',
   terminal: 'Terminal',
   setups: {
-    claudeCode: 'Bunu bir kez terminalde çalıştırın. Bundan sonra Claude Code, herhangi bir projeden burada uygulama oluşturup değiştirebilir.',
+    claudeCode: 'Bunu terminalinizde bir kez çalıştırın. Ardından Claude Code, herhangi bir projeden burada uygulama oluşturabilir ve güncelleyebilir.',
     claude: (strong) => (
       <>
-        Claude’un web ya da masaüstü uygulamasında {strong('Ayarlar')} bölümünü açın, ardından {strong('Connectors')}{' '}
-        bölümüne gidin ve {strong('Add custom connector')} seçeneğine tıklayın. Yukarıdaki adresi yapıştırıp kaydedin.
-        Hepsi bu.
+        Claude’un web veya masaüstü uygulamasında {strong('Ayarlar')} bölümünü açın, {strong('Connectors')} kısmına
+        gidin ve {strong('Add custom connector')} seçeneğini seçin. Yukarıdaki adresi yapıştırıp kaydedin. API anahtarı
+        veya oturum açma gerekmez.
       </>
     ),
-    cursor: 'Bunu Cursor’ın MCP ayarlarına ya da aşağıdaki dosyaya ekleyin, sonra yeniden yükleyin.',
-    vscode: 'Bunu projenize kaydedin, sonra sunucuyu Copilot Chat’in MCP görünümünden başlatın.',
+    cursor: 'Bunu Cursor MCP ayarlarınıza veya aşağıdaki dosyaya ekleyin, ardından yeniden yükleyin.',
+    vscode: 'Bunu projenize kaydedin, ardından sunucuyu Copilot Chat’teki MCP görünümünden başlatın.',
   },
   elsewhere:
-    'Başka bir şey mi kullanıyorsunuz? Windsurf, Codex, Zed ve diğer ajanların çoğu, ayarlarından uzak bir MCP sunucusu ekleyebilir. Onlara yukarıdaki adresi verin.',
+    'Başka bir araç mı kullanıyorsunuz? Windsurf, Codex, Zed ve diğer ajanların çoğu, yukarıdaki adresi kullanarak ayarlarından uzak MCP sunucularını destekler.',
 };

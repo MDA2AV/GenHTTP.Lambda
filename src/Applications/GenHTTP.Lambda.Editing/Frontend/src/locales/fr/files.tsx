@@ -7,32 +7,32 @@ export const files: EditorMessages['files'] = {
   optionOnline: ' (en ligne)',
   count: (files) => count(files, 'fichier', 'fichiers'),
   usage: (files, used, of) => `${files}, ${used} sur ${of}`,
-  dataPublic: 'Publiques : le code en ligne les sert avec Workspace.',
-  dataPrivate: 'Privées, réservées à la lambda. Ne font partie d’aucune version.',
+  dataPublic: 'Public : servi par la version en ligne via Workspace.',
+  dataPrivate: 'Privé : réservé à cette lambda et non inclus dans les versions.',
   uploadFailed: (path) => `Impossible d’importer ${path}.`,
   deleteFolder: (path, held) =>
     held > 0
       ? `Supprimer ${path} et ${held === 1 ? 'le fichier qu’il contient' : `les ${held} fichiers qu’il contient`} ?`
       : `Supprimer le dossier ${path} ?`,
-  deleteFile: (path) => `Supprimer ${path} ? La lambda ne le trouvera plus.`,
-  deleteFailed: 'Impossible de supprimer.',
-  full: 'Plus de place pour les données',
+  deleteFile: (path) => `Supprimer ${path} ? Votre lambda ne pourra plus le lire.`,
+  deleteFailed: 'Impossible de supprimer cet élément.',
+  full: 'Quota de stockage atteint',
   uploadInto: (folder) => `Importer dans ${folder}`,
   upload: 'Importer',
-  reading: 'Lecture…',
-  noData: 'Rien pour l’instant. Ce que la lambda enregistre pendant qu’elle tourne apparaîtra ici.',
+  reading: 'Chargement…',
+  noData: 'Aucun fichier pour l’instant. Les fichiers écrits par votre lambda à l’exécution apparaissent ici.',
   delete: (path) => `Supprimer ${path}`,
   deleteShort: 'Supprimer',
   fileFailed: 'Impossible de lire le fichier.',
-  pick: 'Choisissez un fichier pour voir son contenu.',
+  pick: 'Sélectionnez un fichier pour l’inspecter.',
   tooLarge: (name, size) => (
     <>
-      {name} fait {size}, trop gros pour être affiché ici.
+      {name} ({size}) est trop volumineux pour être affiché ici.
     </>
   ),
   download: 'Télécharger',
-  readingFile: (name) => `Lecture de ${name}…`,
-  missing: (name) => `Cette version n’a pas de fichier nommé ${name}.`,
+  readingFile: (name) => `Chargement de ${name}…`,
+  missing: (name) => `Aucun fichier nommé ${name} n’existe dans cette version.`,
   saved: 'enregistré',
-  notText: 'Ce n’est pas du texte. Téléchargez-le pour voir ce qu’il contient.',
+  notText: 'Fichier binaire. Téléchargez-le pour consulter son contenu.',
 };

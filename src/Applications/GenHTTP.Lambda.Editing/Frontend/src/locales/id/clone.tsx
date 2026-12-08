@@ -2,16 +2,16 @@ import type { EditorMessages } from '../en';
 
 export const clone: EditorMessages['clone'] = {
   button: 'Kloning',
-  title: 'Kloning dengan git',
+  title: 'Kloning dengan Git',
   intro:
-    'Kerjakan dengan alat dan agen coding Anda sendiri: repositorinya adalah proyek yang dijalankan aplikasi ini, setiap versi adalah commit di main, dan setiap draf adalah branch.',
-  keyWarning: 'Alamat ini memuat kunci editor: siapa pun yang memilikinya bisa mengubah aplikasi. Jangan sertakan dalam apa yang Anda bagikan.',
-  draft: (branch) => <>Draf ini adalah branch {branch}.</>,
+    'Kerjakan lambda ini secara lokal dengan editor atau agen coding Anda sendiri. Setiap commit di main menjadi sebuah versi, dan setiap branch menjadi sebuah draf.',
+  keyWarning: 'URL ini berisi kunci editor Anda. Siapa pun yang memilikinya dapat mengubah aplikasi Anda, jadi jaga agar tetap pribadi.',
+  draft: (branch) => <>Draf ini terhubung ke branch {branch}.</>,
   pushing: 'Push',
-  toMain: (deploy) => <>Commit yang di-push ke main menjadi versi berikutnya, belum online - {deploy} menjadikannya online bersama push.</>,
-  toBranch: 'Branch yang di-push menjadi draf, dengan pratinjau online di alamatnya sendiri.',
-  agents: (file) => <>{file} di dalam repositori memberi tahu agen coding sisanya.</>,
-  readOnly: 'Demo hanya bisa dibaca: kloning untuk membacanya, lalu mulai lambda Anda sendiri darinya untuk mengubahnya.',
+  toMain: (deploy) => <>Push ke main akan menyimpan versi baru tanpa melakukan deploy. Tambahkan {deploy} untuk langsung menjadikannya online.</>,
+  toBranch: 'Push ke sebuah branch akan membuat atau memperbarui draf dengan URL pratinjaunya sendiri.',
+  agents: (file) => <>Lihat {file} di repositori untuk panduan agen.</>,
+  readOnly: 'Demo bersifat hanya baca. Kloning untuk mempelajarinya secara lokal, atau buat salinan Anda sendiri untuk melakukan perubahan.',
   copy: 'Salin',
   copied: 'Tersalin',
 };

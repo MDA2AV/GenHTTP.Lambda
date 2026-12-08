@@ -34,68 +34,67 @@ export const frame = {
     run: 'Run',
     sharing: 'Sharing',
   },
-  loadFailed: 'This lambda could not be loaded.',
+  loadFailed: 'Could not load this lambda.',
   online: (version: number | string) => `Version ${version} is online.`,
-  deployFailed: 'The lambda could not be deployed.',
-  offline: 'Taken offline. The code is still here.',
-  offlineFailed: 'The lambda could not be taken offline.',
-  leave: 'Your unsaved changes will be lost. Leave anyway?',
-  nothingTitle: 'This link does not open anything',
+  deployFailed: 'Could not deploy this lambda.',
+  offline: 'Taken offline. Your code is still saved.',
+  offlineFailed: 'Could not take this lambda offline.',
+  leave: 'You have unsaved changes. Leave anyway?',
+  nothingTitle: 'Invalid editor link',
   createNew: 'Create a new lambda',
-  loading: 'Loading your lambda…',
+  loading: 'Loading lambda…',
   moreActions: 'More actions',
   redeploy: (version: number) => `Redeploy version ${version}`,
   takeOffline: 'Take offline',
-  copyLink: 'Copy the link',
-  copyPrivate: 'Copy the private link',
-  privateLink: 'Anyone with this link can change the lambda. Keep it private.',
-  rename: 'Change the address',
-  download: 'Download as a .NET project',
-  delete: 'Delete this lambda',
+  copyLink: 'Copy app link',
+  copyPrivate: 'Copy editor link',
+  privateLink: 'Anyone with this link can edit the lambda. Keep it private.',
+  rename: 'Change address',
+  download: 'Download .NET project',
+  delete: 'Delete lambda',
   deploy: (version: number) => `Deploy version ${version}`,
-  problems: 'Something went wrong recently',
-  demoTitle: 'A demo, kept online by this installation and read only.',
+  problems: 'Recent errors detected',
+  demoTitle: 'Read-only demo maintained by this installation.',
   demo: (start: (text: string) => Node) => (
     <>
-      Read its code, its history, what it stores and its logs - that is what it is here for. To change it,{' '}
-      {start('start a lambda of your own from it')}.
+      Explore its code, history, data, and logs. To edit or customize it, {start('create your own copy')}.
     </>
   ),
   /** Above every section of an app the operator of the site has blocked, in both views. */
-  blockedTitle: 'Blocked by the operator of this site.',
+  blockedTitle: 'Blocked by the site operator.',
   /** Under blockedTitle, when the operator gave a reason: `reason` is their note, as they wrote it (usually in English). */
-  blockedReason: (reason: string) => `The reason given: “${reason}”`,
+  blockedReason: (reason: string) => `Reason: “${reason}”`,
   /** Under blockedTitle, and blockedReason where there is one; `write` links to the site's mail address. */
   blocked: (write: (text: string) => Node) => (
     <>
-      It is offline, and it can no longer be changed or put online. Everything it has can still be read and downloaded. If
-      you think this is a mistake, {write('write to us')}.
+      This app is offline and can no longer be edited or put online. You can still inspect and download its code and
+      data. If you believe this is a mistake, {write('contact us')}.
     </>
   ),
-  keep: 'Keep this link. It is the only way back into this lambda.',
+  keep: 'Save this link. It’s the only way to return to this lambda.',
   gotIt: 'Got it',
-  rejected: (version: number) => `Version ${version} did not go online`,
-  refused: 'The deployment was refused',
-  openCode: 'Open the code',
+  rejected: (version: number) => `Version ${version} could not be deployed`,
+  refused: 'Deployment refused',
+  openCode: 'Open code',
   close: 'Close',
-  notCompiling: 'It does not compile. Whatever was online before is still online.',
-  moved: (path: string) => `Now at ${path}.`,
+  notCompiling: 'The code does not compile. The previous version remains online.',
+  moved: (path: string) => `Address updated to ${path}.`,
   deleteTitle: 'Delete this lambda?',
   cancel: 'Cancel',
-  deleteForGood: 'Delete for good',
-  deleteFailed: 'The lambda could not be deleted.',
+  deleteForGood: 'Delete permanently',
+  deleteFailed: 'Could not delete this lambda.',
   deleteText: (key: Node) => (
-    <>Every version, all of its data, its history and the address {key} go with it. This cannot be undone.</>
+    <>All versions, data, history, and the address {key} will be permanently deleted. This cannot be undone.</>
   ),
   openInTab: 'Open in a new tab',
   open: (address: string) => `Open ${address} in a new tab`,
-  copyAddress: 'Copy the address',
-  renameFailed: 'The address could not be changed.',
-  moveIt: 'Move it',
-  renameText: 'The old address stops working right away, so update anything that links to it.',
-  changing: 'The agent is changing this lambda',
-  waiting: 'A change is waiting for the agent',
-  follow: 'Follow it',
-  changeRunning: 'A change is under way',
-  changeEnded: 'A change has ended',
+  copyAddress: 'Copy address',
+  renameFailed: 'Could not change the address.',
+  moveIt: 'Update address',
+  renameText: 'The old address stops working immediately, so update any links pointing to it.',
+  changing: 'Agent is updating this lambda',
+  waiting: 'Update queued for the agent',
+  follow: 'View progress',
+  changeRunning: 'An update is in progress',
+  changeEnded: 'Update finished',
 };

@@ -3,56 +3,56 @@
     "image": "/social/default.png",
     "text": {
       "en": {
-        "title": "Self-hosted AI App Platform",
-        "description": "Describe an app, or let Claude Code, Codex or Cursor build it over MCP: online in seconds on your own server, with a database, secrets, versions and git."
+        "title": "Self-Hosted AI App Platform",
+        "description": "Describe an app or connect Claude Code, Codex, or Cursor over MCP. Apps go live in seconds on your own server with a database, secrets, versions, and Git."
       },
       "id": {
         "title": "Platform Aplikasi AI Self-Hosted",
-        "description": "Jelaskan sebuah aplikasi, atau biarkan Claude Code, Codex atau Cursor membangunnya lewat MCP: online dalam hitungan detik di server Anda sendiri, dengan database, secret, versi, dan git."
+        "description": "Jelaskan aplikasi atau hubungkan Claude Code, Codex, atau Cursor via MCP. Online dalam sekejap di server Anda dengan database, rahasia, versi, dan Git."
       },
       "de": {
         "title": "Selbst gehostete KI-App-Plattform",
-        "description": "Beschreiben Sie eine App oder lassen Sie Claude Code, Codex oder Cursor sie über MCP bauen: in Sekunden online auf Ihrem eigenen Server, mit Datenbank, Secrets, Versionen und Git."
+        "description": "App beschreiben oder Claude Code, Codex oder Cursor per MCP verbinden. In Sekunden auf Ihrem Server live – mit Datenbank, Secrets, Versionen und Git."
       },
       "es": {
-        "title": "Plataforma de apps con IA en tu propio servidor",
-        "description": "Describe una app o deja que Claude Code, Codex o Cursor la creen por MCP: en línea en segundos en tu propio servidor, con base de datos, secretos, versiones y git."
+        "title": "Plataforma autoalojada de apps con IA",
+        "description": "Describe una app o conecta Claude Code, Codex o Cursor por MCP. Apps en línea en segundos en tu servidor, con base de datos, secretos, versiones y Git."
       },
       "fr": {
         "title": "Plateforme d’applications IA auto-hébergée",
-        "description": "Décrivez une application, ou laissez Claude Code, Codex ou Cursor la créer via MCP : en ligne en quelques secondes sur votre serveur, avec base de données, secrets, versions et git."
+        "description": "Décrivez une app ou connectez Claude Code, Codex ou Cursor via MCP. En ligne en un instant sur votre serveur : base de données, secrets, versions et Git."
       },
       "it": {
-        "title": "Piattaforma AI per app self-hosted",
-        "description": "Descrivi un’app o falla creare da Claude Code, Codex o Cursor tramite MCP: online in pochi secondi sul tuo server, con database, segreti, versioni e git."
+        "title": "Piattaforma self-hosted per app AI",
+        "description": "Descrivi un’app o collega Claude Code, Codex o Cursor via MCP. Le app vanno online in pochi secondi sul tuo server con database, segreti, versioni e Git."
       },
       "nl": {
         "title": "Zelf te hosten AI-appplatform",
-        "description": "Beschrijf een app, of laat Claude Code, Codex of Cursor hem bouwen via MCP: binnen seconden online op je eigen server, met database, sleutels, versies en git."
+        "description": "Beschrijf een app of koppel Claude Code, Codex of Cursor via MCP. Apps staan in seconden live op je eigen server met database, secrets, versies en Git."
       },
       "pl": {
-        "title": "Platforma AI do tworzenia aplikacji na własnym serwerze",
-        "description": "Opisz aplikację albo zleć ją Claude Code, Codex lub Cursor przez MCP: online w kilka sekund na twoim serwerze, z bazą danych, sekretami, wersjami i gitem."
+        "title": "Platforma AI do aplikacji na własnym serwerze",
+        "description": "Opisz aplikację lub podłącz Claude Code, Codex czy Cursor przez MCP. Start w kilka sekund na własnym serwerze z bazą danych, sekretami, wersjami i Git."
       },
       "pt": {
-        "title": "Plataforma de apps com IA no seu próprio servidor",
-        "description": "Descreva um app, ou deixe o Claude Code, o Codex ou o Cursor criá-lo via MCP: no ar em segundos no seu servidor, com banco de dados, segredos, versões e git."
+        "title": "Plataforma de apps com IA auto-hospedada",
+        "description": "Descreva um app ou conecte Claude Code, Codex ou Cursor via MCP. Apps no ar em segundos no seu servidor com banco de dados, segredos, versões e Git."
       },
       "pt-pt": {
-        "title": "Plataforma de apps com IA em servidor próprio",
-        "description": "Descreve uma app, ou deixa o Claude Code, o Codex ou o Cursor criá-la por MCP: online em segundos no teu servidor, com base de dados, segredos, versões e git."
+        "title": "Plataforma de apps com IA em alojamento próprio",
+        "description": "Descreve uma app ou liga Claude Code, Codex ou Cursor por MCP. Ficam online em segundos no teu servidor com base de dados, segredos, versões e Git."
       },
       "tr": {
-        "title": "Kendi Sunucunuzda Yapay Zeka Uygulama Platformu",
-        "description": "Bir uygulamayı tarif edin ya da Claude Code, Codex veya Cursor MCP üzerinden yapsın: kendi sunucunuzda saniyeler içinde yayında; veritabanı, gizli anahtarlar, sürümler ve git ile."
+        "title": "Kendi Sunucunuzda Yapay Zekâ Uygulama Platformu",
+        "description": "Bir uygulama anlatın veya MCP üzerinden Claude Code, Codex, Cursor bağlayın; veritabanı, gizli değerler, sürümler ve Git ile sunucunuzda hemen yayında."
       },
       "ja": {
-        "title": "セルフホスト型AIアプリ作成プラットフォーム",
-        "description": "アプリを説明するか、Claude Code・Codex・CursorにMCP経由で作らせると、自分のサーバーで数秒で公開。データベース、シークレット、バージョン、gitも利用できます。"
+        "title": "セルフホスト型AIアプリプラットフォーム",
+        "description": "アプリを説明するか、Claude Code・Codex・CursorをMCPで接続するだけ。データベース、シークレット、バージョン管理、Git付きで自分のサーバーに数秒で公開できます。"
       },
       "ko": {
         "title": "셀프 호스팅 AI 앱 플랫폼",
-        "description": "앱을 설명하거나 Claude Code, Codex, Cursor가 MCP로 만들게 하세요. 내 서버에서 몇 초 만에 온라인이 되고, 데이터베이스, 비밀 키, 버전, git을 갖춰요."
+        "description": "앱을 설명하거나 Claude Code, Codex, Cursor를 MCP로 연결해 보세요. 데이터베이스, 시크릿, 버전, Git을 갖춘 앱이 내 서버에서 몇 초 만에 실행돼요."
       }
     }
   },
@@ -60,55 +60,55 @@
     "text": {
       "en": {
         "title": "Build an App with AI",
-        "description": "Describe an app and the build agent of this installation writes it, puts it online and keeps it in your list - to ask about and change in the same way."
+        "description": "Describe what you need and the build agent builds your app, puts it online here, and keeps it in your list for follow-up questions and updates."
       },
       "id": {
         "title": "Buat Aplikasi dengan AI",
-        "description": "Jelaskan aplikasi Anda dan agen build di instalasi ini menulisnya, menjadikannya online, dan menyimpannya di daftar Anda - untuk ditanyakan dan diubah dengan cara yang sama."
+        "description": "Jelaskan kebutuhan Anda. Agen pembuat membangun aplikasi, menjadikannya online di sini, dan menyimpannya di daftar Anda untuk pertanyaan dan pembaruan."
       },
       "de": {
         "title": "App mit KI erstellen",
-        "description": "Beschreiben Sie eine App, und der Build-Agent dieser Installation schreibt sie, stellt sie online und führt sie in Ihrer Liste – zum Nachfragen und Ändern auf dieselbe Weise."
+        "description": "Beschreiben Sie, was Sie brauchen: Der Build-Agent erstellt Ihre App, stellt sie hier online und behält sie für Rückfragen und Änderungen in Ihrer Liste."
       },
       "es": {
         "title": "Cree una app con IA",
-        "description": "Describa una app y el agente de creación de esta instalación la escribe, la pone en línea y la guarda en su lista, para consultarla y cambiarla del mismo modo."
+        "description": "Describa lo que necesita y el agente de creación construye su app, la pone en línea aquí y la guarda en su lista para consultas y cambios posteriores."
       },
       "fr": {
         "title": "Créer une app avec l’IA",
-        "description": "Décrivez une app : l’agent de création de cette installation l’écrit, la met en ligne et la garde dans votre liste, pour l’interroger et la modifier de la même façon."
+        "description": "Décrivez votre besoin : l’agent de création conçoit votre app, la met en ligne ici et la conserve dans votre liste pour vos questions et mises à jour."
       },
       "it": {
-        "title": "Crea un’app con l’IA",
-        "description": "Descriva un’app e l’agente di creazione di questa installazione la scrive, la mette online e la tiene nel suo elenco, per fare domande e modificarla allo stesso modo."
+        "title": "Creare un’app con l’AI",
+        "description": "Descriva di cosa ha bisogno: l’agente di creazione realizza la Sua app, la mette online qui e la tiene nel Suo elenco per domande e aggiornamenti."
       },
       "nl": {
         "title": "Bouw een app met AI",
-        "description": "Beschrijf een app en de bouwagent van deze installatie schrijft hem, zet hem online en houdt hem in je lijst - om er op dezelfde manier naar te vragen en hem aan te passen."
+        "description": "Beschrijf wat je nodig hebt en de bouwagent maakt je app, zet hem hier online en bewaart hem in je lijst voor vervolgvragen en nieuwe aanpassingen."
       },
       "pl": {
         "title": "Zbuduj aplikację z AI",
-        "description": "Opisz aplikację, a agent budowania tej instalacji napisze ją, udostępni i zachowa na twojej liście – żebyś mógł o nią pytać i ją zmieniać w ten sam sposób."
+        "description": "Opisz, czego potrzebujesz, a agent budujący stworzy aplikację, udostępni ją tutaj i zachowa na twojej liście do dalszych pytań i aktualizacji."
       },
       "pt": {
         "title": "Criar um App com IA",
-        "description": "Descreva um app e o agente de criação desta instalação o escreve, o coloca no ar e o mantém na sua lista - para você perguntar e mudar do mesmo jeito."
+        "description": "Descreva o que você precisa e o agente de criação cria o seu app, o coloca no ar aqui e o mantém na sua lista para perguntas e atualizações."
       },
       "pt-pt": {
         "title": "Criar uma App com IA",
-        "description": "Descreve uma app e o agente de criação desta instalação escreve-a, põe-na online e guarda-a na tua lista - para perguntares e alterares da mesma maneira."
+        "description": "Descreve o que precisas e o agente de criação cria a tua app, põe-na online aqui e guarda-a na tua lista para perguntas e alterações futuras."
       },
       "tr": {
         "title": "Yapay Zekâ ile Uygulama Oluşturun",
-        "description": "Bir uygulamayı anlatın; bu kurulumun oluşturma ajanı onu yazsın, yayına alsın ve listenizde tutsun - aynı şekilde hakkında soru sorup değiştirebilirsiniz."
+        "description": "İhtiyacınızı anlatın; oluşturma ajanı uygulamanızı yapsın, burada yayına alsın ve sonraki sorularınızla güncellemeler için listenizde tutsun."
       },
       "ja": {
         "title": "AIでアプリを作る",
-        "description": "作りたいアプリを伝えると、この環境のビルドエージェントがアプリを書いて公開し、一覧に残します。あとから同じ方法で、質問や変更ができます。"
+        "description": "作りたいものを伝えるだけで、ビルドエージェントがアプリを作成してこの環境に公開します。アプリは一覧に残り、後から同じように質問や修正を頼めます。"
       },
       "ko": {
         "title": "AI로 앱 만들기",
-        "description": "만들고 싶은 앱을 말하면 이 설치본의 빌드 에이전트가 앱을 만들어 온라인으로 올리고 내 목록에 남겨 둬요. 같은 방식으로 앱에 대해 묻고 수정할 수 있어요."
+        "description": "원하는 내용을 설명하면 빌드 에이전트가 앱을 만들어 여기에 온라인으로 전환하고, 이후 질문과 수정을 위해 내 목록에 저장해 둬요."
       }
     }
   },
@@ -116,55 +116,55 @@
     "text": {
       "en": {
         "title": "Connect Your Coding Agent over MCP",
-        "description": "Connect Claude Code, Codex, Cursor or any MCP agent to this installation and have it build, publish and change apps here, each with its own database."
+        "description": "Connect Claude Code, Codex, Cursor, or any MCP-compatible agent to build, publish, and update apps here, each with its own database."
       },
       "id": {
         "title": "Hubungkan Agen Coding Anda lewat MCP",
-        "description": "Hubungkan Claude Code, Codex, Cursor, atau agen MCP apa pun ke instalasi ini, lalu minta agen membuat, mempublikasikan, dan mengubah aplikasi di sini, masing-masing dengan database sendiri."
+        "description": "Hubungkan Claude Code, Codex, Cursor, atau agen yang mendukung MCP untuk membuat, menerbitkan, dan memperbarui aplikasi di sini dengan database masing-masing."
       },
       "de": {
         "title": "Coding-Agent per MCP verbinden",
-        "description": "Verbinden Sie Claude Code, Codex, Cursor oder jeden MCP-Agenten mit dieser Installation, damit er hier Apps baut, veröffentlicht und ändert – jede mit eigener Datenbank."
+        "description": "Verbinden Sie Claude Code, Codex, Cursor oder jeden MCP-fähigen Agenten: Apps hier erstellen, veröffentlichen und ändern – jede mit eigener Datenbank."
       },
       "es": {
         "title": "Conecta tu agente de programación por MCP",
-        "description": "Conecta Claude Code, Codex, Cursor o cualquier agente MCP a esta instalación para que cree, publique y cambie apps aquí, cada una con su base de datos."
+        "description": "Conecta Claude Code, Codex, Cursor o cualquier agente compatible con MCP para crear, publicar y actualizar apps aquí, cada una con su propia base de datos."
       },
       "fr": {
         "title": "Connecter votre agent de code via MCP",
-        "description": "Connectez Claude Code, Codex, Cursor ou tout agent MCP à cette installation pour qu’il crée, publie et modifie ici des apps, chacune avec sa base de données."
+        "description": "Connectez Claude Code, Codex, Cursor ou tout agent compatible MCP pour créer, publier et mettre à jour des apps ici, chacune avec sa base de données."
       },
       "it": {
         "title": "Collega il tuo agente di coding via MCP",
-        "description": "Collega Claude Code, Codex, Cursor o qualsiasi agente MCP a questa installazione e fagli creare, pubblicare e modificare app qui, ognuna con il suo database."
+        "description": "Collega Claude Code, Codex, Cursor o qualsiasi agente compatibile con MCP per creare, pubblicare e aggiornare app qui, ciascuna con il proprio database."
       },
       "nl": {
         "title": "Koppel je codeeragent via MCP",
-        "description": "Koppel Claude Code, Codex, Cursor of elke MCP-agent aan deze installatie en laat hem hier apps bouwen, publiceren en aanpassen, elk met een eigen database."
+        "description": "Koppel Claude Code, Codex, Cursor of een andere MCP-geschikte agent om hier apps te bouwen, te publiceren en bij te werken, elk met eigen database."
       },
       "pl": {
         "title": "Podłącz agenta kodowania przez MCP",
-        "description": "Podłącz Claude Code, Codex, Cursor lub dowolnego agenta MCP do tej instalacji, by budował, publikował i zmieniał tu aplikacje, każdą z własną bazą danych."
+        "description": "Podłącz Claude Code, Codex, Cursor lub dowolnego agenta zgodnego z MCP, aby budować, publikować i aktualizować tu aplikacje z własną bazą danych."
       },
       "pt": {
         "title": "Conecte seu Agente de Código via MCP",
-        "description": "Conecte Claude Code, Codex, Cursor ou qualquer agente MCP a esta instalação e peça para criar, publicar e mudar apps aqui, cada um com seu banco de dados."
+        "description": "Conecte Claude Code, Codex, Cursor ou qualquer agente compatível com MCP para criar, publicar e atualizar apps aqui, cada um com seu banco de dados."
       },
       "pt-pt": {
         "title": "Liga o Teu Agente de Programação por MCP",
-        "description": "Liga o Claude Code, o Codex, o Cursor ou qualquer agente MCP a esta instalação e deixa-o criar, publicar e alterar apps aqui, cada uma com a sua base de dados."
+        "description": "Liga o Claude Code, Codex, Cursor ou qualquer agente compatível com MCP para criar, publicar e atualizar apps aqui, cada uma com a sua base de dados."
       },
       "tr": {
         "title": "Kodlama Ajanınızı MCP ile Bağlayın",
-        "description": "Claude Code, Codex, Cursor ya da herhangi bir MCP ajanını bu kuruluma bağlayın; her biri kendi veritabanına sahip uygulamalar oluştursun, yayınlasın ve değiştirsin."
+        "description": "Kendi veritabanına sahip uygulamalar oluşturup yayımlamak ve güncellemek için Claude Code, Codex, Cursor veya herhangi bir MCP ajanını bağlayın."
       },
       "ja": {
         "title": "コーディングエージェントをMCPで接続",
-        "description": "Claude Code、Codex、Cursor、またはMCP対応のエージェントをこの環境に接続して、アプリの作成・公開・変更を任せられます。アプリごとに専用のデータベース付き。"
+        "description": "Claude CodeやCodex、CursorなどのMCP対応エージェントを接続し、この環境でアプリを作成・公開・更新できます。アプリごとに専用のデータベースを備えています。"
       },
       "ko": {
         "title": "MCP로 코딩 에이전트 연결하기",
-        "description": "Claude Code, Codex, Cursor 등 MCP 에이전트를 이 설치본에 연결해 앱을 만들고, 게시하고, 수정하세요. 앱마다 자기만의 데이터베이스가 있어요."
+        "description": "Claude Code, Codex, Cursor 등 MCP 호환 에이전트를 연결해 전용 데이터베이스를 갖춘 앱을 이곳에 만들고 게시하며 업데이트해 보세요."
       }
     }
   },
@@ -173,66 +173,66 @@
     "text": {
       "id": {
         "title": "Showcase Aplikasi Buatan AI",
-        "description": "Aplikasi web yang dibuat di sini dengan agen AI dan dipamerkan pemiliknya: game, tool, halaman, dan layanan yang sedang online. Buka langsung di browser.",
+        "description": "Aplikasi web, game, dan alat bantu online yang dibuat di sini dengan agen AI dan dibagikan pembuatnya. Buka aplikasi mana pun langsung di browser Anda.",
         "image": "/social/id/showcase.jpg"
       },
       "de": {
         "title": "Showcase",
-        "description": "Web-Apps, die hier mit einem KI-Agenten gebaut wurden: Spiele, Tools, Seiten und Dienste, die gerade laufen. Jede öffnet sich direkt im Browser.",
+        "description": "Web-Apps, Spiele und Tools, die hier mit KI-Agenten erstellt und öffentlich geteilt wurden. Alle laufen live – öffnen Sie jede App direkt im Browser.",
         "image": "/social/de/showcase.jpg"
       },
       "en": {
         "title": "Showcase",
-        "description": "Web apps people built here with an AI agent and chose to show: games, tools, pages and services, running right now. Open any of them in your browser."
+        "description": "Live web apps, games, and tools built here with AI agents and shared by their creators. Open any app directly in your browser."
       },
       "es": {
         "title": "Galería de apps creadas con IA",
-        "description": "Apps web que la gente creó aquí con un agente de IA y quiso mostrar: juegos, herramientas, páginas y servicios, funcionando ahora. Ábrelas en tu navegador.",
+        "description": "Apps web, juegos y herramientas en línea creados aquí con agentes de IA y compartidos por sus autores. Abre cualquier app directamente en tu navegador.",
         "image": "/social/es/showcase.jpg"
       },
       "fr": {
         "title": "Vitrine : apps créées avec l’IA",
-        "description": "Des apps web créées ici avec un agent IA et montrées par leurs auteurs : jeux, outils, pages, services. Toutes en ligne, à ouvrir dans votre navigateur.",
+        "description": "Applications web, jeux et outils en ligne créés ici avec des agents IA et partagés par leurs auteurs. Ouvrez-les directement dans votre navigateur.",
         "image": "/social/fr/showcase.jpg"
       },
       "it": {
         "title": "Vetrina: app create con l’AI",
-        "description": "App web create qui con un agente AI e messe in mostra da chi le ha fatte: giochi, strumenti, pagine e servizi, online adesso. Provale nel browser.",
+        "description": "App web, giochi e strumenti già online, creati qui con agenti AI e condivisi dai loro autori. Apri qualsiasi app direttamente nel tuo browser.",
         "image": "/social/it/showcase.jpg"
       },
       "nl": {
         "title": "Showcase",
-        "description": "Webapps die mensen hier met een AI-agent bouwden en graag laten zien: games, tools, pagina's en diensten die nu live zijn. Open ze direct in je browser.",
+        "description": "Live webapps, games en tools die hier met AI-agents zijn gebouwd en door hun makers zijn gedeeld. Open elke app direct in je eigen browser.",
         "image": "/social/nl/showcase.jpg"
       },
       "pl": {
         "title": "Galeria aplikacji zrobionych z AI",
-        "description": "Aplikacje webowe zbudowane tu z agentem AI i pokazane przez ich twórców: gry, narzędzia, strony i usługi. Wszystkie działają – otwórz dowolną.",
+        "description": "Działające aplikacje webowe, gry i narzędzia stworzone tu przez agentów AI i udostępnione przez autorów. Otwórz dowolną prosto w przeglądarce.",
         "image": "/social/pl/showcase.jpg"
       },
       "pt": {
         "title": "Vitrine de apps",
-        "description": "Apps que as pessoas criaram aqui com um agente de IA e escolheram mostrar: jogos, ferramentas e páginas rodando agora. Abra qualquer um no navegador.",
+        "description": "Apps web, jogos e ferramentas no ar criados aqui com agentes de IA e compartilhados por seus criadores. Abra qualquer app direto no navegador.",
         "image": "/social/pt/showcase.jpg"
       },
       "pt-pt": {
         "title": "Montra de apps feitas com IA",
-        "description": "Apps que as pessoas criaram aqui com um agente de IA e escolheram mostrar: jogos, ferramentas e páginas, online agora. Abre qualquer uma no browser.",
+        "description": "Apps web, jogos e ferramentas online criados aqui com agentes de IA e partilhados pelos autores. Abre qualquer app diretamente no teu browser.",
         "image": "/social/pt-pt/showcase.jpg"
       },
       "tr": {
         "title": "Uygulama vitrini",
-        "description": "İnsanların burada yapay zekâ ajanıyla yaptığı web uygulamaları: oyunlar, araçlar, sayfalar. Hepsi şu an çalışıyor, tarayıcınızda hemen açın.",
+        "description": "Burada yapay zekâ ajanlarıyla yapılıp sahipleri tarafından paylaşılan canlı web uygulamaları, oyunlar ve araçlar. İstediğinizi tarayıcınızda açın.",
         "image": "/social/tr/showcase.jpg"
       },
       "ja": {
         "title": "AIで作ったアプリのショーケース",
-        "description": "AIエージェントと一緒にここで作られたWebアプリを紹介します。ゲーム、ツール、ページ、サービスが、いまも動いています。どれもブラウザーですぐに開けます。",
+        "description": "AIエージェントと一緒にここで作られ、作者が公開しているWebアプリやゲーム、ツールの一覧です。どのアプリもブラウザーですぐに開けます。",
         "image": "/social/ja/showcase.jpg"
       },
       "ko": {
         "title": "AI로 만든 앱 쇼케이스",
-        "description": "사람들이 여기서 AI 에이전트로 만들어 직접 공개한 웹앱이에요. 게임, 도구, 페이지, 서비스가 지금 실행 중이에요. 브라우저에서 바로 열어 보세요.",
+        "description": "AI 에이전트로 만들어 제작자가 직접 공개한 웹앱, 게임, 도구가 실제로 실행 중이에요. 브라우저에서 원하는 앱을 바로 열어 보세요.",
         "image": "/social/ko/showcase.jpg"
       }
     }

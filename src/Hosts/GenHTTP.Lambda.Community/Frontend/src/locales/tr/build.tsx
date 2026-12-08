@@ -1,18 +1,18 @@
 import type { Messages } from '../en';
 
 export const build: Messages['build'] = {
-  title: 'Anlatarak bir uygulama oluşturun',
+  title: 'Yapay zekâ ile uygulama oluşturun',
   intro:
-    'Bu kurulumun oluşturma ajanına neye ihtiyacınız olduğunu söyleyin. Ajan uygulamayı yazar, burada yayına alır ve listenizde tutar - daha sonra aynı şekilde hakkında soru sormanız ve onu değiştirmeniz için.',
+    'Oluşturma ajanına neye ihtiyacınız olduğunu anlatın. Ajan uygulamanızı oluşturur, burada yayına alır ve istediğiniz zaman soru sorup değişiklik isteyebilmeniz için listenizde saklar.',
   other: (ship, create) => (
     <>
-      Ya da {ship('kendi ajanınızı bağlayın')}, ya da {create('kodu kendiniz yazın')}.
+      İsterseniz {ship('kendi ajanınızı bağlayabilir')} veya {create('kodu kendiniz yazabilirsiniz')}.
     </>
   ),
   profiles: {
     enterprise: {
       intro:
-        'Ajana ne istediğinizi kendi sözlerinizle anlatın. Uygulamayı o oluşturur, burada yayına alır ve listenizde tutar; daha sonra aynı şekilde hakkında soru sorabilir ve onu değiştirebilirsiniz.',
+        'Ekibinizin neye ihtiyacı olduğunu anlatın. Ajan uygulamayı oluşturur, burada yayına alır ve istediğiniz zaman soru sorabilmeniz veya güncelleyebilmeniz için listenizde saklar.',
     },
   },
 };

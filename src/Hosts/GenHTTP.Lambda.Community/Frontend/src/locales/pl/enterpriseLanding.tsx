@@ -1,51 +1,51 @@
 import type { Messages } from '../en';
 
 export const enterpriseLanding: Messages['enterpriseLanding'] = {
-  eyebrow: 'Aplikacje do pracy',
-  headline: 'Opisz aplikację, której potrzebujesz w pracy.',
-  headlineAccent: 'Agent AI zbuduje ją i udostępni tutaj.',
+  eyebrow: 'Aplikacje dla twojego zespołu',
+  headline: 'Opisz narzędzie, którego potrzebuje twój zespół.',
+  headlineAccent: 'Agent AI zbuduje je i udostępni tutaj.',
   intro:
-    'Formularz, kalendarz rezerwacji, lista dla zespołu: powiedz własnymi słowami, co ma robić. Po kilku minutach masz link, który możesz wysłać współpracownikom - a później zmieniasz aplikację w ten sam sposób, bez pisania kodu.',
-  describe: 'Opisz aplikację',
+    'Formularze, kalendarze rezerwacji czy zestawienia dla zespołu: opisz zwykłymi słowami, czego potrzebujesz. W kilka minut dostaniesz link, którym podzielisz się ze współpracownikami, a później zaktualizujesz wszystko w ten sam sposób, bez pisania kodu.',
+  describe: 'Utwórz aplikację',
   own: 'Użyj własnego agenta AI',
 
-  examplesTitle: 'Co tu powstaje',
+  examplesTitle: 'Co zespoły tu tworzą',
   examples: [
-    { title: 'Formularze i wnioski', text: 'Urlopy, zakupy, opinie: ludzie wypełniają, a osoba decydująca zatwierdza.' },
-    { title: 'Rezerwacje', text: 'Sale, biurka, sprzęt: kto co ma i kiedy.' },
-    { title: 'Listy i rejestry', text: 'Zgłoszenia, stany magazynowe, wdrażanie nowych osób: co jest otwarte i kto się tym zajmuje.' },
-    { title: 'Strony dla zespołu', text: 'Grafik, poradnik, wiadomości: jeden link, który otwierają wszyscy.' },
+    { title: 'Formularze i akceptacje', text: 'Wnioski urlopowe, zakupy i ankiety z przejrzystym procesem akceptacji.' },
+    { title: 'Rezerwacje', text: 'Sale konferencyjne, wspólne biurka i harmonogramy sprzętu, aby każdy widział, co jest wolne.' },
+    { title: 'Listy i rejestry', text: 'Zgłoszenia, stany magazynowe i listy wdrożeniowe z jasnym podziałem odpowiedzialności.' },
+    { title: 'Strony zespołowe', text: 'Grafiki, poradniki i ogłoszenia pod jednym linkiem, który otworzy każdy w zespole.' },
   ],
 
   stepsTitle: 'Jak to działa',
   steps: [
     {
-      title: 'Opisz ją',
-      text: 'Powiedz, co ma robić aplikacja, tak jakbyś tłumaczył to współpracownikowi. Pomysły pod polem to dobry punkt wyjścia.',
+      title: 'Opisz, czego potrzebujesz',
+      text: 'Wyjaśnij, co ma robić aplikacja, tak jak powiedziałbyś współpracownikowi – albo wybierz jeden z gotowych pomysłów pod polem opisu.',
     },
     {
       title: 'Udostępnij link',
-      text: 'Po kilku minutach aplikacja jest tutaj online. Wyślij jej link osobom, które będą z niej korzystać, i zachowaj swój link do edytora: dzięki niemu zmieniasz aplikację.',
+      text: 'W ciągu kilku minut aplikacja zaczyna tu działać. Przekaż jej link zespołowi i zapisz link do edytora, żeby móc wprowadzać zmiany później.',
     },
     {
-      title: 'Poproś o więcej',
-      text: 'W tym samym polu: coś nowego, coś innego albo pytanie, jak jej idzie - kto jej używał i co zostało wpisane. Wcześniejsze wersje są zachowane, więc poprzednią można znów udostępnić.',
+      title: 'Rozwijaj w każdej chwili',
+      text: 'Wróć do tej samej rozmowy, aby dodać nowe funkcje, coś poprawić albo zapytać o statystyki użycia i przesłane wpisy. Poprzednie wersje są zachowane, więc w każdej chwili możesz do nich wrócić.',
     },
   ],
 
   questionsTitle: 'Warto wiedzieć',
   questions: (showcase) => [
-    ['Czy muszę umieć programować?', 'Nie. Opisujesz, co ma robić aplikacja, a agent ją napisze. Nigdy nie musisz zaglądać do kodu.'],
-    ['Kto może otworzyć moją aplikację?', 'Każdy, kto ma jej link i ma dostęp do tej strony. Wyślij go osobom, które mają z niej korzystać.'],
-    ['Gdzie są przechowywane dane wpisane przez ludzi?', 'Każda aplikacja trzyma swoje wpisy w tej instalacji, którą prowadzi twoja organizacja.'],
+    ['Czy muszę umieć programować?', 'Nie. Opisz, co ma robić aplikacja, a agent zajmie się resztą. Nie musisz w ogóle zaglądać do kodu.'],
+    ['Kto może otworzyć moją aplikację?', 'Każdy, kto ma link i dostęp do tej strony. Wyślij go osobom z zespołu, które jej potrzebują.'],
+    ['Gdzie przechowywane są przesłane dane?', 'Każda aplikacja przechowuje swoje wpisy bezpośrednio w tej instalacji, którą zarządza twoja organizacja.'],
     [
-      'Jak wrócić do mojej aplikacji?',
-      'Ta przeglądarka pamięta aplikacje zbudowane tutaj, obok pola, w którym je zbudowałeś. Na innym urządzeniu otwórz link do edytora, który dostałeś razem z aplikacją - zachowaj go w bezpiecznym miejscu, bo nikt nie może go odzyskać.',
+      'Jak później odnajdę swoją aplikację?',
+      'Ta przeglądarka zapisuje utworzone aplikacje w panelu bocznym na stronie tworzenia. Aby otworzyć aplikację na innym urządzeniu, użyj swojego linku do edytora – przechowuj go w bezpiecznym miejscu, ponieważ nie można go odzyskać.',
     ],
     [
-      'Coś nie działa. Co teraz?',
-      'Powiedz agentowi, co jest nie tak, tak samo jak przy prośbie o aplikację. Jeśli zmiana pogorszyła sprawę, udostępnij ponownie poprzednią wersję w edytorze aplikacji.',
+      'Co jeśli coś przestanie działać?',
+      'Powiedz agentowi w tej samej rozmowie, co poszło nie tak. Jeśli problem wywołała ostatnia zmiana, w edytorze aplikacji możesz ponownie udostępnić poprzednią wersję.',
     ],
-    ['Co zbudowali współpracownicy?', <>Aplikacje, które chcieli pokazać, są w {showcase('Galerii')}.</>],
+    ['Czy mogę zobaczyć, co zbudowali inni z zespołu?', <>Przejrzyj udostępnione aplikacje wewnętrzne w {showcase('Galerii')}.</>],
   ],
 };

@@ -1,65 +1,65 @@
 import type { EditorMessages } from '../en';
 
 export const domain: EditorMessages['domain'] = {
-  readFailed: 'Impossible de lire le domaine.',
-  reaching: (domain) => `Les requêtes vers ${domain} arrivent désormais sur cette lambda.`,
+  readFailed: 'Impossible de charger les paramètres du domaine.',
+  reaching: (domain) => `Les requêtes vers ${domain} sont désormais dirigées vers cette lambda.`,
   saveFailed: 'Impossible d’enregistrer le domaine.',
-  removed: 'Domaine retiré. La lambda répond de nouveau à son adresse ici.',
+  removed: 'Domaine personnalisé retiré. Cette lambda répond de nouveau à son adresse par défaut.',
   removeFailed: 'Impossible de retirer le domaine.',
   hint:
-    'L’offre de cette lambda lui permet de répondre sur son propre domaine (tout le domaine, depuis la racine). Faites d’abord pointer le domaine vers ce serveur, puis saisissez-le ici : dès lors, les requêtes envoyées à ce domaine arrivent sur la lambda, et son adresse ici renvoie les visiteurs vers lui.',
+    'Votre offre permet de servir cette lambda sur un domaine personnalisé. Faites d’abord pointer vos enregistrements DNS vers ce serveur, puis saisissez le domaine ci-dessous. Les requêtes vers l’ancienne adresse hébergée seront redirigées automatiquement.',
   loading: 'Chargement…',
   example: 'votre-domaine.fr',
   open: (domain) => `Ouvrir ${domain}`,
-  label: 'Le domaine sur lequel elle répond',
-  serving: (domain) => <>Répond désormais sur {domain}. Son adresse ici renvoie les visiteurs vers lui.</>,
-  none: 'Aucun pour l’instant. Un sous-domaine comme shop.example.com, ou un domaine entier comme example.com.',
+  label: 'Domaine personnalisé',
+  serving: (domain) => <>Active sur {domain}. L’adresse par défaut y redirige automatiquement.</>,
+  none: 'Aucun domaine personnalisé défini. Saisissez un sous-domaine (shop.example.com) ou un domaine racine (example.com).',
   change: 'Modifier',
-  use: 'Utiliser ce domaine',
+  use: 'Enregistrer le domaine',
   remove: 'Retirer',
-  confirm: 'Retirer le domaine ?',
-  keep: 'Le garder',
+  confirm: 'Retirer le domaine personnalisé ?',
+  keep: 'Conserver le domaine',
   confirmText: (domain) => (
     <>
-      Dès maintenant, les requêtes vers {domain} n’arriveront plus sur cette lambda, et son adresse ici répondra de
-      nouveau au lieu de renvoyer les visiteurs. Ce que dit le DNS du domaine ne change pas.
+      Les requêtes vers {domain} cesseront immédiatement d’être dirigées vers cette lambda, et l’adresse par défaut la
+      servira de nouveau directement. Vos enregistrements DNS chez votre fournisseur ne seront pas modifiés.
     </>
   ),
-  point: 'Faites pointer le domaine vers ce serveur',
-  check: 'Revérifier',
+  point: 'Faites pointer votre domaine vers ce serveur',
+  check: 'Vérifier le DNS à nouveau',
   records:
-    'Chez le gestionnaire DNS du domaine, ajoutez ces enregistrements. Laissez de côté les enregistrements AAAA si vous ne voulez pas être joignable en IPv6.',
+    'Ajoutez ces enregistrements DNS chez votre fournisseur de domaine. Vous pouvez omettre les enregistrements AAAA si vous n’avez pas besoin d’IPv6.',
   www: (www, domain) => (
     <>
-      Les visiteurs qui saisissent {www} sont redirigés vers {domain}, afin que les moteurs de recherche ne retiennent qu’une seule adresse. Ses enregistrements sont facultatifs.
+      Les requêtes vers {www} redirigent vers {domain} afin que les moteurs de recherche n’indexent qu’une seule URL
+      canonique. Les enregistrements www sont facultatifs.
     </>
   ),
   noTarget:
-    'Ce serveur n’a pas encore d’adresse publique vers laquelle un domaine pourrait pointer. Demandez à la personne qui l’exploite vers où le domaine doit pointer.',
+    'Cette installation n’a pas encore de cible DNS publique configurée. Demandez à l’opérateur du site vers où faire pointer votre domaine.',
   type: 'Type',
   name: 'Nom',
   value: 'Valeur',
-  pointsHere: (domain) => <>{domain} pointe ici.</>,
+  pointsHere: (domain) => <>{domain} pointe vers ce serveur.</>,
   alsoElsewhere: (addresses) =>
-    ` Il pointe aussi vers ${addresses}, qui n’est pas ce serveur : les visiteurs envoyés là-bas n’atteindront pas la lambda.`,
-  elsewhere: (addresses) => `Il pointe vers ${addresses}, qui n’est pas encore ce serveur.`,
-  wait: 'Un changement peut mettre un moment à être visible partout, jusqu’au TTL de l’ancien enregistrement.',
+    ` Il pointe aussi vers ${addresses}, qui appartient à un autre serveur ; les visiteurs qui y sont dirigés n’atteindront pas cette lambda.`,
+  elsewhere: (addresses) => `Pointe actuellement vers ${addresses}, qui ne correspond pas encore à ce serveur.`,
+  wait: 'Les modifications DNS peuvent prendre un certain temps à se propager, jusqu’à la durée du TTL de l’enregistrement précédent.',
   cname: 'Utiliser plutôt un enregistrement CNAME',
   cnameText: (target) => (
     <>
-      Un sous-domaine peut aussi pointer vers {target} avec un enregistrement CNAME : il suit alors ce serveur si ses
-      adresses changent un jour. Mais il y a des inconvénients :
+      Pour un sous-domaine, vous pouvez faire pointer un enregistrement CNAME vers {target} afin qu’il suive
+      automatiquement les changements d’adresse IP du serveur. Notez toutefois quelques limites :
     </>
   ),
   cnameRoot: (example) => (
     <>
-      Impossible pour un domaine entier ({example} lui-même) : la norme n’autorise pas de CNAME à côté des
-      enregistrements que tout domaine a à sa racine. Certains fournisseurs proposent à la place un enregistrement
-      ALIAS, ANAME ou « aplati » qui fonctionne dans ce cas.
+      Les enregistrements CNAME ne sont pas autorisés à la racine d’un domaine ({example}) avec les enregistrements DNS
+      standard de la zone. Certains fournisseurs DNS proposent en alternative ALIAS, ANAME ou l’aplatissement CNAME.
     </>
   ),
-  cnameAlone: 'Rien d’autre ne peut cohabiter sur le même nom : pas d’enregistrement MX pour les e-mails, pas de TXT pour les vérifications.',
-  cnameLookup: 'Les résolveurs des visiteurs font une requête de plus avant d’arriver.',
+  cnameAlone: 'Un nom d’hôte avec un CNAME ne peut pas contenir d’autres enregistrements, comme MX (e-mail) ou TXT (vérification).',
+  cnameLookup: 'Les clients effectuent une requête DNS supplémentaire lors de la connexion.',
   copy: 'Copier',
   copyValue: (value) => `Copier ${value}`,
 };

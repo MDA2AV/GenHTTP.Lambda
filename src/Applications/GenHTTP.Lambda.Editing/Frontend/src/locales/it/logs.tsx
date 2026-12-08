@@ -1,35 +1,35 @@
 import type { EditorMessages } from '../en';
 
 export const logs: EditorMessages['logs'] = {
-  readFailed: 'Impossibile leggere il log.',
+  readFailed: 'Impossibile caricare i log.',
   hint: (capturing, memory) =>
-    'Richieste, cosa ha stampato la lambda e cosa è andato storto, in tempo reale.' +
-    (capturing ? '' : ' Questa installazione non conserva quello che stampano le lambda, quindi compaiono solo richieste ed errori.') +
-    (memory ? ' Il log sta in memoria ed è condiviso con tutte le lambda di questo server: copre da qualche minuto a qualche ora e si svuota dopo un riavvio.' : '') +
-    ' Gli indirizzi dei visitatori non vengono mostrati.',
+    'Flusso in tempo reale di richieste, output della console ed errori.' +
+    (capturing ? '' : ' La registrazione dell’output della console è disattivata su questa installazione, quindi vengono mostrati solo richieste ed errori.') +
+    (memory ? ' I log sono conservati in un buffer circolare condiviso in memoria che copre dagli ultimi minuti alle ultime ore e si svuota al riavvio del server.' : '') +
+    ' Gli indirizzi IP dei visitatori sono nascosti.',
   featureHint: (capturing, memory) =>
-    'Le risposte dell’anteprima di questa bozza, cosa ha stampato e cosa è andato storto, in tempo reale.' +
-    (capturing ? '' : ' Questa installazione non conserva quello che stampano le lambda, quindi compaiono solo richieste ed errori.') +
-    ' È separato dal log della lambda, che non mostra mai l’anteprima.' +
-    (memory ? ' Sta in memoria, quindi copre da qualche minuto a qualche ora.' : ''),
+    'Flusso in tempo reale di richieste, output ed errori dall’anteprima di questa bozza.' +
+    (capturing ? '' : ' La registrazione dell’output della console è disattivata su questa installazione, quindi vengono mostrati solo richieste ed errori.') +
+    ' È separato dai log della tua app online.' +
+    (memory ? ' È conservato in memoria e copre dagli ultimi minuti alle ultime ore.' : ''),
   elsewhere:
-    'Questa installazione invia il suo log a un sistema di log proprio, quindi qui non si può leggere: lo legge chi gestisce l’installazione, là. Per capire se la tua app funziona, aprila, e chiedi a chi la gestisce quando qualcosa va storto.',
-  nothingPreview: 'Ancora niente. Apri l’anteprima della bozza e qui compariranno le sue richieste.',
+    'Questa installazione inoltra i log a un servizio esterno, quindi non sono visibili qui. Prova direttamente la tua app oppure chiedi al gestore del sito se ti servono dettagli sugli errori.',
+  nothingPreview: 'Ancora nessuna riga di log. Apri l’anteprima della bozza per vedere comparire qui le richieste.',
   search: 'Cerca',
-  searchLabel: 'Cerca nel log',
-  resume: 'Mostra le nuove righe man mano che arrivano',
-  pause: 'Blocca le nuove righe mentre leggi',
+  searchLabel: 'Cerca nei log',
+  resume: 'Riprendi gli aggiornamenti in tempo reale',
+  pause: 'Metti in pausa gli aggiornamenti in tempo reale',
   paused: 'In pausa',
   live: 'Live',
-  show: 'Mostra',
+  show: 'Filtra',
   all: 'Tutto',
   requests: 'Richieste',
   output: 'Output',
   problems: 'Errori',
-  reading: 'Lettura del log…',
-  noProblems: 'Nessun errore, almeno tra quelli che il log ricorda ancora.',
-  nothing: 'Ancora niente. Apri l’indirizzo della lambda e qui compariranno le sue richieste.',
-  noMatch: 'Nessun risultato.',
+  reading: 'Caricamento dei log…',
+  noProblems: 'Nessun errore recente nel log.',
+  nothing: 'Ancora nessuna riga di log. Apri l’indirizzo della tua lambda per vedere comparire qui le richieste.',
+  noMatch: 'Nessuna riga di log corrispondente.',
   identical: (count) => `${count} righe identiche`,
   at: (domain) => `, su ${domain}`,
   from: (country) => `, paese: ${country}`,

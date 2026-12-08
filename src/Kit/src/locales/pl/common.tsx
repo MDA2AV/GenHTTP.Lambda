@@ -1,7 +1,7 @@
 import type { KitMessages } from '../en';
 
 export const shell: KitMessages['shell'] = {
-  main: 'Nawigacja główna',
+  main: 'Strona główna',
   build: 'Stwórz aplikację',
   ship: 'Opublikuj',
   showcase: 'Galeria',
@@ -24,8 +24,8 @@ export const common: KitMessages['common'] = {
   loading: 'Ładowanie…',
   loadingEditor: 'Ładowanie edytora…',
   editorFailed: 'Nie udało się załadować edytora',
-  pageFailed: 'Nie udało się załadować strony',
-  editorFailedWhy: 'Zwykle oznacza to, że strona została zaktualizowana, gdy ta karta była otwarta.',
+  pageFailed: 'Nie udało się załadować tej strony',
+  editorFailedWhy: 'Strona prawdopodobnie została zaktualizowana, gdy ta karta była otwarta.',
   reload: 'Odśwież stronę',
   backToStart: 'Wróć na stronę główną',
   tryAgain: 'Spróbuj ponownie',
@@ -46,23 +46,23 @@ export const notFound: KitMessages['notFound'] = {
 export const abuse: KitMessages['abuse'] = {
   report: 'Zgłoś nadużycie',
   title: 'Zgłoś lambdę',
-  write: 'Napisz do nas',
+  write: 'Wyślij zgłoszenie',
   subject: 'Zgłoszenie nadużycia',
   intro:
-    'Każdy może tu wrzucić kod, więc czasem ktoś wrzuca coś, czego nie powinien. Jeśli hostowana tu strona próbuje oszukiwać ludzi, coś atakuje albo używa materiałów, do których nie ma praw, daj nam znać – usuniemy ją.',
+    'Ponieważ każdy może tu hostować aplikacje, czasem dochodzi do nadużyć. Jeśli jakaś strona na tej platformie wyłudza dane, przeprowadza ataki albo narusza prawa autorskie, daj nam znać – usuniemy ją.',
   how: (mailbox, strong, path) => (
     <>
-      Napisz na {mailbox} i podaj {strong('adres strony')} – wygląda tak: {path} – oraz jedno zdanie o tym, co jest nie
-      tak. Zrzut ekranu też się przyda. Nie potrzebujesz konta ani nie musisz korzystać z tej strony.
+      Wyślij wiadomość na {mailbox} i podaj {strong('adres strony')} (na przykład {path}) oraz krótki opis
+      problemu. Zrzut ekranu też pomoże. Nie potrzebujesz konta, żeby wysłać zgłoszenie.
     </>
   ),
   next: (strong, terms) => (
     <>
-      {strong('Co dalej.')} Twoje zgłoszenie przeczyta człowiek. Jeśli lambda łamie {terms('regulamin')}, wyłączamy ją,
-      zwykle w ciągu doby. Nie zdradzimy, kto ją tu umieścił, i nie obiecujemy odpowiedzi na każde zgłoszenie – ale
-      czytamy każde.
+      {strong('Co dalej:')} Każde zgłoszenie sprawdzamy osobiście. Jeśli strona narusza nasz {terms('regulamin')},
+      wyłączamy ją, zwykle w ciągu doby. Nie ujawniamy, kto ją opublikował, i nie możemy odpowiedzieć na każdą
+      wiadomość, ale czytamy wszystkie zgłoszenia.
     </>
   ),
   danger:
-    'Jeśli komuś grozi bezpośrednie niebezpieczeństwo albo dochodzi do przestępstwa, zawiadom też odpowiednie służby. My możemy usunąć stronę – nic więcej nie jesteśmy w stanie zrobić.',
+    'Jeśli komuś grozi bezpośrednie niebezpieczeństwo albo dochodzi do przestępstwa, skontaktuj się też z lokalnymi służbami. Możemy jedynie usunąć hostowane strony.',
 };

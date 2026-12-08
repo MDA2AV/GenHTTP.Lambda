@@ -22,7 +22,7 @@ export function UsageReportSection({ access }: { access: Access }) {
         if (refusedToken(problem)) {
           deny();
         } else {
-          setError('The usage report could not be read.');
+          setError('Could not load usage report status.');
         }
       });
   }, [token, deny]);
@@ -30,41 +30,39 @@ export function UsageReportSection({ access }: { access: Access }) {
   return (
     <Section
       title="Usage report"
-      hint={status?.enabled ? 'Switched off with LAMBDA_USAGE_REPORTS=false in the environment, which takes a restart.' : undefined}
+      hint={status?.enabled ? 'Disable by setting LAMBDA_USAGE_REPORTS=false in the environment and restarting.' : undefined}
     >
       {status === null ? (
         error !== null ? (
           <p className="text-sm text-red-500">{error}</p>
         ) : (
           <div className="flex items-center gap-2 text-sm text-slate-500">
-            <IconSpinner /> Reading the usage report…
+            <IconSpinner /> Loading usage report status…
           </div>
         )
       ) : (
         <div className="space-y-3">
           <div className="surface p-4 text-[13px] text-slate-600 dark:text-slate-400">
             <p className="text-[15px] font-medium text-ink-900 dark:text-slate-100">
-              {status.enabled ? 'Sent once a day' : 'Off'}
+              {status.enabled ? 'Enabled (sent daily)' : 'Disabled'}
             </p>
 
             {status.enabled && status.endpoint ? (
               <>
                 <p className="mt-1">
-                  To <span className="break-all font-mono">{status.endpoint}</span>, the first shortly after the server starts.
-                  {' '}
+                  Sent to <span className="break-all font-mono">{status.endpoint}</span> shortly after startup and once per day.{' '}
                   {/* the collector's own page says what is kept of a report */}
                   <a href={new URL(status.endpoint).origin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent-600 hover:underline dark:text-accent-400">
-                    What happens to it
+                    Telemetry details
                     <IconExternal className="h-3 w-3" />
                   </a>
                 </p>
 
                 <p className="mt-3">
-                  It says how the installation is set up and used: its version, the machine it runs on, which options are
-                  on, counts over the lambdas - how many, in which state, how much room they take and which of the
-                  platform’s features they use - how many files are shared, and how much the build agent built and on
-                  which of its options. It never says where the installation is reached, nor what a lambda, a shared file
-                  or a run is or holds: no keys, names, domains, code, records, secrets, visitors or requests.
+                  Reports only anonymous installation telemetry: platform version, runtime environment, enabled options,
+                  aggregate lambda counts, storage totals, feature adoption, shared file counts, and build agent usage
+                  totals. Never includes URLs, keys, names, domains, source code, records, secrets, prompts, or visitor
+                  data.
                 </p>
 
                 <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-slate-500">
@@ -76,20 +74,20 @@ export function UsageReportSection({ access }: { access: Access }) {
                     <div>
                       <dt className="text-[11px] uppercase tracking-wide text-slate-400">Last attempt</dt>
                       <dd>
-                        <Ago at={status.attempted} /> - did not arrive: {status.failure}
+                        <Ago at={status.attempted} /> (failed: {status.failure})
                       </dd>
                     </div>
                   )}
                 </dl>
               </>
             ) : (
-              <p className="mt-1">Nothing is gathered and nothing is sent.</p>
+              <p className="mt-1">Telemetry collection is off; no reports are sent.</p>
             )}
           </div>
 
           {status.report && (
             <details className="surface p-4 text-[13px]">
-              <summary className="cursor-pointer font-medium">The last report, as it was sent</summary>
+              <summary className="cursor-pointer font-medium">View last sent payload</summary>
               <pre className="mt-3 overflow-x-auto whitespace-pre text-[12px] leading-relaxed text-slate-600 dark:text-slate-400">
                 {pretty(status.report)}
               </pre>

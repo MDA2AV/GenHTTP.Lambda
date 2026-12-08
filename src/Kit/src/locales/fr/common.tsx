@@ -1,7 +1,7 @@
 import type { KitMessages } from '../en';
 
 export const shell: KitMessages['shell'] = {
-  main: 'Navigation principale',
+  main: 'Accueil',
   build: 'Créer une app',
   ship: 'Publier',
   showcase: 'Vitrine',
@@ -24,8 +24,8 @@ export const common: KitMessages['common'] = {
   loading: 'Chargement…',
   loadingEditor: 'Chargement de l’éditeur…',
   editorFailed: 'Impossible de charger l’éditeur',
-  pageFailed: 'Impossible de charger la page',
-  editorFailedWhy: 'En général, c’est que le site a été mis à jour pendant que cet onglet était ouvert.',
+  pageFailed: 'Impossible de charger cette page',
+  editorFailedWhy: 'Le site a probablement été mis à jour pendant que cet onglet était ouvert.',
   reload: 'Recharger la page',
   backToStart: 'Retour à l’accueil',
   tryAgain: 'Réessayer',
@@ -40,29 +40,31 @@ export const common: KitMessages['common'] = {
 export const notFound: KitMessages['notFound'] = {
   title: 'Page introuvable',
   heading: 'Cette page n’existe pas',
-  text: 'Le lien est peut-être périmé, ou la lambda vers laquelle il menait a été supprimée.',
+  text: 'Le lien est peut-être obsolète, ou la lambda vers laquelle il menait a été supprimée.',
 };
 
 export const abuse: KitMessages['abuse'] = {
   report: 'Signaler un abus',
   title: 'Signaler une lambda',
-  write: 'Nous écrire',
+  write: 'Envoyer un signalement',
   subject: 'Signalement d’abus',
   intro:
-    'Ici, n’importe qui peut mettre du code en ligne. Il arrive donc que quelqu’un publie ce qu’il ne devrait pas. Si une page hébergée ici cherche à piéger des gens, attaque quelque chose ou utilise du contenu sans en avoir le droit, dites-le-nous : nous la retirerons.',
+    'Comme tout le monde peut héberger des applications ici, des abus peuvent survenir. Si une page de cette plateforme fait de l’hameçonnage, mène une attaque ou enfreint des droits d’auteur, signalez-le-nous et nous la retirerons.',
   how: (mailbox, strong, path) => (
     <>
-      Écrivez à {mailbox} en indiquant {strong('l’adresse de la page')} (elle ressemble à {path}) et une phrase sur le
-      problème. Une capture d’écran aide. Pas besoin de compte, ni d’utiliser ce site.
+      Écrivez à {mailbox} en indiquant {strong('l’adresse de la page')} (par exemple, {path}) ainsi qu’une courte note
+      expliquant le problème. Une capture d’écran est utile. Vous n’avez pas besoin de compte pour envoyer un
+      signalement.
     </>
   ),
   next: (strong, terms) => (
     <>
-      {strong('Et ensuite ?')} Une vraie personne lit votre message. Si la lambda enfreint les{' '}
-      {terms('conditions d’utilisation')}, elle est mise hors ligne, en général dans la journée. Nous ne vous dirons pas
-      qui l’a publiée, et nous ne pouvons pas promettre de répondre à chaque signalement. Mais nous les lisons tous.
+      {strong('La suite :')} Nous examinons chaque signalement personnellement. Si la page enfreint nos{' '}
+      {terms('conditions d’utilisation')}, nous la mettons hors ligne, généralement sous un jour. Nous ne communiquons
+      pas l’identité de la personne qui l’a publiée et ne pouvons pas répondre à chaque message, mais tous les
+      signalements sont lus.
     </>
   ),
   danger:
-    'Si quelqu’un est en danger immédiat, ou si une infraction est en train d’être commise, contactez aussi les autorités. Nous pouvons retirer une page, rien de plus.',
+    'Si quelqu’un est en danger immédiat ou si une infraction est en cours, contactez également les autorités locales. Nous pouvons uniquement retirer les pages hébergées.',
 };

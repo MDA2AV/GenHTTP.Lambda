@@ -2,54 +2,54 @@ import type { Messages } from '../en/site';
 
 export const create: Messages['create'] = {
   title: 'Crear una lambda',
-  whatTitle: '¿Qué quieres crear?',
+  whatTitle: 'Elige un punto de partida',
   whatText:
-    'Elige lo más parecido y empiezas con una copia de algo que ya funciona, lista para cambiarla a tu gusto. O empieza desde cero.',
-  seeIt: 'Verla en marcha',
-  startFrom: 'Empezar con esta',
+    'Empieza con una plantilla funcional que puedes personalizar o parte de una lambda en blanco.',
+  seeIt: 'Demo en vivo',
+  startFrom: 'Usar plantilla',
   starters: {
     'demo-crud': {
-      title: 'Lleva el control de tus cosas',
-      description: 'Una lista donde la gente añade, cambia y marca cosas: tareas, notas, marcadores o un pequeño inventario.',
+      title: 'Listas y registros',
+      description: 'Una app con base de datos donde los visitantes pueden añadir, editar y marcar elementos como tareas, notas o inventario.',
     },
     'demo-registration': {
-      title: 'Deja que la gente se registre',
-      description: 'Cuentas con las que la gente se registra e inicia sesión, y páginas que solo ellos pueden ver.',
+      title: 'Registro e inicio de sesión',
+      description: 'Registro de cuentas, inicio de sesión y páginas protegidas visibles solo para usuarios identificados.',
     },
     'demo-game': {
-      title: 'Un juego en grupo',
-      description: 'Varias personas juegan a la vez, en vivo, cada una en su navegador.',
+      title: 'Juego multijugador',
+      description: 'Multijugador en tiempo real en el navegador, con estado compartido en vivo entre jugadores.',
     },
     'demo-files': {
-      title: 'Comparte archivos y fotos',
-      description: 'La gente sube fotos o documentos, y todos los demás pueden verlos.',
+      title: 'Compartir archivos e imágenes',
+      description: 'Sube imágenes o documentos al espacio de trabajo y compártelos con los visitantes.',
     },
     'demo-live': {
-      title: 'Muestra lo que pasa al instante',
-      description: 'Una página que se actualiza sola en cuanto algo cambia: votos, puntuaciones, un panel.',
+      title: 'Actualizaciones en vivo',
+      description: 'Páginas que se actualizan automáticamente en tiempo real cuando cambian los datos, como encuestas, marcadores o paneles.',
     },
     empty: {
-      title: 'Otra cosa',
-      description: 'Empieza con una lambda vacía y crea lo que tengas en mente.',
+      title: 'Lambda en blanco',
+      description: 'Empieza con un proyecto vacío y crea desde cero lo que quieras.',
     },
   },
 
-  addressTitle: 'Dale una dirección',
+  addressTitle: 'Elige una dirección',
   fromDemo: (title) => (
-    <>{title}: tu lambda empieza como una copia de la demo, y puedes cambiar todo lo que quieras.</>
+    <>{title}: tu lambda empieza como una copia editable de esta demo.</>
   ),
-  fromNothing: 'Tu lambda empieza vacía, lista para lo que tengas en mente.',
-  pickAgain: 'Elegir otra cosa',
+  fromNothing: 'Tu lambda empieza en blanco, lista para tu propio código.',
+  pickAgain: 'Elegir otra plantilla',
   publicKey: 'Clave pública',
   free: (key) => `«${key}» está disponible.`,
-  keyHint: 'Minúsculas, números y guiones. Tres caracteres como mínimo. Déjalo vacío y te damos una al azar.',
+  keyHint: 'Al menos 3 caracteres con minúsculas, números y guiones. Déjalo vacío para generar una clave automáticamente.',
   accept: 'Acepto las condiciones del servicio',
   fullTerms: 'Leer las condiciones completas',
   back: 'Atrás',
   creating: 'Creando…',
-  submit: 'Crear mi lambda',
-  keepLink: 'En la siguiente pantalla verás tu enlace de edición. Es la única forma de volver a entrar, así que guárdalo.',
+  submit: 'Crear lambda',
+  keepLink: 'La siguiente página muestra tu enlace de edición. Guárdalo en un lugar seguro: es la única forma de volver a entrar.',
   failed: 'No se pudo crear la lambda.',
   termsShort:
-    'Las lambdas se ejecutan en una infraestructura compartida. Al crear una, aceptas no desplegar malware, páginas de phishing, mineros de criptomonedas ni nada que ataque, escanee o sature otros sistemas, y no publicar contenido que no tengas derecho a publicar. Cualquiera que conozca el enlace de edición puede cambiar tu lambda, así que trátalo como una contraseña. Las lambdas en el sandbox siguen en línea mientras se usen: si nadie visita ni edita una durante un mes, se desconecta, y se elimina si no pasa nada en los dos meses siguientes. Todo lo que despliegues puede eliminarse en cualquier momento.',
+    'Las lambdas se ejecutan en una infraestructura compartida. Al crear una, aceptas no alojar malware, páginas de phishing, mineros de criptomonedas ni nada que ataque, escanee o interrumpa otros sistemas, así como no publicar contenido sobre el que no tengas derechos. Cualquiera con el enlace de edición puede editar tu lambda, así que trátalo como una contraseña. Las lambdas en sandbox permanecen en línea mientras tengan actividad; las apps sin uso se desconectan al cabo de un mes y se eliminan dos meses después. Las apps alojadas pueden eliminarse en cualquier momento.',
 };

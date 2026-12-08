@@ -46,9 +46,9 @@ export function LogoField({ saved, draft, types, pictures, onChoose, onShared, o
   const shown = draft.kind === 'chosen' ? draft.url : draft.kind === 'saved' && saved.logo !== null ? saved.picture : null;
 
   const described = draft.kind === 'chosen'
-    ? `${draft.name}, ${bytes(draft.file.size)} - not saved yet`
+    ? `${draft.name}, ${bytes(draft.file.size)} (unsaved)`
     : draft.kind === 'removed'
-      ? 'Taken away - not saved yet'
+      ? 'Removed (unsaved)'
       : saved.logo !== null
         ? `${saved.logo.type.replace('image/', '').replace('+xml', '').toUpperCase()}, ${bytes(saved.logo.bytes)}`
         : 'None';
@@ -79,19 +79,19 @@ export function LogoField({ saved, draft, types, pictures, onChoose, onShared, o
 
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           <button type="button" onClick={() => input.current?.click()} className={`btn-ghost border border-grey-300 dark:border-ink-700 ${actionButton}`}>
-            {shown ? 'Choose another' : 'Choose a picture'}
+            {shown ? 'Choose another' : 'Choose image'}
           </button>
 
           {shown && (
             <button type="button" onClick={onRemove} className={`btn-ghost ${actionButton}`}>
-              Take it away
+              Remove
             </button>
           )}
         </div>
 
         {pictures.length > 0 && (
           <select
-            aria-label="Take a shared picture"
+            aria-label="Choose from shared images"
             value=""
             onChange={(event) => {
               const file = pictures.find((picture) => picture.name === event.target.value);
@@ -102,7 +102,7 @@ export function LogoField({ saved, draft, types, pictures, onChoose, onShared, o
             }}
             className="field mt-1.5 py-1.5 text-[13px]"
           >
-            <option value="">Take a shared picture…</option>
+            <option value="">Choose a shared image…</option>
             {pictures.map((picture) => (
               <option key={picture.name} value={picture.name}>{picture.name}</option>
             ))}
@@ -186,12 +186,12 @@ export function ColorField({ id, value, platform, text, onChange }: {
 
         {value !== '' && (
           <button type="button" onClick={() => onChange('')} className={`btn-ghost ${actionButton}`}>
-            The platform&rsquo;s
+            Reset to default
           </button>
         )}
       </div>
 
-      {wrong && <p className="mt-1 text-xs text-red-500">A colour as #rrggbb.</p>}
+      {wrong && <p className="mt-1 text-xs text-red-500">Enter a hex color like #1a73e8.</p>}
 
       {!wrong && text && (
         <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
@@ -276,8 +276,8 @@ export function FontField({ id, chosen, offered, limit, busy, problem, accept, n
                 type="button"
                 onClick={() => onRemove(file)}
                 className="rounded-full p-1 text-slate-400 hover:bg-accent-500/10 hover:text-accent-500"
-                aria-label={`Take ${file.name} out`}
-                title="Take it out"
+                aria-label={`Remove ${file.name}`}
+                title="Remove"
               >
                 <IconClose className="h-3.5 w-3.5" />
               </button>
@@ -302,7 +302,7 @@ export function FontField({ id, chosen, offered, limit, busy, problem, accept, n
             }}
             className="field min-w-0 flex-1 py-1.5 text-[13px]"
           >
-            <option value="">{chosen.length === 0 ? 'The system’s - or a shared font…' : 'Add a shared font…'}</option>
+            <option value="">{chosen.length === 0 ? 'System default (or pick a shared font)…' : 'Add a shared font…'}</option>
             {offered.map((file) => (
               <option key={file.name} value={file.name}>{file.name} - {drawn(file)}</option>
             ))}

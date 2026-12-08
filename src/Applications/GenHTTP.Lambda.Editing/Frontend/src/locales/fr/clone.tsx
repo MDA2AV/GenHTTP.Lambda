@@ -2,23 +2,18 @@ import type { EditorMessages } from '../en';
 
 export const clone: EditorMessages['clone'] = {
   button: 'Cloner',
-  title: 'Cloner avec git',
+  title: 'Cloner avec Git',
   intro:
-    'Travaillez dessus avec vos propres outils et votre agent de code : le dépôt est le projet tel qu’il tourne, chaque version un commit de main et chaque brouillon une branche.',
+    'Travaillez sur cette lambda en local avec votre propre éditeur ou agent de code. Chaque commit sur main devient une version et chaque branche devient un brouillon.',
   keyWarning:
-    'L’adresse contient le lien d’édition : qui la possède peut modifier l’app. Ne l’incluez pas dans ce que vous partagez.',
-  draft: (branch) => <>Ce brouillon est la branche {branch}.</>,
+    'Cette URL contient votre clé d’édition. Toute personne qui la possède peut modifier votre application : gardez-la privée.',
+  draft: (branch) => <>Ce brouillon correspond à la branche {branch}.</>,
   pushing: 'Pousser',
-  toMain: (deploy) => (
-    <>
-      Un commit poussé sur main devient la prochaine version, pas encore en ligne : {deploy} la met en ligne avec le
-      push.
-    </>
-  ),
-  toBranch: 'Une branche poussée devient un brouillon, dont l’aperçu est en ligne à sa propre adresse.',
-  agents: (file) => <>{file} dans le dépôt explique le reste à un agent de code.</>,
+  toMain: (deploy) => <>Pousser sur main enregistre une nouvelle version sans la déployer. Ajoutez {deploy} pour la mettre en ligne immédiatement.</>,
+  toBranch: 'Pousser une branche crée ou met à jour un brouillon disposant de sa propre URL d’aperçu.',
+  agents: (file) => <>Consultez {file} dans le dépôt pour les instructions destinées aux agents.</>,
   readOnly:
-    'Une démo est en lecture seule : clonez-la pour la lire, et créez-en une lambda à vous pour la modifier.',
+    'Les démos sont en lecture seule. Clonez-la pour l’explorer en local, ou créez votre propre copie pour y apporter des modifications.',
   copy: 'Copier',
   copied: 'Copié',
 };

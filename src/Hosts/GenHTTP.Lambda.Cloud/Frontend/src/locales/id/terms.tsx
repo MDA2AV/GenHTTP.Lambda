@@ -6,31 +6,31 @@ export const terms: Messages['terms'] = {
     <>Terjemahan ini hanya untuk informasi. Yang berlaku secara hukum adalah {english('versi bahasa Inggris')}.</>
   ),
   intro:
-    'Ini layanan gratis untuk mencoba berbagai hal. Layanan ini menjalankan kode yang ditulis siapa saja, di infrastruktur yang dipakai bersama. Itu hanya bisa berjalan kalau semua orang mematuhi beberapa aturan.',
+    'Ini adalah platform gratis untuk membuat dan mencoba aplikasi web di atas infrastruktur bersama. Agar layanan tetap terbuka dan andal, semua pengguna perlu mematuhi beberapa aturan sederhana.',
   sections: {
-    forbiddenTitle: 'Yang tidak boleh ada di sini',
+    forbiddenTitle: 'Penggunaan yang dilarang',
     forbidden: [
-      'Tidak boleh ada malware, phishing, atau crypto miner. Tidak boleh ada yang menyerang, memindai, membanjiri, atau mengganggu sistem lain, baik di sini maupun di tempat lain. Tidak boleh ada yang melecehkan orang. Tidak boleh ada yang tidak berhak Anda publikasikan, termasuk kode, teks, gambar, dan merek dagang milik orang lain.',
-      'Jangan gunakan lambda untuk menyimpan atau meneruskan data pribadi orang lain. Alamat publik sama sekali tidak privat, dan platform ini tidak menyediakan cara apa pun untuk menjaga data semacam itu tetap aman.',
+      'Jangan meng-host malware, halaman phishing, atau crypto miner. Jangan menjalankan apa pun yang menyerang, memindai, membanjiri, atau mengganggu sistem lain, melecehkan orang lain, atau menggunakan kode, teks, gambar, maupun merek dagang yang tidak berhak Anda publikasikan.',
+      'Jangan gunakan lambda untuk mengumpulkan, menyimpan, atau meneruskan data pribadi orang lain. Link publik tidak bersifat privat, dan platform ini tidak dirancang untuk melindungi data pribadi.',
     ],
-    actionTitle: 'Tindakan yang bisa kami ambil',
+    actionTitle: 'Penegakan aturan',
     action:
-      'Apa pun yang di-deploy di sini bisa dimatikan atau dihapus kapan saja, tanpa pemberitahuan dan tanpa kewajiban menjelaskan alasannya. Dalam praktiknya, itu terjadi kalau sesuatu melanggar aturan di atas, mengancam server yang dipakai bersama semua orang, atau dilaporkan seseorang dan laporannya ternyata benar. Sebuah lambda juga bisa diblokir: lambda itu tetap offline dan tidak bisa lagi diubah, dan alamat tempat lambda itu diubah bisa ditolak oleh seluruh situs selama dua minggu.',
-    lastingTitle: 'Berapa lama semuanya bertahan',
+      'Kami dapat mematikan atau menghapus lambda mana pun kapan saja tanpa pemberitahuan atau penjelasan sebelumnya. Dalam praktiknya, hal ini dilakukan jika suatu aplikasi melanggar aturan ini, mengancam stabilitas infrastruktur bersama, atau menerima laporan penyalahgunaan yang terverifikasi. Kami juga dapat memblokir lambda sehingga tetap offline dan hanya-baca, serta memblokir alamat IP yang digunakan untuk mengubahnya di seluruh situs selama dua minggu.',
+    lastingTitle: 'Masa simpan dan ketersediaan',
     lasting: (hours, days) =>
-      `Deployment tetap bisa diakses sekitar ${hours} jam. Lambda yang tidak Anda buka akan dihapus, beserta semua versi kodenya, sekitar ${days} hari setelah terakhir kali Anda menyentuhnya. Menyimpan atau men-deploy juga dihitung, jadi apa pun yang sedang Anda kerjakan tetap ada. Layanan ini bukan backup: simpan salinan sendiri untuk kode yang penting bagi Anda.`,
-    keyTitle: 'Link editor Anda adalah kata sandi Anda',
-    key: 'Siapa pun yang punya link editor bisa membaca dan mengubah lambda tersebut, dan tidak ada akun maupun kata sandi di baliknya. Kalau Anda memublikasikan link itu, berarti Anda juga memublikasikan akses untuk mengubah lambda tersebut. Link yang hilang tidak bisa dipulihkan.',
+      `Deployment tetap aktif selama sekitar ${hours} jam tanpa kunjungan, dan lambda yang tidak digunakan beserta seluruh versinya akan dihapus sekitar ${days} hari setelah kunjungan atau perubahan terakhir. Menyimpan atau men-deploy akan mengatur ulang hitung mundur ini. Platform ini bukan layanan backup, jadi selalu simpan salinan kode penting Anda sendiri.`,
+    keyTitle: 'Link editor Anda adalah kunci akses Anda',
+    key: 'Siapa pun yang memiliki link editor suatu lambda dapat melihat dan mengubahnya; tidak ada akun atau kata sandi terpisah. Perlakukan link ini seperti kata sandi: jika Anda membagikannya secara publik, siapa saja dapat mengedit aplikasi Anda, dan link yang hilang tidak dapat dipulihkan.',
     warrantyTitle: 'Tanpa jaminan',
     warranty:
-      'Layanan ini disediakan apa adanya. Tidak ada jaminan bahwa layanan ini berfungsi, akan terus berfungsi, atau akan menyimpan apa pun yang Anda masukkan. Layanan bisa dimulai ulang, diubah, atau dihentikan kapan saja. Jangan membuat apa pun di sini yang penting bagi Anda atau bagi orang lain.',
-    reportTitle: 'Melaporkan sesuatu',
+      'Layanan ini disediakan apa adanya, tanpa jaminan dalam bentuk apa pun terkait waktu aktif, fungsi, atau penyimpanan data. Layanan ini dapat dimulai ulang, diubah, atau dihentikan kapan saja. Jangan mengandalkannya untuk beban kerja yang kritis atau sensitif.',
+    reportTitle: 'Melaporkan penyalahgunaan',
     report: (mailbox, front) => (
       <>
-        Kalau lambda yang di-host di sini melakukan sesuatu yang tidak semestinya, kirim email ke {mailbox} beserta
-        alamatnya. Lihat {front('halaman depan')} untuk tahu apa saja yang perlu disertakan.
+        Jika ada lambda yang di-host di sini melanggar ketentuan ini, silakan kirim email ke {mailbox} beserta alamatnya.
+        Lihat {front('halaman utama')} untuk mengetahui detail yang perlu disertakan.
       </>
     ),
   },
-  change: 'Ketentuan ini bisa berubah. Versi yang berlaku adalah versi yang ada di halaman ini.',
+  change: 'Kami dapat memperbarui ketentuan ini kapan saja. Versi terbaru yang dipublikasikan di halaman ini adalah versi yang berlaku.',
 };

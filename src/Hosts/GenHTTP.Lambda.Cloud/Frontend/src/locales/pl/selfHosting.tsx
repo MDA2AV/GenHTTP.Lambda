@@ -5,95 +5,96 @@ export const selfHosting: Messages['selfHosting'] = {
 
   eyebrow: 'Open source · chmura lub self-hosting',
   title: 'Używaj jej tutaj',
-  titleAccent: 'albo uruchom u siebie.',
+  titleAccent: 'albo uruchom u siebie',
   intro:
-    'GenHTTP Lambda jest open source na licencji MIT. genhttp.dev uruchamia ją dla każdego chętnego, a edycja Community to ta sama platforma jako obraz Dockera, dla tych, którzy wolą uruchomić ją sami. Obie budują i hostują te same aplikacje; różni je to, gdzie działają i kto się nimi opiekuje.',
+    'GenHTTP Lambda to narzędzie open source do budowania aplikacji AI na licencji MIT. Korzystaj z hostowanej platformy na genhttp.dev albo uruchom edycję Community na własnym serwerze jako pojedynczy kontener Dockera. Obie uruchamiają dokładnie te same aplikacje – wybierasz tylko, gdzie działają i kto zarządza serwerem.',
 
   cloud: {
     kicker: 'Chmura',
     name: 'genhttp.dev',
-    summary: 'Otwórz tę stronę i zacznij. Serwer, jego aktualizacje i limity są po naszej stronie.',
-    points: ['Nic do instalowania ani uruchamiania', 'Aplikacje działają pod adresem na genhttp.run', 'Agent budujący w zestawie'],
-    action: 'Zbuduj coś',
+    summary: 'Otwórz stronę i zacznij budować. Hosting, aktualizacje i utrzymanie serwera są po naszej stronie.',
+    points: ['Nic do instalowania ani utrzymywania', 'Aplikacje działają pod adresem na genhttp.run', 'Wbudowany agent budujący w zestawie'],
+    action: 'Utwórz aplikację',
   },
   community: {
     kicker: 'Self-hosting',
     name: 'Edycja Community',
-    summary: 'Jeden kontener Dockera na twojej maszynie. Serwer, jego aktualizacje i limity są po twojej stronie.',
-    points: ['Jeden kontener, jeden wolumen, bez serwera bazy danych', 'Aplikacje działają pod twoim adresem', 'Agent budujący jako dodatkowy kontener'],
+    summary: 'Uruchom jeden kontener Dockera na własnym serwerze. Hosting, aktualizacje i limity są po twojej stronie.',
+    points: ['Jeden kontener i jeden wolumen, bez osobnego serwera bazy danych', 'Aplikacje działają pod własnym adresem lub domeną', 'Opcjonalny agent budujący jako dodatkowy kontener'],
     action: 'Uruchom u siebie',
   },
 
-  sameTitle: 'To samo w obu',
-  sameText: 'Edycja Community nie jest okrojoną wersją. Każda aplikacja dostaje to samo, gdziekolwiek działa:',
+  sameTitle: 'Dostępne w obu edycjach',
+  sameText: 'Edycja Community oferuje pełen zestaw funkcji. Każda aplikacja ma takie same możliwości w obu edycjach:',
   same: [
-    'Agent budujący',
-    'Twój własny agent przez MCP',
-    'REST API',
-    'Edytor, prosty i pełny',
+    'Wbudowany agent budujący',
+    'Podłączanie własnego agenta przez MCP',
+    'Pełne REST API',
+    'Prosty i pełny widok edytora',
     'Szkice z danymi testowymi',
-    'Wersje i droga powrotna',
+    'Historia wersji i przywracanie',
     'Wpisy, pliki, klucze i hasła',
-    'Analityka bez ciasteczek',
+    'Analityka bez plików cookie',
     'Własne domeny',
-    'Git i pobieranie',
-    'Galeria i opublikowany kod',
+    'Dostęp przez Git i pobieranie projektu',
+    'Galeria i publikacja jako open source',
   ],
 
-  differTitle: 'Co się różni',
-  aspect: 'Pytanie',
+  differTitle: 'Czym się różnią',
+  aspect: 'Aspekt',
   rows: (offline) => [
-    ['Gdzie działają aplikacje', 'Na naszym serwerze', 'Na twoim, w jednym kontenerze z jednym wolumenem'],
-    ['Jak zacząć', 'Otwórz stronę budowania – bez konta', 'Uruchom obraz, potem otwórz jego adres'],
-    ['Kto opiekuje się serwerem', 'My', 'Ty'],
-    ['Ile to kosztuje', 'Nic na próbę; produkcja dla organizacji non-profit na zapytanie, dla firm w drodze umowy', 'Nic; serwer opłacasz sam'],
-    ['Gdzie odpowiada aplikacja', 'Pod subdomeną genhttp.run', 'Pod twoim adresem albo pod subdomenami domeny, którą podasz'],
-    ['Własna domena', 'Dla aplikacji na produkcji, rejestrowana przez ciebie', 'Dla każdej aplikacji, którą przeniesiesz na produkcję'],
-    ['Aplikacje, z których nikt nie korzysta', `Wyłączone po ${offline} dniach bez odwiedzin i zmian, chyba że są na produkcji`, 'Jak ustawisz'],
-    ['Limity i zasady', 'Nasze, oraz nasz regulamin', 'Twoje, ustawiane w panelu administratora'],
-    ['Agent budujący', 'W zestawie, z limitem budów dziennie', 'Opcjonalny, z twoją własną subskrypcją Claude albo kluczem API'],
-    ['Raporty użycia', 'Brak', 'Raz dziennie: wersja, maszyna, opcje i liczby dotyczące aplikacji – nigdy aplikacja ani osoba. Możesz je wyłączyć.'],
+    ['Gdzie działają aplikacje', 'Na naszych serwerach', 'Na twoim serwerze, w jednym kontenerze z jednym wolumenem'],
+    ['Jak zacząć', 'Otwórz stronę budowania – bez konta', 'Uruchom obraz Dockera i otwórz jego adres'],
+    ['Utrzymanie serwera', 'Po naszej stronie', 'Po twojej stronie'],
+    ['Koszt', 'Darmowe testy; produkcja dla organizacji non-profit na zapytanie, a dla firm na podstawie umowy', 'Darmowe oprogramowanie; płacisz tylko za własny serwer'],
+    ['Adresy aplikacji', 'Subdomena w genhttp.run', 'Ścieżka pod twoim adresem lub subdomeny w twojej domenie'],
+    ['Własna domena', 'Dostępna dla aplikacji produkcyjnych (domenę rejestrujesz samodzielnie)', 'Dostępna dla każdej aplikacji przeniesionej na produkcję'],
+    ['Nieaktywne aplikacje', `Wyłączane po ${offline} dniach bez odwiedzin i zmian (z wyjątkiem aplikacji produkcyjnych)`, 'Ustawiane przez ciebie'],
+    ['Limity i zasady', 'Ustalane przez nas zgodnie z naszym regulaminem', 'Ustalane przez ciebie w panelu administratora'],
+    ['Agent budujący', 'Wliczony z dziennym limitem zapytań', 'Opcjonalny, z twoją własną subskrypcją Claude lub kluczem API'],
+    ['Raporty użycia', 'Brak', 'Codzienne anonimowe podsumowanie (wersja, środowisko, ustawienia i łączne statystyki – nigdy zawartość aplikacji ani dane osobowe). Można wyłączyć.'],
   ],
 
-  moveTitle: 'Przenoszenie między nimi',
+  moveTitle: 'Przenoszenie między edycjami',
   move:
-    'Te same aplikacje działają w obu, a twój agent przenosi je przez git: tworzy aplikację po drugiej stronie, kopiuje tam pliki starej i je wypycha. Pobranie to projekt .NET, który działa wszędzie, z wpisami w pliku SQLite.',
+    'W obu edycjach działają te same aplikacje. Możesz przenieść aplikację przez Git, tworząc aplikację docelową i wypychając tam pliki, albo pobrać samodzielny projekt .NET razem z jego bazą SQLite.',
 
-  pickTitle: 'Co ci odpowiada',
+  pickTitle: 'Która opcja pasuje najlepiej',
   pickCloud: {
-    title: 'genhttp.dev, jeśli',
+    title: 'Wybierz genhttp.dev, jeśli chcesz',
     points: [
-      'chcesz mieć aplikację online bez uruchamiania czegokolwiek',
-      'korzystający z niej ludzie są gdziekolwiek',
-      'wolisz nie opiekować się serwerem',
+      'Szybko udostępnić aplikację bez zarządzania serwerem',
+      'Udostępniać publiczne aplikacje osobom z dowolnego miejsca',
+      'Powierzyć nam hosting, bezpieczeństwo i aktualizacje',
     ],
   },
   pickCommunity: {
-    title: 'Edycja Community, jeśli',
+    title: 'Wybierz edycję Community, jeśli chcesz',
     points: [
-      'twoje aplikacje i ich wpisy powinny zostać na twojej maszynie',
-      'to narzędzia dla twojego zespołu, w twojej własnej sieci',
-      'chcesz sam ustawiać limity i zasady',
+      'Trzymać aplikacje i wpisy na własnej infrastrukturze',
+      'Tworzyć wewnętrzne narzędzia dla zespołu lub w sieci prywatnej',
+      'Mieć pełną kontrolę nad limitami, zasadami i przechowywaniem danych',
     ],
   },
 
   startTitle: 'Jak zacząć',
   startCloud: {
     title: 'Na genhttp.dev',
-    text: 'Opisz, czego potrzebujesz, na stronie budowania albo podłącz agenta, którego już używasz. Nie trzeba zakładać konta.',
+    text: 'Opisz aplikację na stronie budowania albo podłącz własnego agenta. Nie musisz zakładać konta.',
   },
   startCommunity: {
-    title: 'Na twoim serwerze',
-    text: 'Jedno polecenie to uruchamia. Otwórz jego adres, podłącz agenta i buduj – resztę mówi README.',
+    title: 'Na własnym serwerze',
+    text: 'Uruchom kontener jednym poleceniem, otwórz jego adres i podłącz agenta. Pełną instrukcję konfiguracji znajdziesz w pliku README.',
   },
   connect: 'Podłącz swojego agenta',
   readme: 'Przeczytaj README',
-  dockerHub: 'Obraz na Docker Hub',
+  dockerHub: 'Zobacz na Docker Hub',
 
   sourceTitle: 'Open source',
   source: (github) => (
     <>
-      GenHTTP Lambda jest wydawana na licencji MIT. Jej kod, zgłoszenia i wydania są na {github('GitHubie')}.
+      GenHTTP Lambda jest udostępniana na licencji MIT. Kod źródłowy, zgłoszenia i wydania znajdziesz na{' '}
+      {github('GitHubie')}.
     </>
   ),
 };

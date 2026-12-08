@@ -2,16 +2,16 @@ import type { EditorMessages } from '../en';
 
 export const clone: EditorMessages['clone'] = {
   button: 'Klonen',
-  title: 'Klonen met git',
+  title: 'Klonen met Git',
   intro:
-    'Werk eraan met je eigen tools en coding agent: de repository is het project zoals het draait, elke versie een commit van main en elk concept een branch.',
-  keyWarning: 'Het adres bevat de editorsleutel: wie het heeft, kan de app wijzigen. Deel het dus nergens.',
-  draft: (branch) => <>Dit concept is de branch {branch}.</>,
+    'Werk lokaal aan deze lambda met je eigen editor of coding agent. Elke commit op main wordt een versie en elke branch wordt een concept.',
+  keyWarning: 'Deze URL bevat je editorsleutel. Iedereen met deze sleutel kan je app aanpassen, dus houd hem privé.',
+  draft: (branch) => <>Dit concept hoort bij branch {branch}.</>,
   pushing: 'Pushen',
-  toMain: (deploy) => <>Een commit die je naar main pusht is de volgende versie, nog niet online - {deploy} zet hem met de push online.</>,
-  toBranch: 'Een gepushte branch is een concept, met de voorvertoning online op een eigen adres.',
-  agents: (file) => <>{file} in de repository vertelt een coding agent de rest.</>,
-  readOnly: 'Een demo is alleen-lezen: kloon hem om hem te lezen en begin er een eigen lambda mee om iets te wijzigen.',
+  toMain: (deploy) => <>Pushen naar main slaat een nieuwe versie op zonder deze te deployen. Voeg {deploy} toe om hem meteen online te zetten.</>,
+  toBranch: 'Door een branch te pushen maak of update je een concept met een eigen voorbeeld-URL.',
+  agents: (file) => <>Bekijk {file} in de repository voor instructies voor agents.</>,
+  readOnly: 'Demo’s zijn alleen-lezen. Kloon de demo om hem lokaal te bekijken, of maak je eigen kopie om wijzigingen aan te brengen.',
   copy: 'Kopiëren',
   copied: 'Gekopieerd',
 };

@@ -4,67 +4,67 @@
  * of somebody who wants an app, as the editor’s Change section says them.
  */
 export const buildBox = {
-  placeholder: 'I would like an app that…',
-  password: 'password',
+  placeholder: 'Describe the app you want…',
+  password: 'Password',
   /** Under the box, while something chosen in the lists under it only runs with the site's password. */
-  unlimited: 'This choice needs the site’s password, and is then given the time and steps set for it rather than the usual ones.',
+  unlimited: 'This option requires the site password and runs with extended time and step limits.',
   ideas: [
-    'an app for our club where members sign up for events',
-    'a sign-up sheet for our potluck, so nobody brings the same dish',
-    'a guestbook for our wedding',
-    'a poll where people vote and see the totals',
-    'a leaderboard for our weekly quiz night',
-    'a birthday page where friends leave their wishes',
+    'An event sign-up page for our club',
+    'A potluck sign-up sheet so nobody brings the same dish',
+    'A guestbook for our wedding',
+    'A live poll where people vote and see the results',
+    'A leaderboard for our weekly quiz night',
+    'A birthday page where friends can leave wishes',
   ],
   ahead: (waiting: number) =>
-    waiting === 1 ? 'One app ahead of yours - you are next.' : `${waiting} apps ahead of yours.`,
+    waiting === 1 ? '1 app ahead of yours. You’re next.' : `${waiting} apps ahead of yours.`,
   starting: 'Starting…',
   online: 'Your app is online',
-  notOnline: 'Your app was created, but it did not go online.',
+  notOnline: 'Your app was created, but it isn’t online yet.',
   open: 'Open your app',
   /** What the agent is doing, in the words of this page rather than those of its tools. */
   steps: {
     guide: 'Getting ready',
-    examples: 'Looking at examples',
-    create: 'Choosing an address for your app',
-    write: 'Writing your app',
-    improve: 'Improving your app',
-    check: 'Checking it for mistakes',
+    examples: 'Reviewing examples',
+    create: 'Setting up an address',
+    write: 'Building your app',
+    improve: 'Refining your app',
+    check: 'Checking for issues',
     online: 'Putting it online',
-    trying: 'Trying it out',
-    looking: 'Looking over your app',
-    forRecords: 'Making room for its records',
-    forKeys: 'Making room for keys and passwords',
-    forFiles: 'Making room for what it saves',
-    records: 'Looking at its records',
-    keys: 'Checking which keys and passwords it needs',
+    trying: 'Testing it out',
+    looking: 'Reviewing your app',
+    forRecords: 'Setting up records',
+    forKeys: 'Setting up keys and passwords',
+    forFiles: 'Setting up file storage',
+    records: 'Checking records',
+    keys: 'Checking required keys and passwords',
     addFile: 'Adding a file',
     removeFile: 'Removing a file',
-    files: 'Looking at what it saved',
+    files: 'Checking saved files',
     /** The agent asked for the app to use other services on the internet, which the operator of the site allows. */
-    services: 'Asking to use other services',
+    services: 'Requesting access to external services',
     /** The agent is reading a page of a website - one the person named, such as their old homepage, or one it found; site is its address, like www.example.com. */
-    site: (site: string) => `Looking at ${site}`,
+    site: (site: string) => `Reading ${site}`,
     /** The agent searches the web for something the app needs. */
-    search: 'Looking something up on the web',
+    search: 'Searching the web',
     /** The agent looks at a file the person sent with their message, such as a logo or a list. */
-    attachment: 'Looking at the file you sent',
+    attachment: 'Reading your attached file',
     /** The agent lists the app in the showcase of the site, which the person asked for. */
-    showcase: 'Putting it in the showcase',
+    showcase: 'Adding to the showcase',
     /** The agent writes a file for the person, such as a text or a table, which is shown beside its answer. */
-    file: 'Writing a file for you',
+    file: 'Creating a file for you',
   },
 
   /** Above the editor link, once the app is built. */
   further: 'Your editor link',
-  keep: 'Keep that link somewhere safe. It is the only way into your app from another device, and it cannot be recovered - not by us either.',
-  copyLink: 'Copy the editor link',
+  keep: 'Save this link somewhere safe. It’s the only way to edit your app from another device, and it can’t be recovered if lost.',
+  copyLink: 'Copy editor link',
   lifetime: (offline: number, removed: number) =>
-    `We keep it online for as long as it is used: after ${offline} days without visits or changes it is taken offline, and after ${removed} it is removed. You can put it back online here, or in its editor.`,
+    `Your app stays online as long as it’s used. After ${offline} days without visits or changes it goes offline, and after ${removed} days it’s removed. You can put it back online here or in the editor.`,
 
-  failedToStart: 'That did not go through.',
-  noAnswer: 'It finished without saying what happened.',
-  failed: 'That did not work.',
+  failedToStart: 'Could not start the build. Please try again.',
+  noAnswer: 'The agent finished without returning a response.',
+  failed: 'Something went wrong while building your app.',
 
   /**
    * The same box on an installation an organization runs for its people
@@ -74,14 +74,14 @@ export const buildBox = {
    */
   profiles: {
     enterprise: {
-      placeholder: 'We need an app that…',
+      placeholder: 'Describe the tool your team needs…',
       ideas: [
-        'a form to request time off, approved by the team lead',
-        'a booking calendar for our meeting rooms',
-        'a checklist for onboarding new colleagues',
-        'an inventory of our equipment and who has it',
-        'a list of open support requests and who is on each',
-        'a feedback form for our training sessions',
+        'A time-off request form with team lead approval',
+        'A booking calendar for our meeting rooms',
+        'An onboarding checklist for new team members',
+        'An equipment inventory tracking who has each item',
+        'A tracker for open support requests and owners',
+        'A feedback form for our training sessions',
       ],
     },
   },

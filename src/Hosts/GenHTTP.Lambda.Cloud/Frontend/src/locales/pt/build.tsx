@@ -1,49 +1,49 @@
 import type { Messages } from '../en';
 
 export const build: Messages['build'] = {
-  title: 'Crie um site com IA.',
+  title: 'Crie um site com IA',
   intro:
-    'Descreva com suas palavras o site ou app que você imagina. A IA cria para você, nós hospedamos e ele fica no ar em minutos, com um link para mandar para quem quiser. Grátis, sem programar, sem cadastro.',
+    'Descreva o site ou app que você quer, e nós o criamos e hospedamos para você. Em poucos minutos você recebe um link no ar para compartilhar, de graça e sem cadastro.',
   points: [
     {
       title: 'Sem saber programar',
-      text: 'Diga com suas palavras o que o seu site deve fazer, como você explicaria para um amigo. A IA cria para você, sem precisar de conhecimento técnico.',
+      text: 'Descreva em linguagem simples o que o seu site deve fazer. Nossa IA cria tudo para você, sem nenhuma configuração técnica.',
     },
     {
       title: 'Hospedagem grátis incluída',
-      text: 'Seu site roda em nossos servidores. Sem plano de hospedagem, sem servidor, sem domínio para comprar e sem instalar nada. Segurança e atualizações ficam por nossa conta.',
+      text: 'Seu site roda em nossos servidores, com segurança e atualizações automáticas. Não precisa de plano de hospedagem, servidor nem domínio.',
     },
     {
       title: 'No ar em minutos',
-      text: 'Você recebe na hora um link para compartilhar. O site guarda o que as pessoas enviam (inscrições, votos, recados, pontuações), para todos verem a mesma coisa.',
+      text: 'Compartilhe seu link na hora. Seu site guarda o que os visitantes enviam, como inscrições, votos, mensagens e pontuações, para que todos vejam as mesmas informações em tempo real.',
     },
   ],
 
   questionsTitle: 'Antes de começar',
   questions: (offline, removed) => [
     [
-      'A IA cria mesmo um site de graça para mim?',
-      `Sim. Descreva com suas palavras e a IA cria o site, coloca no ar e passa o link para você. Sem cadastro, sem cartão de crédito, sem período de teste. Ele fica no ar enquanto as pessoas usarem: depois de ${offline} dias sem visitas nem mudanças, sai do ar, e depois de ${removed} dias é removido.`,
+      'A IA realmente cria um site de graça para mim?',
+      `Sim. Descreva o que você quer, e nossa IA cria, hospeda e entrega um link no ar. Não precisa de cadastro, cartão de crédito nem período de teste. Seu site fica no ar enquanto estiver em uso: depois de ${offline} dias sem visitas nem mudanças, ele sai do ar, e depois de ${removed} dias é removido.`,
     ],
     [
       'Preciso de hospedagem, servidor ou domínio?',
-      'Não. Seu site roda em nossos servidores, com hospedagem, segurança e atualizações incluídas. Você recebe um link na hora, então também não precisa comprar domínio.',
+      'Não. Seu site roda em nossos servidores, com hospedagem, segurança e atualizações incluídas. Você recebe na hora um link pronto para compartilhar, então também não precisa comprar domínio.',
     ],
     [
-      'Dá para criar um app sem saber programar?',
-      'Sim. Você nunca vê código. Diga o que ele deve fazer, como explicaria para um amigo, e a IA faz o resto: um site, um pequeno app ou um jogo.',
+      'Posso criar um app sem saber programar?',
+      'Sim. Você não precisa mexer em código nenhum. Apenas descreva o que o seu site, app ou jogo deve fazer, e a IA cuida do resto.',
     ],
     [
-      'As pessoas podem enviar inscrições, votos e recados?',
-      'Sim. Seu site guarda o que as pessoas enviam, então todo mundo que abre o link vê as mesmas inscrições, votos e pontuações.',
+      'Os visitantes podem enviar inscrições, votos ou mensagens?',
+      'Sim. Seu site guarda o que as pessoas enviam, para que todo mundo que abrir o link veja as mesmas inscrições, votos e pontuações.',
     ],
     [
-      'Como as outras pessoas abrem o site?',
-      'Pelo link, em qualquer navegador, no celular ou no computador. Não precisa instalar nada, e não tem loja de apps no meio.',
+      'Como outras pessoas abrem o site?',
+      'Basta mandar o link. Ele abre em qualquer navegador, no celular ou no computador, sem precisar instalar nada nem passar por loja de apps.',
     ],
     [
-      'Como eu mudo o site depois?',
-      'Aqui mesmo: seu site continua na lista desta página, então você descreve o que deve ser diferente do mesmo jeito, ou pergunta como ele está indo. Em outro dispositivo, abra o link de edição que você recebe com o site. Se não gostar de uma mudança, dá para voltar ao que era antes.',
+      'Como faço para mudar depois?',
+      'Seu site fica na sua lista nesta página, então você pode pedir alterações ou acompanhar como ele está por aqui mesmo. Para editar de outro dispositivo, use seu link de edição. Se uma mudança não ficar boa, você pode voltar para uma versão anterior a qualquer momento.',
     ],
   ],
 

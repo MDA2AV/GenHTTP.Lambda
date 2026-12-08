@@ -56,9 +56,9 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
       if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
         deny();
       } else if (error instanceof ApiError && error.status === 404) {
-        setFailure(`There is no lambda at "${publicKey}".`);
+        setFailure(`No lambda found with key “${publicKey}”.`);
       } else {
-        setFailure('The lambda could not be read.');
+        setFailure('Could not load lambda details.');
       }
     }
   }, [token, publicKey, deny]);
@@ -125,28 +125,28 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
       const result = await api.admin.deploy(token, lambda.publicKey, version);
 
       if (!result.success) {
-        toast(`It does not compile: ${result.diagnostics[0]?.message ?? 'see the code'}`, 'error');
+        toast(`Compilation failed: ${result.diagnostics[0]?.message ?? 'check the code'}`, 'error');
       } else {
-        toast(`Version ${result.lambda?.activeVersion} of "${lambda.publicKey}" is online.`, 'success');
+        toast(`Deployed version ${result.lambda?.activeVersion} of “${lambda.publicKey}”.`, 'success');
       }
 
       await load();
-    }, 'The lambda could not be deployed.');
+    }, 'Could not deploy lambda.');
 
   const undeploy = () =>
     act('undeploy', async () => {
       setAsking(null);
       await api.admin.undeploy(token, lambda.publicKey);
-      toast(`"${lambda.publicKey}" is offline.`, 'success');
+      toast(`“${lambda.publicKey}” taken offline.`, 'success');
       await load();
-    }, 'The lambda could not be taken offline.');
+    }, 'Could not take lambda offline.');
 
   const changeTier = () =>
     act('tier', async () => {
       setDetail(await api.admin.tier(token, lambda.publicKey, tier));
       setAsking(null);
-      toast(`"${lambda.publicKey}" is in the ${tier} tier now. It keeps running; only what it may have changed.`, 'success');
-    }, 'The tier could not be changed.');
+      toast(`Moved “${lambda.publicKey}” to the ${tier} tier. Existing data and runtime state stay intact.`, 'success');
+    }, 'Could not update tier.');
 
   const changeDomain = () => {
     setDomainProblem(null);
@@ -157,7 +157,7 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
       try {
         setDetail(await api.admin.domain(token, lambda.publicKey, value));
         setAsking(null);
-        toast(value ? `"${lambda.publicKey}" answers at ${value} now.` : 'The domain is removed.', 'success');
+        toast(value ? `“${lambda.publicKey}” now routes to ${value}.` : 'Custom domain removed.', 'success');
       } catch (error) {
         if (error instanceof ApiError && error.status !== 401 && error.status !== 403) {
           setDomainProblem(error.message);
@@ -166,22 +166,22 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
 
         throw error;
       }
-    }, 'The domain could not be changed.');
+    }, 'Could not update domain.');
   };
 
   const remove = () =>
     act('remove', async () => {
       setAsking(null);
       await api.admin.remove(token, lambda.publicKey);
-      toast(`"${lambda.publicKey}" was removed.`, 'success');
+      toast(`“${lambda.publicKey}” deleted.`, 'success');
       navigate('/admin/lambdas');
-    }, 'The lambda could not be removed.');
+    }, 'Could not delete lambda.');
 
   const view = (version: number) =>
     act(null, async () => {
       const content = await api.admin.version(token, lambda.publicKey, version);
       setViewing({ version, files: content.files });
-    }, 'The code could not be read.');
+    }, 'Could not load version files.');
 
   const adopt = (next: AdminLambdaDetail) => {
     setDetail(next);
@@ -237,7 +237,7 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
             {docs?.about ? (
               <p className="text-sm leading-relaxed">{docs.about}</p>
             ) : (
-              <p className="text-[13px] text-slate-500">Its documentation does not say what it is.</p>
+              <p className="text-[13px] text-slate-500">No product description in documentation.</p>
             )}
 
             <p className="mt-3 flex flex-wrap gap-1.5 text-xs">
@@ -248,7 +248,7 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
 
             {newest?.specification && (
               <div className="mt-4 border-t border-grey-300 pt-3 dark:border-ink-800">
-                <p className="text-xs text-slate-500">What was asked for, with version {newest.version}</p>
+                <p className="text-xs text-slate-500">Request for version {newest.version}</p>
                 <blockquote className="mt-1 line-clamp-4 whitespace-pre-line break-words border-l-2 border-grey-300 pl-3 text-[13px] text-slate-600 dark:border-ink-700 dark:text-slate-400" title={newest.specification}>
                   {newest.specification}
                 </blockquote>
@@ -258,74 +258,74 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
 
           {day && (
             <Tiles>
-              <Tile label="Requests, last day" value={count(day.dayRequests)} detail={day.upgrades > 0 ? `and ${count(day.upgrades)} websockets` : `${count(day.hourRequests)} in the last hour`}>
-                <Sparkline values={day.hourly} label="Requests per hour over the last day" />
+              <Tile label="Requests (24h)" value={count(day.dayRequests)} detail={day.upgrades > 0 ? `and ${count(day.upgrades)} WebSockets` : `${count(day.hourRequests)} in the last hour`}>
+                <Sparkline values={day.hourly} label="Requests per hour over the last 24 hours" />
               </Tile>
-              <Tile label="Server errors, last day" value={day.dayRequests > 0 ? percent(day.dayFailed, day.dayRequests) : '-'}
-                    detail={`${count(day.dayFailed)} of them`} tone={day.dayFailed > 0 ? 'bad' : undefined} />
-              <Tile label="Answer time" value={day.dayRequests > 0 ? millis(day.averageMillis) : '-'} detail="on average, over the last day" />
-              <Tile label="Last visit" value={day.lastSeen ? <Ago at={day.lastSeen} /> : 'none yet'} detail="since the server came up" />
+              <Tile label="Server errors (24h)" value={day.dayRequests > 0 ? percent(day.dayFailed, day.dayRequests) : '-'}
+                    detail={`${count(day.dayFailed)} total`} tone={day.dayFailed > 0 ? 'bad' : undefined} />
+              <Tile label="Response time" value={day.dayRequests > 0 ? millis(day.averageMillis) : '-'} detail="24h average" />
+              <Tile label="Last visit" value={day.lastSeen ? <Ago at={day.lastSeen} /> : 'none yet'} detail="since server start" />
             </Tiles>
           )}
 
-          <Card title="What it uses" hint="Of the platform's features, as its owner and its agent set them up.">
+          <Card title="Enabled features" hint="Platform features configured by the owner or agent.">
             <ul className="grid gap-px border border-grey-300 bg-grey-300 dark:border-ink-800 dark:bg-ink-800 sm:grid-cols-2 xl:grid-cols-3">
               <Use id="database" on={storage?.databaseEnabled ?? uses?.database ?? false}>
                 {storage?.databaseEnabled
-                  ? <>{plural(storage.databaseTables, 'table')} · {bytes(storage.databaseBytes)}{!storage.usesDatabase && ' · its code does not use it'}</>
-                  : storage?.usesDatabase ? <span className="text-amber-600 dark:text-amber-400">Off, though its code uses it</span> : 'Off'}
+                  ? <>{plural(storage.databaseTables, 'table')} · {bytes(storage.databaseBytes)}{!storage.usesDatabase && ' · unused in code'}</>
+                  : storage?.usesDatabase ? <span className="text-amber-600 dark:text-amber-400">Off (referenced in code)</span> : 'Off'}
               </Use>
               <Use id="workspace" on={storage?.workspaceEnabled ?? uses?.workspace ?? false}>
                 {storage?.workspaceEnabled
                   ? <>{plural(storage.workspaceFiles, 'file')} · {bytes(storage.workspaceBytes)}{storage.servesWorkspace && ' · served publicly'}</>
-                  : 'Switched off'}
+                  : 'Off'}
               </Use>
               <Use id="secrets" on={storage?.secretsEnabled ?? uses?.secrets ?? false}>
                 {storage?.secretsEnabled
-                  ? <>{plural(storage.secrets, 'secret')} kept{missing.length > 0 && <span className="text-amber-600 dark:text-amber-400"> · waits for {missing.join(', ')}</span>}</>
+                  ? <>{plural(storage.secrets, 'secret')} stored{missing.length > 0 && <span className="text-amber-600 dark:text-amber-400"> · missing {missing.join(', ')}</span>}</>
                   : 'Off'}
               </Use>
               <Use id="analytics" on={uses?.analyticsSince != null}>
-                {uses?.analyticsSince ? <>Counted since <Ago at={uses.analyticsSince} /></> : 'Not counted'}
+                {uses?.analyticsSince ? <>Enabled <Ago at={uses.analyticsSince} /></> : 'Off'}
               </Use>
               <Use id="showcase" on={detail.showcase != null}>
-                {detail.showcase ? <>“{detail.showcase.title}”{!detail.showcase.online && ' · not listed while offline'}</> : 'Not listed'}
+                {detail.showcase ? <>“{detail.showcase.title}”{!detail.showcase.online && ' · hidden while offline'}</> : 'Not listed'}
               </Use>
               <Use id="source" on={detail.source?.published ?? false}>
                 {detail.source?.published
                   ? <>{detail.source.license.id} · {plural(detail.source.stars, 'star')}</>
-                  : detail.source ? 'Taken down' : 'Not published'}
+                  : detail.source ? 'Unpublished' : 'Private'}
               </Use>
               <Use id="domain" on={lambda.domain != null}>
                 {lambda.domain
-                  ? <span className={lambda.domainServed ? 'font-mono' : 'font-mono text-slate-400 line-through'} title={lambda.domainServed ? undefined : 'Configured, but not served in a tier without domains'}>{lambda.domain}</span>
+                  ? <span className={lambda.domainServed ? 'font-mono' : 'font-mono text-slate-400 line-through'} title={lambda.domainServed ? undefined : 'Configured, but not served in a tier without custom domains'}>{lambda.domain}</span>
                   : 'None'}
               </Use>
               <Use id="connects" on={lambda.connectivity.allowed}>
-                {connectivityWord(lambda.connectivity)} · its code {detail.connects ? 'connects' : 'does not connect'}
+                {connectivityWord(lambda.connectivity)} · code {detail.connects ? 'makes outbound calls' : 'makes no outbound calls'}
               </Use>
               <Use id="drafts" on={(detail.features?.length ?? 0) > 0}>
                 {detail.features && detail.features.length > 0
                   ? detail.features.map((f) => `${f.name}${f.online ? ' (preview online)' : ''}`).join(', ')
-                  : 'None open'}
+                  : 'None'}
               </Use>
             </ul>
             <p className="mt-3 text-xs text-slate-500">
-              Its editor opens in the {lambda.view === 'Simple' ? 'simple view, for an owner who does not write code' : 'full view, for a developer'}.
+              Default editor view: {lambda.view === 'Simple' ? 'Simple (no-code)' : 'Full (developer)'}.
             </p>
           </Card>
 
           {storage && limits && (
-            <Card title="What it keeps" hint="Against what its tier allows. The version is the one online, or the newest.">
+            <Card title="Storage usage" hint="Usage compared against tier limits. Version size reflects the online or latest version.">
               <div className="space-y-4">
-                <Meter label={`Version ${storage.version ?? ''} - code and resources`} used={storage.codeBytes + storage.resourceBytes} of={limits.buildBytes} format={bytes}
+                <Meter label={`Version ${storage.version ?? ''} (code and resources)`} used={storage.codeBytes + storage.resourceBytes} of={limits.buildBytes} format={bytes}
                        extra={<span className="text-xs text-slate-500">{plural(storage.codeFiles + storage.resourceFiles, 'file')}</span>} />
-                <Meter label="Data - database and workspace" used={dataBytes} of={limits.dataBytes} format={bytes} />
+                <Meter label="Runtime data (database and workspace)" used={dataBytes} of={limits.dataBytes} format={bytes} />
               </div>
             </Card>
           )}
 
-          <Card title="Traffic since the server came up" hint="Counted in memory, by the minute over the last hour.">
+          <Card title="Traffic since server start" hint="In-memory request counts per minute over the last hour.">
             {traffic.minutes.some((p) => p.requests > 0 || p.upgrades > 0) ? (
               <Chart
                 title="Requests"
@@ -335,13 +335,13 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
                 height={150}
                 format={(v) => count(Math.round(v))}
                 series={[
-                  { label: 'Answered', color: ['#1a73e8', '#4285f4'], values: traffic.minutes.map((p) => Math.max(0, p.requests - p.failed - p.rejected)) },
+                  { label: 'Succeeded', color: ['#1a73e8', '#4285f4'], values: traffic.minutes.map((p) => Math.max(0, p.requests - p.failed - p.rejected)) },
                   { label: 'Not found or refused', color: ['#e8710a', '#d56e0c'], values: traffic.minutes.map((p) => p.rejected) },
                   { label: 'Failed', color: ['#c5221f', '#ea4335'], values: traffic.minutes.map((p) => p.failed) },
                 ]}
               />
             ) : (
-              <p className="text-[13px] text-slate-500">Nothing in the last hour.</p>
+              <p className="text-[13px] text-slate-500">No requests in the last hour.</p>
             )}
 
             <Entrances traffic={traffic} publicUrl={lambda.publicUrl} />
@@ -350,7 +350,7 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
               <table className="mt-6 w-full text-left text-[13px]">
                 <thead className="text-slate-500">
                   <tr className="border-b border-grey-300 dark:border-ink-800">
-                    <th className="py-2 pr-3 font-normal">Most asked for</th>
+                    <th className="py-2 pr-3 font-normal">Top paths</th>
                     <th className="py-2 pr-3 text-right font-normal">Requests</th>
                     <th className="py-2 pr-3 text-right font-normal">Failed</th>
                     <th className="py-2 text-right font-normal">Average</th>
@@ -370,21 +370,21 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
             )}
           </Card>
 
-          <Card title="When it is used" hint={`Its requests on a typical day, by the hour on your clock (${zone()}) - its drafts' previews left out.`}>
+          <Card title="Usage pattern" hint={`Typical hourly requests in your local time (${zone()}), excluding draft previews.`}>
             {detail.typicalDay && counted(detail.typicalDay) ? (
               <>
-                <DayChart day={detail.typicalDay} dark={dark} label="Requests it answers on a typical day" stretch="busy" height={130} />
+                <DayChart day={detail.typicalDay} dark={dark} label="Typical hourly requests" stretch="busy" height={130} />
                 <p className="mt-2 text-xs text-slate-500">
-                  {detail.typicalDay.known ? <Used day={detail.typicalDay} /> : 'Too few requests yet to tell when it is busy.'}
+                  {detail.typicalDay.known ? <Used day={detail.typicalDay} /> : 'Not enough traffic yet to identify peak hours.'}
                 </p>
               </>
             ) : (
-              <p className="text-[13px] text-slate-500">No requests counted yet.</p>
+              <p className="text-[13px] text-slate-500">No requests recorded yet.</p>
             )}
           </Card>
 
           {summary && summary.recentProblems.length > 0 && (
-            <Card title="Recent problems" hint="The last errors of its own log, and what the server said about it." flush
+            <Card title="Recent errors" hint="Latest errors from this lambda’s logs and server messages." flush
                   more={{ to: `/admin/log?lambda=${encodeURIComponent(lambda.publicKey)}&level=warn`, label: 'Log' }}>
               <ul className="divide-y divide-grey-300 dark:divide-ink-800">
                 {summary.recentProblems.map((line) => (
@@ -458,27 +458,27 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
             </Card>
           </div>
 
-          <Card title="Its lifetime">
+          <Card title="Lifecycle">
             <Facts>
               <Fact label="Created"><Ago at={lambda.created} /></Fact>
-              <Fact label="Last changed"><Ago at={lambda.modified} /></Fact>
+              <Fact label="Last updated"><Ago at={lambda.modified} /></Fact>
               <Fact label="Online">
                 {live ? <>Version {lambda.activeVersion}{lambda.deployedAt && <>, since <Ago at={lambda.deployedAt} /></>}</> : 'No'}
               </Fact>
               <Fact label="Goes offline">
-                {lambda.deployedUntil ? <><Ago at={lambda.deployedUntil} /> unless used</> : live ? 'Not by itself' : '-'}
+                {lambda.deployedUntil ? <><Ago at={lambda.deployedUntil} /> unless active</> : live ? 'Never expires' : '-'}
               </Fact>
-              <Fact label="Removed">
-                {lambda.keptUntil ? <><Ago at={lambda.keptUntil} /> unless used</> : blocked ? 'When you remove it' : 'Kept by its tier, however quiet'}
+              <Fact label="Deleted">
+                {lambda.keptUntil ? <><Ago at={lambda.keptUntil} /> unless active</> : blocked ? 'Only when deleted manually' : 'Retained by tier'}
               </Fact>
-              {limits && <Fact label="Its tier allows">{plural(limits.versions, 'version')} kept, {plural(limits.features, 'draft')} at once</Fact>}
+              {limits && <Fact label="Tier limits">{plural(limits.versions, 'version')} retained, up to {plural(limits.features, 'draft')} active</Fact>}
             </Facts>
           </Card>
 
-          <Card title="Changed from" hint="The addresses it was changed from with its editor key in the last 30 days - what a block can block with it." flush>
+          <Card title="Recent editor IP addresses" hint="IP ranges used to edit this lambda over the last 30 days. Available for blocking if needed." flush>
             {detail.editorAddresses.length === 0 ? (
               <p className="px-4 py-4 text-[13px] text-slate-500">
-                None known: it was not changed from outside the installation’s own networks lately, or this server keeps no addresses.
+                None recorded. Either no external edits occurred in the last 30 days or client IP logging is disabled.
               </p>
             ) : (
               <ul className="divide-y divide-grey-300 text-[13px] dark:divide-ink-800">
@@ -502,16 +502,16 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
         {/* ---------------------------------------------- what the operator does */}
 
         <aside id="manage" className="min-w-0 scroll-mt-4 lg:sticky lg:top-6 lg:self-start">
-          <Actions hint="What you decide about it. Each asks before it acts, and is recorded as yours.">
+          <Actions hint="Operator actions for this lambda. Every action asks for confirmation and is logged as an operator change.">
             <Action
-              label="Online"
+              label="Status"
               state={blocked ? 'Offline while blocked' : live ? `Version ${lambda.activeVersion}` : 'Offline'}
-              note={demo ? 'A demo is kept online by the installation.' : undefined}
+              note={demo ? 'Demo lambdas are kept online automatically.' : undefined}
             >
               {!blocked && !demo && latest != null && latest !== lambda.activeVersion && (
                 <button type="button" onClick={() => setAsking({ what: 'deploy', version: latest })} disabled={busy !== null} className={`btn-primary ${actionButton}`}>
                   {busy === 'deploy' && <IconSpinner />}
-                  Put v{latest} online…
+                  Deploy v{latest}…
                 </button>
               )}
               {!blocked && !demo && live && (
@@ -521,7 +521,7 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
               )}
             </Action>
 
-            <Action label="Tier" state={called(lambda.tier)} note={demo ? 'The demos are the seeder’s to place.' : undefined}>
+            <Action label="Tier" state={called(lambda.tier)} note={demo ? 'Demo tiers are managed automatically.' : undefined}>
               {!demo && (
                 <button type="button" onClick={() => { setTier(lambda.tier); setAsking({ what: 'tier' }); }} disabled={busy !== null} className={`btn-ghost ${actionButton}`}>
                   Change…
@@ -532,7 +532,7 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
             <Action
               label="Domain"
               state={lambda.domain ? <span className="font-mono">{lambda.domain}</span> : 'None'}
-              note={blocked ? 'Kept as it is while the lambda is blocked.' : !ownDomain && !lambda.domain ? 'Only production and system lambdas may have one.' : undefined}
+              note={blocked ? 'Frozen while this lambda is blocked.' : !ownDomain && !lambda.domain ? 'Only Production and System tiers support custom domains.' : undefined}
             >
               {!blocked && !demo && (ownDomain || lambda.domain) && (
                 <button
@@ -550,10 +550,10 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
 
             <BlockAction token={token} detail={detail} onChanged={adopt} deny={deny} />
 
-            <Action label="Remove" note={demo ? 'A demo is removed with the installation’s demos only.' : 'Its code, versions and data, for good.'}>
+            <Action label="Delete" note={demo ? 'Demos can only be removed via installation configuration.' : 'Permanently delete code, versions, and data.'}>
               {!demo && (
                 <button type="button" onClick={() => setAsking({ what: 'remove' })} disabled={busy !== null} className={`btn-danger ${actionButton}`}>
-                  Remove…
+                  Delete…
                 </button>
               )}
             </Action>
@@ -564,7 +564,7 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
       {/* ---------------------------------------------------------- dialogs */}
 
       <Dialog
-        title={asking?.what === 'deploy' ? `Put version ${asking.version} of "${lambda.publicKey}" online?` : `Take "${lambda.publicKey}" offline?`}
+        title={asking?.what === 'deploy' ? `Deploy version ${asking.version} of “${lambda.publicKey}”?` : `Take “${lambda.publicKey}” offline?`}
         open={asking?.what === 'deploy' || asking?.what === 'undeploy'}
         onClose={() => setAsking(null)}
         footer={
@@ -573,12 +573,12 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
             {asking?.what === 'deploy' ? (
               <button type="button" onClick={() => deploy(asking.version)} disabled={busy !== null} className="btn-primary">
                 {busy === 'deploy' && <IconSpinner />}
-                Put it online
+                Deploy
               </button>
             ) : (
               <button type="button" onClick={undeploy} disabled={busy !== null} className="btn-danger">
                 {busy === 'undeploy' && <IconSpinner />}
-                Take it offline
+                Take offline
               </button>
             )}
           </>
@@ -586,13 +586,13 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
       >
         <p className="text-sm text-slate-600 dark:text-slate-400">
           {asking?.what === 'deploy'
-            ? <>It is compiled first, and put online only where it compiles. {live ? `Version ${lambda.activeVersion} goes offline with it. ` : ''}Its data stays as it is. Its owner sees it was you.</>
-            : 'Its address stops answering until it is put online again. Nothing of it is removed, and its owner can put it online again.'}
+            ? <>The version compiles first and deploys only if compilation succeeds. {live ? `Version ${lambda.activeVersion} will be replaced. ` : ''}Runtime data stays intact, and deployment history will record this as an operator action.</>
+            : 'The app will stop serving requests until deployed again. All code and data remain intact, and the owner can deploy it again.'}
         </p>
       </Dialog>
 
       <Dialog
-        title={`Move "${lambda.publicKey}" to another tier?`}
+        title={`Change tier for “${lambda.publicKey}”`}
         open={asking?.what === 'tier'}
         onClose={() => setAsking(null)}
         footer={
@@ -600,14 +600,13 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
             <button type="button" onClick={() => setAsking(null)} className="btn-ghost">Cancel</button>
             <button type="button" onClick={changeTier} disabled={busy !== null || tier === lambda.tier} className="btn-primary">
               {busy === 'tier' && <IconSpinner />}
-              Move it
+              Update tier
             </button>
           </>
         }
       >
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Moving it changes what it may have, not what it has: it keeps running, its data stays, and what it saves next is held to
-          the new tier.
+          Changing the tier updates limits and retention without interrupting the running app or deleting existing data. Future saves and writes will follow the new tier’s limits.
         </p>
         <div role="radiogroup" aria-label="Tier" className="mt-4 space-y-2">
           {tiers.map((name) => {
@@ -619,9 +618,9 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
                 <input type="radio" name="tier" className="mt-0.5 accent-accent-500" checked={tier === name} disabled={closed} onChange={() => setTier(name)} />
                 <span>
                   <span className="font-medium">{called(name)}</span>
-                  {name === lambda.tier && <span className="text-slate-500"> - now</span>}
+                  {name === lambda.tier && <span className="text-slate-500"> (current)</span>}
                   <span className="block text-[13px] text-slate-500">
-                    {closed ? 'Not while it is blocked: a system lambda is never blocked. Lift the block first.' : TIER_PURPOSE[name] ?? ''}
+                    {closed ? 'Unavailable while blocked: System lambdas cannot be blocked. Lift the block first.' : TIER_PURPOSE[name] ?? ''}
                   </span>
                 </span>
               </label>
@@ -629,12 +628,12 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
           })}
         </div>
         {lambda.domain && tier === 'Sandbox' && (
-          <p className="mt-3 text-[13px] text-amber-600 dark:text-amber-400">{lambda.domain} is kept, but not served while it is in the sandbox.</p>
+          <p className="mt-3 text-[13px] text-amber-600 dark:text-amber-400">{lambda.domain} stays saved, but won’t be served while in the Sandbox tier.</p>
         )}
       </Dialog>
 
       <Dialog
-        title={`The domain of "${lambda.publicKey}"`}
+        title={`Custom domain for “${lambda.publicKey}”`}
         open={asking?.what === 'domain'}
         onClose={() => setAsking(null)}
         footer={
@@ -647,15 +646,15 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
               className={domain.trim() === '' && lambda.domain ? 'btn-danger' : 'btn-primary'}
             >
               {busy === 'domain' && <IconSpinner />}
-              {domain.trim() === '' && lambda.domain ? 'Remove the domain' : 'Save'}
+              {domain.trim() === '' && lambda.domain ? 'Remove domain' : 'Save'}
             </button>
           </>
         }
       >
         <p className="text-sm text-slate-600 dark:text-slate-400">
           {ownDomain
-            ? 'Its owner sets this in their editor; you can correct it or remove it. It has to point at this server.'
-            : 'Only a lambda in production or the system tier can be given one. Removing it is always possible.'}
+            ? 'Owners normally configure this in the editor; you can update or clear it here. The domain must point to this server.'
+            : 'Only Production and System lambdas support custom domains. You can still clear an existing domain here.'}
         </p>
         <input
           value={domain}
@@ -671,22 +670,21 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
       </Dialog>
 
       <Dialog
-        title={`Remove "${lambda.publicKey}"?`}
+        title={`Delete “${lambda.publicKey}”?`}
         open={asking?.what === 'remove'}
         onClose={() => setAsking(null)}
         footer={
           <>
-            <button type="button" onClick={() => setAsking(null)} className="btn-ghost">Keep it</button>
+            <button type="button" onClick={() => setAsking(null)} className="btn-ghost">Cancel</button>
             <button type="button" onClick={remove} disabled={busy !== null} className="btn-danger">
               {busy === 'remove' && <IconSpinner />}
-              Remove
+              Delete
             </button>
           </>
         }
       >
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Its code, its versions, its data{lambda.domain ? ' and its domain' : ''} go with it. Whoever holds the editor link will find
-          nothing there, and there is no undo.
+          All code, versions, data{lambda.domain ? ', and custom domain settings' : ''} will be permanently deleted. The editor link will stop working and this cannot be undone.
         </p>
       </Dialog>
 
@@ -708,9 +706,9 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
 
 /** What each tier is for, in the dialog that moves a lambda. */
 const TIER_PURPOSE: Record<string, string> = {
-  Sandbox: 'Trying something: taken offline once unused, and removed later.',
-  Production: 'An app people use: kept, with a domain of its own and more room.',
-  System: 'What this installation depends on: kept, never blocked, never in the showcase, and deleted only here.',
+  Sandbox: 'For trying things out: goes offline when inactive and is deleted later.',
+  Production: 'For live apps: never expires, supports custom domains, and has higher storage limits.',
+  System: 'Core platform app: never expires, cannot be blocked, excluded from showcase, and deletable only by operators.',
 };
 
 /**
@@ -726,37 +724,37 @@ function Notices({ detail, dataBytes }: { detail: AdminLambdaDetail; dataBytes: 
 
   if (isDemo(lambda.tier)) {
     notices.push(
-      <Notice key="demo" tone="info" title="A demo of this installation">Read only, through every door; anybody starts a copy of it.</Notice>,
+      <Notice key="demo" tone="info" title="Installation demo">Read-only across all endpoints; anyone can create a copy from it.</Notice>,
     );
   }
 
   if (block) {
     notices.push(
       <Notice key="block" tone="problem" title={<>Blocked <Ago at={block.since} /></>}>
-        {block.reason ? <>“{block.reason}” - its owner reads this.</> : 'No reason given.'} Offline, and every change is refused until you lift the block.
+        {block.reason ? <>“{block.reason}” (shown to owner).</> : 'No reason provided.'} Offline and frozen until you lift the block.
       </Notice>,
     );
   }
 
   if (connectivity.status === 'Requested' && !block) {
     notices.push(
-      <Notice key="connectivity" tone="wanted" title={<>Asks to connect to other servers, <Ago at={connectivity.changed} /></>}>
+      <Notice key="connectivity" tone="wanted" title={<>Requested outbound connectivity <Ago at={connectivity.changed} /></>}>
         <span className="whitespace-pre-line break-words">“{connectivity.purpose}”</span>
-        {' '}Its code {detail.connects ? 'connects, and does not compile until you allow it' : 'does not connect yet'}. Decide under Manage.
+        {' '}Code {detail.connects ? 'makes outbound calls and won’t compile until approved' : 'does not make outbound calls yet'}. Review under Manage.
       </Notice>,
     );
   } else if (connectivity.note && connectivity.changed) {
     notices.push(
-      <Notice key="note" tone="info" title={<>Connectivity {connectivity.status === 'Declined' ? 'declined' : 'allowed'} <Ago at={connectivity.changed} /></>}>
-        {connectivity.purpose && <>Asked for: “{connectivity.purpose}”. </>}You said: “{connectivity.note}”
+      <Notice key="note" tone="info" title={<>Connectivity {connectivity.status === 'Declined' ? 'declined' : 'approved'} <Ago at={connectivity.changed} /></>}>
+        {connectivity.purpose && <>Requested: “{connectivity.purpose}”. </>}Operator note: “{connectivity.note}”
       </Notice>,
     );
   }
 
   if (summary && dataBytes > summary.limits.dataBytes) {
     notices.push(
-      <Notice key="over" tone="wanted" title="Holds more data than its tier allows">
-        {bytes(dataBytes)} of {bytes(summary.limits.dataBytes)}. It is kept, and nothing more is written until it is within its allowance.
+      <Notice key="over" tone="wanted" title="Exceeds tier storage quota">
+        {bytes(dataBytes)} of {bytes(summary.limits.dataBytes)}. Existing data is kept, but new writes are blocked until usage drops below the limit.
       </Notice>,
     );
   }
@@ -765,8 +763,8 @@ function Notices({ detail, dataBytes }: { detail: AdminLambdaDetail; dataBytes: 
 
   if (missing.length > 0) {
     notices.push(
-      <Notice key="secrets" tone="info" title={`Its code waits for ${plural(missing.length, 'secret')}`}>
-        {missing.join(', ')} - its owner enters {missing.length === 1 ? 'it' : 'them'} in the editor, and what reads {missing.length === 1 ? 'it' : 'them'} fails until then.
+      <Notice key="secrets" tone="info" title={`Missing ${plural(missing.length, 'required secret')}`}>
+        {missing.join(', ')} — the owner must set {missing.length === 1 ? 'it' : 'them'} in the editor; affected features will fail until then.
       </Notice>,
     );
   }
@@ -775,10 +773,10 @@ function Notices({ detail, dataBytes }: { detail: AdminLambdaDetail; dataBytes: 
 
   if (!block && (lambda.deployedUntil && new Date(lambda.deployedUntil).getTime() < soon || lambda.keptUntil && new Date(lambda.keptUntil).getTime() < soon)) {
     notices.push(
-      <Notice key="expiring" tone="info" title="Expires this week unless it is used">
+      <Notice key="expiring" tone="info" title="Expiring this week if inactive">
         {lambda.deployedUntil && <>Goes offline <Ago at={lambda.deployedUntil} />. </>}
-        {lambda.keptUntil && <>Removed <Ago at={lambda.keptUntil} />. </>}
-        Moving it to production keeps it.
+        {lambda.keptUntil && <>Deleted <Ago at={lambda.keptUntil} />. </>}
+        Move to Production to keep it permanently.
       </Notice>,
     );
   }

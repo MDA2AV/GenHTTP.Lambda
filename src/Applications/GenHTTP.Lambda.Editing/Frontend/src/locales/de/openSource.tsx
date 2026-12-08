@@ -2,60 +2,59 @@ import type { EditorMessages } from '../en';
 
 export const openSource: EditorMessages['openSource'] = {
   loading: 'Lädt …',
-  loadFailed: 'Ob der Code veröffentlicht ist, konnte nicht gelesen werden.',
+  loadFailed: 'Der Open-Source-Status konnte nicht geladen werden.',
   hint: (tool) => (
     <>
-      Ein veröffentlichtes Lambda kann jeder auf seiner Seite unter Open Source lesen, mit einem Stern versehen und
-      herunterladen – jede Version davon, unter der Lizenz Ihrer Wahl, und nie die Daten, die es aufbewahrt. Nur wer
-      den Editor-Schlüssel hat, kann es veröffentlichen oder zurückziehen. Ein Agent kann dasselbe mit seinem Tool{' '}
-      {tool}.
+      Durch die Veröffentlichung lässt sich jede Version des Codes dieses Lambdas unter der gewählten Lizenz öffentlich
+      lesen, mit einem Stern versehen und herunterladen. Laufzeitdaten sind nie enthalten. Nur wer den Editor-Schlüssel
+      hat (oder ein Agent über {tool}), kann den Code veröffentlichen oder die Veröffentlichung aufheben.
     </>
   ),
   hintSimple:
-    'Jeder kann auf einer eigenen Seite lesen, wie Ihre App gemacht ist, und unter der Lizenz Ihrer Wahl darauf aufbauen – nie mit dem, was sie aufbewahrt. Nur Sie können den Code veröffentlichen oder zurückziehen.',
-  open: 'Seite des Codes öffnen',
-  switch: 'Den Code dieser App veröffentlichen',
-  publishedNow: (license) => `Unter ${license} veröffentlicht. Jeder kann ihn lesen und herunterladen.`,
-  off: 'Aus. Niemand sieht den Code, bis Sie ihn veröffentlichen.',
+    'Mit der Veröffentlichung kann jeder ansehen, wie Ihre App aufgebaut ist, und sie unter Ihrer gewählten Lizenz weiterverwenden. Die Daten Ihrer App bleiben privat, und Sie können die Veröffentlichung jederzeit aufheben.',
+  open: 'Quellcode-Seite öffnen',
+  switch: 'Quellcode veröffentlichen',
+  publishedNow: (license) => `Veröffentlicht unter ${license}. Jeder kann den Code einsehen und herunterladen.`,
+  off: 'Privat. Niemand kann den Code sehen, bis Sie ihn veröffentlichen.',
   keptStars: (stars) =>
     stars === 1
-      ? 'Sein Stern bleibt erhalten, falls Sie ihn wieder veröffentlichen.'
-      : `Seine ${stars} Sterne bleiben erhalten, falls Sie ihn wieder veröffentlichen.`,
-  published: 'Veröffentlicht. Jeder kann den Code jetzt lesen.',
+      ? 'Ihr Stern bleibt erhalten, falls Sie später erneut veröffentlichen.'
+      : `Ihre ${stars} Sterne bleiben erhalten, falls Sie später erneut veröffentlichen.`,
+  published: 'Veröffentlicht. Der Quellcode ist jetzt öffentlich.',
   saved: 'Gespeichert.',
-  saveFailed: 'Der Code konnte nicht veröffentlicht werden.',
-  withdrawn: 'Zurückgezogen. Seine Seite gibt es nicht mehr.',
-  withdrawFailed: 'Der Code konnte nicht zurückgezogen werden.',
+  saveFailed: 'Der Quellcode konnte nicht veröffentlicht werden.',
+  withdrawn: 'Veröffentlichung aufgehoben. Die öffentliche Quellcode-Seite wurde entfernt.',
+  withdrawFailed: 'Die Veröffentlichung des Quellcodes konnte nicht aufgehoben werden.',
   whatTitle: 'Was veröffentlicht wird',
   what: [
-    'Der Code – wie er jetzt ist, und jeder frühere Stand davon',
-    'Alles, was die App zeigt: ihre Seiten, ihre Gestaltung und ihre Bilder',
-    'Was über sie geschrieben ist: wofür sie da ist und wie sie getestet wird',
-    'Jede Änderung, die sie durchlaufen hat, in je einer Zeile',
+    'Der Code Ihrer App, einschließlich aller früheren Stände',
+    'Seiten, Stile und Bilder, die die App ausliefert',
+    'App-Beschreibung und Testhinweise',
+    'Die Kurznotiz zu jeder Änderung',
   ],
-  neverTitle: 'Was nie veröffentlicht wird',
+  neverTitle: 'Was privat bleibt',
   never: [
-    'Was sie aufbewahrt: ihre Einträge, was sie gespeichert hat, ihre Schlüssel und Passwörter',
-    'Worum Sie gebeten haben, in Ihren eigenen Worten',
-    'Wer sie nutzt: ihre Besucher und was sie getan haben',
-    'Der Editor-Link',
+    'Einträge, gespeicherte Dateien sowie Schlüssel und Passwörter',
+    'Ihre ursprünglichen Chat-Eingaben',
+    'Besucherstatistiken und Aktivitätsprotokolle',
+    'Ihr Editor-Link',
   ],
   careful:
-    'Alles im Code wird öffentlich, auch seine früheren Stände. Ein Passwort oder Schlüssel gehört nie in den Code – sondern zu den Schlüsseln und Passwörtern der App, die getrennt vom Code aufbewahrt und nie veröffentlicht werden.',
+    'Der gesamte Code wird öffentlich, einschließlich früherer Stände. Schreiben Sie Passwörter oder API-Schlüssel nie direkt in den Code, sondern hinterlegen Sie sie unter „Schlüssel und Passwörter“, damit sie privat bleiben.',
   licenseLabel: 'Lizenz',
-  licenseHint: 'Was andere mit dem Code tun dürfen. MIT, die gängigste, erlaubt jedem fast alles damit, solange Ihr Name dabeibleibt.',
-  readLicense: 'Lizenz lesen',
-  authorLabel: 'Name in der Lizenz',
+  licenseHint: 'Legt fest, wie andere Ihren Code nutzen dürfen. MIT ist am weitesten verbreitet und erlaubt die Weiterverwendung, solange Ihr Name genannt bleibt.',
+  readLicense: 'Lizenztext lesen',
+  authorLabel: 'Autorenname',
   optional: 'optional',
   authorPlaceholder: (key) => `Die Autoren von ${key}`,
-  authorHint: 'Ihr Name oder der Ihrer Organisation, angezeigt auf der Seite des Codes und in der Lizenz. Bleibt das Feld leer, nennt die Lizenz die Autoren dieser App.',
+  authorHint: 'Ihr Name oder Ihre Organisation – angezeigt auf der Quellcode-Seite und in der Lizenzdatei. Bleibt das Feld leer, nennt die Lizenz die Autoren dieser App.',
   publish: 'Veröffentlichen',
   save: 'Änderungen speichern',
-  allSaved: 'Alles gespeichert.',
-  takeDown: 'Zurückziehen',
-  confirm: 'Den Code zurückziehen?',
+  allSaved: 'Alle Änderungen gespeichert.',
+  takeDown: 'Veröffentlichung aufheben',
+  confirm: 'Veröffentlichung des Quellcodes aufheben?',
   confirmText:
-    'Seine Seite und seine Downloads verschwinden sofort. Wer ihn schon heruntergeladen hat, behält ihn unter der Lizenz, unter der er ihn bekommen hat. Seine Sterne bleiben erhalten, falls Sie ihn wieder veröffentlichen.',
+    'Die öffentliche Quellcode-Seite und die Downloads werden sofort entfernt. Wer den Code bereits heruntergeladen hat, darf ihn weiterhin unter der jeweiligen Lizenz nutzen. Bestehende Sterne bleiben erhalten, falls Sie später erneut veröffentlichen.',
   keep: 'Veröffentlicht lassen',
   stars: (count) => (count === 1 ? '1 Stern' : `${count} Sterne`),
   sidebar: 'Quellcode',

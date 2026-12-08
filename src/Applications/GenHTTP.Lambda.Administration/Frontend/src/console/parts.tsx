@@ -219,7 +219,7 @@ export function Reading({ what, failure }: { what: string; failure?: string | nu
     <p className="text-sm text-red-500">{failure}</p>
   ) : (
     <div className="flex items-center gap-2 text-sm text-slate-500">
-      <IconSpinner /> Reading {what}…
+      <IconSpinner /> Loading {what}…
     </div>
   );
 }
@@ -323,7 +323,7 @@ export function Setting({ id, title, saving, link, status, children, ...control 
               {' '}
               {/* a page of the site, which is a bundle of its own: loaded, not routed to */}
               <a href={link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent-600 hover:underline dark:text-accent-400">
-                Open it
+                Open
                 <IconExternal className="h-3 w-3" />
               </a>
             </>

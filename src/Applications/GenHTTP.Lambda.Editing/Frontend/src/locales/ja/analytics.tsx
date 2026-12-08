@@ -2,44 +2,44 @@ import type { EditorMessages } from '../en';
 
 export const analytics: EditorMessages['analytics'] = {
   /** Next to the section's title, on hover. */
-  hint: 'プラットフォームが代わりに数えています。Cookieも、アプリへのコードの追加も、訪問者の同意も必要ありません。',
-  loading: '訪問数を読み込んでいます…',
-  loadFailed: '訪問数を読み込めませんでした。',
+  hint: 'プラットフォームが直接計測するため、Cookieもアプリへのコード追加も同意バナーも不要です。',
+  loading: 'アクセス統計を読み込んでいます…',
+  loadFailed: 'アクセス統計を読み込めませんでした。',
 
   /** The page shown while analytics are off. */
   offTitle: 'アプリを訪れた人を確認しましょう',
   offText:
-    '毎日どれくらいの人が訪れるか、どのページを開くか、どのサイトから来るか、どの国から、どのデバイスで来るか。オンにした時点から、日ごとに集計します。',
-  offPrivate: 'Cookieも、訪問者が同意する必要のあるバナーもありません',
-  offAddresses: 'IPアドレスは保存せず、日ごとの訪問数だけを保存します',
+    'アクセス解析をオンにした瞬間から、日ごとの訪問者数、人気ページ、参照元サイト、国、デバイスを計測できます。',
+  offPrivate: 'Cookieも同意バナーも不要',
+  offAddresses: 'IPアドレスは保存せず、日ごとの合計のみを保存',
   offKept: (days, tier) =>
     days >= 365
-      ? '1年間保存され、そのすべてを表示します'
+      ? '12か月分の履歴をすべて保存して表示'
       : tier
-        ? `1年間保存されます。表示するのは直近${days}日間で、すべてを見るには${tier}が必要です`
-        : `1年間保存されます。表示するのは直近${days}日間です`,
-  switchOn: 'アクセス解析をオンにする',
-  switchedOn: 'アクセス解析をオンにしました。最初の訪問は数分以内に表示されます。',
-  switchOnFailed: 'アクセス解析をオンにできませんでした。',
-  demo: 'デモの訪問者は数えません。ご自身のコピーなら訪問者を数えられます。',
+        ? `12か月分を保存し、直近${days}日間を表示（${tier}なら1年分すべてを表示）`
+        : `12か月分を保存し、直近${days}日間を表示`,
+  switchOn: 'アクセス解析を有効にする',
+  switchedOn: 'アクセス解析を有効にしました。最初の訪問データは数分以内に表示されます。',
+  switchOnFailed: 'アクセス解析を有効にできませんでした。',
+  demo: 'デモのアクセス解析は記録されません。訪問者を計測するには、ご自身のコピーを作成してください。',
 
   range: '期間',
   days: (days) => (days >= 365 ? '12か月' : `${days}日間`),
   /** On a range the tier does not show, on hover. */
-  premiumRange: (tier) => `${tier}なら最大1年分を表示します`,
+  premiumRange: (tier) => `${tier}で最大12か月分を表示できます`,
 
   /** The figures at the top; each one picks what the chart below shows. */
   visitors: '訪問者',
-  visitorsHint: 'ページを開いたユニークな訪問者数です。同じ人は1日に1回だけ数えます。検索エンジンやその他のプログラムは訪問者に含めません。',
+  visitorsHint: 'ページを開いたユニークユーザー数で、1人あたり1日1回カウントされます。検索エンジンやボットは除外されます。',
   views: 'ページビュー',
-  viewsHint: 'ページが開かれた回数です。',
+  viewsHint: 'ページが開かれた合計回数です。',
   bots: 'ボットを含める',
-  botsHint: '検索エンジンやAIクローラー、その他のプログラムが開いたページも数えます。訪問者は、どちらの場合も人だけです。',
+  botsHint: '検索エンジン、AIクローラー、自動ツールによるページビューも含めます。ユニーク訪問者数は常に人間のみをカウントします。',
   withBots: 'ボットを含む',
   hits: 'リクエスト',
-  hitsHint: 'アプリに寄せられたすべてのリクエストです。ページに加え、ページが読み込む画像やスクリプトも含みます。',
+  hitsHint: 'ページ、画像、スクリプトなど、アプリが処理したすべてのリクエストです。',
   /** Under a figure: how it changed against the days before the ones shown. */
-  versus: (days) => `その前の${days}日間と比較`,
+  versus: (days) => `前の${days}日間と比較`,
   noChange: '変化なし',
   /** Under a figure when there is nothing to compare with. */
   inDays: (days) => (days >= 365 ? '直近12か月' : `直近${days}日間`),
@@ -55,28 +55,28 @@ export const analytics: EditorMessages['analytics'] = {
     views: '1週間あたりのページビュー',
     hits: '1週間あたりのリクエスト',
   },
-  showValues: '数値を表示',
+  showValues: '表を表示',
   showChart: 'グラフを表示',
   day: '日',
   week: '週の開始日',
 
-  nobody: 'この期間の訪問者はいません。',
-  nobodyYet: 'アクセス解析をオンにしてから、まだ訪問者はいません。最初の訪問は数分以内に表示されます。',
+  nobody: 'この期間の訪問はありません。',
+  nobodyYet: 'アクセス解析を有効にしてから、まだ訪問がありません。新しい訪問は数分以内に表示されます。',
 
   pages: 'ページ',
-  pagesHint: '開かれたページを、多い順に表示します。',
-  pagesHintBots: '人とボットが開いたページを、多い順に表示します。',
+  pagesHint: 'アプリ内でよく見られているページです。',
+  pagesHintBots: 'よく見られているページです（ボットを含む）。',
   requested: 'リクエストの多いもの',
-  requestedHint: 'アプリに寄せられたすべてのリクエストを、パスごとに表示します。人が開くページはありません。',
-  sources: '訪問元',
-  sourcesHint: '訪問者を送ってきたサイトを、元のページごとに表示します。検索エンジンについては、検索エンジンから来たことだけがわかり、検索語はわかりません。',
-  direct: '直接入力、ブックマーク、またはアプリ',
+  requestedHint: 'アプリでよくリクエストされているパスです。',
+  sources: '参照元',
+  sourcesHint: 'アプリへ訪問者を送ったWebサイトです。検索エンジンについてはドメインのみが記録され、検索クエリはわかりません。',
+  direct: '直接アクセス、ブックマーク、またはアプリ',
   countries: '国',
-  countriesHint: '訪問者のIPアドレスが登録されている国です。多くの場合、実際にいる国と一致しますが、そうとは限りません。',
+  countriesHint: 'ネットワークの登録情報に基づくおおよその国です。',
   unknownCountry: '不明',
   devices: 'デバイス',
   device: {
-    desktop: 'パソコン',
+    desktop: 'デスクトップ',
     mobile: 'スマートフォン',
     tablet: 'タブレット',
     bot: 'ボット',
@@ -84,25 +84,25 @@ export const analytics: EditorMessages['analytics'] = {
   },
   browsers: 'ブラウザ',
   systems: 'OS',
-  crawlers: '検索エンジン、AI、その他のプログラム',
-  crawlersHint: '訪れたプログラムを、種類別に示します。Google、Bing、OpenAI、Apple、Perplexityは、それぞれが公開しているアドレスからの訪問だった場合にのみ名前を表示します。誰でもこれらを名乗れるためです。',
-  noCrawlers: 'この期間に検索エンジン、AI、その他のプログラムは訪れていません。',
-  confirmed: (name) => `${name}がクローラー用に公開しているアドレスからの訪問です`,
+  crawlers: '検索エンジン、AI、ボット',
+  crawlersHint: 'アプリに訪れた自動ツールです。Google、Bing、OpenAI、Apple、Perplexityについては、公開されているIP範囲と一致が確認された場合のみ名前が表示されます。',
+  noCrawlers: 'この期間に検索エンジン、AIクローラー、ボットの訪問はありません。',
+  confirmed: (name) => `${name}が公開しているクローラーのIP範囲で確認済み`,
   crawlerKinds: {
     'search-engine': '検索エンジン',
     'ai-crawler': 'AIクローラー',
-    'social-preview': 'チャットやSNSでのリンクプレビュー',
+    'social-preview': 'チャットやSNSのリンクプレビュー',
     advertising: '広告',
     seo: 'SEOツール',
-    monitoring: '監視',
+    monitoring: '稼働監視',
     'feed-reader': 'フィードリーダー',
     archiver: 'ウェブアーカイブ',
-    academic: '研究',
+    academic: '研究用クローラー',
     scanner: 'セキュリティスキャナー',
     'browser-automation': '自動化されたブラウザ',
-    'http-library': 'スクリプトとアプリ',
-    other: 'その他のプログラム',
-    unconfirmed: '既知のクローラーを名乗っていますが、確認できませんでした',
+    'http-library': 'スクリプトとライブラリ',
+    other: 'その他のボット',
+    unconfirmed: '未確認の自称クローラー',
   },
   /** What did not fit in a day's list, gathered in one row. */
   other: 'その他',
@@ -110,25 +110,25 @@ export const analytics: EditorMessages['analytics'] = {
   showFewer: '表示を減らす',
   /** Next to a share in a list, on hover. */
   share: (part, whole) => `${whole}のうち${part}`,
-  none: 'まだありません。',
+  none: 'まだデータがありません。',
 
   /** For a free app that counted more than it shows. */
-  moreKept: (since, tier) => `${since}から集計しています。${tier}なら最大1年分をすべて表示します。`,
+  moreKept: (since, tier) => `${since}から記録しています。${tier}にすると最大12か月分の全履歴を確認できます。`,
   premiumAsk: (tier) => `${tier}について問い合わせる`,
-  premiumSubject: (tier) => `私のアプリの${tier}について`,
-  premiumBody: (address) => `お世話になっております。\n\n私のアプリのアクセス解析をすべて見たいと考えています：${address}\n\n`,
+  premiumSubject: (tier) => `${tier}プランについてのお問い合わせ`,
+  premiumBody: (address) => `お世話になっております。\n\n次のアプリのアクセス解析の全履歴を利用したいです：${address}\n\n`,
 
   /** At the foot of the page. */
   footer: (minutes) =>
-    minutes === 1 ? '日ごとにUTCで集計しています。1分ごとに更新されます。' : `日ごとにUTCで集計しています。${minutes}分ごとに更新されます。`,
+    minutes === 1 ? 'UTCの日単位で集計し、1分ごとに更新しています。' : `UTCの日単位で集計し、${minutes}分ごとに更新しています。`,
   updated: (time) => `最終更新：${time}`,
-  since: (date) => `${date}から集計しています。`,
+  since: (date) => `${date}から記録しています。`,
 
   switchOff: 'アクセス解析をオフにする',
   switchOffTitle: 'アクセス解析をオフにしますか？',
-  switchOffText: '集計を停止し、これまでに集計したものはすべて削除されます。この操作は元に戻せません。',
-  keep: '集計を続ける',
+  switchOffText: '計測は直ちに停止し、記録された統計データはすべて完全に削除されます。この操作は元に戻せません。',
+  keep: '有効のままにする',
   switchOffConfirm: 'オフにして削除する',
-  switchedOff: 'アクセス解析をオフにし、集計したものを削除しました。',
+  switchedOff: 'アクセス解析をオフにし、記録された統計データを削除しました。',
   switchOffFailed: 'アクセス解析をオフにできませんでした。',
 };

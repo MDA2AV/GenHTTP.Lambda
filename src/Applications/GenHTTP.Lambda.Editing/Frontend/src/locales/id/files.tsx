@@ -6,30 +6,30 @@ export const files: EditorMessages['files'] = {
   optionOnline: ' (online)',
   count: (files) => `${files} file`,
   usage: (files, used, of) => `${files}, ${used} dari ${of}`,
-  dataPublic: 'Publik: kode yang online menyajikannya lewat Workspace.',
-  dataPrivate: 'Privat, hanya untuk lambda ini. Bukan bagian dari versi mana pun.',
+  dataPublic: 'Publik: disajikan oleh versi online melalui Workspace.',
+  dataPrivate: 'Privat untuk lambda ini dan bukan bagian dari versi mana pun.',
   uploadFailed: (path) => `Gagal mengunggah ${path}.`,
   deleteFolder: (path, held) =>
     held > 0 ? `Hapus ${path} beserta ${held} file di dalamnya?` : `Hapus folder ${path}?`,
-  deleteFile: (path) => `Hapus ${path}? Lambda tidak akan bisa menemukannya lagi.`,
-  deleteFailed: 'Gagal dihapus.',
-  full: 'Ruang data sudah penuh',
+  deleteFile: (path) => `Hapus ${path}? Lambda Anda tidak akan bisa membacanya lagi.`,
+  deleteFailed: 'Gagal menghapus item.',
+  full: 'Kuota penyimpanan penuh',
   uploadInto: (folder) => `Unggah ke ${folder}`,
   upload: 'Unggah',
-  reading: 'Membaca…',
-  noData: 'Belum ada apa-apa. Apa yang disimpan lambda selama berjalan akan muncul di sini.',
+  reading: 'Memuat…',
+  noData: 'Belum ada file. File yang ditulis oleh lambda Anda saat berjalan akan muncul di sini.',
   delete: (path) => `Hapus ${path}`,
   deleteShort: 'Hapus',
-  fileFailed: 'File gagal dibaca.',
+  fileFailed: 'Gagal membaca file.',
   pick: 'Pilih file untuk melihat isinya.',
   tooLarge: (name, size) => (
     <>
-      {name} berukuran {size}, terlalu besar untuk ditampilkan di sini.
+      {name} ({size}) terlalu besar untuk ditampilkan pratinjaunya di sini.
     </>
   ),
   download: 'Unduh',
-  readingFile: (name) => `Membaca ${name}…`,
-  missing: (name) => `Versi ini tidak punya file bernama ${name}.`,
+  readingFile: (name) => `Memuat ${name}…`,
+  missing: (name) => `Tidak ada file bernama ${name} di versi ini.`,
   saved: 'tersimpan',
-  notText: 'Bukan teks. Unduh untuk melihat isinya.',
+  notText: 'File biner. Unduh untuk memeriksa isinya.',
 };

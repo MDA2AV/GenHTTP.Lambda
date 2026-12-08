@@ -2,34 +2,37 @@ import type { EditorMessages } from '../en';
 
 export const files: EditorMessages['files'] = {
   version: 'Sürüm',
-  shown: (version, online, newest) => `Sürüm ${version}${online ? ', yayında' : newest ? ', en yeni' : ''}`,
+  shown: (version, online, newest) =>
+    `Sürüm ${version}${online ? ', yayında' : newest ? ', en son' : ''}`,
   optionOnline: ' (yayında)',
   count: (files) => `${files} dosya`,
   usage: (files, used, of) => `${files}, ${used} / ${of}`,
-  dataPublic: 'Herkese açık: yayındaki kod onları Workspace ile sunuyor.',
-  dataPrivate: 'Yalnızca lambdaya özel. Hiçbir sürümün parçası değil.',
+  dataPublic: 'Herkese açık: yayındaki sürüm tarafından Workspace üzerinden sunulur.',
+  dataPrivate: 'Bu lambdaya özeldir ve hiçbir sürümün parçası değildir.',
   uploadFailed: (path) => `${path} yüklenemedi.`,
   deleteFolder: (path, held) =>
-    held > 0 ? `${path} klasörü ve içindeki ${held} dosya silinsin mi?` : `${path} klasörü silinsin mi?`,
-  deleteFile: (path) => `${path} silinsin mi? Lambda onu artık bulamayacak.`,
-  deleteFailed: 'Silinemedi.',
-  full: 'Veri alanı dolu',
+    held > 0
+      ? `${path} klasörü ve içindeki ${held === 1 ? '1 dosya' : `${held} dosya`} silinsin mi?`
+      : `${path} klasörü silinsin mi?`,
+  deleteFile: (path) => `${path} silinsin mi? Lambdanız artık onu okuyamayacak.`,
+  deleteFailed: 'Öğe silinemedi.',
+  full: 'Depolama kotasına ulaşıldı',
   uploadInto: (folder) => `${folder} klasörüne yükle`,
   upload: 'Yükle',
-  reading: 'Okunuyor…',
-  noData: 'Henüz bir şey yok. Lambdanın çalışırken kaydettikleri burada görünür.',
+  reading: 'Yükleniyor…',
+  noData: 'Henüz dosya yok. Lambdanızın çalışırken yazdığı dosyalar burada görünür.',
   delete: (path) => `Sil: ${path}`,
   deleteShort: 'Sil',
   fileFailed: 'Dosya okunamadı.',
-  pick: 'İçinde ne olduğunu görmek için bir dosya seçin.',
+  pick: 'İncelemek için bir dosya seçin.',
   tooLarge: (name, size) => (
     <>
-      {name} ({size}) burada gösterilemeyecek kadar büyük.
+      {name} ({size}) burada önizlenemeyecek kadar büyük.
     </>
   ),
   download: 'İndir',
-  readingFile: (name) => `${name} okunuyor…`,
+  readingFile: (name) => `${name} yükleniyor…`,
   missing: (name) => `Bu sürümde ${name} adlı bir dosya yok.`,
   saved: 'kaydedildi',
-  notText: 'Metin değil. İçine bakmak için indirin.',
+  notText: 'İkili dosya. İçeriğini incelemek için indirin.',
 };

@@ -8,80 +8,78 @@ export const privacy = {
    */
   binding: null as ((english: (text: string) => ReactNode) => ReactNode) | null,
   intro:
-    'What this site learns about you, what it does with it, how long it keeps it and who else gets to see it. In short: there are no accounts, no advertising and no tracking. The server notes who asked it for what, so that it can be kept running and abuse can be traced, and what you ask the build agent for is sent to Anthropic, whose model writes the app.',
+    'This policy explains what data this site collects, how it is used, how long it is kept, and who receives it. In short: there are no user accounts, no advertising, and no third-party tracking. The server logs requests to keep the service running and prevent abuse, and prompts sent to the built-in build agent are processed by Anthropic.',
   sections: {
-    whoTitle: 'Who is responsible',
-    who: 'This site is run by the person below, who is responsible for the personal data it handles under the EU General Data Protection Regulation (GDPR). Write to this address about anything on this page:',
+    whoTitle: 'Controller',
+    who: 'The person listed below operates this site and is responsible for personal data processing under the EU General Data Protection Regulation (GDPR). Contact this address with any privacy questions:',
 
-    requestsTitle: 'What the server notes on every request',
+    requestsTitle: 'Server request logs',
     requests: [
-      "Every request to this site, and to every lambda hosted on it, is written to the server's log: the IP address it came from, the one it says it was forwarded for, the browser or program that sent it, the address it asked for, when, and how it was answered. The server also looks up the country, town and network the IP address belongs to, in a database it keeps itself - nobody else is asked.",
-      'This is how faults are found, how an overloaded server is traced to whatever overloads it, and how abuse reported to us is tracked down. The IP address is also used, in memory only, to limit how many requests and builds one visitor can make. A request cannot be answered without these details. The legal basis is our legitimate interest in running the service and keeping it safe (Art. 6(1)(f) GDPR).',
-      'Administrators can read all of it. The owner of a lambda sees the country and the browser of each request to their lambda, but not the IP address.',
-      'The IP addresses a lambda is created or changed from with its editor link are also kept with that lambda, in the database, for 30 days after it was last changed from one. If the lambda turns out to break the terms, administrators can block it and refuse requests from these addresses for two weeks; a blocked address is kept for those two weeks and then deleted. Addresses of the server\'s own networks, from which the build agent works, are never kept for this. The legal basis is our legitimate interest in keeping the service safe (Art. 6(1)(f) GDPR).',
+      'Every request to this site and to hosted lambdas is recorded in the server log: source IP address, forwarded IP header (if present), user agent, requested URL, timestamp, and response status. The server also resolves the country, city, and network of the IP address using a local database without contacting external services.',
+      'We use these logs to diagnose errors, mitigate overload, and investigate abuse reports. IP addresses are also used in memory to enforce request and build rate limits. Processing these details is necessary to answer requests and operate the service securely (Art. 6(1)(f) GDPR).',
+      'Administrators can view full request logs. A lambda owner can see only the country and browser of requests to their lambda, never the visitor IP address.',
+      'IP addresses used to create or modify a lambda via its editor link are stored with that lambda in the database for 30 days after the last change from that address. If a lambda violates our terms, administrators may block it and reject requests from those IP addresses across the site for two weeks, after which the blocked address is deleted. Internal server network addresses used by the build agent are never stored for this purpose. The legal basis is our legitimate interest in keeping the service safe (Art. 6(1)(f) GDPR).',
     ],
 
-    analyticsTitle: 'Visits counted for the owner of a lambda',
+    analyticsTitle: 'Optional visitor analytics for lambda owners',
     analytics: [
-      "The owner of a lambda can switch on analytics for it. Then the server counts the visits to that lambda by day: how many requests and page views there were, which pages they were for, the site a visitor came from (its name only, not the address of the page), the country of the visitor's IP address, and the kind of device, browser and operating system the browser names. Only these counts are kept - not the IP address and nothing else that names a visitor - in a database on the server, for a year. The owner of the lambda sees them in its editor, and administrators can read them.",
-      "To count each visitor once a day, the IP address and the browser are turned into a code that cannot be turned back, with a key made at random for each day and lambda. The codes and the keys are held in memory only, never written down, and forgotten after a day. No cookie is set and nothing is stored in the visitor's browser. Where a visit says it comes from the crawler of Google, Bing, OpenAI, Apple or Perplexity, its IP address is compared, in memory, with the addresses these publish for their crawlers. To tell crawlers from people, the server fetches a public list of crawlers and these published addresses once a day; nothing about visitors is sent anywhere for it. The legal basis is the owner's legitimate interest in knowing how their lambda is used (Art. 6(1)(f) GDPR).",
+      'A lambda owner may enable analytics for their app. When enabled, the server records daily aggregated counts: requests, page views, requested paths, referring domains (domain name only, not the full URL), visitor countries, and device, browser, and operating system categories. Only these aggregate counts are stored in the server database for one year; no IP addresses or personal identifiers are kept. The lambda owner can view them in the editor, and administrators can access them.',
+      'To count unique visitors per day, the IP address and user agent are converted into an irreversible hash using a random salt generated daily per lambda. Hashes and salts exist only in memory and are discarded after one day. No cookies are set and nothing is stored in the visitor’s browser. If a request claims to be from Google, Bing, OpenAI, Apple, or Perplexity crawlers, its IP address is verified in memory against their published IP ranges. The server refreshes a public crawler list and those IP ranges once daily without sending visitor data anywhere. The legal basis is the owner’s legitimate interest in understanding how their lambda is used (Art. 6(1)(f) GDPR).',
     ],
 
-    logsTitle: 'How long the log is kept',
-    logs: "The log is kept in two places: in the server's memory, which is emptied whenever the server restarts, and in the console output of the server, which is removed whenever the server is updated. Both have a fixed size, so every new line pushes out the oldest one, and how long a line lasts depends on how busy the site is. Nothing from the log is copied into an archive.",
+    logsTitle: 'Log retention',
+    logs: 'Server logs exist in two fixed-size buffers: in server memory (cleared on restart) and in the server console output (cleared on update). Once full, older entries are overwritten by new ones, so retention depends on site traffic. Logs are not archived.',
 
-    contentTitle: 'What you put here',
+    contentTitle: 'Hosted apps and content',
     content: (days: number) =>
-      `A lambda is its code, its files, its settings, and the notes saved with its versions about what was asked for and what changed. All of it is stored on the server so that it can be run and edited. A lambda in the sandbox is removed with all of its versions about ${days} days after it was last changed or visited, and at once when whoever holds its editor link deletes it. Anybody with the editor link can read all of it, what you put on the showcase can be seen by everybody, and administrators look at a lambda when they have to, to deal with a report or keep the server safe. The legal basis is providing the service you asked for (Art. 6(1)(b) GDPR).`,
+      `A lambda consists of its code, files, settings, and version notes. This data is stored on the server so the app can run and be edited. Sandbox lambdas and all of their versions are deleted approximately ${days} days after their last visit or change, or immediately when deleted via the editor link. Anyone with the editor link can view and edit the lambda, showcase listings are public, and administrators may inspect a lambda when necessary to handle abuse reports or protect the platform. The legal basis is providing the requested service (Art. 6(1)(b) GDPR).`,
 
-    agentTitle: 'What you ask the build agent',
+    agentTitle: 'Using the built-in build agent',
     agent: (policy: (text: string) => ReactNode) => (
       <>
-        What you type on the build page, or into the Change section of a lambda's editor, and the files you send with it,
-        are sent to Anthropic PBC in the United States, which runs Claude, the model that writes the app - together with
-        the last few messages about the same app and what the agent answered, so that it understands what you mean. To answer
-        or make a change, the agent also reads the lambda - its code, the notes on its versions, its log, which holds its
-        requests and what it printed but not its visitors' IP addresses, and where you ask about them its records and the
-        counts of its visitors - and what it reads is sent there too. To find out what your app needs, it may search the
-        web with Anthropic's own search, and read pages of websites - one you name, or one it found - from this server,
-        so the site sees our address, not yours; they are sent there in the same way.
-        What Anthropic does with it is covered by{' '}
-        {policy('its own privacy policy')}. The United States does not protect personal data the way the EU does. Your
-        request is sent there because building or changing what you asked for needs it (Art. 6(1)(b) and Art. 49(1)(b)
-        GDPR), so do not put anything into it that you would not want to share.
+        Prompts you enter on the build page or in the editor’s Change section, along with attached files and recent
+        conversation history for that app, are sent to Anthropic PBC in the United States, which provides the Claude
+        models. To answer questions or apply updates, the agent may also read your lambda’s code, version notes, logs
+        (which exclude visitor IP addresses), and, when relevant to your request, its records and visitor statistics.
+        The agent may also search the web via Anthropic’s search service or fetch web pages you mention or it finds
+        from our server (so external sites see our server IP, not yours), and pass that content to Anthropic as well.
+        Anthropic’s processing is governed by {policy('Anthropic’s privacy policy')}. The United States does not
+        provide an EU-equivalent level of data protection. Your request is transferred because it is necessary to
+        fulfill what you asked for (Art. 6(1)(b) and Art. 49(1)(b) GDPR), so please do not include sensitive personal
+        data in your prompts.
       </>
     ),
     agentKept:
-      "The server keeps each request you send the agent - with the files you sent along, what the agent answered, the steps it took and the files it handed you - for 30 days after it ended, so that the build page and the editor can show it again and the agent can read the earlier messages about the same app; a file you upload but never send is deleted after an hour, and everything goes with the app when the app is deleted. Administrators can read the requests and open the files, as they can read the server's log. The request is also written in full into the server's log, and its first few hundred characters into the build service's log, which also notes the names of the websites the agent read pages of; both have a fixed size. The agent saves your request, often in its own words, as the note on the version it writes. The build page also keeps your apps' editor links and the conversation about each in your browser's own storage, where whoever uses the same browser can open them. The legal basis is the same as for sending it. If you use your own agent instead, such as Claude or Claude Code, what you tell it goes to that agent's provider, not to us: we only receive the code and the notes it sends here.",
+      'The server stores each build agent request (including attached files, responses, steps taken, and generated files) for 30 days so the build page and editor can display the history and maintain context. Uploaded files that are never sent are deleted after one hour, and all run data is deleted if the app is deleted. Administrators can inspect requests and attachments just like server logs. Prompts are also logged in full in the server log, and truncated excerpts plus visited website hostnames appear in the build service log (both fixed-size). The agent also summarizes your request in version notes. Additionally, the build page stores your app list, editor links, and chat history in your browser’s local storage, accessible to anyone using that browser profile. If you connect your own external agent (such as Claude or Claude Code), your prompts go directly to that provider and we only receive the code and metadata your agent sends.',
 
-    lambdasTitle: 'What a lambda does is up to its owner',
+    lambdasTitle: 'Responsibility for hosted lambdas',
     lambdas:
-      'A lambda is written by whoever holds its editor link, not by us. What it asks its visitors for and what it does with that is up to them, and this page does not cover it - apart from the request log above, which the server keeps for every lambda, and the visits it counts for an owner who switched analytics on. The terms do not allow using a lambda to collect personal data about other people; if you come across one that does, please report it.',
+      'Lambdas are created and operated by their owners, not by us. What a lambda asks visitors to enter and how it uses that data is the owner’s responsibility and is not covered by this policy (aside from the server request logs and optional aggregate analytics described above). Our terms prohibit using lambdas to collect personal data from other people; please report any app that does.',
 
-    mailTitle: 'When you write to us',
-    mail: 'If you write to us, to report abuse or about anything else, we use your address and your message to answer you and to deal with what you wrote, and delete them once they are no longer needed for that (Art. 6(1)(f) GDPR).',
+    mailTitle: 'Email inquiries',
+    mail: 'If you email us to report abuse or ask a question, we use your address and message solely to respond and handle the matter, and delete them once they are no longer needed (Art. 6(1)(f) GDPR).',
 
-    storageTitle: 'Cookies and your browser',
+    storageTitle: 'Cookies and browser storage',
     storage:
-      "There is one cookie, called lang. It remembers the language you picked, so that addresses without one open in it, and it lasts a year. The browser's own storage remembers light or dark mode, a few settings of the pages you use, the apps listed on the build page with their editor links and conversations and, for administrators, their token. None of it is used to follow you and none of it goes to anybody else: there is no analytics of this site, no advertising, and nothing is loaded from other sites, not even fonts. Since all of it only does what you asked for, it needs no consent (§ 25(2) no. 2 TDDDG).",
+      'This site sets one functional cookie, lang, which remembers your chosen language for one year. Browser local storage saves your theme preference, UI settings, your build page app list (including editor links and chat history), and (for administrators) the admin token. None of this data is used for tracking or shared with third parties: this site uses no third-party analytics, ads, or external resources (including fonts). Because this storage is strictly necessary for features you request, no consent banner is required (§ 25(2) no. 2 TDDDG).',
 
-    hostingTitle: 'Where it is kept',
+    hostingTitle: 'Data location',
     hosting:
-      'The server all of this runs on is rented from a hosting provider in the European Union, and what this page describes is stored there.',
+      'All platform data described on this page is stored on servers operated by a hosting provider within the European Union.',
 
     rightsTitle: 'Your rights',
     rights: (mailbox: ReactNode) => (
       <>
-        You can ask what we have stored about you and for a copy of it, have it corrected, deleted or its use
-        restricted, and object to anything we do because of our legitimate interest (Art. 15 to 21 GDPR). Write to{' '}
-        {mailbox}. There are no accounts, so we can only find what is yours if you tell us how: the IP address you
-        used and roughly when, or the address of your lambda. No decision with legal or similarly significant effects
-        on you is made automatically (Art. 22 GDPR).
+        Under the GDPR, you have the right to access, rectify, erase, or restrict processing of your personal data, and
+        to object to processing based on legitimate interest (Art. 15 to 21 GDPR). Contact {mailbox}. Because there are
+        no user accounts, please include the IP address and approximate time of access, or your lambda’s address, so we
+        can locate relevant records. We do not perform automated decision-making with legal or similarly significant
+        effects (Art. 22 GDPR).
       </>
     ),
     complaint:
-      'You can also complain to a data protection authority, where you live or where we are. Ours is the State Commissioner for Data Protection and Freedom of Information of Baden-Württemberg (LfDI Baden-Württemberg).',
+      'You also have the right to lodge a complaint with a data protection supervisory authority where you live or where we operate. Our supervisory authority is the State Commissioner for Data Protection and Freedom of Information of Baden-Württemberg (LfDI Baden-Württemberg).',
   },
-  change: 'This policy changes when the site does. The version that applies is the one on this page.',
-  updated: 'Last changed on 30 September 2026.',
+  change: 'We update this policy whenever the site changes. The current version on this page always applies.',
+  updated: 'Last updated on 30 September 2026.',
 };

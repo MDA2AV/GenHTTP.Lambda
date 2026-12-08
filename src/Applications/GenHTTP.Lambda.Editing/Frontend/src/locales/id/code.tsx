@@ -4,85 +4,83 @@ export const code: EditorMessages['code'] = {
   title: 'Kode',
   version: (version) => `versi ${version}`,
   edited: ', diedit',
-  loadFailed: 'Versi itu gagal dimuat.',
+  loadFailed: 'Tidak dapat memuat versi ini.',
   compiles: 'Berhasil dikompilasi.',
   notYet: 'Belum bisa dikompilasi.',
-  checkFailed: 'Kode gagal diperiksa.',
+  checkFailed: 'Tidak dapat memeriksa kode.',
   saved: (version) => `Disimpan sebagai versi ${version}.`,
-  featureSaved: 'Disimpan ke draf. Deploy pratinjaunya untuk mencobanya.',
-  featureLoadFailed: 'Draf gagal dimuat.',
-  previewOnline: 'Pratinjau sudah online.',
-  previewRefused: 'Pratinjau tidak berubah. Lihat pesan compiler di bawah.',
-  isOnline: (version) => `Versi ${version} sudah online.`,
-  notOnline: 'Gagal online. Lihat pesan compiler di bawah.',
-  failed: 'Tidak berhasil.',
-  unchanged: 'Tidak ada perubahan sejak terakhir disimpan.',
-  demo: 'Ini demo, jadi semuanya hanya bisa dibaca. Untuk mengubahnya, buat lambda Anda sendiri dari demo ini.',
+  featureSaved: 'Tersimpan di draf.',
+  featureLoadFailed: 'Tidak dapat memuat draf ini.',
+  previewOnline: 'Tersimpan. Pratinjau diperbarui.',
+  previewRefused: 'Tersimpan, tetapi kode belum bisa dikompilasi. Pratinjau masih menampilkan versi terakhir yang berhasil dikompilasi; periksa keluaran compiler di bawah.',
+  isOnline: (version) => `Versi ${version} kini online.`,
+  notOnline: 'Tidak dapat melakukan deploy. Periksa keluaran compiler di bawah.',
+  failed: 'Terjadi kesalahan.',
+  unchanged: 'Tidak ada perubahan sejak penyimpanan terakhir.',
+  demo: 'Demo hanya baca. Buat salinan Anda sendiri dari demo ini untuk melakukan perubahan.',
   hint: (b) => (
     <>
-      File dari satu versi. {b('Kode')}-nya adalah program beserta semua yang disimpan bersamanya: file .cs-nya
-      dikompilasi, di folder mana pun, dan setiap file lain - dokumentasi, pengujian, bahan pembuat front end - disimpan
-      bersama versi dan tidak pernah dikompilasi atau disajikan. {b('Sumber daya')}-nya - halaman, script, stylesheet,
-      gambar, migrasi database - dibaca dan disajikan selama versi berjalan, dan bersifat publik di tempat kode
-      menyajikannya. Menyimpan membuat versi baru dan tidak mengubah apa yang sedang online; untuk mencoba perubahan
-      lebih dulu, mulai draf. Ctrl-S menyimpan, F12 membuka deklarasi.
+      File di versi ini. {b('Kode')} menyimpan file C# (dikompilasi dari folder mana pun) beserta file pendukung
+      seperti dokumentasi, pengujian, atau sumber frontend yang disimpan bersama versi tanpa dikompilasi maupun
+      disajikan. {b('Sumber daya')} menyimpan aset yang disajikan dan migrasi (HTML, skrip, stylesheet, gambar, migrasi
+      SQL). Menyimpan akan membuat versi baru tanpa memengaruhi yang sedang online; gunakan draf untuk menguji
+      perubahan terlebih dahulu. Tekan Ctrl-S untuk menyimpan atau F12 untuk menuju definisi.
     </>
   ),
   hintFeature: (b) => (
     <>
-      File draf ini: {b('kode')}-nya - file .cs-nya dikompilasi, di folder mana pun, sisanya disimpan bersamanya - dan{' '}
-      {b('sumber daya')}-nya, yang dibaca dan disajikan selama draf berjalan. Menyimpan menaruhnya di draf dan
-      menampilkannya di alamat draf itu sendiri; pengunjung Anda tidak melihat apa pun sampai Anda menjadikan draf
-      online.
+      File di draf ini: {b('Kode')} (file C# yang dikompilasi dari folder mana pun, beserta dokumentasi dan pengujian
+      yang disimpan) dan {b('Sumber daya')} (aset yang disajikan dan migrasi). Menyimpan akan memperbarui draf dan
+      link pratinjaunya tanpa memengaruhi pengunjung aktif.
     </>
   ),
   inFeature: (name) => `di draf “${name}”`,
-  changedElsewhere: 'Draf ini disimpan dari tempat lain sejak Anda membukanya, mungkin oleh agen. Muat yang tersimpan sebelum menyimpan di sini; perubahan Anda tidak akan disimpan di atasnya.',
-  readAgain: 'Muat yang tersimpan',
-  newer: (version) => `Versi ${version} lebih baru dari yang terbuka di sini.`,
+  changedElsewhere: 'Draf ini telah diperbarui di tempat lain (misalnya oleh agen) sejak Anda membukanya. Muat ulang versi terbaru sebelum menyimpan agar perubahan tidak tertimpa.',
+  readAgain: 'Muat ulang versi tersimpan',
+  newer: (version) => `Versi ${version} lebih baru daripada versi yang sedang dibuka.`,
   check: 'Periksa',
   save: 'Simpan',
   deploy: 'Deploy',
-  deployPreviewTitle: 'Simpan, lalu buat draf online di alamatnya sendiri untuk dicoba',
-  binary: (size) => `Bukan teks, jadi tidak ada yang bisa diedit di sini. Ukurannya ${size}.`,
+  deployPreviewTitle: 'Simpan dan perbarui pratinjau draf',
+  binary: (size) => `File biner tidak dapat diedit di sini (${size}).`,
   saveAndDeploy: 'Simpan dan deploy',
   saveVersion: 'Simpan versi baru',
   fromOlder: (version, newest) =>
-    `Ini berawal dari versi ${version}, dan versi ${newest} lebih baru. Menyimpan menjadikannya versi terbaru, tanpa apa yang datang setelah versi ${version}.`,
+    `Anda sedang mengedit versi ${version}, padahal versi ${newest} lebih baru. Menyimpan akan membuat versi terbaru tanpa perubahan yang ditambahkan setelah versi ${version}.`,
   featureInstead: (start) => (
     <>
-      Mau mencoba sesuatu? {start('Masukkan ke draf baru sebagai gantinya')}: draf punya alamat sendiri, dan tidak ada versi yang
-      disimpan sampai hasilnya pas.
+      Ingin menguji terlebih dahulu? {start('Simpan sebagai draf saja')} untuk mendapatkan link pratinjau terpisah
+      sebelum menjadikannya online.
     </>
   ),
   cancel: 'Batal',
-  what: 'Apa yang diubah? Opsional, akan ditampilkan di riwayat.',
-  placeholder: 'Menambahkan formulir kontak',
+  what: 'Apa yang berubah? Opsional; ditampilkan di riwayat versi.',
+  placeholder: 'Tambahkan formulir kontak',
   goToDefinition: 'Buka definisi',
   versionLabel: 'Versi',
   shown: (version, online, newest) =>
     `Versi ${version}${online ? ', online' : newest ? ', terbaru' : ''}`,
   optionOnline: ' (online)',
-  switchUnsaved: 'Perubahan Anda di sini belum disimpan. Tetap buka versi yang lain?',
-  noVersion: 'Belum ada versi yang bisa ditampilkan.',
+  switchUnsaved: 'Anda memiliki perubahan yang belum disimpan. Tetap beralih versi?',
+  noVersion: 'Belum ada versi yang tersedia.',
   label: 'File',
   codeGroup: 'Kode',
-  codeWhy: 'Tidak pernah disajikan. File .cs dikompilasi, di folder mana pun; sisanya disimpan bersama versi.',
+  codeWhy: 'Tidak disajikan untuk publik. Semua file .cs dikompilasi; file lainnya disimpan bersama versi.',
   resources: 'Sumber daya',
-  resourcesPublic: 'Publik: versi ini menyajikannya dengan Resources.',
-  resourcesPrivate: 'Ikut dalam versi, tetapi versi ini tidak menyajikannya.',
-  noResources: 'Tidak ada di versi ini.',
+  resourcesPublic: 'Publik: disajikan oleh versi ini melalui Resources.',
+  resourcesPrivate: 'Disertakan dalam versi ini, tetapi tidak disajikan secara langsung.',
+  noResources: 'Tidak ada sumber daya di versi ini.',
   count: (files) => (files === 1 ? '1 file' : `${files} file`),
   groupUsage: (files, size) => `${files}, ${size}`,
-  usage: (used, of) => `Versi ini memakai ${used} dari ${of} yang boleh dimiliki sebuah versi, untuk kode dan sumber daya bersama-sama.`,
+  usage: (used, of) => `Menggunakan ${used} dari batas ${of} untuk versi ini (gabungan kode dan sumber daya).`,
   scope: (database, workspace, secrets) => (
     <>
-      Apa yang disimpan lambda selama berjalan - {database('database')}, {workspace('workspace')}, dan{' '}
-      {secrets('rahasia')} - sama untuk setiap versi.
+      Data runtime ({database('database')}, {workspace('workspace')}, dan {secrets('rahasia')}) dipakai bersama oleh
+      semua versi.
     </>
   ),
   download: 'Unduh',
   newIn: (group) => `File baru di ${group}`,
   uploadIn: (group) => `Unggah ke ${group}`,
-  pick: 'Pilih file untuk melihat isinya.',
+  pick: 'Pilih file untuk melihat atau mengeditnya.',
 };

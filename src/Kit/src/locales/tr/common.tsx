@@ -1,7 +1,7 @@
 import type { KitMessages } from '../en';
 
 export const shell: KitMessages['shell'] = {
-  main: 'Ana menü',
+  main: 'Ana sayfa',
   build: 'Uygulama oluştur',
   ship: 'Yayınla',
   showcase: 'Vitrin',
@@ -24,8 +24,8 @@ export const common: KitMessages['common'] = {
   loading: 'Yükleniyor…',
   loadingEditor: 'Editör yükleniyor…',
   editorFailed: 'Editör yüklenemedi',
-  pageFailed: 'Sayfa yüklenemedi',
-  editorFailedWhy: 'Bu genellikle sekme açıkken sitenin güncellendiği anlamına gelir.',
+  pageFailed: 'Bu sayfa yüklenemedi',
+  editorFailedWhy: 'Bu sekme açıkken site muhtemelen güncellendi.',
   reload: 'Sayfayı yenile',
   backToStart: 'Ana sayfaya dön',
   tryAgain: 'Tekrar dene',
@@ -40,29 +40,29 @@ export const common: KitMessages['common'] = {
 export const notFound: KitMessages['notFound'] = {
   title: 'Sayfa bulunamadı',
   heading: 'Böyle bir sayfa yok',
-  text: 'Link eskimiş ya da gösterdiği lambda silinmiş olabilir.',
+  text: 'Link güncel olmayabilir veya işaret ettiği lambda silinmiş olabilir.',
 };
 
 export const abuse: KitMessages['abuse'] = {
   report: 'Kötüye kullanımı bildir',
   title: 'Bir lambdayı bildirin',
-  write: 'Bize yazın',
+  write: 'Bildirim gönder',
   subject: 'Kötüye kullanım bildirimi',
   intro:
-    'Burada herkes kod yayınlayabilir. Bu da bazen birinin yayınlamaması gereken bir şeyi yayınlaması demek. Burada barındırılan bir sayfa insanları kandırmaya çalışıyorsa, bir yere saldırıyorsa ya da hakkı olmayan içerik kullanıyorsa bize haber verin, kaldıralım.',
+    'Burada herkes uygulama barındırabildiği için zaman zaman kötüye kullanım yaşanabilir. Bu platformdaki bir sayfa kimlik avı yapıyor, saldırı düzenliyor veya telif hakkı ihlalinde bulunuyorsa bize bildirin; yayından kaldıralım.',
   how: (mailbox, strong, path) => (
     <>
-      {mailbox} adresine yazın. {strong('Sayfanın adresini')} ({path} biçiminde) ve sorunu anlatan bir cümle ekleyin.
-      Ekran görüntüsü de çok işe yarar. Hesabınızın olması ya da bu siteyi kullanıyor olmanız gerekmez.
+      {mailbox} adresine {strong('sayfanın adresini')} (örneğin {path}) ve sorunu kısaca açıklayan bir not gönderin.
+      Ekran görüntüsü eklemeniz yardımcı olur. Bildirim göndermek için hesabınızın olması gerekmez.
     </>
   ),
   next: (strong, terms) => (
     <>
-      {strong('Sonra ne olur?')} Bildiriminizi bir insan okur. Lambda {terms('kullanım koşullarını')} ihlal ediyorsa,
-      genellikle bir gün içinde yayından kaldırılır. Kimin yayınladığını size söylemeyiz ve her bildirime yanıt
-      vereceğimize söz veremeyiz. Ama hepsi okunur.
+      {strong('Sonrasında ne olur?')} Her bildirimi bizzat inceleriz. Sayfa {terms('kullanım koşullarımızı')} ihlal
+      ediyorsa genellikle bir gün içinde yayından kaldırırız. Sayfayı kimin yayınladığını paylaşmayız ve her mesaja
+      yanıt veremeyebiliriz; ancak her bildirim mutlaka okunur.
     </>
   ),
   danger:
-    'Biri acil bir tehlike altındaysa ya da bir suç işleniyorsa lütfen yerel yetkililere de başvurun. Biz bir sayfayı kaldırabiliriz ama fazlasını yapamayız.',
+    'Biri acil tehlike altındaysa veya bir suç işleniyorsa lütfen yerel makamlara da başvurun. Biz yalnızca burada barındırılan sayfaları kaldırabiliriz.',
 };

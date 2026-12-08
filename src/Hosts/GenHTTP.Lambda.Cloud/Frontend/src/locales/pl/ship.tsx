@@ -2,35 +2,35 @@ import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
   eyebrow: 'Darmowy hosting aplikacji z vibe codingu',
-  title: 'Z localhost na każdy ekran.',
+  title: 'Z localhosta do działającego linku',
   intro:
-    'Masz aplikację zrobioną w Claude Code, Codex albo Cursor, ale działa tylko na twoim komputerze? Poproś agenta, żeby opublikował ją tutaj. Po kilku minutach ma publiczny link, który każdy może otworzyć, własną bazę danych i połączenie na żywo ze wszystkimi, którzy mają ją otwartą – więc ludzie mogą w niej razem grać, czatować i dodawać wpisy.',
+    'Masz aplikację zbudowaną w Claude Code, Codex lub Cursor, która działa tylko lokalnie? Podłącz swojego agenta i powiedz mu, żeby ją tu opublikował. Po kilku minutach zacznie działać pod publicznym adresem URL, z własną bazą danych i aktualizacjami na żywo dla każdego odwiedzającego.',
   facts: ['Za darmo', 'Bez rejestracji', 'Bez karty kredytowej', 'Bez instalacji'],
 
   stepsTitle: 'Opublikuj aplikację webową w trzech krokach',
   step: (n) => `Krok ${n}`,
   steps: [
     {
-      title: 'Podłącz raz',
-      body: 'Dodaj jeden adres – zdalny serwer MCP – do swojego agenta (Claude Code, Codex, Cursor albo inny). Zajmie ci to niecałą minutę, a robisz to tylko raz.',
+      title: 'Podłącz agenta raz',
+      body: 'Dodaj adres naszego zdalnego serwera MCP do Claude Code, Codex, Cursor lub dowolnego zgodnego agenta. Konfiguracja zajmuje niecałą minutę i robisz ją tylko raz.',
     },
     {
       title: 'Poproś o publikację',
-      body: 'Powiedz agentowi, żeby wrzucił aplikację tutaj. Spakuje ją, wdroży i sprawdzi, czy działa – bez repozytorium na GitHubie, bez konfigurowania wdrożeń, bez Dockera.',
+      body: 'Powiedz agentowi, żeby udostępnił tu aplikację. Dostosuje ją, wdroży i sprawdzi, czy odpowiada – bez repozytorium na GitHubie, pipeline’u CI ani konfiguracji Dockera.',
     },
     {
       title: 'Udostępnij link',
-      body: 'Dostajesz publiczny adres i prywatny link do edytora. Pierwszy wyślij, komu chcesz. Drugi zachowaj dla siebie – dzięki niemu zmienisz później aplikację.',
+      body: 'Dostajesz publiczny adres URL i prywatny link do edytora. Publiczny link możesz wysłać każdemu, a link do edytora zachowaj, żeby wprowadzać późniejsze zmiany.',
     },
   ],
 
-  togetherTitle: 'Nie tylko hosting. Baza danych i tryb wieloosobowy w zestawie.',
+  togetherTitle: 'Więcej niż statyczny hosting: baza danych i tryb wieloosobowy w zestawie',
   together:
-    'Większość hostingów daje każdemu odwiedzającemu osobną kopię aplikacji i każdy gra sam: tego, co jedna przeglądarka trzyma w localStorage, następna nigdy nie zobaczy. Tutaj każda aplikacja ma własną bazę danych i połączenie na żywo ze wszystkimi, którzy mają ją otwartą. Ruch jednej osoby od razu widzą wszyscy pozostali, a to, co ktoś napisze, jutro nadal tam będzie.',
-  sayLike: 'Potem w swoim projekcie napisz na przykład',
+    'Statyczne hostingi wysyłają każdej przeglądarce osobną kopię aplikacji, więc wszystko zapisane w localStorage zostaje na jednym urządzeniu. Tutaj każda aplikacja ma własną bazę danych i aktualizacje z serwera w czasie rzeczywistym. Każda akcja od razu pojawia się u wszystkich, a dane zostają między wizytami.',
+  sayLike: 'Potem w swoim projekcie wypróbuj na przykład taki prompt',
   asks: [
     'Opublikuj tę aplikację na GenHTTP Lambda i wyślij mi link.',
-    'Niech najlepsze wyniki będą wspólne, żeby wszyscy widzieli ten sam ranking.',
+    'Niech najlepsze wyniki będą wspólne, żeby wszyscy widzieli ten sam ranking na żywo.',
   ],
 
   questionsTitle: 'Zanim opublikujesz',
@@ -38,65 +38,68 @@ export const ship: Messages['ship'] = {
     [
       'Czy to naprawdę za darmo?',
       <>
-        Tak. Bez rejestracji, bez karty kredytowej i bez okresu próbnego. Aplikacja działa, dopóki ktoś z niej korzysta. Po {offline}{' '}
-        dniach bez żadnych odwiedzin i zmian zostaje wyłączona, a po {removed} dniach usunięta.
+        Tak – bez rejestracji, karty kredytowej i okresu próbnego. Twoja aplikacja działa tak długo, jak ktoś z niej
+        korzysta. Po {offline} dniach bez odwiedzin i zmian zostaje wyłączona, a po {removed} dniach jest usuwana.
       </>,
     ],
     [
-      'Czy Claude Code, Codex albo Cursor mogą tu wdrożyć moją aplikację?',
-      'Tak, podobnie jak każdy inny agent, który potrafi dodać zdalny serwer MCP. Podłącz go raz adresem podanym wyżej, a potem poproś o publikację: agent wdroży aplikację, sprawdzi, czy działa, i wyśle ci link.',
+      'Czy Claude Code, Codex lub Cursor mogą tu wdrożyć moją aplikację?',
+      'Tak, podobnie jak każdy inny agent obsługujący zdalne serwery MCP. Dodaj adres MCP raz, a potem poproś o publikację. Agent wdroży aplikację, sprawdzi, czy działa, i zwróci ci link.',
     ],
     [
-      'Dlaczego znajomi nie mogą otworzyć mojego linku z localhost?',
-      'Bo localhost to twój własny komputer: ten adres działa tylko na nim i tylko wtedy, gdy aplikacja jest uruchomiona. Tunel pożycza jej publiczny adres, dopóki laptop jest włączony. Opublikowana tutaj aplikacja działa na naszych serwerach, a jej link działa także wtedy, gdy laptop jest zamknięty.',
+      'Dlaczego znajomi nie mogą otworzyć mojego linku z localhosta?',
+      'Ponieważ localhost wskazuje wyłącznie twój własny komputer i działa tylko wtedy, gdy aplikacja jest na nim uruchomiona. Tunele przestają działać w chwili zamknięcia laptopa. Publikacja tutaj uruchamia aplikację na naszych serwerach, dzięki czemu link działa przez całą dobę.',
     ],
     [
       'Czy potrzebuję serwera, backendu albo Supabase?',
-      'Nie. Każda aplikacja dostaje własną bazę danych, miejsce na pliki i połączenie na żywo ze wszystkimi, którzy mają ją otwartą. Nie wynajmujesz serwera i nie konfigurujesz drugiej usługi – i nic nie musi działać po twojej stronie.',
+      'Nie. Każda aplikacja ma od razu własną bazę danych, miejsce na pliki i aktualizacje w czasie rzeczywistym – bez dodatkowych usług backendowych do konfigurowania ani opłacania.',
     ],
     [
       'Czy mogę zrobić grę wieloosobową bez własnego serwera?',
-      'Tak. Tego, co jedna przeglądarka trzyma w localStorage, następna nigdy nie zobaczy, więc wspólna część musi być na serwerze – tutaj na naszym. Poproś agenta, żeby dodał do gry tryb wieloosobowy, a każdy ruch dotrze do wszystkich, którzy mają ją otwartą.',
+      'Tak. Ponieważ każda aplikacja działa z prawdziwym backendem na naszych serwerach, wystarczy poprosić agenta o dodanie trybu wieloosobowego, aby ruchy i wyniki synchronizowały się we wszystkich otwartych przeglądarkach.',
     ],
     [
-      'Czy moja aplikacja musi być zbudowana w określony sposób?',
-      'Nie, to zadanie agenta. Strony, obrazki i style trafiają tu bez zmian, a to, co musi działać na serwerze, agent dopasuje do tej platformy. Ty mówisz, co aplikacja ma robić – resztę załatwia agent.',
+      'Czy moja aplikacja musi używać konkretnego frameworka lub struktury?',
+      'Nie. Agent zajmuje się konwersją: strony frontendowe, style i obrazy trafiają tu bez zmian, a logika serwerowa jest dostosowywana tak, aby działała na GenHTTP Lambda.',
     ],
     [
-      'Jak ją później zmienić?',
-      'Linkiem do edytora, który dostajesz przy publikacji. Daj go agentowi razem z kolejną zmianą albo otwórz go w przeglądarce. Każda zmiana to nowa wersja pod tym samym adresem, a do starszej możesz wrócić w każdej chwili.',
+      'Jak mogę ją później zaktualizować?',
+      'Zachowaj link do edytora otrzymany przy publikacji. Przekaż go agentowi przy kolejnych zmianach albo otwórz w przeglądarce. Każda aktualizacja tworzy nową wersję pod tym samym adresem URL, a w dowolnym momencie możesz wrócić do wcześniejszej.',
     ],
     [
-      'Czy mogę wypychać zmiany przez git?',
-      'Tak. Każda aplikacja jest też repozytorium git: sklonuj ją z adresu pod przyciskiem Sklonuj w edytorze, zmieniaj własnymi narzędziami lub agentem i wypychaj. Każdy commit wypchnięty na main staje się kolejną wersją, a wypchnięta gałąź staje się szkicem z własnym podglądem.',
+      'Czy mogę wypychać zmiany przez Git?',
+      'Tak. Każda aplikacja jest też repozytorium Git. Skopiuj adres do sklonowania z edytora, wprowadź zmiany lokalnie i wypchnij je: commity na main tworzą nowe wersje, a wypchnięcie gałęzi tworzy szkic z własnym adresem podglądu.',
     ],
     [
-      'Gdzie trzymać klucze API?',
-      'Nie w kodzie. Agent prosi o klucz po nazwie, a ty wpisujesz jego wartość w edytorze. Nikt jej potem nie odczyta – ani edytor, ani agent.',
+      'Gdzie trafiają moje klucze API?',
+      'Nigdy do kodu. Agent zgłasza nazwę potrzebnego klucza, a ty wpisujesz jego wartość w edytorze. Wartości są przechowywane w postaci zaszyfrowanej i ani edytor, ani agent nie mogą ich później odczytać.',
     ],
     [
-      'Czy mogę zabrać swój kod?',
-      'Tak, jest twój. Pobierz go z edytora, kiedy chcesz, jako projekt, który działa samodzielnie, razem z bazą danych - albo sklonuj go przez git, razem z każdą wersją.',
+      'Czy mogę później wyeksportować swój kod?',
+      'Tak, kod należy do ciebie. W dowolnej chwili możesz pobrać z edytora samodzielny projekt razem z bazą danych albo sklonować pełną historię Git.',
     ],
     [
-      'Czy mogę hostować ją na własnym serwerze?',
+      'Czy mogę zamiast tego hostować ją na własnym serwerze?',
       <>
-        Tak. GenHTTP Lambda jest open source, a jej edycja Community to ta sama platforma jako jeden kontener Dockera,
-        na twój własny serwer i twojego własnego agenta. {selfHosting('Chmura czy self-hosting')} mówi, co się różni.
+        Tak. GenHTTP Lambda jest open source, a edycja Community uruchamia tę samą platformę w jednym kontenerze Dockera
+        na twoim własnym serwerze. Szczegóły znajdziesz w porównaniu {selfHosting('Chmura czy self-hosting')}.
       </>,
     ],
     [
-      'Kto zobaczy moją aplikację?',
-      <>Każdy, komu dasz link. Nie ma jej na żadnej liście, chyba że dodasz ją do {showcase('galerii')}.</>,
+      'Kto może zobaczyć moją aplikację?',
+      <>
+        Każdy, kto ma link. Twoja aplikacja nie pojawia się na żadnej publicznej liście, chyba że dodasz ją do{' '}
+        {showcase('galerii')}.
+      </>,
     ],
     [
-      'Czy jest coś, czego nie mogę tu opublikować?',
+      'Czy są jakieś ograniczenia co do tego, co mogę opublikować?',
       <>
-        Kilka rzeczy, na przykład wszystko, co szkodzi ludziom albo ich oszukuje. {terms('Regulamin')} jest krótki i
-        napisany prostym językiem.
+        Obowiązują podstawowe zasady bezpieczeństwa: zakaz phishingu, złośliwego oprogramowania i nadużyć. Nasz{' '}
+        {terms('regulamin')} jest krótki i napisany wprost.
       </>,
     ],
   ],
-  noAgent: 'Nie masz agenta? Zbuduj tutaj',
+  noAgent: 'Nie masz własnego agenta? Zbuduj aplikację tutaj',
 
 };

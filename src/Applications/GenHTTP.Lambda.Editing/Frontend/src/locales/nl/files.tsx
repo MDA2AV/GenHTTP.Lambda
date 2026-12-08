@@ -7,32 +7,32 @@ export const files: EditorMessages['files'] = {
   optionOnline: ' (online)',
   count: (files) => many(files, 'bestand', 'bestanden'),
   usage: (files, used, of) => `${files}, ${used} van ${of}`,
-  dataPublic: 'Openbaar: de code die online staat, serveert de data met Workspace.',
-  dataPrivate: 'Alleen voor de lambda zelf. Hoort bij geen enkele versie.',
+  dataPublic: 'Openbaar: wordt door de online versie geserveerd via Workspace.',
+  dataPrivate: 'Privé voor deze lambda en geen onderdeel van een versie.',
   uploadFailed: (path) => `${path} kon niet worden geüpload.`,
   deleteFolder: (path, held) =>
     held > 0
-      ? `${path} verwijderen, met ${held === 1 ? 'het bestand' : `de ${held} bestanden`} erin?`
-      : `De map ${path} verwijderen?`,
-  deleteFile: (path) => `${path} verwijderen? De lambda kan het dan niet meer vinden.`,
-  deleteFailed: 'Verwijderen is niet gelukt.',
-  full: 'De data-opslag is vol',
+      ? `${path} en ${held === 1 ? '1 bestand' : `${held} bestanden`} erin verwijderen?`
+      : `Map ${path} verwijderen?`,
+  deleteFile: (path) => `${path} verwijderen? Je lambda kan het bestand dan niet meer lezen.`,
+  deleteFailed: 'Het item kon niet worden verwijderd.',
+  full: 'Opslaglimiet bereikt',
   uploadInto: (folder) => `Uploaden naar ${folder}`,
   upload: 'Uploaden',
-  reading: 'Lezen…',
-  noData: 'Nog niets. Wat de lambda opslaat terwijl hij draait, verschijnt hier.',
+  reading: 'Laden…',
+  noData: 'Nog geen bestanden. Bestanden die je lambda tijdens het uitvoeren opslaat, verschijnen hier.',
   delete: (path) => `${path} verwijderen`,
   deleteShort: 'Verwijderen',
   fileFailed: 'Het bestand kon niet worden gelezen.',
-  pick: 'Kies een bestand om te zien wat erin staat.',
+  pick: 'Selecteer een bestand om het te bekijken.',
   tooLarge: (name, size) => (
     <>
-      {name} is {size}, te groot om hier te tonen.
+      {name} ({size}) is te groot om hier te bekijken.
     </>
   ),
   download: 'Downloaden',
-  readingFile: (name) => `${name} lezen…`,
-  missing: (name) => `Deze versie heeft geen bestand met de naam ${name}.`,
+  readingFile: (name) => `${name} laden…`,
+  missing: (name) => `Deze versie bevat geen bestand met de naam ${name}.`,
   saved: 'opgeslagen',
-  notText: 'Geen tekst. Download het om erin te kijken.',
+  notText: 'Binair bestand. Download het om de inhoud te bekijken.',
 };

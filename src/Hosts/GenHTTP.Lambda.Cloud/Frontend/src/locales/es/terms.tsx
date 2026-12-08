@@ -6,31 +6,31 @@ export const terms: Messages['terms'] = {
     <>Esta traducción es solo informativa. La única versión vinculante es la {english('original en inglés')}.</>
   ),
   intro:
-    'Este es un servicio gratuito para probar cosas. Ejecuta código escrito por desconocidos en una infraestructura compartida, y eso solo funciona si todos cumplen unas pocas reglas.',
+    'Esta es una plataforma gratuita para crear y probar apps web en una infraestructura compartida. Para que siga siendo abierta y fiable, todo el mundo debe seguir unas normas sencillas.',
   sections: {
-    forbiddenTitle: 'Lo que no puedes publicar aquí',
+    forbiddenTitle: 'Usos prohibidos',
     forbidden: [
-      'Nada de malware, phishing ni mineros de criptomonedas. Nada que ataque, escanee, sature o interfiera de cualquier otra forma con otros sistemas, aquí o en cualquier otro lugar. Nada que acose a nadie. Nada que no tengas derecho a publicar, y eso incluye código, textos, imágenes y marcas de otras personas.',
-      'No uses una lambda para guardar ni reenviar datos personales de otras personas. Una dirección pública no tiene nada de privado, y esta plataforma no te ofrece ninguna forma de proteger esos datos.',
+      'No alojes malware, páginas de phishing ni mineros de criptomonedas. No ejecutes nada que ataque, escanee, sature o perturbe otros sistemas, acose a personas o utilice código, textos, imágenes o marcas que no tengas derecho a publicar.',
+      'No utilices una lambda para recopilar, almacenar ni reenviar datos personales de otras personas. Los enlaces públicos no son privados y esta plataforma no está diseñada para proteger datos personales.',
     ],
-    actionTitle: 'Lo que podemos hacer al respecto',
+    actionTitle: 'Aplicación de las normas',
     action:
-      'Cualquier cosa desplegada aquí puede desconectarse o eliminarse en cualquier momento, sin aviso y sin obligación de dar explicaciones. En la práctica, eso pasa cuando algo incumple las reglas de arriba, cuando pone en riesgo la máquina que todos comparten o cuando alguien lo denuncia y resulta que tiene razón. Una lambda también puede ser bloqueada: sigue desconectada y ya no se puede cambiar, y las direcciones desde las que se cambió pueden ser rechazadas por todo el sitio durante dos semanas.',
-    lastingTitle: 'Cuánto dura cada cosa',
+      'Podemos desconectar o eliminar cualquier lambda en cualquier momento, sin previo aviso ni obligación de dar explicaciones. En la práctica, esto ocurre cuando una app infringe estas normas, pone en riesgo la estabilidad de la infraestructura compartida o recibe una denuncia de abuso verificada. También podemos bloquear una lambda para que permanezca desconectada y en modo de solo lectura, y bloquear en todo el sitio durante dos semanas las direcciones IP usadas para modificarla.',
+    lastingTitle: 'Conservación y disponibilidad',
     lasting: (hours, days) =>
-      `Un despliegue sigue accesible unas ${hours} horas. Una lambda que no hayas abierto se elimina, con todas las versiones de su código, unos ${days} días después de la última vez que la tocaste. Guardar o desplegar cuenta como tocarla, así que lo que tengas entre manos se conserva. Nada de esto es una copia de seguridad: guarda tu propia copia del código que te importe.`,
-    keyTitle: 'Tu enlace de edición es tu contraseña',
-    key: 'Cualquiera que tenga el enlace de edición puede leer y cambiar esa lambda, y no hay ninguna cuenta ni contraseña detrás. Si publicas el enlace, publicas también la posibilidad de cambiarla. Si lo pierdes, no hay forma de recuperarlo.',
+      `Un despliegue permanece activo unas ${hours} horas sin tráfico, y una lambda sin uso se elimina junto con todas sus versiones unos ${days} días después de la última visita o edición. Guardar o desplegar reinicia el contador. Esta plataforma no es un servicio de copias de seguridad, así que conserva siempre tu propia copia del código que te importe.`,
+    keyTitle: 'Tu enlace de edición es tu clave de acceso',
+    key: 'Cualquiera que tenga el enlace de edición de una lambda puede verla y modificarla; no existe una cuenta ni una contraseña aparte. Trata el enlace como si fuera una contraseña: si lo compartes públicamente, cualquiera podrá editar tu app, y los enlaces perdidos no se pueden recuperar.',
     warrantyTitle: 'Sin garantía',
     warranty:
-      'El servicio se ofrece tal cual, sin garantía de que funcione, de que siga funcionando ni de que conserve lo que pongas en él. Puede reiniciarse, cambiarse o apagarse en cualquier momento. No construyas aquí nada que sea importante para ti ni para nadie.',
-    reportTitle: 'Cómo denunciar algo',
+      'Este servicio se ofrece tal cual, sin garantías de ningún tipo respecto a su disponibilidad, funcionamiento o conservación de datos. Puede reiniciarse, modificarse o suspenderse en cualquier momento. No dependas de él para cargas de trabajo críticas o sensibles.',
+    reportTitle: 'Denunciar un abuso',
     report: (mailbox, front) => (
       <>
-        Si una lambda alojada aquí hace algo que no debería, escribe a {mailbox} con su dirección. En la{' '}
-        {front('página de inicio')} verás qué incluir.
+        Si una lambda alojada aquí infringe estas condiciones, escribe a {mailbox} indicando su dirección. Consulta la{' '}
+        {front('página de inicio')} para ver qué detalles incluir.
       </>
     ),
   },
-  change: 'Estas condiciones pueden cambiar. La versión que se aplica es la de esta página.',
+  change: 'Podemos actualizar estas condiciones en cualquier momento. Se aplica la versión vigente publicada en esta página.',
 };

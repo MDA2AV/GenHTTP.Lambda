@@ -25,14 +25,14 @@ export function kindOf(name: string, limits: SharedFiles['limits']): SharedFile[
 /** Why a file cannot be shared, where that is known before it is sent. */
 export function refusal(name: string, file: File, limits: SharedFiles['limits']): string | null {
   if (kindOf(name, limits) === null) {
-    return `${file.name}: a shared file is a picture, a font, a style sheet or a text.`;
+    return `${file.name}: unsupported file type (must be an image, font, stylesheet, or text file).`;
   }
 
   if (file.size > limits.bytes) {
-    return `${file.name}: a shared file may be ${Math.round(limits.bytes / 1024 / 1024)} MB at most.`;
+    return `${file.name}: exceeds maximum file size of ${Math.round(limits.bytes / 1024 / 1024)} MB.`;
   }
 
-  return name.length > limits.name ? `${file.name}: its name may be ${limits.name} characters at most.` : null;
+  return name.length > limits.name ? `${file.name}: filename must be ${limits.name} characters or fewer.` : null;
 }
 
 /** Shares a file, or says why it was not taken. */

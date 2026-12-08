@@ -189,7 +189,7 @@ export function LogSection({ access }: { access: Access }) {
       if (refusedToken(problem)) {
         deny();
       } else {
-        setError('The log could not be read.');
+        setError('Could not load logs.');
       }
     } finally {
       if (inFlight.current === gen) {
@@ -324,12 +324,10 @@ export function LogSection({ access }: { access: Access }) {
 
   if (unreadable) {
     return (
-      <Section title="Log" hint="What the server says, how requests are answered and what the lambdas print - sent elsewhere.">
+      <Section title="Log" hint="Server, request, and lambda logs are forwarded to an external provider.">
         <div className="space-y-4">
-          <Notice tone="info" title="This installation's log is kept elsewhere" to="/admin/integrations" action="Where it goes">
-            {meta.keeper ? <>Its log integration, <strong className="font-medium">{meta.keeper}</strong>, takes</> : 'Its log integration takes'} every request, everything the
-            server says and everything the lambdas print, and cannot hand them back here: read the log where it is kept. Owners and their
-            agents are told the same - the editor shows them no log either.
+          <Notice tone="info" title="Logs are stored externally" to="/admin/integrations" action="Integrations">
+            {meta.keeper ? <>The configured log integration (<strong className="font-medium">{meta.keeper}</strong>) receives</> : 'The configured log integration receives'} all server, request, and lambda logs and doesn’t support reading them back here. View logs directly in that service; lambda editors also hide logs in this mode.
           </Notice>
 
           {meta.previous !== null && <PreviousRunNotice previous={meta.previous} kept={false} />}
@@ -344,12 +342,12 @@ export function LogSection({ access }: { access: Access }) {
       hint={
         <>
           {meta.capacity !== null
-            ? `The last ${meta.capacity.toLocaleString()} lines of this run, held in memory and lost on a restart.`
-            : `Read from ${meta.keeper ?? 'the log'}.`}
+            ? `In-memory ring buffer holding the last ${meta.capacity.toLocaleString()} entries (cleared on restart).`
+            : `Reading from ${meta.keeper ?? 'the log provider'}.`}
           {meta.capturing
-            ? ' What a lambda prints while it is serving a request is filed under it.'
-            : ' What lambdas print is not being kept on this installation.'}
-          {meta.addresses ? '' : ' Caller addresses are not being recorded.'}
+            ? ' Console output from lambdas is tagged with the active lambda.'
+            : ' Lambda console output capture is disabled.'}
+          {meta.addresses ? '' : ' Client IP logging is disabled.'}
         </>
       }
       pills={<Pills label="Level" value={level} onChange={choose} options={LEVELS} />}
@@ -424,12 +422,12 @@ export function LogSection({ access }: { access: Access }) {
           <input
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
-            placeholder="A lambda's public key"
-            aria-label="Only this lambda"
+            placeholder="Filter by public key"
+            aria-label="Filter by lambda public key"
             className="field w-56 font-mono text-sm"
           />
           <button type="submit" className="btn-ghost px-3">
-            Only this
+            Filter
           </button>
         </form>
 
@@ -511,13 +509,13 @@ export function LogSection({ access }: { access: Access }) {
       >
         {!ready ? (
           <div className="flex items-center gap-2 p-4 text-sm text-slate-500">
-            <IconSpinner /> Reading the log…
+            <IconSpinner /> Loading logs…
           </div>
         ) : shown.length === 0 ? (
           <div className="p-4 text-sm text-slate-500">
             {lines.length === 0
-              ? 'Nothing has been said at this level yet.'
-              : 'Nothing loaded matches that.'}
+              ? 'No log entries at this level yet.'
+              : 'No loaded entries match your filter.'}
           </div>
         ) : (
           shown.map((line) => (
@@ -562,23 +560,23 @@ export function LogSection({ access }: { access: Access }) {
 function PreviousRunNotice({ previous, kept, className = '' }: { previous: PreviousRun; kept: boolean; className?: string }) {
   return (
     <div className={`border border-amber-500/40 bg-amber-500/5 px-4 py-3 text-sm ${className}`}>
-      <p className="font-medium text-amber-700 dark:text-amber-300">The run before this one did not stop, it ended.</p>
+      <p className="font-medium text-amber-700 dark:text-amber-300">Previous server run ended unexpectedly</p>
       <p className="mt-1 text-slate-600 dark:text-slate-400">
-        It had been up {Math.round(previous.minutes).toLocaleString()} minutes and was last seen at{' '}
-        {new Date(previous.lastSeen).toLocaleString()} holding{' '}
+        Up for {Math.round(previous.minutes).toLocaleString()} minutes; last recorded at{' '}
+        {new Date(previous.lastSeen).toLocaleString()} using{' '}
         {Math.round(previous.workingSet / 1024 / 1024).toLocaleString()} MB with{' '}
-        {previous.sockets.toLocaleString()} socket{previous.sockets === 1 ? '' : 's'} open, after{' '}
+        {previous.sockets.toLocaleString()} open socket{previous.sockets === 1 ? '' : 's'} after{' '}
         {previous.requests.toLocaleString()} request{previous.requests === 1 ? '' : 's'}.{' '}
         {previous.signalled
-          ? 'It had been asked to stop and did not finish doing so.'
-          : 'Nothing asked it to stop.'}
+          ? 'A shutdown signal was received, but graceful shutdown did not complete.'
+          : 'No shutdown signal was received.'}
       </p>
       {previous.fault != null && (
         <p className="mt-1 font-mono text-xs text-red-600 dark:text-red-400">{previous.fault}</p>
       )}
       {kept && (
         <p className="mt-1 text-xs text-slate-500">
-          None of the lines below are from that run — the log is held in memory. The container’s stdout has what the server said.
+          In-memory logs reset on restart. Check container stdout for logs from the previous run.
         </p>
       )}
     </div>

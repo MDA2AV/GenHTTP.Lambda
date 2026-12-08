@@ -5,66 +5,66 @@
     "text": {
       "id": {
         "title": "Aplikasi Open Source",
-        "description": "Kode sumber aplikasi web yang dibuat di sini dengan agen AI: setiap versi, lengkap dengan dokumentasi dan pengujiannya. Baca online atau unduh sebagai proyek .NET.",
+        "description": "Telusuri kode sumber aplikasi web yang dibuat di sini dengan agen AI, beserta riwayat versi, dokumentasi, dan pengujian, atau unduh proyek .NET mandiri.",
         "image": "/source/social/id/default.jpg"
       },
       "de": {
         "title": "Open-Source-Apps",
-        "description": "Der Quellcode von Web-Apps, die hier mit einem KI-Agenten gebaut wurden: jede Version mit Dokumentation und Tests. Online lesen oder als .NET-Projekt laden.",
+        "description": "Quellcode von Web-Apps, die hier mit KI-Agenten entstanden sind: mit Versionsverlauf, Doku und Tests – oder als eigenständiges .NET-Projekt herunterladen.",
         "image": "/source/social/de/default.jpg"
       },
       "en": {
         "title": "Open Source Apps",
-        "description": "The source code of web apps built here with an AI agent: every version, with its documentation and tests. Read it online or download a .NET project to run."
+        "description": "Browse the source code of web apps built here with AI agents, complete with version history, docs, and tests, or download a standalone .NET project."
       },
       "es": {
         "title": "Apps de código abierto",
-        "description": "El código fuente de apps web creadas aquí con un agente de IA: cada versión, con su documentación y sus pruebas. Léelo en línea o descarga un proyecto .NET.",
+        "description": "Explora el código fuente de apps web creadas aquí con agentes de IA, con historial de versiones, docs y pruebas, o descarga un proyecto .NET independiente.",
         "image": "/source/social/es/default.jpg"
       },
       "fr": {
         "title": "Apps open source",
-        "description": "Le code source d’apps web créées ici avec un agent IA : chaque version, avec sa documentation et ses tests. Lisez-le en ligne ou téléchargez un projet .NET.",
+        "description": "Parcourez le code source d’apps web créées ici avec des agents IA : historique, documentation et tests inclus, ou téléchargez un projet .NET autonome.",
         "image": "/source/social/fr/default.jpg"
       },
       "it": {
         "title": "App open source",
-        "description": "Il codice sorgente di app web create qui con un agente AI: ogni versione, con documentazione e test. Leggilo online o scarica un progetto .NET da avviare.",
+        "description": "Esplora il codice sorgente delle app web create qui con agenti AI, con cronologia delle versioni, documentazione e test, o scarica un progetto .NET.",
         "image": "/source/social/it/default.jpg"
       },
       "nl": {
         "title": "Open-source-apps",
-        "description": "De broncode van webapps die hier met een AI-agent zijn gebouwd: elke versie, met documentatie en tests. Lees hem online of download een .NET-project.",
+        "description": "Bekijk de broncode van webapps die hier met AI-agents zijn gebouwd, inclusief versiegeschiedenis, docs en tests, of download een los .NET-project.",
         "image": "/source/social/nl/default.jpg"
       },
       "pl": {
         "title": "Aplikacje open source",
-        "description": "Kod źródłowy aplikacji webowych zbudowanych tu z agentem AI: każda wersja z dokumentacją i testami. Czytaj go online albo pobierz projekt .NET.",
+        "description": "Przeglądaj kod źródłowy aplikacji webowych zbudowanych tu przez agentów AI wraz z historią wersji, dokumentacją i testami lub pobierz projekt .NET.",
         "image": "/source/social/pl/default.jpg"
       },
       "pt": {
         "title": "Apps de código aberto",
-        "description": "O código-fonte de apps web criados aqui com um agente de IA: cada versão, com documentação e testes. Leia online ou baixe um projeto .NET para rodar.",
+        "description": "Explore o código-fonte de apps web criados aqui com agentes de IA, com histórico de versões, documentação e testes, ou baixe um projeto .NET independente.",
         "image": "/source/social/pt/default.jpg"
       },
       "pt-pt": {
         "title": "Apps de código aberto",
-        "description": "O código-fonte de apps web criadas aqui com um agente de IA: cada versão, com documentação e testes. Lê-o online ou descarrega um projeto .NET.",
+        "description": "Explora o código-fonte de apps web criadas aqui com agentes de IA, com histórico de versões, docs e testes, ou transfere um projeto .NET autónomo.",
         "image": "/source/social/pt-pt/default.jpg"
       },
       "tr": {
         "title": "Açık kaynak uygulamalar",
-        "description": "Burada yapay zekâ ajanıyla yapılan web uygulamalarının kaynak kodu: her sürüm, dokümantasyonu ve testleriyle. Çevrimiçi okuyun ya da .NET projesi olarak indirin.",
+        "description": "Burada yapay zekâ ajanlarıyla yapılan web uygulamalarının kaynak kodunu sürüm geçmişi, dokümanlar ve testlerle inceleyin veya .NET projesi olarak indirin.",
         "image": "/source/social/tr/default.jpg"
       },
       "ja": {
         "title": "オープンソースのアプリ",
-        "description": "AIエージェントと一緒にここで作られたWebアプリのソースコードです。すべてのバージョンを、ドキュメントやテストと一緒に読めます。.NETプロジェクトとしてダウンロードもできます。",
+        "description": "AIエージェントとここで作られたWebアプリのソースコードを公開しています。バージョン履歴やドキュメント、テストを閲覧でき、独立した.NETプロジェクトとしてのダウンロードも可能です。",
         "image": "/source/social/ja/default.jpg"
       },
       "ko": {
         "title": "오픈 소스 앱",
-        "description": "여기서 AI 에이전트로 만든 웹앱의 소스 코드예요. 모든 버전을 문서, 테스트와 함께 온라인에서 읽거나 .NET 프로젝트로 내려받을 수 있어요.",
+        "description": "AI 에이전트로 만든 웹앱의 소스 코드를 버전 기록, 문서, 테스트와 함께 살펴보거나 독립 실행형 .NET 프로젝트로 다운로드해 보세요.",
         "image": "/source/social/ko/default.jpg"
       }
     }
@@ -75,66 +75,66 @@
     "text": {
       "id": {
         "title": "Kode sumber {name}",
-        "description": "Kode sumber {name}, aplikasi web yang dibuat dengan agen AI di {platform}. Baca setiap versi, dokumentasi, dan pengujiannya, atau unduh sebagai proyek .NET.",
+        "description": "Jelajahi kode sumber {name} yang dibuat di {platform}. Telusuri setiap versi, baca dokumentasi dan pengujiannya, atau unduh sebagai proyek .NET.",
         "image": "/source/social/id/default.jpg"
       },
       "de": {
         "title": "Quellcode von {name}",
-        "description": "Quellcode von {name}, einer Web-App, die mit einem KI-Agenten auf {platform} gebaut wurde. Jede Version lesen oder als .NET-Projekt herunterladen.",
+        "description": "Entdecken Sie den Quellcode von {name}, erstellt auf {platform}. Alle Versionen, Dokumentation und Tests ansehen oder als .NET-Projekt herunterladen.",
         "image": "/source/social/de/default.jpg"
       },
       "en": {
         "title": "Source code of {name}",
-        "description": "Source code of {name}, a web app built with an AI agent on {platform}. Read every version, its docs and tests, or download it as a .NET project."
+        "description": "Explore the source code of {name}, built on {platform}. Browse every version, read its documentation and tests, or download it as a .NET project."
       },
       "es": {
         "title": "Código fuente de {name}",
-        "description": "Código fuente de {name}, una app web creada con un agente de IA en {platform}. Lee cada versión, su documentación y sus pruebas, o descárgala como proyecto .NET.",
+        "description": "Explora el código fuente de {name}, una app creada en {platform}. Consulta cada versión, lee su documentación y pruebas, o descárgala como proyecto .NET.",
         "image": "/source/social/es/default.jpg"
       },
       "fr": {
         "title": "Code source de {name}",
-        "description": "Code source de {name}, une app web créée avec un agent IA sur {platform}. Lisez chaque version, sa documentation et ses tests, ou téléchargez-la en projet .NET.",
+        "description": "Explorez le code source de {name}, créé sur {platform}. Parcourez chaque version, consultez sa documentation et ses tests, ou téléchargez le projet .NET.",
         "image": "/source/social/fr/default.jpg"
       },
       "it": {
         "title": "Codice sorgente di {name}",
-        "description": "Codice sorgente di {name}, un’app web creata con un agente AI su {platform}. Leggi ogni versione, la documentazione e i test, o scaricala come progetto .NET.",
+        "description": "Esplora il codice sorgente di {name}, realizzata su {platform}. Sfoglia ogni versione, leggi documentazione e test o scaricala come progetto .NET.",
         "image": "/source/social/it/default.jpg"
       },
       "nl": {
         "title": "Broncode van {name}",
-        "description": "Broncode van {name}, een webapp gebouwd met een AI-agent op {platform}. Lees elke versie, de documentatie en de tests, of download hem als .NET-project.",
+        "description": "Bekijk de broncode van {name}, gebouwd op {platform}. Blader door alle versies, lees de documentatie en tests, of download het als een .NET-project.",
         "image": "/source/social/nl/default.jpg"
       },
       "pl": {
         "title": "Kod źródłowy: {name}",
-        "description": "Kod źródłowy aplikacji {name}, zbudowanej z agentem AI na platformie {platform}. Przeczytaj każdą wersję, dokumentację i testy albo pobierz projekt .NET.",
+        "description": "Poznaj kod źródłowy aplikacji {name}, zbudowanej na platformie {platform}. Przeglądaj wersje, czytaj dokumentację i testy lub pobierz projekt .NET.",
         "image": "/source/social/pl/default.jpg"
       },
       "pt": {
         "title": "Código-fonte de {name}",
-        "description": "Código-fonte de {name}, um app web criado com um agente de IA no {platform}. Leia cada versão, a documentação e os testes, ou baixe como projeto .NET.",
+        "description": "Explore o código-fonte de {name}, criado em {platform}. Veja todas as versões, leia a documentação e os testes, ou baixe como um projeto .NET.",
         "image": "/source/social/pt/default.jpg"
       },
       "pt-pt": {
         "title": "Código-fonte de {name}",
-        "description": "Código-fonte de {name}, uma app web criada com um agente de IA no {platform}. Lê cada versão, a documentação e os testes, ou descarrega-a como projeto .NET.",
+        "description": "Explora o código-fonte de {name}, criada em {platform}. Vê cada versão, lê a documentação e os testes, ou transfere-a como um projeto .NET.",
         "image": "/source/social/pt-pt/default.jpg"
       },
       "tr": {
         "title": "{name} kaynak kodu",
-        "description": "{platform} üzerinde yapay zekâ ajanıyla yapılan {name} web uygulamasının kaynak kodu. Her sürümü, dokümantasyonu ve testleri okuyun ya da .NET projesi olarak indirin.",
+        "description": "{platform} üzerinde yapılan {name} uygulamasının kaynak kodunu inceleyin. Tüm sürümleri, dokümanları ve testleri okuyun veya .NET projesi olarak indirin.",
         "image": "/source/social/tr/default.jpg"
       },
       "ja": {
         "title": "{name} のソースコード",
-        "description": "{platform}でAIエージェントと一緒に作られたWebアプリ「{name}」のソースコードです。すべてのバージョンとドキュメント、テストを読めて、.NETプロジェクトとしてダウンロードできます。",
+        "description": "「{name}」（{platform}）のソースコードを閲覧できます。全バージョンのコードやドキュメント、テストの確認、.NETプロジェクトとしてのダウンロードが可能です。",
         "image": "/source/social/ja/default.jpg"
       },
       "ko": {
         "title": "{name} 소스 코드",
-        "description": "{platform}에서 AI 에이전트로 만든 웹앱 {name}의 소스 코드예요. 모든 버전과 문서, 테스트를 읽거나 .NET 프로젝트로 내려받아 보세요.",
+        "description": "{platform} 기반으로 만든 {name}의 소스 코드를 살펴보세요. 모든 버전과 문서, 테스트를 확인하거나 .NET 프로젝트로 다운로드할 수 있어요.",
         "image": "/source/social/ko/default.jpg"
       }
     }

@@ -14,15 +14,15 @@ import { bytes, plural, Setting } from './parts';
 const PROFILES: Record<string, { label: string; says: string }> = {
   cloud: {
     label: 'Cloud',
-    says: 'A public platform anybody builds on. Examples: a club, a guestbook, a quiz night.',
+    says: 'Public platform for general use (starter examples: clubs, guestbooks, quiz nights).',
   },
   home: {
     label: 'Home',
-    says: 'For you, your household and friends. Examples: a club, a guestbook, a quiz night.',
+    says: 'Personal installation for you, household, and friends (starter examples: clubs, guestbooks, quiz nights).',
   },
   enterprise: {
     label: 'Enterprise',
-    says: 'For an organization and its people. Examples: time off, room bookings, onboarding; what is built is called an app.',
+    says: 'Internal installation for an organization and its colleagues (starter examples: time off, room bookings, onboarding; hides GitHub/Discord links).',
   },
 };
 
@@ -51,7 +51,7 @@ export function SettingsSection({ access }: { access: Access }) {
   useEffect(() => {
     api.admin.settings(token)
       .then(setSettings)
-      .catch((problem) => fail(problem, 'The settings could not be read.'));
+      .catch((problem) => fail(problem, 'Could not load settings.'));
 
     api.admin.optimization(token)
       .then(setOptimization)
@@ -73,7 +73,7 @@ export function SettingsSection({ access }: { access: Access }) {
       if (refusedToken(problem)) {
         deny();
       } else {
-        toast(problem instanceof ApiError ? problem.message : 'The settings could not be saved.', 'error');
+        toast(problem instanceof ApiError ? problem.message : 'Could not save settings.', 'error');
       }
     } finally {
       setSaving(null);
@@ -81,13 +81,13 @@ export function SettingsSection({ access }: { access: Access }) {
   }
 
   return (
-    <Section title="Settings" hint="Applies at once - to the next page served and the next run of the platform's jobs. No restart needed. Whether the build agent builds and changes apps is under Build agent.">
+    <Section title="Settings" hint="Changes apply immediately to subsequent requests and background jobs without restarting. Build agent toggles live under Build agent.">
       {settings === null ? (
         error !== null ? (
           <p className="text-sm text-red-500">{error}</p>
         ) : (
           <div className="flex items-center gap-2 text-sm text-slate-500">
-            <IconSpinner /> Reading the settings…
+            <IconSpinner /> Loading settings…
           </div>
         )
       ) : (
@@ -96,7 +96,7 @@ export function SettingsSection({ access }: { access: Access }) {
           {settings.profiles.length > 1 && (
             <Setting
               id="profile-choice"
-              title="Who it is for"
+              title="Installation profile"
               saving={saving === 'profile'}
               field={
                 <select
@@ -104,7 +104,7 @@ export function SettingsSection({ access }: { access: Access }) {
                   value={settings.profile}
                   disabled={saving !== null}
                   onChange={(event) => void save({ profile: event.target.value }, (saved) =>
-                    `Who it is for: ${PROFILES[saved.profile]?.label ?? saved.profile}, from the next page served.`)}
+                    `Profile switched to ${PROFILES[saved.profile]?.label ?? saved.profile}.`)}
                   className="field w-auto py-1.5 text-[13px] disabled:opacity-60"
                 >
                   {settings.profiles.map((profile) => (
@@ -114,22 +114,22 @@ export function SettingsSection({ access }: { access: Access }) {
               }
             >
               {PROFILES[settings.profile]?.says}{' '}
-              It changes the examples and words of the pages and what agents read about the apps they build here (platform_guide) - nothing the platform allows, refuses or keeps.
+              Adjusts page wording, starter examples, and agent context in platform_guide without changing limits or access rules.
             </Setting>
           )}
 
           <Setting
             id="optimization-switch"
-            title="Optimize the databases in their quiet hours"
+            title="Optimize databases during quiet hours"
             on={settings.optimizeDatabases}
             saving={saving === 'optimizeDatabases'}
             onToggle={() => void save({ optimizeDatabases: !settings.optimizeDatabases }, (saved) =>
-              saved.optimizeDatabases ? 'The databases are optimized again, each in its quiet hours.' : 'The platform leaves the databases to their own tools.')}
+              saved.optimizeDatabases ? 'Automatic database optimization enabled.' : 'Automatic database optimization disabled.')}
             status={settings.optimizeDatabases && optimization ? <Optimized overview={optimization} /> : undefined}
           >
             {settings.optimizeDatabases
-              ? 'The platform’s records and every lambda’s database, each at most once a day in its quiet hours (see Quiet hours), and a lambda’s only where it was visited since. SQLite: PRAGMA optimize, VACUUM where a quarter of a file is free, a checkpoint of the journal. PostgreSQL: VACUUM (ANALYZE) of every table.'
-              : 'Nothing is done to the databases: they are left to their own tools, such as a PostgreSQL server’s own maintenance.'}
+              ? 'Optimizes the platform database and active lambda databases up to once daily during quiet hours (see Quiet hours). SQLite runs PRAGMA optimize, VACUUM when at least 25% of pages are free, and WAL checkpoints; PostgreSQL runs VACUUM (ANALYZE).'
+              : 'Disabled. Database maintenance is left to your database engine’s own background jobs.'}
           </Setting>
         </div>
       )}
@@ -145,14 +145,14 @@ function Optimized({ overview }: { overview: OptimizationOverview }) {
     <>
       {platform ? (
         <>
-          The platform’s records <Ago at={platform.optimized} />
-          {platform.failure ? <span className="text-red-500"> - failed: {platform.failure}</span> : <>, {bytes(Math.max(0, platform.before - platform.after))} given back</>}
+          Platform database <Ago at={platform.optimized} />
+          {platform.failure ? <span className="text-red-500"> (failed: {platform.failure})</span> : <>, {bytes(Math.max(0, platform.before - platform.after))} reclaimed</>}
         </>
       ) : (
-        'Not done yet'
+        'Not run yet'
       )}
       {' · '}
-      {plural(lambdas, 'lambda’s database', 'lambdas’ databases')} in the last day{lambdas > 0 && <>, {bytes(freed)} given back</>}
+      {plural(lambdas, 'lambda database', 'lambda databases')} in the last 24h{lambdas > 0 && <>, {bytes(freed)} reclaimed</>}
       {failed > 0 && <span className="text-red-500">, {plural(failed, 'failure')}</span>}
     </>
   );

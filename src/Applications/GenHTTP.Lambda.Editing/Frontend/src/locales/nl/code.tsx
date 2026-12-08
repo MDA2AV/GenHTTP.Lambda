@@ -4,86 +4,83 @@ export const code: EditorMessages['code'] = {
   title: 'Code',
   version: (version) => `versie ${version}`,
   edited: ', bewerkt',
-  loadFailed: 'Die versie kon niet worden geladen.',
-  compiles: 'De code compileert.',
-  notYet: 'De code compileert nog niet.',
-  checkFailed: 'De code kon niet worden gecontroleerd.',
+  loadFailed: 'Kon deze versie niet laden.',
+  compiles: 'Compileert foutloos.',
+  notYet: 'Compileert nog niet.',
+  checkFailed: 'Kon de code niet controleren.',
   saved: (version) => `Opgeslagen als versie ${version}.`,
-  featureSaved: 'Opgeslagen in het concept. Deploy de voorvertoning om het uit te proberen.',
-  featureLoadFailed: 'Het concept kon niet worden geladen.',
-  previewOnline: 'De voorvertoning staat online.',
-  previewRefused: 'De voorvertoning is niet veranderd. Kijk hieronder wat de compiler zegt.',
-  isOnline: (version) => `Versie ${version} staat online.`,
-  notOnline: 'Niet online gegaan. Kijk hieronder wat de compiler zegt.',
-  failed: 'Dat is niet gelukt.',
-  unchanged: 'Er is niets veranderd sinds je laatst opsloeg.',
-  demo: 'Dit is een demo, dus alles hier is alleen-lezen. Maak er je eigen lambda van om hem aan te passen.',
+  featureSaved: 'Opgeslagen in concept.',
+  featureLoadFailed: 'Kon dit concept niet laden.',
+  previewOnline: 'Opgeslagen. Voorbeeld bijgewerkt.',
+  previewRefused: 'Opgeslagen, maar de code compileert nog niet. Het voorbeeld toont nog de laatste compilerende versie; bekijk de compileruitvoer hieronder.',
+  isOnline: (version) => `Versie ${version} staat nu online.`,
+  notOnline: 'Kon niet deployen. Bekijk de compileruitvoer hieronder.',
+  failed: 'Er is iets misgegaan.',
+  unchanged: 'Geen wijzigingen sinds de laatste keer opslaan.',
+  demo: 'Alleen-lezen demo. Maak je eigen kopie om wijzigingen aan te brengen.',
   hint: (b) => (
     <>
-      De bestanden van één versie. De {b('code')} is het programma en alles wat ermee wordt bewaard: de .cs-bestanden
-      worden gecompileerd, in elke map, en elk ander bestand – de documentatie, de tests, waaruit een front end wordt
-      gebouwd – wordt bij de versie bewaard en nooit gecompileerd of geserveerd. De {b('resources')} – pagina’s,
-      scripts, stijlen, afbeeldingen, de migraties van de database – worden gelezen en geserveerd terwijl de versie
-      draait, en zijn openbaar waar de code ze serveert. Opslaan maakt een nieuwe versie en laat wat online staat
-      ongemoeid; wil je een wijziging eerst uitproberen, start dan een concept. Ctrl-S slaat op, F12 springt naar een
-      declaratie.
+      Bestanden in deze versie. {b('Code')} bevat de C#-bestanden (gecompileerd vanuit elke map) en ondersteunende
+      bestanden zoals documentatie, tests of frontendbronnen die bij de versie worden bewaard zonder te worden
+      gecompileerd of geserveerd. {b('Resources')} bevat geserveerde bestanden en migraties (HTML, scripts, stijlen,
+      afbeeldingen, SQL-migraties). Opslaan maakt een nieuwe versie aan zonder invloed op wat er online staat; gebruik
+      een concept om wijzigingen eerst te testen. Druk op Ctrl-S om op te slaan of op F12 om naar een definitie te
+      springen.
     </>
   ),
   hintFeature: (b) => (
     <>
-      De bestanden van dit concept: de {b('code')} – de .cs-bestanden worden gecompileerd, in elke map, de rest wordt
-      erbij bewaard – en de {b('resources')}, die worden gelezen en geserveerd terwijl het draait. Opslaan bewaart ze in
-      het concept en toont ze op het eigen adres van het concept; je bezoekers zien er niets van totdat je het concept
-      online zet.
+      Bestanden in dit concept: {b('Code')} (C#-bestanden gecompileerd vanuit elke map, plus bewaarde documentatie en
+      tests) en {b('Resources')} (geserveerde bestanden en migraties). Opslaan werkt het concept en de voorbeeldlink
+      bij zonder invloed op live bezoekers.
     </>
   ),
   inFeature: (name) => `in ‘${name}’`,
-  changedElsewhere: 'Het concept is ergens anders opgeslagen sinds je het opende, misschien door de agent. Laad wat er is opgeslagen voordat je hier opslaat; je wijzigingen zouden er niet overheen worden opgeslagen.',
-  readAgain: 'Laden wat er is opgeslagen',
-  newer: (version) => `Versie ${version} is nieuwer dan de versie die hier openstaat.`,
+  changedElsewhere: 'Dit concept is ergens anders bijgewerkt (bijvoorbeeld door een agent) sinds je het opende. Laad de nieuwste versie opnieuw voordat je opslaat om te voorkomen dat je wijzigingen overschrijft.',
+  readAgain: 'Opgeslagen versie opnieuw laden',
+  newer: (version) => `Versie ${version} is nieuwer dan de versie die nu openstaat.`,
   check: 'Controleren',
   save: 'Opslaan',
   deploy: 'Deployen',
-  deployPreviewTitle: 'Opslaan, en het concept online zetten op zijn eigen adres om het uit te proberen',
-  binary: (size) => `Geen tekst, dus er valt hier niets te bewerken. Het is ${size} groot.`,
+  deployPreviewTitle: 'Opslaan en het conceptvoorbeeld bijwerken',
+  binary: (size) => `Binair bestand kan hier niet worden bewerkt (${size}).`,
   saveAndDeploy: 'Opslaan en deployen',
   saveVersion: 'Nieuwe versie opslaan',
   fromOlder: (version, newest) =>
-    `Dit gaat uit van versie ${version}, en versie ${newest} is nieuwer. Opslaan maakt het de nieuwste versie, zonder wat er na versie ${version} kwam.`,
+    `Je bewerkt versie ${version}, terwijl versie ${newest} nieuwer is. Opslaan maakt een nieuwe nieuwste versie zonder de wijzigingen die na versie ${version} zijn toegevoegd.`,
   featureInstead: (start) => (
     <>
-      Wil je iets uitproberen? {start('Zet het dan in een nieuw concept')}: dat krijgt een eigen adres, en er wordt pas
-      een versie opgeslagen als het goed is.
+      Eerst testen? {start('Sla het op als concept')} voor een aparte voorbeeldlink voordat je iets online zet.
     </>
   ),
   cancel: 'Annuleren',
-  what: 'Wat verandert er? Optioneel, het komt in de geschiedenis.',
-  placeholder: 'Voegt een contactformulier toe',
+  what: 'Wat is er gewijzigd? Optioneel; komt in de versiegeschiedenis.',
+  placeholder: 'Contactformulier toevoegen',
   goToDefinition: 'Naar definitie',
   versionLabel: 'Versie',
   shown: (version, online, newest) =>
     `Versie ${version}${online ? ', online' : newest ? ', nieuwste' : ''}`,
   optionOnline: ' (online)',
-  switchUnsaved: 'Wat je hier hebt gewijzigd, is niet opgeslagen. Toch de andere versie openen?',
-  noVersion: 'Er is nog geen versie om te tonen.',
+  switchUnsaved: 'Je hebt niet-opgeslagen wijzigingen. Toch van versie wisselen?',
+  noVersion: 'Nog geen versies beschikbaar.',
   label: 'Bestanden',
   codeGroup: 'Code',
-  codeWhy: 'Nooit geserveerd. De .cs-bestanden worden gecompileerd, in elke map; de rest wordt bij de versie bewaard.',
+  codeWhy: 'Niet openbaar geserveerd. Alle .cs-bestanden worden gecompileerd; andere bestanden worden bij de versie bewaard.',
   resources: 'Resources',
-  resourcesPublic: 'Openbaar: deze versie serveert ze met Resources.',
-  resourcesPrivate: 'Meegeleverd met de versie, maar deze versie serveert ze niet.',
-  noResources: 'Geen in deze versie.',
+  resourcesPublic: 'Openbaar: door deze versie geserveerd via Resources.',
+  resourcesPrivate: 'Opgenomen in deze versie, maar niet rechtstreeks geserveerd.',
+  noResources: 'Geen resources in deze versie.',
   count: (files) => (files === 1 ? '1 bestand' : `${files} bestanden`),
   groupUsage: (files, size) => `${files}, ${size}`,
-  usage: (used, of) => `Deze versie komt op ${used} van de ${of} die een versie mag hebben, code en resources samen.`,
+  usage: (used, of) => `${used} van de ${of} voor deze versie in gebruik (code en resources samen).`,
   scope: (database, workspace, secrets) => (
     <>
-      Wat de lambda bewaart terwijl hij draait – de {database('database')}, de {workspace('workspace')} en de{' '}
-      {secrets('secrets')} – is voor elke versie hetzelfde.
+      Runtimegegevens ({database('database')}, {workspace('workspace')} en {secrets('secrets')}) worden gedeeld tussen
+      alle versies.
     </>
   ),
   download: 'Downloaden',
   newIn: (group) => `Nieuw bestand in ${group}`,
   uploadIn: (group) => `Uploaden naar ${group}`,
-  pick: 'Kies een bestand om te zien wat erin staat.',
+  pick: 'Selecteer een bestand om het te bekijken of te bewerken.',
 };

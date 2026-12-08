@@ -1,65 +1,65 @@
 import type { EditorMessages } from '../en';
 
 export const domain: EditorMessages['domain'] = {
-  readFailed: 'Alan adı okunamadı.',
-  reaching: (domain) => `${domain} alan adına gelen istekler artık bu lambdaya ulaşıyor.`,
+  readFailed: 'Alan adı ayarları yüklenemedi.',
+  reaching: (domain) => `${domain} adresine gelen istekler artık bu lambdaya yönlendiriliyor.`,
   saveFailed: 'Alan adı kaydedilemedi.',
-  removed: 'Alan adı kaldırıldı. Lambda buradaki adresinde yeniden yanıt veriyor.',
+  removed: 'Özel alan adı kaldırıldı. Bu lambda artık varsayılan adresinde yanıt veriyor.',
   removeFailed: 'Alan adı kaldırılamadı.',
   hint:
-    'Bu lambdanın planı, kendi alan adında yanıt vermesine izin verir, hem de kökten itibaren alan adının tamamında. Önce alan adını bu sunucuya yönlendirin, ardından buraya girin: bundan sonra o alan adına gelen istekler lambdaya ulaşır, buradaki adresi ise ziyaretçileri alan adına yönlendirir.',
+    'Planınız bu lambdayı özel bir alan adında sunmayı destekliyor. Önce DNS kayıtlarınızı bu sunucuya yönlendirin, ardından alan adını aşağıya girin. Eski barındırma adresine gelen istekler otomatik olarak yönlendirilecektir.',
   loading: 'Yükleniyor…',
   example: 'alan-adiniz.com',
   open: (domain) => `${domain} adresini aç`,
-  label: 'Yanıt verdiği alan adı',
-  serving: (domain) => <>Artık {domain} alan adında yayında. Buradaki adresi ziyaretçileri oraya yönlendiriyor.</>,
-  none: 'Henüz yok. shop.example.com gibi bir alt alan adı ya da example.com gibi bütün bir alan adı olabilir.',
+  label: 'Özel alan adı',
+  serving: (domain) => <>{domain} üzerinde aktif. Varsayılan adres otomatik olarak buraya yönlendirir.</>,
+  none: 'Özel alan adı ayarlanmadı. Bir alt alan adı (shop.example.com) veya kök alan adı (example.com) girin.',
   change: 'Değiştir',
-  use: 'Bu alan adını kullan',
+  use: 'Alan adını kaydet',
   remove: 'Kaldır',
-  confirm: 'Alan adı kaldırılsın mı?',
-  keep: 'Kalsın',
+  confirm: 'Özel alan adı kaldırılsın mı?',
+  keep: 'Alan adını koru',
   confirmText: (domain) => (
     <>
-      {domain} alan adına gelen istekler hemen bu lambdaya ulaşmayı bırakır ve lambdanın buradaki adresi ziyaretçileri
-      yönlendirmek yerine yeniden yanıt verir. Alan adının DNS kayıtları olduğu gibi kalır.
+      {domain} adresine gelen istekler hemen bu lambdaya yönlendirilmeyi durdurur ve varsayılan adres yeniden doğrudan
+      hizmet vermeye başlar. Sağlayıcınızdaki DNS kayıtlarınız değiştirilmez.
     </>
   ),
-  point: 'Alan adını bu sunucuya yönlendirin',
-  check: 'Tekrar kontrol et',
+  point: 'Alan adınızı bu sunucuya yönlendirin',
+  check: 'DNS’i tekrar kontrol et',
   records:
-    'Alan adınızın DNS kayıtlarını yönettiğiniz yerde şu kayıtları ekleyin. IPv6 üzerinden erişilebilir olmak istemiyorsanız AAAA kayıtlarını eklemeyin.',
+    'Bu DNS kayıtlarını alan adı sağlayıcınızda ekleyin. IPv6’ya ihtiyacınız yoksa AAAA kayıtlarını eklemeyebilirsiniz.',
   www: (www, domain) => (
     <>
-      {www} yazan ziyaretçiler {domain} adresine yönlendirilir, böylece arama motorları tek bir adres görür. Bunun kayıtları isteğe bağlıdır.
+      Arama motorlarının tek bir standart URL dizinlemesi için {www} adresine gelen istekler {domain} adresine
+      yönlendirilir. www kayıtları isteğe bağlıdır.
     </>
   ),
   noTarget:
-    'Bu sunucunun henüz bir alan adının işaret edebileceği herkese açık bir adresi yok. Alan adının nereyi göstermesi gerektiğini sunucuyu çalıştıran kişiye sorun.',
+    'Bu kurulumda henüz herkese açık bir DNS hedefi yapılandırılmamış. Alan adınızı nereye yönlendireceğinizi site operatörünüze sorun.',
   type: 'Tür',
   name: 'Ad',
   value: 'Değer',
-  pointsHere: (domain) => <>{domain} alan adı bu sunucuya yönleniyor.</>,
+  pointsHere: (domain) => <>{domain} bu sunucuya yönleniyor.</>,
   alsoElsewhere: (addresses) =>
-    ` Ayrıca şu adreslere de çözümleniyor: ${addresses}. Bunlar bu sunucu değil, oraya giden ziyaretçiler lambdaya ulaşamaz.`,
-  elsewhere: (addresses) => `Şu adreslere çözümleniyor: ${addresses}. Bunlar henüz bu sunucu değil.`,
-  wait: 'Bir değişikliğin her yerde görünmesi biraz sürebilir, en fazla eski kaydın TTL süresi kadar.',
+    ` Ayrıca başka bir sunucuya ait olan ${addresses} adresine de çözümleniyor; oraya yönlendirilen ziyaretçiler bu lambdaya ulaşamaz.`,
+  elsewhere: (addresses) => `Şu anda bu sunucuyla eşleşmeyen ${addresses} adresine çözümleniyor.`,
+  wait: 'DNS değişikliklerinin yayılması biraz zaman alabilir; bu süre en fazla önceki kaydın TTL süresi kadar sürer.',
   cname: 'Bunun yerine CNAME kaydı kullanmak',
   cnameText: (target) => (
     <>
-      Bir alt alan adı, bunun yerine CNAME kaydıyla {target} adresine yönlendirilebilir. O zaman bu sunucunun adresleri
-      değişse bile onu takip eder. Ama bazı dezavantajları var:
+      Bir alt alan adı için CNAME kaydını {target} adresine yönlendirebilirsiniz; böylece sunucu IP değişikliklerini
+      otomatik olarak takip eder. Ancak birkaç dezavantajı vardır:
     </>
   ),
   cnameRoot: (example) => (
     <>
-      Bütün bir alan adı için, yani {example} alan adının kendisi için kullanılamaz. Standart, her alan adının kökünde
-      bulunan kayıtların yanında CNAME olmasına izin vermez. Bazı sağlayıcılar bunun yerine orada çalışan ALIAS, ANAME
-      ya da “düzleştirilmiş” (flattened) bir kayıt sunar.
+      Bir alan adının kökünde ({example}) standart kök kayıtlarının yanında CNAME kayıtlarına izin verilmez. Bazı DNS
+      sağlayıcıları alternatif olarak ALIAS, ANAME veya CNAME düzleştirme (flattening) sunar.
     </>
   ),
-  cnameAlone: 'Aynı ada başka hiçbir kayıt eklenemez: ne e-posta için MX kaydı ne de doğrulamalar için TXT kaydı.',
-  cnameLookup: 'Ziyaretçilerin çözümleyicileri, siteye ulaşmadan önce bir sorgu daha yapar.',
+  cnameAlone: 'CNAME kaydı bulunan bir ana bilgisayar adı, MX (e-posta) veya TXT (doğrulama) gibi başka kayıtları barındıramaz.',
+  cnameLookup: 'İstemciler bağlanırken bir ek DNS sorgusu yapar.',
   copy: 'Kopyala',
   copyValue: (value) => `Kopyala: ${value}`,
 };

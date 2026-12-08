@@ -2,54 +2,54 @@ import type { Messages } from '../en/site';
 
 export const create: Messages['create'] = {
   title: 'Buat lambda',
-  whatTitle: 'Mau membuat apa?',
+  whatTitle: 'Pilih titik awal',
   whatText:
-    'Pilih yang paling mendekati. Anda akan mulai dari salinan aplikasi yang sudah jalan, dan bebas mengubahnya. Atau mulai dari nol.',
-  seeIt: 'Lihat langsung',
-  startFrom: 'Mulai dari ini',
+    'Mulai dari template siap pakai yang bisa Anda sesuaikan, atau mulai dari lambda kosong.',
+  seeIt: 'Demo langsung',
+  startFrom: 'Gunakan template',
   starters: {
     'demo-crud': {
-      title: 'Catat apa saja',
-      description: 'Daftar yang bisa ditambah, diubah, dan dicentang bersama: tugas, catatan, bookmark, atau inventaris kecil.',
+      title: 'Daftar & catatan',
+      description: 'Aplikasi berbasis database tempat pengunjung dapat menambah, mengedit, dan mencentang item seperti tugas, catatan, atau inventaris.',
     },
     'demo-registration': {
-      title: 'Daftar dan login',
-      description: 'Akun yang bisa didaftarkan dan dipakai untuk login, plus halaman yang hanya bisa dilihat pemiliknya.',
+      title: 'Pendaftaran & login pengguna',
+      description: 'Pendaftaran akun, login, dan halaman khusus yang hanya dapat dilihat oleh pengguna yang sudah masuk.',
     },
     'demo-game': {
-      title: 'Game untuk main bareng',
-      description: 'Permainan untuk beberapa orang sekaligus, langsung di browser masing-masing.',
+      title: 'Game multiplayer',
+      description: 'Game multiplayer real-time di browser dengan status langsung yang dibagikan antar pemain.',
     },
     'demo-files': {
-      title: 'Berbagi file dan gambar',
-      description: 'Orang mengunggah gambar atau dokumen, dan semua orang lain bisa melihatnya.',
+      title: 'Berbagi file & gambar',
+      description: 'Unggah gambar atau dokumen ke penyimpanan workspace dan bagikan ke pengunjung.',
     },
     'demo-live': {
-      title: 'Tampilkan secara real-time',
-      description: 'Halaman yang otomatis diperbarui begitu ada perubahan: vote, skor, atau dashboard.',
+      title: 'Pembaruan langsung',
+      description: 'Halaman yang diperbarui otomatis secara real-time saat data berubah, seperti jajak pendapat, skor, atau dashboard.',
     },
     empty: {
-      title: 'Yang lain',
-      description: 'Mulai dari lambda kosong, dan buat apa pun yang Anda bayangkan.',
+      title: 'Lambda kosong',
+      description: 'Mulai dari proyek kosong dan bangun apa pun yang Anda inginkan dari awal.',
     },
   },
 
-  addressTitle: 'Beri alamat',
+  addressTitle: 'Pilih alamat',
   fromDemo: (title) => (
-    <>{title} – lambda Anda dimulai sebagai salinan demo ini, dan semua isinya bebas Anda ubah.</>
+    <>{title}: lambda Anda dimulai sebagai salinan demo ini yang dapat Anda ubah.</>
   ),
-  fromNothing: 'Lambda Anda mulai dari kosong, siap untuk ide apa pun.',
-  pickAgain: 'Pilih yang lain',
+  fromNothing: 'Lambda Anda dimulai dari kosong, siap untuk kode Anda sendiri.',
+  pickAgain: 'Pilih template lain',
   publicKey: 'Kunci publik',
-  free: (key) => `“${key}” masih tersedia.`,
-  keyHint: 'Huruf kecil, angka, dan tanda hubung. Minimal tiga karakter. Kosongkan untuk kunci acak.',
+  free: (key) => `“${key}” tersedia.`,
+  keyHint: 'Minimal 3 karakter menggunakan huruf kecil, angka, dan tanda hubung. Kosongkan untuk membuat kunci otomatis.',
   accept: 'Saya menyetujui ketentuan layanan',
   fullTerms: 'Baca ketentuan layanan selengkapnya',
   back: 'Kembali',
   creating: 'Membuat…',
   submit: 'Buat lambda',
-  keepLink: 'Layar berikutnya menampilkan link editor Anda. Hanya lewat link itu Anda bisa masuk lagi, jadi simpan baik-baik.',
-  failed: 'Lambda gagal dibuat.',
+  keepLink: 'Halaman berikutnya menampilkan link editor Anda. Simpan di tempat yang aman karena ini satu-satunya cara untuk masuk kembali.',
+  failed: 'Lambda tidak dapat dibuat.',
   termsShort:
-    'Lambda berjalan di infrastruktur yang dipakai bersama. Dengan membuat lambda, Anda setuju untuk tidak men-deploy malware, halaman phishing, crypto miner, atau apa pun yang menyerang, memindai, atau membanjiri sistem lain, dan tidak memublikasikan konten yang tidak berhak Anda publikasikan. Siapa pun yang tahu link editor bisa mengubah lambda Anda, jadi perlakukan link itu seperti kata sandi. Lambda di sandbox tetap online selama dipakai: lambda yang tidak dikunjungi dan tidak diubah siapa pun selama sebulan akan dimatikan, lalu dihapus jika tetap tidak ada aktivitas selama dua bulan setelahnya. Apa pun yang Anda deploy bisa dihapus kapan saja.',
+    'Lambda berjalan di infrastruktur bersama. Dengan membuatnya, Anda setuju untuk tidak menghosting malware, halaman phishing, crypto miner, atau apa pun yang menyerang, memindai, atau mengganggu sistem lain, serta tidak memublikasikan konten yang tidak berhak Anda gunakan. Siapa pun yang memiliki link editor dapat mengedit lambda Anda, jadi perlakukan seperti kata sandi. Lambda sandbox tetap online selama aktif; aplikasi yang tidak digunakan akan dimatikan setelah satu bulan dan dihapus dua bulan kemudian. Aplikasi yang dihosting dapat dihapus kapan saja.',
 };

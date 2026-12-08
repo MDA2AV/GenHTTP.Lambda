@@ -45,10 +45,10 @@ export function DashboardSection({ access }: { access: Access }) {
   const state = diskState(disk);
 
   return (
-    <Section title="Dashboard" hint="What waits for you, and how the installation is doing. Read again whenever you come back to it.">
+    <Section title="Dashboard" hint="Pending items and installation status. Refreshes each time you return to this view.">
       <section aria-label="Needs attention" className="space-y-2">
         <h2 className="mb-2 text-sm font-medium">Needs attention</h2>
-        {notices.length === 0 ? <AllClear>Nothing waits for you.</AllClear> : notices}
+        {notices.length === 0 ? <AllClear>Nothing needs attention right now.</AllClear> : notices}
       </section>
 
       <div className="mt-8">
@@ -63,8 +63,8 @@ export function DashboardSection({ access }: { access: Access }) {
           </Tile>
           <Tile label="Free storage" value={disk ? bytes(disk.free) : 'unknown'} to="/admin/storage"
                 tone={state === 'bad' ? 'bad' : state === 'warn' ? 'warn' : undefined}
-                detail={disk ? `of ${bytes(disk.size)}, ${share(disk.free, disk.size)} free` : 'the system does not say'}>
-            {disk && <Fill used={disk.size - disk.free} of={disk.size} label="Used of the volume" />}
+                detail={disk ? `of ${bytes(disk.size)}, ${share(disk.free, disk.size)} free` : 'unavailable from host'}>
+            {disk && <Fill used={disk.size - disk.free} of={disk.size} label="Disk space used" />}
           </Tile>
         </Tiles>
       </div>
@@ -72,7 +72,7 @@ export function DashboardSection({ access }: { access: Access }) {
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card title="Newest lambdas" more={{ to: '/admin/lambdas', label: 'All lambdas' }} flush>
           {overview.newest.length === 0 ? (
-            <p className="px-4 py-6 text-[13px] text-slate-500">There are no lambdas yet.</p>
+            <p className="px-4 py-6 text-[13px] text-slate-500">No lambdas yet.</p>
           ) : (
             <ul className="divide-y divide-grey-300 dark:divide-ink-800">
               {overview.newest.map((lambda) => (
@@ -92,8 +92,8 @@ export function DashboardSection({ access }: { access: Access }) {
 
         {telemetry?.events && telemetry.events.days.length > 1 ? (
           <Chart
-            title="What people did, the last two weeks"
-            hint="Per day. More under Statistics."
+            title="Activity (last 14 days)"
+            hint="Daily counts. See Statistics for more."
             labels={telemetry.events.days.map((d) => d.slice(5))}
             dark={dark}
             format={(v) => count(v)}
@@ -107,8 +107,8 @@ export function DashboardSection({ access }: { access: Access }) {
             ]}
           />
         ) : (
-          <Card title="What people did, the last two weeks">
-            <Reading what="what people did" />
+          <Card title="Activity (last 14 days)">
+            <Reading what="activity" />
           </Card>
         )}
 
@@ -143,7 +143,7 @@ export function DashboardSection({ access }: { access: Access }) {
 /** The room on the volume, and how much of it the installation takes. */
 function StorageGlance({ storage, disk }: { storage: AdminStorage | null; disk: AdminOverview['disk'] }) {
   if (!disk) {
-    return <p className="text-[13px] text-slate-500">The system does not say how large the volume is.</p>;
+    return <p className="text-[13px] text-slate-500">Disk size is unavailable from the host.</p>;
   }
 
   const ours = storage?.parts.reduce((sum, p) => sum + p.bytes, 0) ?? null;
@@ -151,11 +151,11 @@ function StorageGlance({ storage, disk }: { storage: AdminStorage | null; disk: 
   return (
     <Facts columns={2}>
       <Fact label="Free">{bytes(disk.free)} of {bytes(disk.size)}</Fact>
-      <Fact label="Taken by this installation">
+      <Fact label="Used by this installation">
         {ours === null ? '…' : <>{bytes(ours)}{storage?.measured && <span className="text-slate-500"> · measured {since(storage.measured)} ago</span>}</>}
       </Fact>
       {storage && storage.largest[0] && (
-        <Fact label="The largest lambda">
+        <Fact label="Largest lambda">
           <Link to={lambdaPage(storage.largest[0].publicKey)} className="font-mono text-accent-600 hover:underline dark:text-accent-400">
             {storage.largest[0].publicKey}
           </Link>{' '}
@@ -163,7 +163,7 @@ function StorageGlance({ storage, disk }: { storage: AdminStorage | null; disk: 
         </Fact>
       )}
       {storage && (
-        <Fact label="Beyond their allowance">{storage.over.length === 0 ? 'none' : plural(storage.over.length, 'lambda')}</Fact>
+        <Fact label="Over storage quota">{storage.over.length === 0 ? 'none' : plural(storage.over.length, 'lambda')}</Fact>
       )}
     </Facts>
   );
@@ -182,8 +182,8 @@ function needs(overview: AdminOverview, storage: AdminStorage | null): ReactNode
 
   if (attention.youAreBlocked) {
     problems.push(
-      <Notice key="you" tone="problem" title="Your own address is blocked" to="/admin/blocks" action="Blocked addresses">
-        This panel still answers you; nothing else on this server does until you lift the block.
+      <Notice key="you" tone="problem" title="Your IP address is blocked" to="/admin/blocks" action="Blocked addresses">
+        You can still access this panel, but all other routes on this server are blocked until you remove the block.
       </Notice>,
     );
   }
@@ -192,15 +192,15 @@ function needs(overview: AdminOverview, storage: AdminStorage | null): ReactNode
 
   if (disk && state) {
     (state === 'bad' ? problems : wanted).push(
-      <Notice key="disk" tone={state === 'bad' ? 'problem' : 'wanted'} title={state === 'bad' ? 'The volume has almost run out of room' : 'The volume is running out of room'} to="/admin/storage" action="Storage">
-        {bytes(disk.free)} of {bytes(disk.size)} are free. Lambdas that cannot write their data fail, and so do saves.
+      <Notice key="disk" tone={state === 'bad' ? 'problem' : 'wanted'} title={state === 'bad' ? 'Critically low disk space' : 'Low disk space'} to="/admin/storage" action="Storage">
+        {bytes(disk.free)} of {bytes(disk.size)} free. Saves and runtime data writes will fail if the volume fills up.
       </Notice>,
     );
   }
 
   if (failing.length > 0) {
     problems.push(
-      <Notice key="failing" tone="problem" title={`${plural(failing.length, 'lambda')} answered with server errors in the last hour`} to="/admin/log?level=error" action="Log">
+      <Notice key="failing" tone="problem" title={`${plural(failing.length, 'lambda')} returned server errors in the last hour`} to="/admin/log?level=error" action="Log">
         {failing.slice(0, 5).map((lambda, i) => (
           <span key={lambda.publicKey}>
             {i > 0 && ', '}
@@ -215,24 +215,24 @@ function needs(overview: AdminOverview, storage: AdminStorage | null): ReactNode
 
   if (attention.connectivityWaiting > 0) {
     wanted.push(
-      <Notice key="connectivity" tone="wanted" title={`${plural(attention.connectivityWaiting, 'lambda asks', 'lambdas ask')} to connect to other servers`} to="/admin/connectivity" action="Decide">
-        {attention.connectivityWaitingSince && <>The longest has waited for {since(attention.connectivityWaitingSince)}. </>}
-        Their code that connects does not compile until you allow it.
+      <Notice key="connectivity" tone="wanted" title={`${plural(attention.connectivityWaiting, 'lambda requests', 'lambdas request')} outbound connectivity`} to="/admin/connectivity" action="Review">
+        {attention.connectivityWaitingSince && <>Oldest request waiting {since(attention.connectivityWaitingSince)}. </>}
+        Code making outbound connections won’t compile until approved.
       </Notice>,
     );
   }
 
   if (storage && storage.over.length > 0) {
     wanted.push(
-      <Notice key="over" tone="wanted" title={`${plural(storage.over.length, 'lambda holds', 'lambdas hold')} more data than their tier allows`} to="/admin/storage" action="Storage">
-        It is kept, and nothing more is written until it is within the allowance - from a move to a smaller tier, or a lower limit.
+      <Notice key="over" tone="wanted" title={`${plural(storage.over.length, 'lambda exceeds', 'lambdas exceed')} tier storage quota`} to="/admin/storage" action="Storage">
+        Existing data is kept, but new writes are blocked until usage drops below the limit (typically after a tier change or reduced quota).
       </Notice>,
     );
   }
 
   if (attention.usageReportFailure) {
     wanted.push(
-      <Notice key="report" tone="wanted" title="The last usage report did not arrive" to="/admin/usage" action="Usage report">
+      <Notice key="report" tone="wanted" title="Last usage report failed to send" to="/admin/usage" action="Usage report">
         {attention.usageReportFailure}
       </Notice>,
     );
@@ -240,18 +240,18 @@ function needs(overview: AdminOverview, storage: AdminStorage | null): ReactNode
 
   if (lambdas.expiring > 0) {
     info.push(
-      <Notice key="expiring" tone="info" title={`${plural(lambdas.expiring, 'unused lambda expires', 'unused lambdas expire')} this week`} to={lambdasWhere({ state: 'expiring' })} action="Show them">
+      <Notice key="expiring" tone="info" title={`${plural(lambdas.expiring, 'inactive lambda expires', 'inactive lambdas expire')} this week`} to={lambdasWhere({ state: 'expiring' })} action="View">
         {[
           lambdas.goingOffline > 0 && `${plural(lambdas.goingOffline, 'goes', 'go')} offline`,
-          lambdas.removed > 0 && `${plural(lambdas.removed, 'is', 'are')} removed`,
-        ].filter(Boolean).join(', ')} within seven days unless used.
+          lambdas.removed > 0 && `${plural(lambdas.removed, 'is', 'are')} deleted`,
+        ].filter(Boolean).join(', ')} within 7 days unless active.
       </Notice>,
     );
   }
 
   if (lambdas.createdDay > 0) {
     info.push(
-      <Notice key="new" tone="info" title={`${plural(lambdas.createdDay, 'lambda was', 'lambdas were')} created today`} to={lambdasWhere({ created: '1' })} action="Show them" />,
+      <Notice key="new" tone="info" title={`${plural(lambdas.createdDay, 'lambda', 'lambdas')} created today`} to={lambdasWhere({ created: '1' })} action="View" />,
     );
   }
 

@@ -2,54 +2,54 @@ import type { Messages } from '../en/site';
 
 export const create: Messages['create'] = {
   title: 'Lambda oluşturun',
-  whatTitle: 'Ne yapmak istersiniz?',
+  whatTitle: 'Bir başlangıç noktası seçin',
   whatText:
-    'Size en yakın olanı seçin. Zaten çalışan bir şeyin kopyasıyla başlarsınız ve dilediğiniz gibi değiştirirsiniz. Ya da sıfırdan başlayın.',
-  seeIt: 'Çalışırken görün',
-  startFrom: 'Bununla başla',
+    'Özelleştirebileceğiniz çalışan bir şablonla başlayın ya da boş bir lambda oluşturun.',
+  seeIt: 'Canlı demo',
+  startFrom: 'Şablonu kullan',
   starters: {
     'demo-crud': {
-      title: 'Bir şeyleri takip edin',
-      description: 'İnsanların ekleyip değiştirebildiği ve tamamlandı diye işaretleyebildiği bir liste: görevler, notlar, yer imleri ya da küçük bir envanter.',
+      title: 'Listeler ve kayıtlar',
+      description: 'Ziyaretçilerin görev, not veya envanter gibi öğeleri ekleyip düzenleyebildiği ve işaretleyebildiği veritabanı destekli bir uygulama.',
     },
     'demo-registration': {
-      title: 'İnsanlar kaydolsun',
-      description: 'İnsanların kaydolup giriş yaptığı hesaplar ve yalnızca onların görebildiği sayfalar.',
+      title: 'Kullanıcı kaydı ve girişi',
+      description: 'Hesap kaydı, oturum açma ve yalnızca giriş yapmış kullanıcıların görebildiği korumalı sayfalar.',
     },
     'demo-game': {
-      title: 'Birlikte oynanan bir oyun',
-      description: 'Birkaç kişinin aynı anda, tarayıcılarında canlı oynadığı bir şey.',
+      title: 'Çok oyunculu oyun',
+      description: 'Oyuncular arasında paylaşılan canlı durumla tarayıcıda gerçek zamanlı çok oyunculu oyun.',
     },
     'demo-files': {
-      title: 'Dosya ve fotoğraf paylaşın',
-      description: 'İnsanlar fotoğraf ya da belge yükler, diğer herkes görebilir.',
+      title: 'Dosya ve görsel paylaşımı',
+      description: 'Çalışma alanı depolamasına görsel veya belge yükleyin ve ziyaretçilerle paylaşın.',
     },
     'demo-live': {
-      title: 'Olanları anında gösterin',
-      description: 'Bir şey değiştiği anda kendiliğinden güncellenen bir sayfa: oylar, skorlar, bir gösterge paneli.',
+      title: 'Canlı güncellemeler',
+      description: 'Veriler değiştikçe gerçek zamanlı olarak otomatik güncellenen sayfalar: anketler, skorlar veya panolar.',
     },
     empty: {
-      title: 'Başka bir şey',
-      description: 'Boş bir lambdayla başlayın, aklınızdakini yapın.',
+      title: 'Boş lambda',
+      description: 'Boş bir projeyle başlayın ve istediğiniz her şeyi sıfırdan geliştirin.',
     },
   },
 
-  addressTitle: 'Bir adres verin',
+  addressTitle: 'Bir adres seçin',
   fromDemo: (title) => (
-    <>{title}: lambdanız demonun bir kopyası olarak başlar ve içindeki her şeyi değiştirebilirsiniz.</>
+    <>{title}: lambdanız bu demonun düzenlenebilir bir kopyası olarak başlar.</>
   ),
-  fromNothing: 'Lambdanız boş başlar, aklınızdaki her şeye hazır.',
-  pickAgain: 'Başka bir şey seç',
+  fromNothing: 'Lambdanız kendi kodunuz için hazır, boş bir proje olarak başlar.',
+  pickAgain: 'Farklı bir şablon seç',
   publicKey: 'Herkese açık anahtar',
   free: (key) => `“${key}” kullanılabilir.`,
-  keyHint: 'Küçük harf, rakam ve tire. En az üç karakter. Rastgele bir anahtar için boş bırakın.',
+  keyHint: 'Küçük harf, rakam ve tire kullanarak en az 3 karakter girin. Otomatik anahtar için boş bırakın.',
   accept: 'Kullanım koşullarını kabul ediyorum',
   fullTerms: 'Kullanım koşullarının tamamını okuyun',
   back: 'Geri',
   creating: 'Oluşturuluyor…',
   submit: 'Lambda oluştur',
-  keepLink: 'Sonraki ekranda editör linkinizi göreceksiniz. Geri dönmenin tek yolu bu, o yüzden saklayın.',
+  keepLink: 'Sonraki sayfada editör linkiniz gösterilir. Geri dönmenin tek yolu bu olduğu için güvenli bir yerde saklayın.',
   failed: 'Lambda oluşturulamadı.',
   termsShort:
-    'Lambdalar ortak altyapıda çalışır. Bir lambda oluşturarak kötü amaçlı yazılım, oltalama sayfası, kripto madencisi ya da başka sistemlere saldıran, onları tarayan veya trafiğe boğan hiçbir şeyi yayına almamayı ve yayınlama hakkınız olmayan içerik yayınlamamayı kabul edersiniz. Editör linkini bilen herkes lambdanızı değiştirebilir, bu yüzden onu bir şifre gibi saklayın. Deneme aşamasındaki lambdalar kullanıldıkları sürece yayında kalır: bir ay boyunca kimsenin ziyaret etmediği ve düzenlemediği bir lambda yayından kaldırılır, sonraki iki ay boyunca da hiçbir şey olmazsa silinir. Yayına aldığınız her şey herhangi bir zamanda kaldırılabilir.',
+    'Lambdalar ortak altyapıda çalışır. Bir lambda oluşturarak kötü amaçlı yazılım, oltalama sayfası, kripto madencisi veya başka sistemlere saldıran, onları tarayan ya da kesintiye uğratan hiçbir şey barındırmamayı ve kullanım hakkınız olmayan içerikleri yayınlamamayı kabul edersiniz. Editör linkine sahip olan herkes lambdanızı düzenleyebilir; bu yüzden linki bir parola gibi koruyun. Deneme aşamasındaki lambdalar etkin oldukları sürece yayında kalır; kullanılmayan uygulamalar bir ay sonra yayından kaldırılır ve iki ay sonra silinir. Barındırılan uygulamalar her an kaldırılabilir.',
 };

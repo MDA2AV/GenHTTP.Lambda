@@ -1,7 +1,7 @@
 import type { KitMessages } from '../en';
 
 export const shell: KitMessages['shell'] = {
-  main: 'Hauptmenü',
+  main: 'Startseite',
   build: 'App erstellen',
   ship: 'Veröffentlichen',
   showcase: 'Showcase',
@@ -22,10 +22,10 @@ export const shell: KitMessages['shell'] = {
 
 export const common: KitMessages['common'] = {
   loading: 'Lädt …',
-  loadingEditor: 'Editor lädt …',
+  loadingEditor: 'Editor wird geladen …',
   editorFailed: 'Der Editor konnte nicht geladen werden',
-  pageFailed: 'Die Seite konnte nicht geladen werden',
-  editorFailedWhy: 'Meist wurde die Seite aktualisiert, während dieser Tab offen war.',
+  pageFailed: 'Diese Seite konnte nicht geladen werden',
+  editorFailedWhy: 'Die Website wurde vermutlich aktualisiert, während dieser Tab geöffnet war.',
   reload: 'Seite neu laden',
   backToStart: 'Zur Startseite',
   tryAgain: 'Nochmal versuchen',
@@ -40,30 +40,29 @@ export const common: KitMessages['common'] = {
 export const notFound: KitMessages['notFound'] = {
   title: 'Seite nicht gefunden',
   heading: 'Diese Seite gibt es nicht',
-  text: 'Vielleicht ist der Link veraltet, oder das Lambda dahinter wurde gelöscht.',
+  text: 'Der Link ist möglicherweise veraltet, oder das verknüpfte Lambda wurde gelöscht.',
 };
 
 export const abuse: KitMessages['abuse'] = {
   report: 'Missbrauch melden',
   title: 'Lambda melden',
-  write: 'E-Mail schreiben',
+  write: 'Meldung senden',
   subject: 'Missbrauchsmeldung',
   intro:
-    'Hier kann jeder Code online stellen. Manchmal ist leider auch etwas dabei, das hier nichts zu suchen hat. Täuscht eine Seite Menschen, greift sie etwas an oder nutzt sie Inhalte ohne Erlaubnis? Dann sagen Sie uns Bescheid, und wir nehmen sie offline.',
+    'Da hier jeder Apps hosten kann, kann es zu Missbrauch kommen. Wenn eine Seite auf dieser Plattform Phishing betreibt, Angriffe durchführt oder Urheberrechte verletzt, sagen Sie uns Bescheid und wir nehmen sie offline.',
   how: (mailbox, strong, path) => (
     <>
-      Schreiben Sie an {mailbox} und nennen Sie {strong('die Adresse der Seite')} – sie sieht aus wie {path} – und in
-      einem Satz, was nicht stimmt. Ein Screenshot hilft. Sie brauchen kein Konto und müssen die Plattform nicht selbst
-      nutzen.
+      Senden Sie eine E-Mail an {mailbox} mit {strong('der Adresse der Seite')} (zum Beispiel {path}) und einer kurzen
+      Beschreibung des Problems. Ein Screenshot hilft weiter. Für eine Meldung benötigen Sie kein Konto.
     </>
   ),
   next: (strong, terms) => (
     <>
-      {strong('Wie es weitergeht.')} Ein Mensch liest Ihre Meldung. Verstößt das Lambda gegen die{' '}
-      {terms('Nutzungsbedingungen')}, nehmen wir es offline, meist innerhalb eines Tages. Wer es erstellt hat, verraten
-      wir nicht. Wir können nicht auf jede Meldung antworten – aber wir lesen jede.
+      {strong('Wie es weitergeht:')} Wir prüfen jede Meldung persönlich. Verstößt die Seite gegen unsere{' '}
+      {terms('Nutzungsbedingungen')}, nehmen wir sie offline – in der Regel innerhalb eines Tages. Wir geben nicht
+      bekannt, wer sie veröffentlicht hat, und können nicht auf jede Nachricht antworten, lesen aber jede Meldung.
     </>
   ),
   danger:
-    'Ist jemand in akuter Gefahr oder geschieht gerade eine Straftat, wenden Sie sich bitte auch an die Behörden vor Ort. Wir können eine Seite entfernen – mehr nicht.',
+    'Wenn jemand in akuter Gefahr ist oder gerade eine Straftat stattfindet, wenden Sie sich bitte auch an die örtlichen Behörden. Wir können lediglich hier gehostete Seiten entfernen.',
 };

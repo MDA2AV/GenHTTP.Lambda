@@ -2,16 +2,16 @@ import type { EditorMessages } from '../en';
 
 export const clone: EditorMessages['clone'] = {
   button: 'Clona',
-  title: 'Clona con git',
+  title: 'Clona con Git',
   intro:
-    'Lavora con i tuoi strumenti e il tuo agente di programmazione: il repository è il progetto con cui l’app gira, ogni versione è un commit di main e ogni bozza un branch.',
-  keyWarning: 'L’indirizzo contiene la chiave di modifica: chi ce l’ha può cambiare l’app. Non condividerlo.',
-  draft: (branch) => <>Questa bozza è il branch {branch}.</>,
+    'Lavora su questa lambda in locale con il tuo editor o agente di programmazione. Ogni commit su main diventa una versione e ogni branch diventa una bozza.',
+  keyWarning: 'Questo URL contiene la tua chiave di modifica. Chi lo possiede può modificare la tua app, quindi tienilo riservato.',
+  draft: (branch) => <>Questa bozza corrisponde al branch {branch}.</>,
   pushing: 'Fare push',
-  toMain: (deploy) => <>Un commit inviato a main è la versione successiva, non ancora online: {deploy} la mette online con il push.</>,
-  toBranch: 'Un branch inviato è una bozza, con la sua anteprima online a un indirizzo tutto suo.',
-  agents: (file) => <>{file} nel repository spiega il resto a un agente di programmazione.</>,
-  readOnly: 'Una demo è di sola lettura: clonala per leggerla e crea una lambda tua a partire da essa per modificarla.',
+  toMain: (deploy) => <>Fare push su main salva una nuova versione senza farne il deploy. Aggiungi {deploy} per metterla subito online.</>,
+  toBranch: 'Fare push di un branch crea o aggiorna una bozza con un proprio URL di anteprima.',
+  agents: (file) => <>Consulta {file} nel repository per le istruzioni dell’agente.</>,
+  readOnly: 'Le demo sono in sola lettura. Clonala per esplorarla in locale oppure crea una tua copia per apportare modifiche.',
   copy: 'Copia',
   copied: 'Copiato',
 };

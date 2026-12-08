@@ -1,20 +1,20 @@
 import type { EditorMessages } from '../en';
 
 export const stats: EditorMessages['stats'] = {
-  readFailed: 'Impossibile leggere le statistiche.',
+  readFailed: 'Impossibile caricare le statistiche.',
   range: 'Periodo',
   lastHour: 'Ultima ora',
   lastDay: 'Ultime 24 ore',
   hint: (since) =>
-    `Contate in memoria dall’ultimo avvio del server (${since}). Un riavvio le azzera.`,
-  reading: 'Lettura delle statistiche…',
+    `Misurate in memoria dall’ultimo avvio del server (${since}). I conteggi si azzerano al riavvio del server.`,
+  reading: 'Caricamento statistiche…',
   requests: 'richieste',
-  websockets: (count) => `e ${count} connessioni websocket`,
+  websockets: (count) => `e ${count} connessioni WebSocket`,
   failed: 'fallite',
   serverErrors: (count) => `${count} errori del server`,
   rejected: 'non trovate o rifiutate',
   average: 'tempo medio di risposta',
-  sent: (amount) => `${amount} inviati`,
+  sent: (amount) => `${amount} trasferiti`,
   nobody: (hour) => (hour ? 'Nessuna richiesta nell’ultima ora.' : 'Nessuna richiesta nelle ultime 24 ore.'),
   requestsTitle: 'Richieste',
   per: (hour) => (hour ? 'Al minuto.' : 'Ogni 15 minuti.'),

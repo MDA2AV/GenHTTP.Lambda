@@ -9,36 +9,36 @@ type Node = ReactNode;
 export const files = {
   version: 'Version',
   shown: (version: number, online: boolean, newest: boolean) =>
-    `Version ${version}${online ? ', online' : newest ? ', newest' : ''}`,
+    `Version ${version}${online ? ', online' : newest ? ', latest' : ''}`,
   optionOnline: ' (online)',
   count: (files: number) => (files === 1 ? '1 file' : `${files} files`),
   usage: (files: string, used: string, of: string) => `${files}, ${used} of ${of}`,
-  dataPublic: 'Public: the code online serves it with Workspace.',
-  dataPrivate: 'Private to the lambda. Not part of any version.',
-  uploadFailed: (path: string) => `${path} could not be uploaded.`,
+  dataPublic: 'Public: served by the online version via Workspace.',
+  dataPrivate: 'Private to this lambda and not part of any version.',
+  uploadFailed: (path: string) => `Could not upload ${path}.`,
   deleteFolder: (path: string, held: number) =>
     held > 0
-      ? `Delete ${path} and the ${held === 1 ? '1 file' : `${held} files`} in it?`
-      : `Delete the folder ${path}?`,
-  deleteFile: (path: string) => `Delete ${path}? The lambda will not find it any more.`,
-  deleteFailed: 'It could not be deleted.',
-  full: 'The data is full',
-  uploadInto: (folder: string) => `Upload into ${folder}`,
+      ? `Delete ${path} and ${held === 1 ? '1 file' : `${held} files`} inside it?`
+      : `Delete folder ${path}?`,
+  deleteFile: (path: string) => `Delete ${path}? Your lambda will no longer be able to read it.`,
+  deleteFailed: 'Could not delete item.',
+  full: 'Storage quota reached',
+  uploadInto: (folder: string) => `Upload to ${folder}`,
   upload: 'Upload',
-  reading: 'Reading…',
-  noData: 'Nothing yet. What the lambda saves while it runs appears here.',
+  reading: 'Loading…',
+  noData: 'No files yet. Files written by your lambda at runtime appear here.',
   delete: (path: string) => `Delete ${path}`,
   deleteShort: 'Delete',
-  fileFailed: 'The file could not be read.',
-  pick: 'Pick a file to see what is in it.',
+  fileFailed: 'Could not read file.',
+  pick: 'Select a file to inspect it.',
   tooLarge: (name: Node, size: string) => (
     <>
-      {name} is {size}, too large to show here.
+      {name} ({size}) is too large to preview here.
     </>
   ),
   download: 'Download',
-  readingFile: (name: string) => `Reading ${name}…`,
-  missing: (name: string) => `This version has no file called ${name}.`,
+  readingFile: (name: string) => `Loading ${name}…`,
+  missing: (name: string) => `No file named ${name} exists in this version.`,
   saved: 'saved',
-  notText: 'Not text. Download it to look inside.',
+  notText: 'Binary file. Download it to inspect its contents.',
 };

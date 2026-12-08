@@ -29,63 +29,63 @@ export const frame: EditorMessages['frame'] = {
   },
   loadFailed: 'Dieses Lambda konnte nicht geladen werden.',
   online: (version) => `Version ${version} ist online.`,
-  deployFailed: 'Das Lambda konnte nicht deployt werden.',
-  offline: 'Offline genommen. Der Code ist noch da.',
-  offlineFailed: 'Das Lambda konnte nicht offline genommen werden.',
-  leave: 'Ihre ungespeicherten Änderungen gehen verloren. Trotzdem verlassen?',
-  nothingTitle: 'Dieser Link öffnet nichts',
+  deployFailed: 'Dieses Lambda konnte nicht deployt werden.',
+  offline: 'Offline genommen. Ihr Code bleibt gespeichert.',
+  offlineFailed: 'Dieses Lambda konnte nicht offline genommen werden.',
+  leave: 'Sie haben ungespeicherte Änderungen. Trotzdem verlassen?',
+  nothingTitle: 'Ungültiger Editor-Link',
   createNew: 'Neues Lambda erstellen',
-  loading: 'Ihr Lambda lädt …',
+  loading: 'Lambda wird geladen …',
   moreActions: 'Weitere Aktionen',
   redeploy: (version) => `Version ${version} neu deployen`,
   takeOffline: 'Offline nehmen',
-  copyLink: 'Link kopieren',
-  copyPrivate: 'Privaten Link kopieren',
-  privateLink: 'Mit diesem Link kann jeder das Lambda ändern. Behalten Sie ihn für sich.',
+  copyLink: 'App-Link kopieren',
+  copyPrivate: 'Editor-Link kopieren',
+  privateLink: 'Jeder mit diesem Link kann das Lambda bearbeiten. Bewahren Sie ihn vertraulich auf.',
   rename: 'Adresse ändern',
-  download: 'Als .NET-Projekt herunterladen',
+  download: '.NET-Projekt herunterladen',
   delete: 'Lambda löschen',
   deploy: (version) => `Version ${version} deployen`,
-  problems: 'Zuletzt ist etwas schiefgegangen',
-  demoTitle: 'Eine Demo – von dieser Installation online gehalten und schreibgeschützt.',
+  problems: 'Aktuelle Fehler erkannt',
+  demoTitle: 'Schreibgeschützte Demo, bereitgestellt von dieser Installation.',
   demo: (start) => (
     <>
-      Lesen Sie Code, Verlauf, gespeicherte Daten und Logs – dafür ist sie da. Um etwas zu ändern,{' '}
-      {start('starten Sie damit ein eigenes Lambda')}.
+      Sehen Sie sich Code, Verlauf, Daten und Logs an. Um die Demo zu bearbeiten oder anzupassen,{' '}
+      {start('erstellen Sie eine eigene Kopie')}.
     </>
   ),
   blockedTitle: 'Vom Betreiber dieser Seite gesperrt.',
-  blockedReason: (reason) => `Angegebener Grund: „${reason}“`,
+  blockedReason: (reason) => `Grund: „${reason}“`,
   blocked: (write) => (
     <>
-      Es ist offline und kann nicht mehr geändert oder online gestellt werden. Alles, was es enthält, lässt sich weiterhin
-      lesen und herunterladen. Wenn Sie glauben, dass das ein Irrtum ist, {write('schreiben Sie uns')}.
+      Diese App ist offline und kann nicht mehr bearbeitet oder online gestellt werden. Code und Daten lassen sich
+      weiterhin einsehen und herunterladen. Wenn Sie dies für einen Irrtum halten, {write('kontaktieren Sie uns')}.
     </>
   ),
-  keep: 'Heben Sie diesen Link auf. Er ist der einzige Weg zurück zu diesem Lambda.',
+  keep: 'Speichern Sie diesen Link. Er ist der einzige Weg zurück zu diesem Lambda.',
   gotIt: 'Verstanden',
-  rejected: (version) => `Version ${version} ging nicht online`,
-  refused: 'Das Deployment wurde abgelehnt',
+  rejected: (version) => `Version ${version} konnte nicht deployt werden`,
+  refused: 'Deployment abgelehnt',
   openCode: 'Code öffnen',
   close: 'Schließen',
-  notCompiling: 'Der Code kompiliert nicht. Was vorher online war, bleibt online.',
-  moved: (path) => `Jetzt unter ${path}.`,
+  notCompiling: 'Der Code lässt sich nicht kompilieren. Die vorherige Version bleibt online.',
+  moved: (path) => `Adresse aktualisiert auf ${path}.`,
   deleteTitle: 'Lambda löschen?',
   cancel: 'Abbrechen',
   deleteForGood: 'Endgültig löschen',
-  deleteFailed: 'Das Lambda konnte nicht gelöscht werden.',
+  deleteFailed: 'Dieses Lambda konnte nicht gelöscht werden.',
   deleteText: (key) => (
-    <>Alle Versionen, alle Daten, der Verlauf und die Adresse {key} werden gelöscht. Das lässt sich nicht rückgängig machen.</>
+    <>Alle Versionen, alle Daten, der Verlauf und die Adresse {key} werden dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.</>
   ),
   openInTab: 'In neuem Tab öffnen',
   open: (address) => `${address} in neuem Tab öffnen`,
   copyAddress: 'Adresse kopieren',
   renameFailed: 'Die Adresse konnte nicht geändert werden.',
-  moveIt: 'Umziehen',
-  renameText: 'Die alte Adresse funktioniert sofort nicht mehr. Passen Sie alles an, was darauf verlinkt.',
-  changing: 'Der Agent ändert dieses Lambda',
-  waiting: 'Eine Änderung wartet auf den Agenten',
-  follow: 'Mitverfolgen',
-  changeRunning: 'Eine Änderung läuft',
-  changeEnded: 'Eine Änderung ist beendet',
+  moveIt: 'Adresse aktualisieren',
+  renameText: 'Die alte Adresse funktioniert sofort nicht mehr. Aktualisieren Sie daher alle Links, die darauf verweisen.',
+  changing: 'Der Agent aktualisiert dieses Lambda',
+  waiting: 'Aktualisierung wartet auf den Agenten',
+  follow: 'Fortschritt anzeigen',
+  changeRunning: 'Eine Aktualisierung läuft',
+  changeEnded: 'Aktualisierung abgeschlossen',
 };

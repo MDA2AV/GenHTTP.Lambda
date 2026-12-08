@@ -2,56 +2,56 @@ import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
   eyebrow: 'Ajanınızı bağlayın',
-  title: 'Zaten kullandığınız ajandan yayınlayın.',
+  title: 'Zaten kullandığınız ajandan yayınlayın',
   intro:
-    'Claude Code, Codex, Cursor ya da MCP konuşan herhangi bir ajan bu kurulumu araç olarak alır: uygulama oluşturur, bir değişikliği taslakta dener, yayına alır ve loglarını okur. Her uygulama kendi adresinde ve kendi veritabanıyla yanıt verir.',
-  stepsTitle: 'Yayında bir uygulamaya üç adım',
+    'Claude Code, Codex, Cursor veya MCP uyumlu herhangi bir ajanı bu kuruluma bağlayın. Ajanınız uygulamalar oluşturabilir, değişiklikleri taslaklarda deneyebilir, güncellemeleri yayına alabilir ve günlükleri okuyabilir; her uygulama kendi URL’sine ve veritabanına sahip olur.',
+  stepsTitle: 'Bir uygulamayı yayınlamak için üç adım',
   step: (n) => `Adım ${n}`,
   steps: [
     {
       title: 'Bir kez bağlayın',
-      body: 'Bu kurulumun MCP sunucusunun adresini ajanınıza ekleyin. Anahtar gerekmez: bir uygulamanın editör anahtarına sahip olan o uygulamayı değiştirebilir, başka hiçbir şeyi değil.',
+      body: 'Bu kurulumun MCP sunucu adresini ajanınıza ekleyin. API anahtarı gerekmez: her uygulama kendi editör anahtarıyla korunur.',
     },
     {
       title: 'Oluşturmasını ya da yayınlamasını isteyin',
-      body: 'Yeni bir uygulamayı anlatın ya da projenizdeki uygulamayı yayınlamasını isteyin. Ajan kodu yazar, derlendiğini kontrol eder ve yayına alır.',
+      body: 'Yeni bir uygulama anlatın veya ajanınızdan mevcut bir projeyi yayınlamasını isteyin. Ajan kodu yazar, derlenmesini kontrol eder ve uygulamayı yayına alır.',
     },
     {
-      title: 'Editör linkini saklayın',
-      body: 'Uygulamanın adresini ve editör linkini alırsınız. Adres herkes içindir; editör linki ise uygulamayı daha sonra sizin - ya da ajanınızın - değiştirme yoludur.',
+      title: 'Editör linkini kaydedin',
+      body: 'Herkese açık bir uygulama URL’si ve gizli bir editör linki alırsınız. Uygulama URL’sini kullanıcılarla paylaşın, editör linkini ise sonraki güncellemeler için saklayın.',
     },
   ],
-  sayLike: 'Sonra şuna benzer bir şey söyleyin',
-  asks: ['Onayladığım kayıtların göründüğü bir sayfası olan bir ziyaretçi defteri oluştur.', 'Bu uygulamayı burada yayınla ve linkini bana gönder.'],
-  noAgent: 'Ajanınız yok mu? Oluşturma ajanını kullanın',
+  sayLike: 'Sonra şuna benzer bir istem deneyin',
+  asks: ['Yeni kayıtlar için onay sayfası olan bir ziyaretçi defteri oluştur.', 'Bu uygulamayı burada yayınla ve linkini bana gönder.'],
+  noAgent: 'Kendi ajanınız yok mu? Oluşturma ajanını kullanın',
 
   questionsTitle: 'Bilmekte fayda var',
   questions: (create) => [
     [
       'Hangi ajanlar bağlanabilir?',
-      'HTTP üzerinden uzak bir MCP sunucusu ekleyebilen her ajan: Claude Code, Claude, Codex, Cursor, VS Code ve diğerleri, yukarıdaki adresle.',
+      'Claude Code, Claude, Codex, Cursor ve VS Code dahil olmak üzere HTTP üzerinden uzak MCP sunucularını destekleyen herhangi bir ajan.',
     ],
     [
-      'Bir uygulamayı sonradan nasıl değiştiririm?',
-      'Bir sonraki değişiklikle birlikte uygulamanın editör linkini ajanınıza verin ya da linki kendiniz açın: editör uygulamanın sürümlerini, kodunu, kayıtlarını ve loglarını gösterir. Bir değişiklik, yayına alınmadan önce verilerin bir kopyasıyla bir taslakta denenir.',
+      'Bir uygulamayı daha sonra nasıl güncellerim?',
+      'Bir sonraki değişiklik için uygulamanın editör linkini ajanınıza verin ya da sürümleri, kodu, kayıtları ve günlükleri görmek için editörde açın. Değişiklikler yayına alınmadan önce test verileriyle bir taslakta denenebilir.',
     ],
     [
-      'Bir uygulama üzerinde git ile çalışabilir miyim?',
-      'Evet. Her uygulama bir git deposudur: editörden klonlayın, bir sürümü kaydetmek için main’e bir commit push edin ya da kendi önizlemesi olan bir taslak başlatmak için bir dal push edin.',
+      'Bir uygulama üzerinde Git ile çalışabilir miyim?',
+      'Evet. Her uygulama bir Git deposudur: editörden klonlayın, yeni sürümler oluşturmak için main’e commit push edin ya da kendi önizlemesine sahip bir taslak oluşturmak için bir dal push edin.',
     ],
     [
       'API anahtarları ve parolalar nereye konur?',
-      'Koda değil. Ajan onları adıyla okur, değerleri ise siz editörde girersiniz; orada kimse onları geri okuyamaz - ajan da.',
+      'Asla koda konmaz. Ajanınız ihtiyaç duyduğu gizli değer adlarını bildirir, değerleri siz editörde girersiniz. Değerler şifrelenerek saklanır ve ajan dahil kimse tarafından geri okunamaz.',
     ],
     [
       'Ajan olmadan uygulama yazabilir miyim?',
-      <>Evet: demolardan birinden başlayarak {create('kodu kendiniz yazın')}. Bir uygulama, bu sunucuda derlenen bir C# GenHTTP handler’ıdır.</>,
+      <>Evet. Demolardan birinden başlayarak {create('kodu kendiniz yazabilirsiniz')}. Her uygulama doğrudan bu sunucuda derlenen bir C# GenHTTP handler’ıdır.</>,
     ],
   ],
   profiles: {
     enterprise: {
       asks: [
-        'Çalışanların izin talep edebildiği bir form oluştur; ekip lideri her talebi onaylayabileceği bir sayfadan görsün.',
+        'Ekip lideri için onay sayfası bulunan bir izin talep formu oluştur.',
         'Bu uygulamayı burada yayınla ve linkini bana gönder.',
       ],
     },

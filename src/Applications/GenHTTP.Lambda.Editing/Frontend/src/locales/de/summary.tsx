@@ -1,42 +1,42 @@
 import type { EditorMessages } from '../en';
 
 export const summary: EditorMessages['summary'] = {
-  reading: 'Status wird gelesen …',
+  reading: 'Übersicht wird geladen …',
   readDocs: 'Dokumentation lesen',
   hint: (since, kept, retention, tier) =>
-    `Der Traffic wird seit dem letzten Serverstart gezählt (${since}). ` +
+    `Der Traffic wird seit dem letzten Serverstart (${since}) gezählt. ` +
     (kept
-      ? `Ein Lambda bleibt online, solange es genutzt wird. Nach ${retention} Tagen ohne Besuche und ohne Änderungen wird es gelöscht.`
-      : `Dieses Lambda ist im Tarif ${tier}. Es bleibt online und gespeichert, egal wie wenig los ist.`),
+      ? `Dieses Lambda bleibt online, solange es genutzt wird, und wird nach ${retention} Tagen ohne Besuche oder Änderungen gelöscht.`
+      : `Dieses Lambda ist im Tarif ${tier} und bleibt unabhängig von der Aktivität online und gespeichert.`),
   onlineFor: (duration, version) => (
     <>
       Seit {duration('einer Weile')} online, liefert Version {version} aus.
     </>
   ),
-  offline: 'Offline. Bis eine Version deployt wird, wird nichts ausgeliefert.',
-  nothing: 'Es wurde noch nichts geschrieben.',
+  offline: 'Offline. Deployen Sie eine Version, um Anfragen zu beantworten.',
+  nothing: 'Noch kein Code gespeichert.',
   requestsToday: 'Requests heute',
   lastHour: (count) => `${count} in der letzten Stunde`,
-  hourly: 'Requests pro Stunde in den letzten 24 Stunden',
+  hourly: 'Anfragen pro Stunde (letzte 24 Stunden)',
   failed: 'fehlgeschlagen',
   failedTitle: (failed, rejected) =>
-    `${failed} Serverfehler, ${rejected} nicht gefunden oder abgelehnt, in den letzten 24 Stunden`,
+    `${failed} Serverfehler und ${rejected} nicht gefundene oder abgelehnte Anfragen in den letzten 24 Stunden`,
   average: 'Antwortzeit im Schnitt',
   noneYet: 'noch keiner',
   lastVisit: 'letzter Besuch',
-  problems: 'Zuletzt ist etwas schiefgegangen',
-  openLog: 'Log öffnen',
-  latest: 'Letzte Änderung',
+  problems: 'Kürzlich Fehler aufgetreten',
+  openLog: 'Logs öffnen',
+  latest: 'Neueste Version',
   allVersions: 'Alle Versionen',
   noDescription: 'Keine Beschreibung',
   version: (version) => `Version ${version}`,
   notOnline: 'noch nicht online',
-  wanted: 'Worum gebeten wurde',
+  wanted: 'Anfrage',
   noVersions: 'Noch keine Versionen.',
   inProgress: 'In Arbeit',
   allFeatures: 'Alle Entwürfe',
-  previewOnline: 'Die Vorschau ist online',
-  previewOffline: 'Die Vorschau ist offline',
+  previewOnline: 'Vorschau läuft',
+  previewOffline: 'Vorschau offline',
   behind: 'nicht aktuell',
   storage: 'Speicher',
   versionAllowance: 'Code und Ressourcen',

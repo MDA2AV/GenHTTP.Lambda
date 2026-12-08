@@ -2,35 +2,35 @@ import type { EditorMessages } from '../en';
 import { counted } from '@genhttp-lambda/kit/locales/pl/plural';
 
 export const logs: EditorMessages['logs'] = {
-  readFailed: 'Nie udało się odczytać logu.',
+  readFailed: 'Nie udało się załadować logów.',
   hint: (capturing, memory) =>
-    'Żądania, to, co lambda wypisała, i to, co poszło nie tak – na bieżąco.' +
-    (capturing ? '' : ' Ta instalacja nie zapisuje tego, co wypisują lambdy, więc widać tylko żądania i błędy.') +
-    (memory ? ' Log jest trzymany w pamięci i wspólny dla wszystkich lambd na tym serwerze, więc sięga od kilku minut do kilku godzin wstecz, a po restarcie jest pusty.' : '') +
-    ' Adresy odwiedzających nie są pokazywane.',
+    'Strumień żądań, wyjścia konsoli i błędów na żywo.' +
+    (capturing ? '' : ' Przechwytywanie wyjścia konsoli jest w tej instalacji wyłączone, więc wyświetlane są tylko żądania i błędy.') +
+    (memory ? ' Przechowywane we wspólnym buforze kołowym w pamięci obejmującym ostatnie minuty lub godziny; bufor jest czyszczony po restarcie serwera.' : '') +
+    ' Adresy IP odwiedzających są ukryte.',
   featureHint: (capturing, memory) =>
-    'Żądania do podglądu tego szkicu, to, co wypisał, i to, co poszło nie tak – na bieżąco.' +
-    (capturing ? '' : ' Ta instalacja nie zapisuje tego, co wypisują lambdy, więc widać tylko żądania i błędy.') +
-    ' Ten log jest oddzielony od logu samej lambdy, który nigdy nie pokazuje podglądu.' +
-    (memory ? ' Jest trzymany w pamięci, więc sięga od kilku minut do kilku godzin wstecz.' : ''),
+    'Strumień żądań, wyjścia konsoli i błędów z podglądu tego szkicu na żywo.' +
+    (capturing ? '' : ' Przechwytywanie wyjścia konsoli jest w tej instalacji wyłączone, więc wyświetlane są tylko żądania i błędy.') +
+    ' Jest oddzielony od logów działającej aplikacji.' +
+    (memory ? ' Przechowywany w pamięci, obejmuje ostatnie minuty lub godziny.' : ''),
   elsewhere:
-    'Ta instalacja wysyła swój log do własnego systemu logów, więc nie można go tutaj odczytać – czyta go tam osoba, która ją prowadzi. Aby sprawdzić, czy twoja aplikacja działa, otwórz ją – a gdy coś pójdzie nie tak, zapytaj tę osobę.',
-  nothingPreview: 'Na razie pusto. Otwórz podgląd szkicu, a jego żądania pojawią się tutaj.',
+    'Ta instalacja przekazuje logi do zewnętrznej usługi logowania, więc nie są one tutaj widoczne. Przetestuj aplikację bezpośrednio lub poproś operatora serwisu o szczegóły błędów.',
+  nothingPreview: 'Brak wpisów w logach. Otwórz podgląd szkicu, aby zobaczyć pojawiające się tu żądania.',
   search: 'Szukaj',
-  searchLabel: 'Szukaj w logu',
-  resume: 'Pokazuj nowe wpisy na bieżąco',
-  pause: 'Wstrzymaj nowe wpisy na czas czytania',
+  searchLabel: 'Szukaj w logach',
+  resume: 'Wznów aktualizacje na żywo',
+  pause: 'Wstrzymaj aktualizacje na żywo',
   paused: 'Wstrzymane',
   live: 'Na żywo',
-  show: 'Pokaż',
-  all: 'Wszystko',
+  show: 'Filtruj',
+  all: 'Wszystkie',
   requests: 'Żądania',
-  output: 'Konsola',
-  problems: 'Problemy',
-  reading: 'Odczytywanie logu…',
-  noProblems: 'Nic nie poszło nie tak – przynajmniej nic, co log jeszcze pamięta.',
-  nothing: 'Na razie pusto. Otwórz adres lambdy, a jej żądania pojawią się tutaj.',
-  noMatch: 'Brak wyników.',
+  output: 'Wyjście',
+  problems: 'Błędy',
+  reading: 'Ładowanie logów…',
+  noProblems: 'Brak ostatnich błędów w logach.',
+  nothing: 'Brak wpisów w logach. Otwórz adres swojej lambdy, aby zobaczyć pojawiające się tu żądania.',
+  noMatch: 'Brak pasujących wpisów w logach.',
   identical: (count) => counted(count, 'identyczny wpis', 'identyczne wpisy', 'identycznych wpisów'),
   at: (domain) => `, pod adresem ${domain}`,
   from: (country) => `, kraj: ${country}`,

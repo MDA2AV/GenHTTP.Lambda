@@ -6,21 +6,21 @@ import type { ReactNode } from 'react';
  * section of the editor - so they are kept apart from any one page.
  */
 export const connect = {
-  address: 'Address for your agent',
-  editorLink: 'Editor link - give it to your agent, and to nobody else',
+  address: 'MCP server address',
+  editorLink: 'Editor link (share only with your agent)',
   yourAgent: 'Your agent',
   terminal: 'Terminal',
   setups: {
-    claudeCode: 'Run this once in a terminal. From then on, Claude Code can create and change apps here from any project.',
+    claudeCode: 'Run this once in your terminal. Claude Code can then create and update apps here from any project.',
     claude: (strong: (text: string) => ReactNode) => (
       <>
-        In Claude on the web or on your desktop, open {strong('Settings')}, then {strong('Connectors')}, and choose{' '}
-        {strong('Add custom connector')}. Paste the address above and save. No key, no sign-in.
+        In Claude on the web or desktop, open {strong('Settings')}, go to {strong('Connectors')}, and select{' '}
+        {strong('Add custom connector')}. Paste the address above and save. No API key or sign-in is needed.
       </>
     ),
-    cursor: 'Add this to the MCP settings of Cursor, or to the file below, and reload.',
-    vscode: 'Save this in your project, then start the server from the MCP view of Copilot Chat.',
+    cursor: 'Add this to your Cursor MCP settings, or to the file below, then reload.',
+    vscode: 'Save this in your project, then start the server from the MCP view in Copilot Chat.',
   },
   elsewhere:
-    'Using something else? Windsurf, Codex, Zed and most other agents can add a remote MCP server in their settings. Give them the address above.',
+    'Using another tool? Windsurf, Codex, Zed, and most other agents support remote MCP servers in their settings using the address above.',
 };

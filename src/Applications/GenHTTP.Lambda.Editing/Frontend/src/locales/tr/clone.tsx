@@ -2,16 +2,16 @@ import type { EditorMessages } from '../en';
 
 export const clone: EditorMessages['clone'] = {
   button: 'Klonla',
-  title: 'git ile klonla',
+  title: 'Git ile klonla',
   intro:
-    'Kendi araçlarınız ve kodlama ajanınızla üzerinde çalışın: depo, uygulamanın çalıştığı projenin kendisidir; her sürüm main’in bir commit’i, her taslak bir daldır.',
-  keyWarning: 'Adres editör anahtarını içerir: ona sahip olan uygulamayı değiştirebilir. Paylaştıklarınızın dışında tutun.',
-  draft: (branch) => <>Bu taslak {branch} dalıdır.</>,
+    'Bu lambda üzerinde kendi editörünüz veya kodlama ajanınızla yerel olarak çalışın. main üzerindeki her commit bir sürüme, her dal ise bir taslağa dönüşür.',
+  keyWarning: 'Bu URL editör anahtarınızı içerir. Bu adrese sahip olan herkes uygulamanızı değiştirebilir; bu yüzden gizli tutun.',
+  draft: (branch) => <>Bu taslak {branch} dalına karşılık gelir.</>,
   pushing: 'Push etme',
-  toMain: (deploy) => <>main’e push edilen bir commit sonraki sürüm olur, henüz yayında değildir - {deploy} onu push ile birlikte yayına alır.</>,
-  toBranch: 'Push edilen bir dal taslak olur; önizlemesi kendi adresinde yayındadır.',
-  agents: (file) => <>Depodaki {file}, bir kodlama ajanına gerisini anlatır.</>,
-  readOnly: 'Demo salt okunurdur: okumak için klonlayın, değiştirmek için ondan kendi lambdanızı başlatın.',
+  toMain: (deploy) => <>main’e push etmek yeni bir sürüm kaydeder ancak yayına almaz. Hemen yayına almak için {deploy} ekleyin.</>,
+  toBranch: 'Bir dalı push etmek, kendi önizleme URL’sine sahip bir taslak oluşturur veya mevcut taslağı günceller.',
+  agents: (file) => <>Ajan talimatları için depodaki {file} dosyasına bakın.</>,
+  readOnly: 'Demolar salt okunurdur. Yerel olarak incelemek için klonlayın veya değişiklik yapmak için kendi kopyanızı oluşturun.',
   copy: 'Kopyala',
   copied: 'Kopyalandı',
 };

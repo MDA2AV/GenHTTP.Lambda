@@ -5,9 +5,9 @@ import type { Access } from './context';
 import { Card, Fact, Facts, plural, Reading } from './parts';
 
 const WEB: Record<string, string> = {
-  none: 'None',
-  named: 'Only the sites a request names',
-  any: 'Any public site',
+  none: 'Disabled',
+  named: 'Only URLs named in the prompt',
+  any: 'Any public URL',
 };
 
 /** The kinds of file a message takes, by the names people know them by; any other as its media type. */
@@ -47,7 +47,7 @@ export function AgentIntegration({ integration, access }: { integration: Integra
         if (refusedToken(problem)) {
           deny();
         } else {
-          setError('What the agent says of itself could not be read.');
+          setError('Could not load agent provider details.');
         }
       });
   }, [token, deny]);
@@ -63,18 +63,18 @@ export function AgentIntegration({ integration, access }: { integration: Integra
         more={{ to: '/admin/agent', label: 'Build agent' }}
       >
         {agent === null ? (
-          <Reading what="what the agent says of itself" failure={error} />
+          <Reading what="agent details" failure={error} />
         ) : (
           <Facts>
             {said && (
-              <Fact label="Is">
+              <Fact label="Provider">
                 {said.agent}
                 {said.vendor && <span className="text-slate-500"> · {said.vendor}</span>}
               </Fact>
             )}
 
-            <Fact label="State">
-              {runner?.reachable ? 'Answering' : <span className="text-red-600 dark:text-red-400">Not answering</span>}
+            <Fact label="Status">
+              {runner?.reachable ? 'Online' : <span className="text-red-600 dark:text-red-400">Unreachable</span>}
             </Fact>
 
             {integration.details.map((detail) => (
@@ -83,7 +83,7 @@ export function AgentIntegration({ integration, access }: { integration: Integra
               </Fact>
             ))}
 
-            {runner?.reachable && runner.concurrency != null && <Fact label="At once">{plural(runner.concurrency, 'run')}</Fact>}
+            {runner?.reachable && runner.concurrency != null && <Fact label="Concurrency">{plural(runner.concurrency, 'run')}</Fact>}
 
             {runner?.reachable &&
               (runner.facts ?? []).map((fact) => (
@@ -106,13 +106,13 @@ export function AgentIntegration({ integration, access }: { integration: Integra
  */
 function Destinations({ said }: { said: NonNullable<AdminAgentSettings['agent']> }) {
   return (
-    <Card title="Where a run sends what" hint="What a run is given - the request, the conversation, the files sent with it, the app’s code - goes to these. Say so in the privacy statement of the installation." flush>
+    <Card title="Data destinations" hint="External services that receive prompts, conversation context, attachments, or app code during agent runs. Document these in your privacy policy." flush>
       <table className="w-full text-[13px]">
         <thead className="text-left text-xs text-slate-500">
           <tr className="border-b border-grey-300 dark:border-ink-800">
-            <th className="px-4 py-2 font-medium">To</th>
-            <th className="hidden px-4 py-2 font-medium sm:table-cell">Where</th>
-            <th className="px-4 py-2 font-medium">What</th>
+            <th className="px-4 py-2 font-medium">Service</th>
+            <th className="hidden px-4 py-2 font-medium sm:table-cell">Endpoint</th>
+            <th className="px-4 py-2 font-medium">Data sent</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-grey-300 dark:divide-ink-800">
@@ -128,15 +128,15 @@ function Destinations({ said }: { said: NonNullable<AdminAgentSettings['agent']>
 
       <div className="border-t border-grey-300 p-4 dark:border-ink-800">
         <Facts>
-          <Fact label="Web pages">
+          <Fact label="Web fetching">
             {WEB[said.web] ?? said.web}
             {said.webPolicy && <span className="block text-xs text-slate-500">{said.webPolicy}</span>}
           </Fact>
-          <Fact label="Searches the web">{said.searches ? 'Yes' : 'No'}</Fact>
-          <Fact label="Files sent with a message">{said.attachments?.length ? said.attachments.map((type) => KINDS[type] ?? type).join(', ') : 'None'}</Fact>
-          <Fact label="Hands files back">{said.returnsFiles ? 'Yes' : 'No'}</Fact>
-          <Fact label="Asks back">{said.asks ? 'Yes - the next message answers' : 'No'}</Fact>
-          <Fact label="Can be stopped">{said.cancels ? 'Yes' : 'No'}</Fact>
+          <Fact label="Web search">{said.searches ? 'Yes' : 'No'}</Fact>
+          <Fact label="Supported attachments">{said.attachments?.length ? said.attachments.map((type) => KINDS[type] ?? type).join(', ') : 'None'}</Fact>
+          <Fact label="Can return files">{said.returnsFiles ? 'Yes' : 'No'}</Fact>
+          <Fact label="Can ask follow-up questions">{said.asks ? 'Yes' : 'No'}</Fact>
+          <Fact label="Supports cancellation">{said.cancels ? 'Yes' : 'No'}</Fact>
         </Facts>
       </div>
     </Card>

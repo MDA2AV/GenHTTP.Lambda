@@ -1,18 +1,18 @@
 import type { Messages } from '../en';
 
 export const build: Messages['build'] = {
-  title: 'Cria uma app a descrevê-la',
+  title: 'Cria uma app com IA',
   intro:
-    'Diz ao agente de criação desta instalação o que precisas. Ele escreve a app, põe-na online aqui e guarda-a na tua lista - para perguntares e alterares mais tarde, da mesma maneira.',
+    'Descreve ao agente de criação o que precisas. Ele cria a tua app, põe-na online aqui e guarda-a na tua lista para que possas fazer perguntas e pedir alterações a qualquer momento.',
   other: (ship, create) => (
     <>
-      Ou {ship('liga o teu próprio agente')}, ou {create('escreve tu o código')}.
+      Também podes {ship('ligar o teu próprio agente')} ou {create('escrever tu o código')}.
     </>
   ),
   profiles: {
     enterprise: {
       intro:
-        'Diz ao agente por palavras tuas o que precisas. Ele cria a app, põe-na online aqui e guarda-a na tua lista, para depois perguntares e alterares da mesma forma.',
+        'Descreve o que a tua equipa precisa. O agente cria a app, põe-na online aqui e guarda-a na tua lista para poderes fazer perguntas ou atualizá-la a qualquer momento.',
     },
   },
 };

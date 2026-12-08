@@ -2,35 +2,35 @@ import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
   eyebrow: 'Kostenloses Hosting für Vibe-Coding-Apps',
-  title: 'Von localhost auf jeden Bildschirm.',
+  title: 'Von localhost zum Live-Link',
   intro:
-    'Sie haben mit Claude Code, Codex oder Cursor eine App gebaut, aber sie läuft nur auf Ihrem Rechner. Bitten Sie Ihren Agenten, sie hier online zu stellen. Wenige Minuten später hat sie einen öffentlichen Link, eine eigene Datenbank und eine Live-Verbindung zu allen, die sie gerade offen haben – so können Leute darin gemeinsam spielen, chatten und posten.',
+    'Sie haben mit Claude Code, Codex oder Cursor eine App gebaut, die bisher nur lokal läuft? Verbinden Sie Ihren Agenten und lassen Sie ihn die App hier veröffentlichen. Wenige Minuten später ist sie unter einer öffentlichen URL erreichbar – mit eigener Datenbank und Echtzeit-Updates für alle Besucher.',
   facts: ['Kostenlos', 'Ohne Anmeldung', 'Ohne Kreditkarte', 'Ohne Installation'],
 
   stepsTitle: 'Web-App in drei Schritten online stellen',
   step: (n) => `Schritt ${n}`,
   steps: [
     {
-      title: 'Einmal verbinden',
-      body: 'Fügen Sie Claude Code, Codex, Cursor oder Ihrem Agenten eine Adresse hinzu, einen Remote-MCP-Server. Das dauert keine Minute und ist nur einmal nötig.',
+      title: 'Agenten einmalig verbinden',
+      body: 'Hinterlegen Sie die Adresse unseres Remote-MCP-Servers in Claude Code, Codex, Cursor oder einem anderen kompatiblen Agenten. Die Einrichtung dauert weniger als eine Minute und ist nur einmal nötig.',
     },
     {
       title: 'Veröffentlichen lassen',
-      body: 'Sagen Sie Ihrem Agenten, er soll die App hier online stellen. Er packt sie ein, deployt sie und prüft, ob sie erreichbar ist – ohne GitHub-Repo, ohne Deploy-Pipeline, ohne Docker.',
+      body: 'Sagen Sie Ihrem Agenten, er soll die App hier online stellen. Er passt sie an, deployt sie und prüft, ob sie antwortet – ganz ohne GitHub-Repo, CI-Pipeline oder Docker-Setup.',
     },
     {
       title: 'Link teilen',
-      body: 'Sie bekommen eine öffentliche Adresse und einen privaten Editor-Link. Die Adresse schicken Sie an alle. Den Editor-Link behalten Sie – damit ändern Sie die App später.',
+      body: 'Sie erhalten eine öffentliche URL und einen privaten Editor-Link. Den öffentlichen Link können Sie frei teilen; den Editor-Link bewahren Sie für spätere Änderungen auf.',
     },
   ],
 
-  togetherTitle: 'Mehr als Hosting. Datenbank und Multiplayer inklusive.',
+  togetherTitle: 'Mehr als statisches Hosting: Datenbank und Multiplayer inklusive',
   together:
-    'Bei den meisten Hostern bekommt jeder Besucher seine eigene Kopie der App – und alle spielen allein: Was ein Browser im localStorage ablegt, sieht der nächste nie. Hier hat jede App eine eigene Datenbank und eine Live-Verbindung zu allen, die sie gerade offen haben. Macht jemand einen Zug, sehen ihn alle anderen sofort. Und was gepostet wird, ist morgen noch da.',
-  sayLike: 'Dann sagen Sie in Ihrem Projekt zum Beispiel:',
+    'Statische Hoster liefern jedem Browser eine isolierte Kopie aus, sodass Daten im localStorage auf einem einzelnen Gerät bleiben. Hier erhält jede App eine eigene Datenbank und Echtzeit-Updates vom Server. Aktionen sind für alle sofort sichtbar, und die Daten bleiben über Besuche hinweg erhalten.',
+  sayLike: 'Probieren Sie in Ihrem Projekt dann zum Beispiel einen Prompt wie',
   asks: [
     'Veröffentliche diese App auf GenHTTP Lambda und schick mir den Link.',
-    'Speichere die Highscores zentral, damit alle dieselbe Bestenliste sehen.',
+    'Speichere die Highscores gemeinsam, damit alle dieselbe Live-Bestenliste sehen.',
   ],
 
   questionsTitle: 'Bevor Sie Ihre App online stellen',
@@ -38,68 +38,69 @@ export const ship: Messages['ship'] = {
     [
       'Ist das wirklich kostenlos?',
       <>
-        Ja. Ohne Anmeldung, ohne Kreditkarte, ohne Testphase. Ihre App bleibt online, solange sie genutzt wird. Nach{' '}
-        {offline} Tagen ohne Besuch oder Änderung geht sie offline, nach {removed} Tagen wird sie gelöscht.
+        Ja – ohne Anmeldung, Kreditkarte oder Testphase. Ihre App bleibt online, solange sie genutzt wird. Nach{' '}
+        {offline} Tagen ohne Aufruf oder Änderung wird sie offline genommen, nach {removed} Tagen gelöscht.
       </>,
     ],
     [
-      'Können Claude Code, Codex oder Cursor meine App hier online stellen?',
-      'Ja, und jeder andere Agent, der einen Remote-MCP-Server einbinden kann. Verbinden Sie ihn einmal mit der Adresse oben und bitten Sie ihn, die App zu veröffentlichen: Er deployt sie, prüft, ob sie erreichbar ist, und schickt Ihnen den Link.',
+      'Können Claude Code, Codex oder Cursor meine App hier deployen?',
+      'Ja, ebenso jeder andere Agent, der Remote-MCP-Server unterstützt. Hinterlegen Sie einmalig die MCP-Adresse und bitten Sie den Agenten um die Veröffentlichung. Er deployt die App, prüft, ob sie läuft, und gibt Ihnen den Link zurück.',
     ],
     [
       'Warum können meine Freunde meinen localhost-Link nicht öffnen?',
-      'Weil localhost Ihr eigener Rechner ist: Die Adresse funktioniert nur dort und nur, solange die App läuft. Ein Tunnel leiht ihr eine öffentliche Adresse, solange Ihr Laptop an ist. Hier veröffentlicht, läuft die App auf unseren Servern, und der Link funktioniert auch bei zugeklapptem Laptop.',
+      'Weil localhost nur auf Ihren eigenen Rechner verweist, solange die App dort läuft. Tunnel funktionieren nicht mehr, sobald Sie Ihren Laptop zuklappen. Wenn Sie hier veröffentlichen, läuft die App auf unseren Servern und der Link bleibt rund um die Uhr erreichbar.',
     ],
     [
       'Brauche ich einen Server, ein Backend oder Supabase?',
-      'Nein. Jede App bekommt eine eigene Datenbank, einen Dateispeicher und eine Live-Verbindung zu allen, die sie gerade offen haben. Sie mieten keinen Server und richten keinen zweiten Dienst ein – und auf Ihrer Seite muss auch nichts weiterlaufen.',
+      'Nein. Jede App bringt von Haus aus eine eigene Datenbank, Dateispeicher und Echtzeit-Updates mit – ohne zusätzlichen Backend-Dienst, den Sie einrichten oder bezahlen müssten.',
     ],
     [
       'Kann ich mein Spiel ohne eigenen Server multiplayerfähig machen?',
-      'Ja. Was ein Browser im localStorage ablegt, sieht der nächste nie, also muss der gemeinsame Teil auf einem Server liegen – hier auf unserem. Bitten Sie Ihren Agenten, das Spiel multiplayerfähig zu machen, und jeder Zug erreicht alle, die es gerade offen haben.',
+      'Ja. Da jede App mit einem echten Backend auf unseren Servern läuft, können Sie Ihren Agenten einfach bitten, Ihr Spiel multiplayerfähig zu machen – Züge und Punktestände werden dann zwischen allen geöffneten Browsern synchronisiert.',
     ],
     [
-      'Muss meine App auf eine bestimmte Art gebaut sein?',
-      'Nein, darum kümmert sich Ihr Agent. Seiten, Bilder und Styles werden übernommen, wie sie sind. Was auf dem Server laufen muss, passt der Agent an diese Plattform an. Sie beschreiben, was die App tun soll – den Rest übersetzt er.',
+      'Muss meine App ein bestimmtes Framework oder eine feste Struktur verwenden?',
+      'Nein. Ihr Agent übernimmt die Anpassung: Frontend-Seiten, Styles und Bilder werden unverändert hochgeladen, und die Serverlogik wird für den Betrieb auf GenHTTP Lambda angepasst.',
     ],
     [
-      'Wie ändere ich die App später?',
-      'Mit dem Editor-Link, den Sie beim Veröffentlichen bekommen haben. Geben Sie ihn mit dem nächsten Wunsch an Ihren Agenten oder öffnen Sie ihn im Browser. Jede Änderung wird eine neue Version unter derselben Adresse. Ältere Versionen können Sie jederzeit zurückholen.',
+      'Wie aktualisiere ich die App später?',
+      'Bewahren Sie den Editor-Link auf, den Sie beim Veröffentlichen erhalten. Geben Sie ihn für weitere Änderungen an Ihren Agenten oder öffnen Sie ihn im Browser. Jede Aktualisierung erzeugt eine neue Version unter derselben URL, und Sie können jederzeit zu einer früheren Version zurückkehren.',
     ],
     [
-      'Kann ich per git pushen?',
-      'Ja. Jede App ist zugleich ein git-Repository: Klonen Sie es über die Adresse unter „Klonen“ im Editor, ändern Sie es mit Ihren eigenen Werkzeugen oder Ihrem Agenten und pushen Sie. Jeder Commit auf main wird die nächste Version, und ein gepushter Branch wird ein Entwurf mit eigener Vorschau.',
+      'Kann ich Änderungen per Git pushen?',
+      'Ja. Jede App ist zugleich ein Git-Repository. Kopieren Sie die Klon-URL aus dem Editor, nehmen Sie Ihre Änderungen lokal vor und pushen Sie: Commits auf main erzeugen neue Versionen, und ein gepushter Branch legt einen Entwurf mit eigener Vorschau-URL an.',
     ],
     [
-      'Wohin gehören meine API-Keys?',
-      'Nicht in den Code. Ihr Agent nennt nur den Namen des Keys, den Wert tragen Sie selbst im Editor ein. Niemand liest ihn wieder aus – weder der Editor noch der Agent.',
+      'Wohin gehören meine API-Schlüssel?',
+      'Niemals in den Code. Ihr Agent nennt den benötigten Schlüsselnamen, und Sie tragen den Wert im Editor ein. Die Werte werden verschlüsselt gespeichert und lassen sich weder im Editor noch vom Agenten wieder auslesen.',
     ],
     [
-      'Kann ich meinen Code mitnehmen?',
-      'Ja, er gehört Ihnen. Laden Sie ihn jederzeit im Editor herunter – als Projekt, das eigenständig läuft, samt Datenbank – oder klonen Sie ihn mit git, jede Version inklusive.',
+      'Kann ich meinen Code später exportieren?',
+      'Ja, der Code gehört Ihnen. Sie können im Editor jederzeit ein eigenständiges Projekt samt Datenbank herunterladen oder den vollständigen Git-Verlauf klonen.',
     ],
     [
       'Kann ich es stattdessen auf meinem eigenen Server hosten?',
       <>
-        Ja. GenHTTP Lambda ist Open Source, und die Community Edition ist dieselbe Plattform als ein Docker-Container, für
-        Ihren eigenen Server und Ihren eigenen Agenten. {selfHosting('Cloud oder Self-Hosting')} sagt, was sich unterscheidet.
+        Ja. GenHTTP Lambda ist Open Source, und die Community Edition stellt dieselbe Plattform als einzelnen
+        Docker-Container für Ihren eigenen Server bereit. Details finden Sie unter{' '}
+        {selfHosting('Cloud vs. Self-Hosting')}.
       </>,
     ],
     [
       'Wer kann meine App sehen?',
       <>
-        Alle, denen Sie den Link geben. Die App wird nirgends gelistet – außer Sie nehmen sie selbst in den{' '}
-        {showcase('Showcase')} auf.
+        Jeder, der den Link kennt. Ihre App wird nirgends öffentlich gelistet, sofern Sie sie nicht selbst in den{' '}
+        {showcase('Showcase')} aufnehmen.
       </>,
     ],
     [
-      'Gibt es etwas, das ich nicht veröffentlichen darf?',
+      'Gibt es Einschränkungen, was ich veröffentlichen darf?',
       <>
-        Ja, ein paar Dinge – etwa alles, was Menschen schadet oder sie täuscht. Die {terms('Nutzungsbedingungen')} sind
-        kurz und klar formuliert.
+        Es gelten die üblichen Sicherheitsregeln – also kein Phishing, keine Malware und keine missbräuchlichen Inhalte.
+        Unsere {terms('Nutzungsbedingungen')} sind kurz und klar formuliert.
       </>,
     ],
   ],
-  noAgent: 'Kein Agent? Hier bauen',
+  noAgent: 'Kein eigener Agent? Direkt hier bauen',
 
 };

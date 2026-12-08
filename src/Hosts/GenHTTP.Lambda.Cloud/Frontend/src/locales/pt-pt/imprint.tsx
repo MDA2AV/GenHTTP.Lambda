@@ -3,22 +3,23 @@ import type { Messages } from '../en';
 export const imprint: Messages['imprint'] = {
   title: 'Aviso legal',
   intro:
-    'Quem gere este site. A lei alemã exige que qualquer site gerido a partir da Alemanha apresente estes dados num só local, fácil de encontrar (§ 5 DDG). É aqui.',
+    'Dados do operador deste site, conforme exigido pela lei alemã (§ 5 DDG).',
   sections: {
     providerTitle: 'Prestador do serviço',
     contactTitle: 'Contacto',
     contact: (mail, abuse) => (
       <>
-        E-mail: {mail}. Para denunciar uma lambda que esteja a causar danos, escreve para {abuse}.
+        E-mail: {mail}. Para denunciar uma lambda abusiva ou prejudicial, escreve para {abuse}.
       </>
     ),
     editorialTitle: 'Responsável pelo conteúdo',
     editorial:
-      'Responsável pelas páginas deste site, nos termos do § 18(2) da lei alemã MStV, mas não pelas lambdas aqui alojadas, que são escritas pelos próprios donos:',
+      'Responsável pelas páginas deste site nos termos do § 18(2) da MStV (não abrange as lambdas alojadas pelos utilizadores, que são criadas e geridas pelos respetivos proprietários):',
     dsaTitle: 'Ponto de contacto ao abrigo do Regulamento dos Serviços Digitais',
     dsa: (mail) => (
       <>
-        As autoridades, a Comissão Europeia e qualquer pessoa que use este serviço podem contactar-nos através de {mail}, em alemão ou inglês (artigos 11.º e 12.º do DSA).
+        As autoridades, a Comissão Europeia e os utilizadores deste serviço podem contactar-nos através de {mail} em
+        alemão ou inglês (artigos 11.º e 12.º do DSA).
       </>
     ),
   },
