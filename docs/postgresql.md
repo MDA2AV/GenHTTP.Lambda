@@ -96,10 +96,23 @@ platform needs no more than the above.
 Every app connects as a role of its own, `{prefix}_{id}`, which may use and
 create in its own schemas and nothing else: it cannot read the platform's
 records or another app's, nor make a schema of its own. Its schema is the only
-one on its search path, so its SQL names no schema. The role's password is
-made anew every time the server starts and set when the role is first used; it
-is not kept anywhere. What every role can see is PostgreSQL's catalog - the
-names of schemas, tables and roles - not what they hold.
+one on its search path, so its SQL names no schema. What every role can see is
+PostgreSQL's catalog - the names of schemas, tables and roles - not what they
+hold.
+
+A role's password is made from the password in `LAMBDA_POSTGRES_CONNECTION`
+and kept nowhere: every server that connects with it makes the same one, so a
+second server reaching an app's database does not lock the first out of it.
+PostgreSQL is sent the password's SCRAM-SHA-256 verifier, never the password,
+when the role is made - and again only where a login is refused, which is how
+a role an earlier release gave a password of its own gets this one. Changing
+the installation's password changes every role's the same way, each as it is
+first refused.
+
+A connection that names no password - a password file, a certificate - leaves
+nothing every server shares. The roles' passwords are then made anew each time
+the server starts, so only one server may connect to the database; the server
+says so in its log as it starts.
 
 On PostgreSQL 14 and older, every role may create tables in the schema
 `public`; the platform takes that right away from `PUBLIC` as it starts, where

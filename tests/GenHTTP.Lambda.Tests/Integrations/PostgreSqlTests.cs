@@ -4,6 +4,8 @@ using System.Text.Json.Nodes;
 
 using GenHTTP.Lambda.Api.Model;
 using GenHTTP.Lambda.Configuration;
+using GenHTTP.Lambda.Integrations;
+using GenHTTP.Lambda.Integrations.Databases;
 using GenHTTP.Lambda.Services.Analytics;
 using GenHTTP.Lambda.Services.Deployment.Model;
 using GenHTTP.Lambda.Services.Meta;
@@ -13,6 +15,8 @@ using GenHTTP.Lambda.Tests.Infrastructure;
 using GenHTTP.Testing;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace GenHTTP.Lambda.Tests.Integrations;
 
@@ -269,6 +273,101 @@ public sealed class PostgreSqlTests
         }
     }
 
+    /// <summary>
+    /// Several servers may keep one installation in one PostgreSQL database:
+    /// each makes a lambda's role the same password, from the installation's,
+    /// so one reaching a lambda's records locks no other out of them - and
+    /// none has to change the role's password for it.
+    /// </summary>
+    [TestMethod]
+    public async Task EveryServerOfAnInstallationReachesTheRecordsOfALambda()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+
+        if (!await database.ChecksPasswordsAsync())
+        {
+            Assert.Inconclusive("The server lets any password in from here (trust in pg_hba.conf), so nothing could lock a server out: give the address scram-sha-256.");
+        }
+
+        await using var first = await LambdaFixture.CreateCommunityAsync(database: database.Integration);
+
+        var lambda = await first.CreateLambdaAsync("shared");
+
+        await NeutralNotes.SaveAsync(first, lambda.PrivateKey);
+
+        await NeutralNotes.ServedAsync(first, "/lambda/shared/add?text=milk");
+
+        var id = (await first.Lambdas.GetIdAsync(lambda.PrivateKey))!.Value;
+
+        // a second server of the installation, started beside the first
+        await using var second = await LambdaFixture.CreateCommunityAsync(database: database.Integration);
+
+        await AssertNotesReadAsync(second, lambda.PrivateKey, "the second server reaches the records the first wrote");
+
+        // the owner looking into the records logs in anew, rather than taking
+        // a connection a pool kept from before
+        await AssertNotesReadAsync(first, lambda.PrivateKey, "and the first is not locked out by it");
+
+        Assert.AreEqual(0, await PasswordsSetAsync(first, id), "neither server had to change the role's password");
+        Assert.AreEqual(0, await PasswordsSetAsync(second, id), "neither server had to change the role's password");
+
+        await ARoleGivenAnotherPasswordIsGivenItsOwnAsync(first, second, database, lambda.PrivateKey, id);
+
+        await ServersMeetingALambdaAtOnceMakeItsRoleOnceAsync(database);
+    }
+
+    /// <summary>
+    /// A role that has another password - one a release before made anew as
+    /// it started - is given the installation's as it is first refused, once,
+    /// by whichever server it was refused to.
+    /// </summary>
+    private static async Task ARoleGivenAnotherPasswordIsGivenItsOwnAsync(LambdaFixture first, LambdaFixture second, TestDatabase database, string key, long id)
+    {
+        await database.QueryAsync($"ALTER ROLE \"{database.RolePrefix}_{id}\" PASSWORD 'made-anew-as-a-server-started'");
+
+        await AssertNotesReadAsync(first, key, "refused once, the role is given its password again");
+
+        Assert.AreEqual(1, await PasswordsSetAsync(first, id), "by the server it was refused to");
+
+        await AssertNotesReadAsync(second, key, "the password the other server makes too");
+
+        Assert.AreEqual(0, await PasswordsSetAsync(second, id), "which finds nothing to change");
+
+        // a lambda's first request after the upgrade, which comes through the
+        // pool of a server that just started
+        await database.QueryAsync($"ALTER ROLE \"{database.RolePrefix}_{id}\" PASSWORD 'made-anew-as-a-server-started'");
+
+        await using var started = await ServerAsync(database);
+
+        await using var connection = await started.ConnectAsync(new DataScope(id), long.MaxValue);
+
+        await using var count = connection.CreateCommand();
+
+        count.CommandText = "SELECT COUNT(*) FROM notes";
+
+        Assert.AreEqual(1L, await count.ExecuteScalarAsync(), "the lambda's own connections are given the password as well");
+    }
+
+    /// <summary>
+    /// Servers that meet a lambda whose role is missing at the same moment -
+    /// roles belong to the server, so a database restored onto another has
+    /// none - make it once between them, and every one connects.
+    /// </summary>
+    private static async Task ServersMeetingALambdaAtOnceMakeItsRoleOnceAsync(TestDatabase database)
+    {
+        await using var one = await ServerAsync(database);
+        await using var other = await ServerAsync(database);
+
+        long[] lambdas = [.. Enumerable.Range(1, 8).Select(i => 1_000_000L + i)];
+
+        await Task.WhenAll(lambdas.SelectMany(lambda => new[] { one, other }.Select(async server =>
+        {
+            await using var connection = await server.ConnectAsync(new DataScope(lambda), long.MaxValue);
+        })));
+
+        Assert.AreEqual(8L, await database.QueryAsync($"SELECT COUNT(*) FROM pg_roles WHERE rolname LIKE '{database.RolePrefix}\\_100000_'"), "a role each");
+    }
+
     [TestMethod]
     public async Task ADraftWorksOnACopyOfTheRecords()
     {
@@ -504,6 +603,40 @@ public sealed class PostgreSqlTests
         Assert.IsGreaterThan(0L, own.After, "measured as its schema");
 
         Assert.AreEqual("1", await NeutralNotes.ServedAsync(fixture, "/lambda/tended/count"), "and it holds what it held");
+    }
+
+    /// <summary>
+    /// The owner looks into the records of the notes, over a connection
+    /// opened for it - a login, unlike a request the lambda serves from its pool.
+    /// </summary>
+    private static async Task AssertNotesReadAsync(LambdaFixture fixture, string key, string message)
+    {
+        using var read = await fixture.GetAsync($"/api/v1/lambdas/{key}/database");
+
+        Assert.AreEqual(HttpStatusCode.OK, read.StatusCode, $"{message}: {await read.Content.ReadAsStringAsync()}");
+
+        var described = await read.GetContentAsync<DatabaseResponse>();
+
+        Assert.IsTrue(described.Tables.Any(t => t is { Name: "notes", Rows: 1 }), message);
+    }
+
+    /// <summary>
+    /// How often a server gave the role of a lambda its password again, as
+    /// its log says.
+    /// </summary>
+    private static async Task<int> PasswordsSetAsync(LambdaFixture fixture, long id)
+        => (await fixture.LogAsync(LogLevel.Information)).Count(l => l.Text.StartsWith($"Set the password of the role of lambda #{id},", StringComparison.Ordinal));
+
+    /// <summary>
+    /// The database of another server of the installation, as it starts.
+    /// </summary>
+    private static async Task<IDatabaseProvider> ServerAsync(TestDatabase database)
+    {
+        var provider = database.Integration.Build(new IntegrationContext(Path.GetTempPath(), NullLoggerFactory.Instance));
+
+        await provider.PrepareAsync();
+
+        return provider;
     }
 
 }

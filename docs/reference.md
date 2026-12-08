@@ -867,8 +867,15 @@ database the installation is given. A lambda connects as a role of its own,
 `{prefix}_{id}`, which may use and create in its schemas and nothing else - not
 the platform's schemas, not another lambda's - with its schema alone on the
 search path; the platform owns the schemas and drops them with what is in
-them. A role's password is made anew as the platform starts and set when the
-role is first used, and kept nowhere. Each lambda and draft has a pool of its
+them. A role's password is made from the password of the connection
+(`RolePasswords`: HKDF, then HMAC of the role's name) and kept nowhere, so
+every server of the installation makes the same one. It is sent as a
+SCRAM-SHA-256 verifier as the role is made, and set again only where a login
+is refused - a role an earlier release gave a password of its own, or the
+installation's password changed - never as a server starts, so servers do not
+change a role's row under each other. A connection without a password leaves
+nothing to make it from: the passwords are made anew as the server starts,
+which allows one server only, and it warns. Each lambda and draft has a pool of its
 own (10 connections by default), closed after a minute unused. PostgreSQL
 cannot hold a schema to a size, so the room governs rather than enforces: a
 connection opened while the database is past its room only reads

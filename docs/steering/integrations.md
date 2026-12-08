@@ -56,9 +56,14 @@ Read whole before changing an integration or its contract (`GenHTTP.Lambda.Integ
 - **PostgreSQL is the community edition's (owner)**; genhttp.dev keeps SQLite.
   Its shape is **(open)**: one database (`LAMBDA_POSTGRES_CONNECTION`), schemas
   `platform`, `analytics`, one per lambda and per draft, a role per lambda
-  reaching its own schemas only (password made anew each start, kept
-  nowhere), a pool per lambda, room enforced by read-only connections once
-  over it, drafts copied from the catalog in one repeatable-read transaction.
+  reaching its own schemas only, a pool per lambda, room enforced by
+  read-only connections once over it, drafts copied from the catalog in one
+  repeatable-read transaction.
+- **A role's password is the same on every server (open)**, made from the
+  connection's password and kept nowhere (#220): a second server must never
+  lock the first out. It is sent as a SCRAM verifier, never itself, and set
+  only as the role is made or where a login is refused - not on every start.
+  Not `SET ROLE` from a shared login: a lambda could `RESET ROLE` out of it.
 
 - A new integration keeps to this, and `docs/reference.md` (Integrations) says
   how to add one.
