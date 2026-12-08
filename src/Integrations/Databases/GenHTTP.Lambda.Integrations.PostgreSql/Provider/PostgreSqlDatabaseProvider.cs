@@ -595,6 +595,10 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
     /// One at a time per lambda, so the requests that find no role at once
     /// ask the server once - the second waits for the first, without holding
     /// a thread while it does.
+    ///
+    /// Where the passwords are made anew as this server starts, the role's
+    /// cannot be the one it had, so it is set as the role is first used
+    /// rather than found out by a login PostgreSQL refuses and logs.
     /// </remarks>
     /// <returns>The name of the role</returns>
     private async ValueTask<string> PrepareRoleAsync(long lambdaId, CancellationToken cancellation)
@@ -606,7 +610,7 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
 
         using var turn = await _turns.TakeAsync(lambdaId, cancellation);
 
-        return _roles.ContainsKey(lambdaId) ? Role(lambdaId) : await MakeRoleAsync(lambdaId, false, cancellation);
+        return _roles.ContainsKey(lambdaId) ? Role(lambdaId) : await MakeRoleAsync(lambdaId, !_passwords.Shared, cancellation);
     }
 
     /// <summary>

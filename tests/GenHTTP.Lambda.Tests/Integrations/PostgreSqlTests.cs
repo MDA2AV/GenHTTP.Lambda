@@ -332,6 +332,20 @@ public sealed class PostgreSqlTests
         await AssertNotesReadAsync(second, key, "the password the other server makes too");
 
         Assert.AreEqual(0, await PasswordsSetAsync(second, id), "which finds nothing to change");
+
+        // a lambda's first request after the upgrade, which comes through the
+        // pool of a server that just started
+        await database.QueryAsync($"ALTER ROLE \"{database.RolePrefix}_{id}\" PASSWORD 'made-anew-as-a-server-started'");
+
+        await using var started = await ServerAsync(database);
+
+        await using var connection = await started.ConnectAsync(new DataScope(id), long.MaxValue);
+
+        await using var count = connection.CreateCommand();
+
+        count.CommandText = "SELECT COUNT(*) FROM notes";
+
+        Assert.AreEqual(1L, await count.ExecuteScalarAsync(), "the lambda's own connections are given the password as well");
     }
 
     /// <summary>
