@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using System.Data.Common;
 using System.Diagnostics;
-using System.Security.Cryptography;
 
 using GenHTTP.Lambda.Integrations.Databases;
 
@@ -29,10 +28,17 @@ namespace GenHTTP.Lambda.Integrations.PostgreSql;
 /// tables it makes there, and has no privilege on the platform's schemas or
 /// any other lambda's. The platform owns the schemas, so it can drop them with
 /// what is in them; the role exists for as long as the lambda's database does.
-/// Its password is made anew every time the platform starts, and set as a role
-/// is first used - it is never kept anywhere. What every role can see is the
-/// catalog of the server: the names of schemas and tables, not what they hold.
-/// That is PostgreSQL's privileges at work, not a sandbox.
+/// What every role can see is the catalog of the server: the names of schemas
+/// and tables, not what they hold. That is PostgreSQL's privileges at work,
+/// not a sandbox.
+/// </para>
+/// <para>
+/// A role's password is made from the installation's (<see cref="RolePasswords"/>)
+/// and kept nowhere, so every server of an installation logs in with the same
+/// one. It is set as the role is made, and again only where a login is
+/// refused - a role an earlier release gave a password of its own, or one
+/// made before the installation's password changed - so servers that start
+/// side by side do not change roles under each other.
 /// </para>
 /// <para>
 /// PostgreSQL cannot hold a schema to a size. The room a lambda's data may take
@@ -64,18 +70,20 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
 
     private readonly ConcurrentDictionary<(DataScope Scope, bool Writing), NpgsqlDataSource> _lambdas = [];
 
+    private readonly RolePasswords _passwords;
+
     /// <summary>
-    /// The password each lambda's role was given since the platform started.
+    /// The lambdas whose role this server found or made since it started.
     /// </summary>
-    private readonly ConcurrentDictionary<long, string> _passwords = [];
+    private readonly ConcurrentDictionary<long, byte> _roles = [];
 
     private readonly ConcurrentDictionary<DataScope, (long Size, long At)> _measured = [];
 
     /// <summary>
-    /// Who is making the role of a lambda: one at a time, across the
-    /// statements it takes.
+    /// Who is making the role of a lambda, or setting its password, on this
+    /// server: one at a time, across the statements it takes.
     /// </summary>
-    private readonly ConcurrentDictionary<long, SemaphoreSlim> _turns = [];
+    private readonly RoleTurns _turns = new();
 
     #region Get-/Setters
 
@@ -98,6 +106,8 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
         Logger = logger;
 
         _platform = NpgsqlDataSource.Create(connection.ConnectionString);
+
+        _passwords = RolePasswords.Of(connection);
     }
 
     /// <summary>
@@ -111,6 +121,12 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
     /// </remarks>
     public async ValueTask PrepareAsync(CancellationToken cancellation = default)
     {
+        if (!_passwords.Shared)
+        {
+            Logger.LogWarning("The connection to PostgreSQL names no password, so the roles of the lambdas are given passwords made anew as this server starts: "
+                            + "a second server connecting to the database would lock this one out of them. Name the password in the connection (Password=...) to run several");
+        }
+
         await SecureAsync(cancellation);
 
         foreach (var store in Enum.GetValues<DatabaseStore>())
@@ -196,9 +212,14 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
     /// <summary>
     /// Makes the schema of a lambda, empty, and the role it is reached as.
     /// </summary>
+    /// <remarks>
+    /// Asks the server for the role rather than trusting that this server
+    /// made it before: another may have dropped it with the lambda's database
+    /// since.
+    /// </remarks>
     public async ValueTask CreateAsync(DataScope scope, CancellationToken cancellation = default)
     {
-        var role = await PrepareRoleAsync(scope.LambdaId, cancellation);
+        var role = await MakeRoleAsync(scope.LambdaId, false, cancellation);
 
         await MakeSchemaAsync(PostgreSqlNames.Schema(scope), role, cancellation);
 
@@ -213,7 +234,9 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
 
         var writing = await MeasureAsync(scope, cancellation) < room;
 
-        return await Lambda(scope, writing).OpenConnectionAsync(cancellation);
+        var source = Lambda(scope, writing);
+
+        return await OpenAsRoleAsync(scope.LambdaId, source.OpenConnectionAsync, cancellation);
     }
 
     public async ValueTask<DbConnection?> ReadAsync(DataScope scope, TimeSpan patience, CancellationToken cancellation = default)
@@ -223,29 +246,14 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
             return null;
         }
 
-        var role = await PrepareRoleAsync(scope.LambdaId, cancellation);
+        await PrepareRoleAsync(scope.LambdaId, cancellation);
 
-        var connection = new NpgsqlConnectionStringBuilder(_connection.ConnectionString)
-        {
-            Username = role,
-            Password = _passwords[scope.LambdaId],
-            SearchPath = PostgreSqlNames.Schema(scope),
-            Pooling = false,
-            Options = $"-c default_transaction_read_only=on -c statement_timeout={(long)patience.TotalMilliseconds}"
-        };
+        var connection = RoleConnection(scope);
 
-        var opened = new NpgsqlConnection(connection.ConnectionString);
+        connection.Pooling = false;
+        connection.Options = $"-c default_transaction_read_only=on -c statement_timeout={(long)patience.TotalMilliseconds}";
 
-        try
-        {
-            await opened.OpenAsync(cancellation);
-            return opened;
-        }
-        catch
-        {
-            await opened.DisposeAsync();
-            throw;
-        }
+        return await OpenAsRoleAsync(scope.LambdaId, c => OpenUnpooledAsync(connection, c), cancellation);
     }
 
     public async ValueTask<long> SizeOfAsync(DataScope scope, CancellationToken cancellation = default)
@@ -273,13 +281,15 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
             return;
         }
 
-        var role = await PrepareRoleAsync(source.LambdaId, cancellation);
+        var role = await MakeRoleAsync(source.LambdaId, false, cancellation);
 
         var into = PostgreSqlNames.Schema(target);
 
         await MakeSchemaAsync(into, role, cancellation);
 
-        await using var connection = await Lambda(source, true).OpenConnectionAsync(cancellation);
+        var lambda = Lambda(source, true);
+
+        await using var connection = await OpenAsRoleAsync(source.LambdaId, lambda.OpenConnectionAsync, cancellation);
 
         await SchemaCopy.RunAsync(connection, from, into, cancellation);
     }
@@ -309,9 +319,9 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
             await ExecuteAsync(_platform, $"DROP SCHEMA IF EXISTS {PostgreSqlNames.Quote(schema)} CASCADE", cancellation);
         }
 
-        await ExecuteAsync(_platform, $"DROP ROLE IF EXISTS {PostgreSqlNames.Quote(PostgreSqlNames.Role(RolePrefix, lambdaId))}", cancellation);
+        await ExecuteAsync(_platform, $"DROP ROLE IF EXISTS {PostgreSqlNames.Quote(Role(lambdaId))}", cancellation);
 
-        _passwords.TryRemove(lambdaId, out _);
+        _roles.TryRemove(lambdaId, out _);
     }
 
     /// <summary>
@@ -435,19 +445,13 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
             return DatabaseOptimization.None;
         }
 
-        var role = await PrepareRoleAsync(scope.LambdaId, cancellation);
+        await PrepareRoleAsync(scope.LambdaId, cancellation);
 
-        var connection = new NpgsqlConnectionStringBuilder(_connection.ConnectionString)
-        {
-            Username = role,
-            Password = _passwords[scope.LambdaId],
-            SearchPath = schema,
-            Pooling = false
-        };
+        var connection = RoleConnection(scope);
 
-        await using var opened = new NpgsqlConnection(connection.ConnectionString);
+        connection.Pooling = false;
 
-        await opened.OpenAsync(cancellation);
+        await using var opened = await OpenAsRoleAsync(scope.LambdaId, c => OpenUnpooledAsync(connection, c), cancellation);
 
         var before = await SizeAsync(schema, cancellation);
 
@@ -584,60 +588,102 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
     #region Roles and schemas
 
     /// <summary>
-    /// Makes the role of a lambda where it is not there, and gives it the
-    /// password of this run the first time it is used in it.
+    /// The role of a lambda, made where this server has not found or made it
+    /// since it started.
     /// </summary>
     /// <remarks>
-    /// One at a time per lambda, so two requests that both find no password
-    /// do not give the role two - the second waits for the first, without
-    /// holding a thread while it does.
+    /// One at a time per lambda, so the requests that find no role at once
+    /// ask the server once - the second waits for the first, without holding
+    /// a thread while it does.
     /// </remarks>
     /// <returns>The name of the role</returns>
     private async ValueTask<string> PrepareRoleAsync(long lambdaId, CancellationToken cancellation)
     {
-        var role = PostgreSqlNames.Role(RolePrefix, lambdaId);
-
-        if (_passwords.ContainsKey(lambdaId))
+        if (_roles.ContainsKey(lambdaId))
         {
-            return role;
+            return Role(lambdaId);
         }
 
-        var turn = _turns.GetOrAdd(lambdaId, _ => new SemaphoreSlim(1, 1));
+        using var turn = await _turns.TakeAsync(lambdaId, cancellation);
 
-        await turn.WaitAsync(cancellation);
+        return _roles.ContainsKey(lambdaId) ? Role(lambdaId) : await MakeRoleAsync(lambdaId, false, cancellation);
+    }
 
+    /// <summary>
+    /// Makes the role of a lambda where the server has none, with its
+    /// password - and, asked to, gives the role that is there its password
+    /// again.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A role may not be made twice, and nothing makes one only where it is
+    /// missing - so this asks first, in one statement. Another server may make
+    /// the role between the asking and the making, which PostgreSQL refuses
+    /// as a duplicate: the role is there then, with the same password, which
+    /// is what was wanted.
+    /// </para>
+    /// <para>
+    /// The password of a role that is there is set only where it is asked
+    /// for, never as a server starts: setting it changes the role's row, and
+    /// of two servers changing one row at once, one is refused.
+    /// </para>
+    /// </remarks>
+    /// <returns>The name of the role</returns>
+    private async ValueTask<string> MakeRoleAsync(long lambdaId, bool setPassword, CancellationToken cancellation)
+    {
+        var role = Role(lambdaId);
+
+        var quoted = PostgreSqlNames.Quote(role);
+
+        var verifier = PostgreSqlNames.Literal(RolePasswords.Verifier(_passwords.For(role)));
+
+        var otherwise = setPassword ? $"ELSE ALTER ROLE {quoted} WITH LOGIN PASSWORD {verifier};" : "";
+
+        // a verifier holds single dollars, never two - quoted by a tag of its own all the same
+        await ExecuteAsync(_platform, $"""
+            DO $role$
+            BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = {PostgreSqlNames.Literal(role)}) THEN
+                    CREATE ROLE {quoted} LOGIN NOINHERIT NOCREATEDB NOCREATEROLE PASSWORD {verifier};
+                {otherwise}
+                END IF;
+            EXCEPTION WHEN duplicate_object OR unique_violation THEN
+                NULL;
+            END
+            $role$
+            """, cancellation);
+
+        _roles[lambdaId] = 0;
+
+        return role;
+    }
+
+    /// <summary>
+    /// Opens a connection as the role of a lambda - and where its password is
+    /// refused, gives the role its password and tries once more.
+    /// </summary>
+    /// <remarks>
+    /// A role is refused its password where it was given another: by a
+    /// release that made one anew every time it started, or before the
+    /// installation's password changed. Every server makes the same one to
+    /// set, so whichever is refused first sets it for all of them.
+    /// </remarks>
+    private async ValueTask<NpgsqlConnection> OpenAsRoleAsync(long lambdaId, Func<CancellationToken, ValueTask<NpgsqlConnection>> open, CancellationToken cancellation)
+    {
         try
         {
-            if (_passwords.ContainsKey(lambdaId))
+            return await open(cancellation);
+        }
+        catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.InvalidPassword)
+        {
+            using (await _turns.TakeAsync(lambdaId, cancellation))
             {
-                return role;
+                await MakeRoleAsync(lambdaId, true, cancellation);
             }
 
-            var password = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).Replace('+', '-').Replace('/', '_').TrimEnd('=');
+            Logger.LogInformation("Set the password of the role of lambda #{LambdaId}, which had another", lambdaId);
 
-            var quoted = PostgreSqlNames.Quote(role);
-
-            // a role may not be made twice, and nothing makes one only where
-            // it is missing - so this asks first, in one statement
-            await ExecuteAsync(_platform, $"""
-                DO $$
-                BEGIN
-                    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = {PostgreSqlNames.Literal(role)}) THEN
-                        CREATE ROLE {quoted} LOGIN NOINHERIT NOCREATEDB NOCREATEROLE;
-                    END IF;
-                END
-                $$
-                """, cancellation);
-
-            await ExecuteAsync(_platform, $"ALTER ROLE {quoted} WITH LOGIN PASSWORD {PostgreSqlNames.Literal(password)}", cancellation);
-
-            _passwords[lambdaId] = password;
-
-            return role;
-        }
-        finally
-        {
-            turn.Release();
+            return await open(cancellation);
         }
     }
 
@@ -727,15 +773,11 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
     /// </summary>
     private NpgsqlDataSource Lambda(DataScope scope, bool writing) => _lambdas.GetOrAdd((scope, writing), key =>
     {
-        var connection = new NpgsqlConnectionStringBuilder(_connection.ConnectionString)
-        {
-            Username = PostgreSqlNames.Role(RolePrefix, key.Scope.LambdaId),
-            Password = _passwords[key.Scope.LambdaId],
-            SearchPath = PostgreSqlNames.Schema(key.Scope),
-            MaxPoolSize = PoolSize,
-            MinPoolSize = 0,
-            ConnectionIdleLifetime = 60
-        };
+        var connection = RoleConnection(key.Scope);
+
+        connection.MaxPoolSize = PoolSize;
+        connection.MinPoolSize = 0;
+        connection.ConnectionIdleLifetime = 60;
 
         if (!key.Writing)
         {
@@ -744,6 +786,44 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
 
         return NpgsqlDataSource.Create(connection.ConnectionString);
     });
+
+    /// <summary>
+    /// How a lambda, or a feature's copy, is reached: as its role, with its
+    /// password, its schema the only one on the search path.
+    /// </summary>
+    private NpgsqlConnectionStringBuilder RoleConnection(DataScope scope)
+    {
+        var role = Role(scope.LambdaId);
+
+        return new NpgsqlConnectionStringBuilder(_connection.ConnectionString)
+        {
+            Username = role,
+            Password = _passwords.For(role),
+            SearchPath = PostgreSqlNames.Schema(scope)
+        };
+    }
+
+    private string Role(long lambdaId) => PostgreSqlNames.Role(RolePrefix, lambdaId);
+
+    /// <summary>
+    /// Opens a connection of its own, closed with it rather than given back
+    /// to a pool.
+    /// </summary>
+    private static async ValueTask<NpgsqlConnection> OpenUnpooledAsync(NpgsqlConnectionStringBuilder connection, CancellationToken cancellation)
+    {
+        var opened = new NpgsqlConnection(connection.ConnectionString);
+
+        try
+        {
+            await opened.OpenAsync(cancellation);
+            return opened;
+        }
+        catch
+        {
+            await opened.DisposeAsync();
+            throw;
+        }
+    }
 
     /// <summary>
     /// Closes what is pooled for a scope, so no connection outlives its schema.
@@ -792,10 +872,7 @@ internal sealed class PostgreSqlDatabaseProvider : IDatabaseProvider
 
         await _platform.DisposeAsync();
 
-        foreach (var turn in _turns.Values)
-        {
-            turn.Dispose();
-        }
+        _turns.Dispose();
     }
 
     #endregion

@@ -77,6 +77,29 @@ internal sealed class TestDatabase : IAsyncDisposable
     }
 
     /// <summary>
+    /// Whether the server asks for a password from where the tests connect:
+    /// one that trusts the address - as PostgreSQL's image trusts 127.0.0.1 -
+    /// lets any password in, so a test of passwords says nothing there.
+    /// </summary>
+    public async Task<bool> ChecksPasswordsAsync()
+    {
+        var wrong = new NpgsqlConnectionStringBuilder(Connection) { Password = "not-the-password", Pooling = false };
+
+        try
+        {
+            await using var connection = new NpgsqlConnection(wrong.ConnectionString);
+
+            await connection.OpenAsync();
+
+            return false;
+        }
+        catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.InvalidPassword)
+        {
+            return true;
+        }
+    }
+
+    /// <summary>
     /// Runs a statement in the database as the user the installation
     /// connects as, and answers with the first value it gives.
     /// </summary>
