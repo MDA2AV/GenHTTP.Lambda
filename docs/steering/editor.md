@@ -41,9 +41,10 @@ entering a key switches secrets on.
   `AttachedFiles`) - and how a change ended (`classifyChangeOutcome`). Each
   page draws its own box around it and says an outcome's kind in its own
   words and tone (`control/change/verdict.ts`, `workspace/Turns.tsx`, and
-  the editor's toast when a change ends, `editor/finishedToast.ts`): a rule
-  about what a run's records mean goes into the classifier, never into one
-  page; a new kind fails the build until each of them says it.
+  the editor's toast when a change ends, `editor/finishedToast.ts`, tested
+  under node beside it as the classifier is): a rule about what a run's
+  records mean goes into the classifier, never into one page; a new kind
+  fails the build until each of them says it.
 - A section that grows past one concern becomes a folder of its own
   (`control/analytics/`, `control/database/`, `control/change/`): the tab,
   and a file per part.

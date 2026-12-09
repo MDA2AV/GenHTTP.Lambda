@@ -2,6 +2,7 @@ import { useCallback, useState, type Dispatch, type SetStateAction } from 'react
 import { useNavigate } from 'react-router-dom';
 
 import { shownAddress } from '@genhttp-lambda/kit/address';
+import { classifyChangeOutcome } from '@genhttp-lambda/kit/agent/outcome';
 import {
   ApiError,
   api,
@@ -151,7 +152,7 @@ export function useEditorActions({
   const finished = useCallback(
     (job: ChangeJob) => {
       // the simple view has no versions to name
-      const { text, tone } = finishedToast(job, {
+      const { text, tone } = finishedToast(classifyChangeOutcome(job), job.result, {
         ...t.change.toast,
         featureBroken: t.change.results.featureBroken,
         ...(simple ? { online: t.simple.results.online, saved: t.simple.results.saved } : {}),

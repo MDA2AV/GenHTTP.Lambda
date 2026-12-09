@@ -1,5 +1,5 @@
-import { classifyChangeOutcome } from '@genhttp-lambda/kit/agent/outcome';
-import type { ChangeJob } from '@genhttp-lambda/kit/api';
+import type { ChangeOutcome } from '@genhttp-lambda/kit/agent/outcome';
+import type { ChangeResult } from '@genhttp-lambda/kit/api';
 
 /** The words a change that ended is said in: the Change section's toast, and its draft that does not work yet. */
 export interface FinishedWords {
@@ -22,17 +22,19 @@ export interface FinishedToast {
 
 /**
  * The line said once when a change ends, wherever the owner is in the
- * editor: the kind the kit reads off the run's records (agent/outcome), in a
- * sentence short enough for a toast - the Change section says the rest.
+ * editor: the kind the kit reads off the run's records
+ * (`classifyChangeOutcome`), in a sentence short enough for a toast - the
+ * Change section says the rest.
  *
  * Read off the same kinds as the section's verdict, so the two never
  * disagree on what a run came to: a question answered, perhaps with a
  * setting switched on for it, is an answer here as it is there - not a
  * change that could not be completed.
+ *
+ * It takes the kind rather than the run, and imports nothing but types, so
+ * Node runs it and its test as they are (finishedToast.test.ts).
  */
-export function finishedToast(job: ChangeJob, words: FinishedWords): FinishedToast {
-  const { kind } = classifyChangeOutcome(job);
-  const result = job.result;
+export function finishedToast({ kind }: ChangeOutcome, result: ChangeResult | null | undefined, words: FinishedWords): FinishedToast {
 
   const good = (text: string): FinishedToast => ({ text, tone: 'success' });
   const bad = (text: string): FinishedToast => ({ text, tone: 'error' });
