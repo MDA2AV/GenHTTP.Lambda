@@ -34,8 +34,8 @@ public sealed class NumberedValueTests
 
         var options = new LambdaOptions { DataDirectory = directory };
 
-        await SeedAsync(Sqlite(options.DatabaseFile), "GenHTTP.Lambda.Data.Migrations", "29", NamedPlatform);
-        await SeedAsync(Sqlite(options.AnalyticsFile), "GenHTTP.Lambda.Services.Analytics.Migrations", "2", NamedAnalytics);
+        await SeedAsync(Sqlite(PlatformFiles.Records(options.DataDirectory)), "GenHTTP.Lambda.Data.Migrations", "29", NamedPlatform);
+        await SeedAsync(Sqlite(PlatformFiles.Analytics(options.DataDirectory)), "GenHTTP.Lambda.Services.Analytics.Migrations", "2", NamedAnalytics);
 
         SqliteConnection.ClearAllPools();
 
@@ -74,7 +74,7 @@ public sealed class NumberedValueTests
         var options = new LambdaOptions { DataDirectory = directory };
 
         // rows written by hand, or by a later release, at the schema of this one
-        await SeedAsync(Sqlite(options.DatabaseFile), "GenHTTP.Lambda.Data.Migrations", null, $"""
+        await SeedAsync(Sqlite(PlatformFiles.Records(options.DataDirectory)), "GenHTTP.Lambda.Data.Migrations", null, $"""
             INSERT INTO lambdas (id, public_key, private_key, tier, created, modified, editor_view, connectivity, analytics_since) VALUES
                 (1001, 'later', 'key-later', 99, '{Day}', '{Day}', 99, 99, '{Day}');
 
@@ -88,7 +88,7 @@ public sealed class NumberedValueTests
             INSERT INTO events (kind, lambda_id, public_key, occurred) VALUES (99, 1001, 'later', '{Day}'), (1, 1001, 'later', '{Day}');
             """);
 
-        await SeedAsync(Sqlite(options.AnalyticsFile), "GenHTTP.Lambda.Services.Analytics.Migrations", null, $"""
+        await SeedAsync(Sqlite(PlatformFiles.Analytics(options.DataDirectory)), "GenHTTP.Lambda.Services.Analytics.Migrations", null, $"""
             INSERT INTO lambdas (id, created) VALUES (1001, '{Day}');
 
             INSERT INTO days (lambda, year, month, day, hits, views) VALUES (1001, {Today.Year}, {Today.Month}, {Today.Day}, 4, 4);

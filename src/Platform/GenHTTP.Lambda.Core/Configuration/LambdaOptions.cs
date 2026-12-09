@@ -601,15 +601,6 @@ public sealed record LambdaOptions
 
     #region Derived
 
-    public string DatabaseFile => Path.Combine(DataDirectory, "lambda.db");
-
-    public string ConnectionString => $"Data Source={DatabaseFile};Default Timeout=30;Pooling=True";
-
-    /// <summary>
-    /// The database the owners' analytics are kept in, apart from the platform's.
-    /// </summary>
-    public string AnalyticsFile => Path.Combine(DataDirectory, "analytics.db");
-
     /// <summary>
     /// Where the versions of the lambdas are kept, a folder each: a manifest
     /// per version, and the content of their files once in the lambda's store.
@@ -670,23 +661,6 @@ public sealed record LambdaOptions
     /// Whether the administration panel is available at all.
     /// </summary>
     public bool Administrable => !string.IsNullOrWhiteSpace(AdminToken);
-
-    #endregion
-
-    #region Functionality
-
-    /// <summary>
-    /// What the four allowances that became two were by default, in the
-    /// sandbox and in production (then the free and the premium tier) - what a
-    /// value set for only one of a pair is added to.
-    /// </summary>
-    public static IReadOnlyDictionary<string, (long Sandbox, long Production)> RetiredDefaults { get; } = new Dictionary<string, (long, long)>
-    {
-        ["code-characters"] = (1024 * 1024, 10 * 1024 * 1024),
-        ["asset-bytes"] = (32L * 1024 * 1024, 128L * 1024 * 1024),
-        ["workspace-bytes"] = (256L * 1024 * 1024, 2048L * 1024 * 1024),
-        ["database-bytes"] = (256L * 1024 * 1024, 2048L * 1024 * 1024)
-    };
 
     #endregion
 

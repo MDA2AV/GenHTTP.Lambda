@@ -2,6 +2,7 @@ using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Data;
 using GenHTTP.Lambda.Data.Entities;
 using GenHTTP.Lambda.Services.Meta.Model;
+using GenHTTP.Lambda.Services.Settings;
 using GenHTTP.Lambda.Tests.Infrastructure;
 
 using EvolveDb.Migration;
@@ -23,7 +24,7 @@ public sealed class TierMigrationTests
     {
         var directory = Path.Combine(Path.GetTempPath(), "genhttp-lambda-tests", Guid.NewGuid().ToString("n"));
 
-        var file = new LambdaOptions { DataDirectory = directory }.DatabaseFile;
+        var file = PlatformFiles.Records(directory);
 
         Directory.CreateDirectory(directory);
 
@@ -85,7 +86,7 @@ public sealed class TierMigrationTests
         Assert.AreEqual(2048, limits.Sandbox.BuildBytes, "what the operator saved for the free tier");
         Assert.AreEqual(8192, limits.Production.BuildBytes, "and for the premium tier");
         Assert.AreEqual(14, limits.Sandbox.AnalyticsDays);
-        Assert.AreEqual(8192 + LambdaOptions.RetiredDefaults["database-bytes"].Sandbox, limits.Sandbox.DataBytes, "the four allowances from before still read");
+        Assert.AreEqual(8192 + RetiredAllowances.Defaults["database-bytes"].Sandbox, limits.Sandbox.DataBytes, "the four allowances from before still read");
         Assert.AreEqual(80, limits.Versions, "the larger of the two, so no lambda keeps fewer");
         Assert.AreEqual(12, limits.Features);
         Assert.AreEqual(fixture.Options.System.BuildBytes, limits.System.BuildBytes, "the system tier starts with the defaults");

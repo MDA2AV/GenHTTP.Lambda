@@ -243,7 +243,7 @@ public sealed class ShowcaseTests
 
         File.Delete(PictureFile(options, id));
 
-        using (var connection = new SqliteConnection($"Data Source={options.DatabaseFile};Pooling=false"))
+        using (var connection = new SqliteConnection($"Data Source={PlatformFiles.Records(options.DataDirectory)};Pooling=false"))
         {
             connection.Open();
 
@@ -404,7 +404,7 @@ public sealed class ShowcaseTests
     /// </summary>
     private static (long Id, long Kept, long Size) Row(LambdaOptions options, string publicKey)
     {
-        using var connection = new SqliteConnection($"Data Source={options.DatabaseFile};Pooling=false");
+        using var connection = new SqliteConnection($"Data Source={PlatformFiles.Records(options.DataDirectory)};Pooling=false");
 
         connection.Open();
 

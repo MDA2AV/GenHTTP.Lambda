@@ -1,6 +1,8 @@
 using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Data;
 using GenHTTP.Lambda.Data.Entities;
+using GenHTTP.Lambda.Integrations.Databases;
+using GenHTTP.Lambda.Integrations.Sqlite;
 using GenHTTP.Lambda.Services.Data;
 using GenHTTP.Lambda.Services.Databases;
 using GenHTTP.Lambda.Services.Settings;
@@ -223,15 +225,19 @@ public sealed class StorageSurvey(IDbContextFactory<LambdaDbContext> databases, 
     /// <summary>
     /// The part a file at the top of the data directory belongs to.
     /// </summary>
-    private string Top(string file)
+    /// <remarks>
+    /// The files there are the stores of the platform where SQLite keeps them;
+    /// elsewhere they are not in the data directory at all.
+    /// </remarks>
+    private static string Top(string file)
     {
         // the database keeps a journal and shared memory beside it
-        if (file.StartsWith(Path.GetFileName(options.DatabaseFile), StringComparison.Ordinal))
+        if (file.StartsWith(SqliteDatabase.FileOf(DatabaseStore.Platform), StringComparison.Ordinal))
         {
             return "platform";
         }
 
-        if (file.StartsWith(Path.GetFileName(options.AnalyticsFile), StringComparison.Ordinal))
+        if (file.StartsWith(SqliteDatabase.FileOf(DatabaseStore.Analytics), StringComparison.Ordinal))
         {
             return "analytics";
         }
