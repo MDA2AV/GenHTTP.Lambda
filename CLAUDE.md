@@ -253,7 +253,10 @@ needs is given to its builder, not read from the environment.
 - **Nothing below the hosts reads the environment (owner).**
   `LambdaSettings.FromEnvironment()` (in `Server`) reads `LAMBDA_*` into
   `LambdaOptions` (the DTO components share) and `ServerSettings`; a host adds
-  its own (`CloudInstallation.Of`).
+  its own (`CloudInstallation.Of`). A value it cannot read is read as unset and
+  warned about as it starts, never dropped silently; what would serve
+  elsewhere (a port beyond 65535, a database not offered) stops it. An enum
+  is read by its mapper, numbers in the invariant culture.
 
 - **Mount paths are fixed** (`PlatformRoutes`): components link to one another.
 

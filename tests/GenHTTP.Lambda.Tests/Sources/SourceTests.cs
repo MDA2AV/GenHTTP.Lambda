@@ -53,6 +53,8 @@ public sealed class SourceTests
         await fixture.DeleteEveryLambdaAsync();
         await AFileIsNeverServedAsSomethingThatRunsAsync(fixture);
         await fixture.DeleteEveryLambdaAsync();
+        await ALargeFileIsSentWholeAndAMissingOneIsNotFoundAsync(fixture);
+        await fixture.DeleteEveryLambdaAsync();
         await TheListingFindsSourcesByWhatTheyAreAsync(fixture);
         await fixture.DeleteEveryLambdaAsync();
         await WhatTheShowcaseSaysIsShownWhereThereIsOneAsync(fixture);
@@ -401,6 +403,47 @@ public sealed class SourceTests
         Assert.AreEqual("nosniff", page.Headers.GetValues("X-Content-Type-Options").Single());
         StringAssert.Contains(page.Headers.GetValues("Content-Security-Policy").Single(), "sandbox");
         Assert.AreEqual("<script>alert(1)</script>", await page.Content.ReadAsStringAsync());
+    }
+
+    /// <summary>
+    /// A file of more than a few pages is unpacked away from the reactor as it
+    /// is sent, and comes out as it went in; a file the version does not have
+    /// is not found, however it is asked for.
+    /// </summary>
+    private static async Task ALargeFileIsSentWholeAndAMissingOneIsNotFoundAsync(LambdaFixture fixture)
+    {
+        var lambda = await fixture.CreateLambdaAsync("atlas");
+
+        var lines = string.Concat(Enumerable.Range(0, 12_000).Select(i => $"{i:D6},place {i},{i % 90}.{i % 7},{i % 180}.{i % 3}\n"));
+
+        Assert.IsGreaterThan(256 * 1024, lines.Length, "more than is unpacked in place");
+
+        await SaveAsync(fixture, lambda.PrivateKey, "Places", ("resources/places.csv", lines));
+
+        await PublishAsync(fixture, lambda.PrivateKey, new SourceRequest(null, null));
+
+        var tree = await TreeAsync(fixture, "atlas", 2);
+
+        Assert.AreEqual(lines.Length, tree.Files.Single(f => f.Path == "resources/places.csv").Size, "listed at its length");
+
+        var file = await FileAsync(fixture, "atlas", 2, "resources/places.csv");
+
+        Assert.IsTrue(file.Text);
+        Assert.AreEqual(lines, file.Content, "shown as text, being less than a megabyte of it");
+
+        using (var raw = await fixture.GetAsync(file.RawPath))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, raw.StatusCode);
+            Assert.AreEqual("text/plain", raw.Content.Headers.ContentType?.MediaType);
+            Assert.AreEqual(lines, await raw.Content.ReadAsStringAsync(), "sent whole");
+        }
+
+        foreach (var missing in new[] { "/files/", "/raw/" })
+        {
+            using var response = await fixture.GetAsync($"/api/v1/sources/atlas/versions/2{missing}{Uri.EscapeDataString("resources/nowhere.csv")}");
+
+            Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode, $"a file it does not have, asked for at {missing}");
+        }
     }
 
     private static async Task TheListingFindsSourcesByWhatTheyAreAsync(LambdaFixture fixture)

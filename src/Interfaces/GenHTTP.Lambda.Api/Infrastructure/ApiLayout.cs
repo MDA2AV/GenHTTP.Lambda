@@ -33,7 +33,7 @@ public static class ApiLayout
                             .Add("keys", Resource<KeyResource>(services, mode))
                             .Add("demos", Resource<DemoResource>(services, mode))
                             .Add("showcases", Resource<ShowcaseResource>(services, mode))
-                            .Add("sources", Resource<SourceResource>(services, mode))
+                            .Add(SourceResource.Mount, Resource<SourceResource>(services, mode))
                             .Add("builds", Resource<BuildResource>(services, mode))
                             .Add("attachments", Resource<AttachmentResource>(services, mode))
                             .Add("system", Resource<SystemResource>(services, mode))

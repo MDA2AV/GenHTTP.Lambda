@@ -12,10 +12,14 @@ namespace GenHTTP.Lambda.Server;
 /// </summary>
 /// <remarks>
 /// Certificates issued by an ACME client are replaced every couple of months
-/// while the server keeps running. GenHTTP asks for the certificate once per
-/// connection, so comparing the write timestamps of the files is enough to
-/// pick a renewal up without a restart - two stat calls next to a handshake
-/// are not worth caching around.
+/// while the server keeps running, so comparing the write timestamps of the
+/// files picks a renewal up without a restart. A handshake is answered from
+/// what is loaded, without a lock and without the disk: the files are looked
+/// at again at most once a <see cref="CheckEvery">minute</see>, by one
+/// handshake while the others are answered with what is loaded - so a renewal
+/// is presented within a minute of being written. A certificate that was
+/// replaced is let go of at the look after that, rather than at once, since
+/// a handshake may still be using it.
 ///
 /// The server answers to more than one hostname, and a certificate is only
 /// good for the hosts it names, so there may be several: the one the client
@@ -32,14 +36,41 @@ namespace GenHTTP.Lambda.Server;
 /// io_uring engine terminates it itself and
 /// reads the PEM files directly, so it wants the names up front and a path per
 /// name instead - hence <see cref="Hosts" /> and <see cref="ProvideFiles" />.
+/// It asks as it opens its port, and not again while it runs.
 /// </remarks>
 public sealed class CertificateLoader : IHostCertificateProvider, IFileCertificateProvider, IDisposable
 {
+
+    /// <summary>
+    /// How long a handshake is answered with what is loaded before the files
+    /// are looked at again.
+    /// </summary>
+    /// <remarks>
+    /// An ACME client renews a certificate weeks before it runs out, so a
+    /// minute is nothing to wait for it, and the files are statted once a
+    /// minute rather than for every connection.
+    /// </remarks>
+    public static readonly TimeSpan CheckEvery = TimeSpan.FromMinutes(1);
+
     private readonly ILogger<CertificateLoader> _logger;
 
-    private readonly Lock _lock = new();
+    private readonly TimeProvider _clock;
 
-    private readonly Entry _default;
+    /// <summary>
+    /// Held by whoever looks at the files; a handshake that finds it taken is
+    /// answered with what is loaded rather than wait.
+    /// </summary>
+    private readonly Lock _checking = new();
+
+    /// <summary>
+    /// When the files were looked at last, as a timestamp of the clock.
+    /// </summary>
+    private long _checked;
+
+    /// <summary>
+    /// The certificates replaced at the last look, let go of at the next.
+    /// </summary>
+    private readonly List<X509Certificate2> _retired = [];
 
     /// <summary>
     /// What is presented to a client asking for a name no certificate names:
@@ -48,7 +79,11 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
     /// </summary>
     private readonly Entry _fallback;
 
-    private readonly List<Entry> _entries;
+    /// <summary>
+    /// Every certificate, the configured one first. Not changed once made, so
+    /// it is read without a lock; what changes is what each holds.
+    /// </summary>
+    private readonly IReadOnlyList<Entry> _entries;
 
     #region Initialization
 
@@ -59,32 +94,51 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
     /// <param name="settings">The certificate, and the directory of the others</param>
     /// <param name="hostingUrl">The address the lambdas answer below, whose wildcard is the fallback; none where they answer by path</param>
     /// <param name="logger">Where what is missing is said</param>
-    public CertificateLoader(ServerSettings settings, string? hostingUrl, ILogger<CertificateLoader> logger)
+    /// <param name="clock">What tells when the files are due to be looked at again: the system's, unless a test winds its own</param>
+    public CertificateLoader(ServerSettings settings, string? hostingUrl, ILogger<CertificateLoader> logger, TimeProvider? clock = null)
     {
         _logger = logger;
+        _clock = clock ?? TimeProvider.System;
 
         var path = settings.CertificatePath ?? throw new InvalidOperationException("No certificate has been configured.");
 
-        _default = new Entry(path, settings.CertificateKeyPath, settings.CertificatePassword);
+        var entries = new List<Entry>();
 
-        _entries = [_default, ..Discover(settings.CertificateDirectory, path)];
-
-        foreach (var entry in _entries)
+        try
         {
-            Load(entry);
+            foreach (var (file, key, password) in Discover(settings.CertificateDirectory, path).Prepend((path, settings.CertificateKeyPath, settings.CertificatePassword)))
+            {
+                var entry = new Entry(file, key, password, Load(file, key, password, Stamp(file, key)));
 
-            _logger.LogInformation("Loaded certificate for {Names}, valid until {Expiry:u}", string.Join(", ", entry.Names), entry.Certificate!.NotAfter);
+                entries.Add(entry);
+
+                _logger.LogInformation("Loaded certificate for {Names}, valid until {Expiry:u}", string.Join(", ", entry.Current.Names), entry.Current.Certificate.NotAfter);
+            }
         }
+        catch (Exception)
+        {
+            foreach (var loaded in entries)
+            {
+                loaded.Current.Certificate.Dispose();
+            }
+
+            throw;
+        }
+
+        _entries = entries;
+        _checked = _clock.GetTimestamp();
+
+        var configured = entries[0];
 
         var wildcard = Wildcard(hostingUrl);
 
-        _fallback = wildcard != null && _entries.FirstOrDefault(e => e.Names.Contains(wildcard, StringComparer.OrdinalIgnoreCase)) is { } hosting
+        _fallback = wildcard != null && entries.FirstOrDefault(e => e.Current.Names.Contains(wildcard, StringComparer.OrdinalIgnoreCase)) is { } hosting
                         ? hosting
-                        : _default;
+                        : configured;
 
-        if (_fallback != _default)
+        if (_fallback != configured)
         {
-            _logger.LogInformation("Presenting the certificate for {Names} to every name no certificate is listed for", string.Join(", ", _fallback.Names));
+            _logger.LogInformation("Presenting the certificate for {Names} to every name no certificate is listed for", string.Join(", ", _fallback.Current.Names));
         }
 
         // every lambda answers below the hosting domain and its old address
@@ -92,12 +146,12 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
         // server whose lambdas no browser opens - said where it is started
         if (wildcard != null && hostingUrl!.StartsWith("https:", StringComparison.OrdinalIgnoreCase))
         {
-            if (_fallback == _default && !_default.Names.Contains(wildcard, StringComparer.OrdinalIgnoreCase))
+            if (_fallback == configured && !configured.Current.Names.Contains(wildcard, StringComparer.OrdinalIgnoreCase))
             {
                 _logger.LogWarning("No certificate names {Wildcard}, so the address of every lambda is shown one that does not carry its name", wildcard);
             }
 
-            if (!_entries.Any(e => Covers(e, wildcard[2..])))
+            if (!entries.Any(e => Covers(e.Current.Names, wildcard[2..])))
             {
                 _logger.LogWarning("No certificate names {Domain}, where the hosting domain has its page - a wildcard does not cover it", wildcard[2..]);
             }
@@ -118,7 +172,7 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
     /// Finds the certificates published next to the configured one, a
     /// subdirectory per name in the layout an ACME client keeps them in.
     /// </summary>
-    private IEnumerable<Entry> Discover(string? directory, string configured)
+    private static IEnumerable<(string Path, string? KeyPath, string? Password)> Discover(string? directory, string configured)
     {
         if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
         {
@@ -138,7 +192,7 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
                 continue;
             }
 
-            yield return new Entry(chain, key, null);
+            yield return (chain, key, null);
         }
     }
 
@@ -148,26 +202,23 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
 
     public X509Certificate2? Provide(string? host)
     {
-        lock (_lock)
+        CheckIfDue();
+
+        if (host != null)
         {
             foreach (var entry in _entries)
             {
-                Refresh(entry);
-            }
+                // read once: the names and the certificate they belong to
+                var loaded = entry.Current;
 
-            if (host != null)
-            {
-                foreach (var entry in _entries)
+                if (Covers(loaded.Names, host))
                 {
-                    if (Covers(entry, host))
-                    {
-                        return entry.Certificate;
-                    }
+                    return loaded.Certificate;
                 }
             }
-
-            return _fallback.Certificate;
         }
+
+        return _fallback.Current.Certificate;
     }
 
     /// <summary>
@@ -179,17 +230,9 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
     /// certificate however well covered it is.
     /// </remarks>
     public IEnumerable<string> Hosts
-    {
-        get
-        {
-            lock (_lock)
-            {
-                return _entries.SelectMany(e => e.Names)
-                               .Distinct(StringComparer.OrdinalIgnoreCase)
-                               .ToList();
-            }
-        }
-    }
+        => _entries.SelectMany(e => e.Current.Names)
+                   .Distinct(StringComparer.OrdinalIgnoreCase)
+                   .ToList();
 
     /// <summary>
     /// The files the certificate for a host is read from, for an engine that
@@ -206,21 +249,18 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
     /// </remarks>
     public CertificateFiles? ProvideFiles(string? host)
     {
-        lock (_lock)
+        if (host != null)
         {
-            if (host != null)
+            foreach (var entry in _entries)
             {
-                foreach (var entry in _entries)
+                if (Covers(entry.Current.Names, host))
                 {
-                    if (Covers(entry, host))
-                    {
-                        return Files(entry);
-                    }
+                    return Files(entry);
                 }
             }
-
-            return Files(_fallback);
         }
+
+        return Files(_fallback);
     }
 
     private static CertificateFiles? Files(Entry entry)
@@ -230,9 +270,9 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
     /// Whether a certificate names the host the client asked for, including
     /// the one level of subdomain a wildcard stands for.
     /// </summary>
-    private static bool Covers(Entry entry, string host)
+    private static bool Covers(string[] names, string host)
     {
-        foreach (var name in entry.Names)
+        foreach (var name in names)
         {
             if (string.Equals(name, host, StringComparison.OrdinalIgnoreCase))
             {
@@ -257,41 +297,88 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
         return false;
     }
 
-    /// <summary>
-    /// Reloads a certificate that has been replaced on disk since it was read.
-    /// </summary>
-    private void Refresh(Entry entry)
-    {
-        var stamp = Stamp(entry);
+    #endregion
 
-        if (stamp == entry.Loaded)
+    #region Renewals
+
+    /// <summary>
+    /// Looks at the files again where it has been a minute, unless another
+    /// handshake is doing that already.
+    /// </summary>
+    private void CheckIfDue()
+    {
+        if (_clock.GetElapsedTime(Volatile.Read(ref _checked)) < CheckEvery)
         {
             return;
         }
 
-        var previous = entry.Certificate;
+        if (!_checking.TryEnter())
+        {
+            return;
+        }
 
         try
         {
-            Load(entry);
+            // whoever held it may have looked just now
+            if (_clock.GetElapsedTime(_checked) < CheckEvery)
+            {
+                return;
+            }
 
-            _logger.LogInformation("Reloaded renewed certificate for {Names}, valid until {Expiry:u}", string.Join(", ", entry.Names), entry.Certificate!.NotAfter);
+            Refresh();
 
-            previous?.Dispose();
-        }
-        catch (Exception e)
-        {
-            // the files may be halfway through being replaced - keep serving
-            // the certificate we have, the next write is another attempt
-            _logger.LogWarning(e, "Certificate '{Path}' changed on disk but could not be loaded, keeping the previous one", entry.Path);
-
-            entry.Certificate = previous;
+            Volatile.Write(ref _checked, _clock.GetTimestamp());
         }
         finally
         {
-            // either way this version has been seen, so a file that stays
-            // broken is not retried (and not logged) on every connection
-            entry.Loaded = stamp;
+            _checking.Exit();
+        }
+    }
+
+    /// <summary>
+    /// Reloads every certificate that has been replaced on disk since it was
+    /// read. Called with <see cref="_checking"/> held.
+    /// </summary>
+    private void Refresh()
+    {
+        // what was replaced a look ago has finished every handshake it was
+        // handed to by now
+        foreach (var certificate in _retired)
+        {
+            certificate.Dispose();
+        }
+
+        _retired.Clear();
+
+        foreach (var entry in _entries)
+        {
+            var current = entry.Current;
+
+            var stamp = Stamp(entry.Path, entry.KeyPath);
+
+            if (stamp == current.Stamp)
+            {
+                continue;
+            }
+
+            try
+            {
+                entry.Current = Load(entry.Path, entry.KeyPath, entry.Password, stamp);
+
+                _retired.Add(current.Certificate);
+
+                _logger.LogInformation("Reloaded renewed certificate for {Names}, valid until {Expiry:u}", string.Join(", ", entry.Current.Names), entry.Current.Certificate.NotAfter);
+            }
+            catch (Exception e)
+            {
+                // the files may be halfway through being replaced - keep serving
+                // the certificate we have, the next write is another attempt
+                _logger.LogWarning(e, "Certificate '{Path}' changed on disk but could not be loaded, keeping the previous one", entry.Path);
+
+                // this version has been seen, so a file that stays broken is
+                // not retried (and not logged) on every look
+                entry.Current = current with { Stamp = stamp };
+            }
         }
     }
 
@@ -299,45 +386,84 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
     /// Reads the certificate, either from a PEM pair or from a PKCS#12 archive,
     /// and notes the hosts it is good for.
     /// </summary>
-    private void Load(Entry entry)
+    /// <remarks>
+    /// Reading the files makes a certificate of every one in them, each with a
+    /// native handle: all but the one served are let go of here, the issuers
+    /// once the store has copies of them.
+    /// </remarks>
+    private Loaded Load(string path, string? keyPath, string? password, DateTime stamp)
     {
-        if (!File.Exists(entry.Path))
+        if (!File.Exists(path))
         {
-            throw new FileNotFoundException($"The certificate '{entry.Path}' does not exist.", entry.Path);
+            throw new FileNotFoundException($"The certificate '{path}' does not exist.", path);
         }
 
-        X509Certificate2 certificate;
+        X509Certificate2? certificate = null;
 
-        if (!string.IsNullOrWhiteSpace(entry.KeyPath))
+        if (!string.IsNullOrWhiteSpace(keyPath))
         {
-            if (!File.Exists(entry.KeyPath))
+            if (!File.Exists(keyPath))
             {
-                throw new FileNotFoundException($"The certificate key '{entry.KeyPath}' does not exist.", entry.KeyPath);
+                throw new FileNotFoundException($"The certificate key '{keyPath}' does not exist.", keyPath);
             }
 
             // a PEM chain holds the issuers after the leaf, and reading the file
             // as a certificate keeps only the first of them
             var chain = new X509Certificate2Collection();
 
-            chain.ImportFromPemFile(entry.Path);
+            try
+            {
+                chain.ImportFromPemFile(path);
 
-            Publish(chain);
+                Publish(chain);
+            }
+            finally
+            {
+                Release(chain, null);
+            }
 
-            certificate = X509Certificate2.CreateFromPemFile(entry.Path, entry.KeyPath);
+            certificate = X509Certificate2.CreateFromPemFile(path, keyPath);
         }
         else
         {
-            var archive = X509CertificateLoader.LoadPkcs12CollectionFromFile(entry.Path, entry.Password);
+            var archive = X509CertificateLoader.LoadPkcs12CollectionFromFile(path, password);
 
-            Publish(archive);
+            try
+            {
+                Publish(archive);
 
-            certificate = archive.FirstOrDefault(c => c.HasPrivateKey)
-                          ?? X509CertificateLoader.LoadPkcs12FromFile(entry.Path, entry.Password);
+                certificate = archive.FirstOrDefault(c => c.HasPrivateKey)
+                              ?? X509CertificateLoader.LoadPkcs12FromFile(path, password);
+            }
+            finally
+            {
+                Release(archive, certificate);
+            }
         }
 
-        entry.Certificate = certificate;
-        entry.Names = Names(certificate);
-        entry.Loaded = Stamp(entry);
+        try
+        {
+            return new Loaded(certificate, Names(certificate), stamp);
+        }
+        catch (Exception)
+        {
+            certificate.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Lets go of the certificates read from a file, but the one kept.
+    /// </summary>
+    private static void Release(X509Certificate2Collection read, X509Certificate2? kept)
+    {
+        foreach (var certificate in read)
+        {
+            if (!ReferenceEquals(certificate, kept))
+            {
+                certificate.Dispose();
+            }
+        }
     }
 
     /// <summary>
@@ -392,12 +518,15 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
 
             store.Open(OpenFlags.ReadWrite);
 
+            var published = 0;
+
             foreach (var issuer in chain.Skip(1).Where(c => !c.HasPrivateKey))
             {
                 store.Add(issuer);
+                published++;
             }
 
-            _logger.LogInformation("Published {Count} issuer(s) of the certificate for chain building", chain.Count - 1);
+            _logger.LogInformation("Published {Count} issuer(s) of the certificate for chain building", published);
         }
         catch (Exception e)
         {
@@ -410,11 +539,11 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
     /// <summary>
     /// The newest write timestamp across the files the certificate is read from.
     /// </summary>
-    private static DateTime Stamp(Entry entry)
+    private static DateTime Stamp(string path, string? keyPath)
     {
-        var stamp = Written(entry.Path);
+        var stamp = Written(path);
 
-        var key = Written(entry.KeyPath);
+        var key = Written(keyPath);
 
         return key > stamp ? key : stamp;
     }
@@ -440,9 +569,19 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
 
     public void Dispose()
     {
-        foreach (var entry in _entries)
+        lock (_checking)
         {
-            entry.Certificate?.Dispose();
+            foreach (var entry in _entries)
+            {
+                entry.Current.Certificate.Dispose();
+            }
+
+            foreach (var certificate in _retired)
+            {
+                certificate.Dispose();
+            }
+
+            _retired.Clear();
         }
     }
 
@@ -451,22 +590,34 @@ public sealed class CertificateLoader : IHostCertificateProvider, IFileCertifica
     #region Types
 
     /// <summary>
-    /// One certificate, the files it is read from and the hosts it answers for.
+    /// One certificate: the files it is read from, and what was read of them.
     /// </summary>
-    private sealed class Entry(string path, string? keyPath, string? password)
+    private sealed class Entry(string path, string? keyPath, string? password, Loaded loaded)
     {
+        private Loaded _current = loaded;
+
         public string Path { get; } = path;
 
         public string? KeyPath { get; } = keyPath;
 
         public string? Password { get; } = password;
 
-        public X509Certificate2? Certificate { get; set; }
-
-        public string[] Names { get; set; } = [];
-
-        public DateTime Loaded { get; set; }
+        /// <summary>
+        /// What is served now, replaced as a whole when the files are reloaded,
+        /// so a handshake reads a certificate and its names together.
+        /// </summary>
+        public Loaded Current
+        {
+            get => Volatile.Read(ref _current);
+            set => Volatile.Write(ref _current, value);
+        }
     }
+
+    /// <summary>
+    /// A certificate as it was read, the hosts it answers for, and the write
+    /// timestamp of the files it was read from.
+    /// </summary>
+    private sealed record Loaded(X509Certificate2 Certificate, string[] Names, DateTime Stamp);
 
     #endregion
 

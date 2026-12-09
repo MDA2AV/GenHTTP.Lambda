@@ -268,9 +268,11 @@ public sealed class VersionResource(ILambdaCatalog catalog, ILambdaLookup lambda
     }
 
     /// <summary>
-    /// How much of a version is read in place rather than away from the reactor.
+    /// How much of a version is read in place rather than away from the
+    /// reactor - and how much of a published file is unpacked in place as it
+    /// is sent (<see cref="SourceResource"/>).
     /// </summary>
-    private const long InPlace = 256 * 1024;
+    internal const long InPlace = 256 * 1024;
 
     /// <summary>
     /// What was submitted, checked and taken as the files of a version.

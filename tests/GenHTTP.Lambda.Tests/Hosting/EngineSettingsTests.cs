@@ -33,11 +33,24 @@ public sealed class EngineSettingsTests
     }
 
     [TestMethod]
-    public void AnEngineNobodyKnowsFallsBackToTheInternalEngine()
+    public void AnEngineNobodyKnowsFallsBackToTheInternalEngineAndIsSaid()
     {
-        Environment.SetEnvironmentVariable("LAMBDA_ENGINE", "io-uring");
+        // a number was read as the engine of that place in the enum before:
+        // a name is what the variable takes
+        foreach (var unknown in new[] { "io-uring", "0" })
+        {
+            Environment.SetEnvironmentVariable("LAMBDA_ENGINE", unknown);
 
-        Assert.AreEqual(LambdaEngine.Internal, LambdaSettings.FromEnvironment().Server.Engine);
+            var settings = LambdaSettings.FromEnvironment();
+
+            Assert.AreEqual(LambdaEngine.Internal, settings.Server.Engine, unknown);
+
+            var ignored = settings.Ignored.SingleOrDefault(i => i.Variable == "LAMBDA_ENGINE");
+
+            Assert.IsNotNull(ignored, $"{unknown} is said as the installation starts");
+            Assert.AreEqual(unknown, ignored.Value);
+            Assert.AreEqual("one of ioxide, kestrel, internal", ignored.Expected, "naming the engines there are");
+        }
     }
 
     [TestMethod]
@@ -46,6 +59,10 @@ public sealed class EngineSettingsTests
         Environment.SetEnvironmentVariable("LAMBDA_ENGINE", "ioxide");
 
         Assert.AreEqual(LambdaEngine.Ioxide, LambdaSettings.FromEnvironment().Server.Engine);
+
+        Environment.SetEnvironmentVariable("LAMBDA_ENGINE", "Kestrel");
+
+        Assert.AreEqual(LambdaEngine.Kestrel, LambdaSettings.FromEnvironment().Server.Engine, "in any case");
     }
 
 }
