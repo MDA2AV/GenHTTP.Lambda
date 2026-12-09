@@ -5,6 +5,7 @@ using GenHTTP.Lambda.Api.Model;
 using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Data.Entities;
 using GenHTTP.Lambda.Services.Deployment.Model;
+using GenHTTP.Lambda.Services.Settings;
 using GenHTTP.Lambda.Tests.Infrastructure;
 
 using GenHTTP.Testing;
@@ -227,7 +228,7 @@ public sealed class LimitsTests
             // what a panel saved while code and assets, the workspace and the
             // database had an allowance each - under the names the migration to
             // the purpose tiers gave them; the sandbox database's left as it was
-            await using var connection = new SqliteConnection($"Data Source={first.Options.DatabaseFile};Pooling=false");
+            await using var connection = new SqliteConnection($"Data Source={PlatformFiles.Records(first.Options.DataDirectory)};Pooling=false");
 
             await connection.OpenAsync();
 
@@ -247,13 +248,13 @@ public sealed class LimitsTests
             var limits = await ReadAsync(second);
 
             Assert.AreEqual(3048, limits.Sandbox.BuildBytes, "code and assets together, as a version may now come to");
-            Assert.AreEqual(8192 + LambdaOptions.RetiredDefaults["database-bytes"].Sandbox, limits.Sandbox.DataBytes, "the workspace and the database's default together");
-            Assert.AreEqual(4096 + LambdaOptions.RetiredDefaults["code-characters"].Production, limits.Production.BuildBytes, "and an allowance saved alone with the other's default");
+            Assert.AreEqual(8192 + RetiredAllowances.Defaults["database-bytes"].Sandbox, limits.Sandbox.DataBytes, "the workspace and the database's default together");
+            Assert.AreEqual(4096 + RetiredAllowances.Defaults["code-characters"].Production, limits.Production.BuildBytes, "and an allowance saved alone with the other's default");
             Assert.AreEqual(second.Options.Production.DataBytes, limits.Production.DataBytes, "what was never saved is the default");
 
             await ChangeAsync(second, limits with { Sandbox = limits.Sandbox with { BuildBytes = 4096, Label = "Free" }, BuildsPerDay = 3, Versions = 7 });
 
-            await using var check = new SqliteConnection($"Data Source={second.Options.DatabaseFile};Pooling=false");
+            await using var check = new SqliteConnection($"Data Source={PlatformFiles.Records(second.Options.DataDirectory)};Pooling=false");
 
             await check.OpenAsync();
 

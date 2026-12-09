@@ -140,20 +140,9 @@ internal sealed class SqliteDatabaseProvider(string dataDirectory, ILogger<Sqlit
     }
 
     /// <summary>
-    /// The file of a store: the platform's kept the name it had before there
-    /// were others.
+    /// The file of a store (see <see cref="SqliteDatabase.FileOf"/>).
     /// </summary>
-    /// <remarks>
-    /// Spelled out rather than made of the name of the store: the files are
-    /// where the data of every installation is, whatever the store is called
-    /// in the code.
-    /// </remarks>
-    private string StoreFile(DatabaseStore store) => Path.Combine(dataDirectory, store switch
-    {
-        DatabaseStore.Platform => "lambda.db",
-        DatabaseStore.Analytics => "analytics.db",
-        _ => throw new ArgumentOutOfRangeException(nameof(store), store, "The platform keeps no such store.")
-    });
+    private string StoreFile(DatabaseStore store) => Path.Combine(dataDirectory, SqliteDatabase.FileOf(store));
 
     private string StoreConnection(DatabaseStore store) => $"Data Source={StoreFile(store)};Default Timeout=30;Pooling=True";
 

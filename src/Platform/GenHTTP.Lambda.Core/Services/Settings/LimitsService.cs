@@ -185,7 +185,7 @@ public sealed class LimitsService(IDbContextFactory<LambdaDbContext> databases, 
 
         // what the four allowances that became two were saved as, which
         // the two read until they were saved themselves
-        foreach (var key in Retired.SelectMany(r => new[] { $"{Prefix}sandbox.{r}", $"{Prefix}production.{r}" }))
+        foreach (var key in RetiredAllowances.Names.SelectMany(r => new[] { $"{Prefix}sandbox.{r}", $"{Prefix}production.{r}" }))
         {
             if (await database.Settings.FindAsync([key], cancellation) is { } retired)
             {
@@ -348,12 +348,6 @@ public sealed class LimitsService(IDbContextFactory<LambdaDbContext> databases, 
     );
 
     /// <summary>
-    /// The limits a panel saved before there were two allowances where there
-    /// had been four, which the two are made of until they are saved.
-    /// </summary>
-    private static readonly string[] Retired = ["code-characters", "asset-bytes", "workspace-bytes", "database-bytes"];
-
-    /// <summary>
     /// What an operator saved of the two allowances one of today's is made
     /// of, as their sum - or the default, where neither was saved.
     /// </summary>
@@ -374,7 +368,7 @@ public sealed class LimitsService(IDbContextFactory<LambdaDbContext> databases, 
             return fallback;
         }
 
-        double Default(string key) => tier == "production" ? LambdaOptions.RetiredDefaults[key].Production : LambdaOptions.RetiredDefaults[key].Sandbox;
+        double Default(string key) => tier == "production" ? RetiredAllowances.Defaults[key].Production : RetiredAllowances.Defaults[key].Sandbox;
 
         return (one ?? Default(first)) + (other ?? Default(second));
     }

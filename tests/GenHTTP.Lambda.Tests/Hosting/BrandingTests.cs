@@ -510,7 +510,7 @@ public sealed class BrandingTests
         // as an installation from before kept it: in its row, no file
         File.Delete(logoFile);
 
-        using (var connection = new SqliteConnection($"Data Source={new LambdaOptions { DataDirectory = directory }.DatabaseFile};Pooling=false"))
+        using (var connection = new SqliteConnection($"Data Source={PlatformFiles.Records(directory)};Pooling=false"))
         {
             connection.Open();
 
@@ -551,7 +551,7 @@ public sealed class BrandingTests
 
     private static long LogoKept(LambdaOptions options)
     {
-        using var connection = new SqliteConnection($"Data Source={options.DatabaseFile};Pooling=false");
+        using var connection = new SqliteConnection($"Data Source={PlatformFiles.Records(options.DataDirectory)};Pooling=false");
 
         connection.Open();
 

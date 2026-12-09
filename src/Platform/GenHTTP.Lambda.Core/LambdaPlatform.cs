@@ -1,7 +1,6 @@
 using GenHTTP.Lambda.Configuration;
 using GenHTTP.Lambda.Data;
 using GenHTTP.Lambda.Infrastructure;
-using GenHTTP.Lambda.Integrations.Databases;
 using GenHTTP.Lambda.Integrations.Logging;
 using GenHTTP.Lambda.Integrations.Sealed;
 using GenHTTP.Lambda.Integrations.Secrets;
@@ -11,32 +10,16 @@ using GenHTTP.Lambda.Services.Blocking;
 using GenHTTP.Lambda.Services.Branding;
 using GenHTTP.Lambda.Services.Guide;
 using GenHTTP.Lambda.Services.Agents;
-using GenHTTP.Lambda.Services.Census;
-using GenHTTP.Lambda.Services.Data;
-using GenHTTP.Lambda.Services.Databases;
 using GenHTTP.Lambda.Services.Deployment;
 using GenHTTP.Lambda.Services.Diagnostics;
-using GenHTTP.Lambda.Services.Connectivity;
-using GenHTTP.Lambda.Services.Features;
-using GenHTTP.Lambda.Services.Git;
 using GenHTTP.Lambda.Services.Hosting;
 using GenHTTP.Lambda.Services.Integrations;
 using GenHTTP.Lambda.Services.Logging;
 using GenHTTP.Lambda.Services.Meta;
-using GenHTTP.Lambda.Services.Operator;
-using GenHTTP.Lambda.Services.Optimization;
 using GenHTTP.Lambda.Services.Protection;
-using GenHTTP.Lambda.Services.QuietHours;
-using GenHTTP.Lambda.Services.Secrets;
 using GenHTTP.Lambda.Services.Settings;
-using GenHTTP.Lambda.Services.SharedFiles;
-using GenHTTP.Lambda.Services.Showcase;
-using GenHTTP.Lambda.Services.Source;
 using GenHTTP.Lambda.Services.Storage;
 using GenHTTP.Lambda.Services.Telemetry;
-using GenHTTP.Lambda.Services.UsageReports;
-using GenHTTP.Lambda.Services.Visits;
-using GenHTTP.Lambda.Services.Workspace;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -275,154 +258,23 @@ public sealed class LambdaPlatform : IAsyncDisposable
         services.AddSingleton(loggers);
         services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
 
-        // pooled, because a context is made for nearly every call to the API;
-        // the interceptors tell the caches that something was written, and
-        // the log that something asked for the records without awaiting them
-        services.AddSingleton<DatabaseChanges>();
-        services.AddSingleton<SynchronousRecords>();
-
-        services.AddPooledDbContextFactory<LambdaDbContext>((provider, builder) =>
-        {
-            integrations.Database.ConfigureStore(builder, DatabaseStore.Platform);
-
-            builder.AddInterceptors(provider.GetRequiredService<DatabaseChanges>(), provider.GetRequiredService<SynchronousRecords>());
-        });
-
-        services.AddSingleton<ServerRegistry>();
-
-        services.AddSingleton<LambdaAddresses>();
-        services.AddSingleton<ILambdaAddresses>(provider => provider.GetRequiredService<LambdaAddresses>());
-        services.AddSingleton<DomainRegistry>();
-        services.AddSingleton<IDomainRegistry>(provider => provider.GetRequiredService<DomainRegistry>());
-        services.AddSingleton<LambdaThrottle>();
-        services.AddSingleton<LambdaRateLimiter>();
-        services.AddSingleton<AddressBlocks>();
-        services.AddSingleton<IAddressBlocks>(provider => provider.GetRequiredService<AddressBlocks>());
-
-        services.AddSingleton<SecretVault>();
-        services.AddSingleton<ISecretVault>(provider => provider.GetRequiredService<SecretVault>());
-        services.AddSingleton<DatabaseVault>();
-        services.AddSingleton<IDatabaseVault>(provider => provider.GetRequiredService<DatabaseVault>());
-        services.AddSingleton<WorkspaceVault>();
-        services.AddSingleton<IWorkspaceVault>(provider => provider.GetRequiredService<WorkspaceVault>());
-        services.AddSingleton<ContentReads>();
-        services.AddSingleton<ContentStore>();
-        services.AddSingleton<StoreMigration>();
-        services.AddSingleton<IStorageService, FileSystemStorageService>();
-        services.AddSingleton<IDeploymentService, DeploymentService>();
-        services.AddSingleton<EditorAddresses>();
-        services.AddSingleton<LambdaTurns>();
-        services.AddSingleton<LambdaHistory>();
-        services.AddSingleton<LambdaRemoval>();
-        services.AddSingleton<LambdaLifetime>();
-        services.AddSingleton<LambdaDescriber>();
-        services.AddSingleton<LambdaListing>();
-        services.AddSingleton<ILambdaLookup, LambdaLookup>();
-        services.AddSingleton<ILambdaResolution, LambdaResolver>();
-        services.AddSingleton<ILambdaHosting, LambdaHosting>();
-        services.AddSingleton<ILambdaBlocking, LambdaBlocking>();
-        services.AddSingleton<ILambdaVersioning, LambdaVersioning>();
-        services.AddSingleton<ILambdaCatalog, LambdaCatalog>();
-        services.AddSingleton<IWorkspaceService, WorkspaceService>();
-        services.AddSingleton<IDataService, DataService>();
-        services.AddSingleton<FeatureDataCopier>();
-        services.AddSingleton<FeaturePreview>();
-        services.AddSingleton<FeatureMaintenance>();
-        services.AddSingleton<IFeatureService, FeatureService>();
-        services.AddSingleton<ISecretService, SecretService>();
-        services.AddSingleton<IDatabaseService, DatabaseService>();
-        services.AddSingleton<IShowcaseService, ShowcaseService>();
-        services.AddSingleton<IConnectivityService, ConnectivityService>();
-        services.AddSingleton<SourceCache>();
-        services.AddSingleton<StarGuard>();
-        services.AddSingleton<ISourceService, SourceService>();
-        services.AddSingleton<GitStore>();
-        services.AddSingleton<GitHistory>();
-        services.AddSingleton<GitPushes>();
-        services.AddSingleton<IGitService, GitService>();
-        services.AddSingleton<SettingsService>();
-        services.AddSingleton<ISettingsService>(provider => provider.GetRequiredService<SettingsService>());
-        services.AddSingleton<LimitsService>();
-        services.AddSingleton<ILimitsService>(provider => provider.GetRequiredService<LimitsService>());
-        services.AddSingleton<SharedFileStore>();
-        services.AddSingleton<ISharedFiles>(provider => provider.GetRequiredService<SharedFileStore>());
-        services.AddSingleton<ISharedFileService, SharedFileService>();
-        services.AddSingleton<BrandingService>();
-        services.AddSingleton<IBrandingService>(provider => provider.GetRequiredService<BrandingService>());
-        services.AddSingleton<GuideService>();
-        services.AddSingleton<IGuideService>(provider => provider.GetRequiredService<GuideService>());
-        services.AddSingleton<DemoSeeder>();
-        services.AddSingleton<LambdaWarmup>();
-        services.AddSingleton<AgentCredentials>();
-        services.AddSingleton<AgentSettingsStore>();
-        services.AddSingleton<AgentGate>();
-        services.AddSingleton<BuildAllowance>();
-        services.AddSingleton<UploadAllowance>();
-        services.AddSingleton<AgentSignals>();
-        services.AddSingleton<AgentRunRecords>();
-        services.AddSingleton<AgentAttachments>();
-        services.AddSingleton<AgentContext>();
-        services.AddSingleton<AgentFollower>();
-        services.AddSingleton<AgentOutcome>();
-        services.AddSingleton<IAgentJournal, AgentJournal>();
-        services.AddSingleton<IAgentService, AgentService>();
-        services.AddSingleton<EventReader>();
-        services.AddSingleton<LambdaTally>();
-        services.AddSingleton<StorageSurvey>();
-        services.AddSingleton<ICensusService, CensusService>();
-        services.AddSingleton<VersionFactsCache>();
-
-        services.AddSingleton<LambdaTelemetry>();
-        services.AddSingleton<ITelemetryService, TelemetryService>();
-
-        services.AddSingleton<UsageSurvey>();
-        services.AddSingleton<UsageReportSender>();
-        services.AddSingleton<IUsageReportService, UsageReportService>();
-
-        services.AddSingleton<AnalyticsStore>();
-        services.AddSingleton<IAnalyticsStore>(provider => provider.GetRequiredService<AnalyticsStore>());
-        services.AddSingleton<AnalyticsQueue>();
-        services.AddSingleton<DailyVisitors>();
-        services.AddSingleton<VisitorClassifier>();
-        services.AddSingleton<IAnalyticsService, AnalyticsService>();
-
-        services.AddSingleton<HourlyCounts>();
-        services.AddSingleton<IQuietHoursService, QuietHoursService>();
-
-        services.AddSingleton<IOptimizationService, OptimizationService>();
-
-        services.AddSingleton<ILambdaSummaryReader, LambdaSummaryReader>();
-        services.AddSingleton<IOperatorOverview, OperatorOverview>();
-        services.AddSingleton<IOperatorLambdas, OperatorLambdas>();
-        services.AddSingleton<IOperatorMonitoring, OperatorMonitoring>();
-
         /*
-         * The concerns that need nothing but services, taken from here as the
-         * chains they are part of are built (see ServiceConcern). Singletons,
-         * because they keep nothing of a request's.
+         * Everything else the platform is made of, an area at a time: the
+         * classes the container makes itself, none of them handed in.
          */
-        services.AddSingleton<CallerConcern>();
-        services.AddSingleton<TelemetryConcern>();
-        services.AddSingleton<QuietHoursConcern>();
-        services.AddSingleton<ThrottleConcern>();
-        services.AddSingleton<LambdaOutputConcern>();
-        services.AddSingleton<LambdaVisitConcern>();
-        services.AddSingleton<LambdaActivityConcern>();
-        services.AddSingleton<AnalyticsConcern>();
-        services.AddSingleton<RateLimitConcern>();
-        services.AddSingleton<AgentCallerConcern>();
-
-        services.AddSingleton<IBackgroundJob, MaintenanceJob>();
-        services.AddSingleton<IBackgroundJob, TelemetryJob>();
-        services.AddSingleton<IBackgroundJob, AnalyticsJob>();
-        services.AddSingleton<IBackgroundJob, AddressBlockJob>();
-        services.AddSingleton<IBackgroundJob, AgentRetentionJob>();
-        services.AddSingleton<IBackgroundJob, AgentFollowJob>();
-        services.AddSingleton<IBackgroundJob, UsageReportJob>();
-        services.AddSingleton<IBackgroundJob, StorageCensusJob>();
-        services.AddSingleton<IBackgroundJob, QuietHoursJob>();
-        services.AddSingleton<IBackgroundJob, OptimizationJob>();
-        services.AddSingleton<BackgroundScheduler>();
+        services.AddRecords(integrations.Database)
+                .AddHosting()
+                .AddData()
+                .AddLambdas()
+                .AddFeatures()
+                .AddPublishing()
+                .AddSettings()
+                .AddAgent()
+                .AddTelemetry()
+                .AddAnalytics()
+                .AddOperator()
+                .AddConcerns()
+                .AddJobs();
 
         return services.BuildServiceProvider();
     }
