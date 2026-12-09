@@ -108,7 +108,7 @@ function registerGrammar(): void {
 // contrast on a dark surface, so the editor belongs to the same palette
 registerGrammar();
 
-monaco.editor.defineTheme('lambda-dark', {
+const DARK: monaco.editor.IStandaloneThemeData = {
   base: 'vs-dark',
   inherit: true,
   rules: [
@@ -143,13 +143,11 @@ monaco.editor.defineTheme('lambda-dark', {
     'editorSuggestWidget.background': '#292a2d',
     'editorSuggestWidget.border': '#3c4043',
     'editorSuggestWidget.selectedBackground': '#3c4043',
-    'editorCursor.foreground': '#8ab4f8',
-    'editor.selectionBackground': '#1a73e855',
     'scrollbarSlider.background': '#3c404380',
   },
-});
+};
 
-monaco.editor.defineTheme('lambda-light', {
+const LIGHT: monaco.editor.IStandaloneThemeData = {
   base: 'vs',
   inherit: true,
   rules: [
@@ -179,10 +177,60 @@ monaco.editor.defineTheme('lambda-light', {
     'editorLineNumber.activeForeground': '#5f6368',
     'editorWidget.border': '#dadce0',
     'editorSuggestWidget.border': '#dadce0',
-    'editorCursor.foreground': '#1a73e8',
-    'editor.selectionBackground': '#1a73e833',
   },
-});
+};
+
+/**
+ * A colour the page is drawn in now, as Monaco takes one: the installation's
+ * accent where its operator gave one (see the kit's index.css, which keeps
+ * them as channels) - nothing where the page has none, which leaves
+ * Monaco's own.
+ */
+function shade(name: string, alpha = ''): string | null {
+  const channels = getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim().split(/\s+/).map(Number);
+
+  if (channels.length !== 3 || channels.some((channel) => !Number.isInteger(channel) || channel < 0 || channel > 255)) {
+    return null;
+  }
+
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}${alpha}`;
+}
+
+/**
+ * The editor's theme for the theme the page is in, its caret and selection
+ * in the accent: the caret in the shade a link is drawn in on the page
+ * (`text-accent-500 dark:text-accent-400`), which an operator's accent keeps
+ * readable on the page's surface - the fill is not, a light accent being a
+ * faint line on white - and the selection a wash of the accent.
+ */
+function defineTheme(dark: boolean): void {
+  const theme = dark ? DARK : LIGHT;
+  const caret = shade(dark ? 'accent-400' : 'accent-500');
+  const selection = shade('accent-500', dark ? '55' : '33');
+
+  monaco.editor.defineTheme(dark ? 'lambda-dark' : 'lambda-light', {
+    ...theme,
+    colors: {
+      ...theme.colors,
+      ...(caret && { 'editorCursor.foreground': caret }),
+      ...(selection && { 'editor.selectionBackground': selection }),
+    },
+  });
+}
+
+const paged = () => document.documentElement.classList.contains('dark');
+
+/*
+ * The accent of a theme can only be read while the page is in it, and the
+ * page turns after the editor was told to (the theme is applied by the app,
+ * whose effects run after those of what it shows). So both are defined as
+ * the page is now, and the one the page turns to is defined again once it
+ * has - which Monaco applies at once, before anything is drawn.
+ */
+defineTheme(true);
+defineTheme(false);
+
+new MutationObserver(() => defineTheme(paged())).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
 const kinds: Record<string, monaco.languages.CompletionItemKind> = {
   class: monaco.languages.CompletionItemKind.Class,

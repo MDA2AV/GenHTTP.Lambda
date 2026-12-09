@@ -5,6 +5,7 @@ import { refusedToken, api, type Activity, type Telemetry, type TelemetrySample 
 import { Chart, type Series } from '@genhttp-lambda/kit/components/Chart';
 import { IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { Pills, Section } from '@genhttp-lambda/kit/ui/ui';
+import { CHART_COLORS, type ChartColor } from '@genhttp-lambda/kit/ui/palette';
 import { lambdaPage, type Access } from './context';
 import { Tile, Tiles, bytes, count, duration } from './parts';
 
@@ -27,22 +28,11 @@ function readWindow(): number {
   }
 }
 
-// validated against each surface with the palette checker, not picked by eye
-const BLUE: [string, string] = ['#1a73e8', '#4285f4'];
-const ORANGE: [string, string] = ['#e8710a', '#d56e0c'];
-const PURPLE: [string, string] = ['#9334e6', '#a142f4'];
-const RED: [string, string] = ['#c5221f', '#ea4335'];
-// the four things a resident set is made of; checked as a set against both
-// surfaces, including for colour blindness, rather than picked to look nice
-const ANON: [string, string] = ['#1a73e8', '#4285f4'];
-const CODE: [string, string] = ['#e8710a', '#d56e0c'];
-const META: [string, string] = ['#9334e6', '#a142f4'];
-const FILES: [string, string] = ['#188038', '#34a853'];
-
-// gen 0 to gen 2 is an order, so it gets one hue in three steps
-const GEN0: [string, string] = ['#8ab4f8', '#aecbfa'];
-const GEN1: [string, string] = ['#4285f4', '#669df6'];
-const GEN2: [string, string] = ['#174ea6', '#1a73e8'];
+// gen 0 to gen 2 is an order, so it gets one hue in three steps rather than
+// three categories of the palette
+const GEN0: ChartColor = ['#8ab4f8', '#aecbfa'];
+const GEN1: ChartColor = ['#4285f4', '#669df6'];
+const GEN2: ChartColor = ['#174ea6', '#1a73e8'];
 
 /** Memory, connections and what the engine is doing. */
 export function ServerSection({ access }: { access: Access }) {
@@ -114,7 +104,7 @@ export function ServerSection({ access }: { access: Access }) {
 
   const labels = samples.map((s) => time(s.taken));
 
-  const line = (label: string, color: [string, string], pick: (s: TelemetrySample) => number): Series => ({
+  const line = (label: string, color: ChartColor, pick: (s: TelemetrySample) => number): Series => ({
     label,
     color,
     values: samples.map(pick),
@@ -185,9 +175,9 @@ export function ServerSection({ access }: { access: Access }) {
               dark={dark}
               format={bytes}
               series={[
-                line('Live', BLUE, (s) => s.managedBytes),
-                line('Committed', ORANGE, (s) => s.heapCommittedBytes),
-                line('Fragmented', PURPLE, (s) => s.heapFragmentedBytes),
+                line('Live', CHART_COLORS.blue, (s) => s.managedBytes),
+                line('Committed', CHART_COLORS.orange, (s) => s.heapCommittedBytes),
+                line('Fragmented', CHART_COLORS.purple, (s) => s.heapFragmentedBytes),
               ]}
             />
 
@@ -198,8 +188,8 @@ export function ServerSection({ access }: { access: Access }) {
               dark={dark}
               format={bytes}
               series={[
-                line('Working set', BLUE, (s) => s.workingSetBytes),
-                line('Private', ORANGE, (s) => s.privateBytes),
+                line('Working set', CHART_COLORS.blue, (s) => s.workingSetBytes),
+                line('Private', CHART_COLORS.orange, (s) => s.privateBytes),
               ]}
             />
           </>
@@ -214,10 +204,10 @@ export function ServerSection({ access }: { access: Access }) {
             shape="stacked"
             format={bytes}
             series={[
-              line('Anonymous (heap, stacks, buffers)', ANON, (s) => s.anonymousBytes),
-              line('Compiled code', CODE, (s) => s.jitBytes),
-              line('Assemblies', META, (s) => s.assemblyBytes),
-              line('Other mapped files', FILES, (s) => s.otherFileBytes),
+              line('Anonymous (heap, stacks, buffers)', CHART_COLORS.blue, (s) => s.anonymousBytes),
+              line('Compiled code', CHART_COLORS.orange, (s) => s.jitBytes),
+              line('Assemblies', CHART_COLORS.purple, (s) => s.assemblyBytes),
+              line('Other mapped files', CHART_COLORS.green, (s) => s.otherFileBytes),
             ]}
           />
         )}
@@ -230,8 +220,8 @@ export function ServerSection({ access }: { access: Access }) {
             dark={dark}
             format={(v) => v.toFixed(0)}
             series={[
-              line('Open', BLUE, (s) => s.openConnections),
-              line('Open sockets', PURPLE, (s) => s.openSockets),
+              line('Open', CHART_COLORS.blue, (s) => s.openConnections),
+              line('Open sockets', CHART_COLORS.purple, (s) => s.openSockets),
             ]}
           />
         )}
@@ -245,8 +235,8 @@ export function ServerSection({ access }: { access: Access }) {
             shape="step"
             format={(v) => v.toFixed(0)}
             series={[
-              line('Connections accepted', ORANGE, (s) => s.connections),
-              line('Requests answered', BLUE, (s) => s.requests),
+              line('Connections accepted', CHART_COLORS.orange, (s) => s.connections),
+              line('Requests answered', CHART_COLORS.blue, (s) => s.requests),
             ]}
           />
         )}
@@ -274,7 +264,7 @@ export function ServerSection({ access }: { access: Access }) {
           dark={dark}
           shape="step"
           format={(v) => v.toFixed(0)}
-          series={[line('Succeeded', BLUE, (s) => s.requests), line('Server errors', RED, (s) => s.failed)]}
+          series={[line('Succeeded', CHART_COLORS.blue, (s) => s.requests), line('Server errors', CHART_COLORS.red, (s) => s.failed)]}
         />
 
         <Chart
@@ -283,7 +273,7 @@ export function ServerSection({ access }: { access: Access }) {
           labels={labels}
           dark={dark}
           format={(v) => `${v.toFixed(0)} ms`}
-          series={[line('Average', BLUE, (s) => s.averageMillis)]}
+          series={[line('Average', CHART_COLORS.blue, (s) => s.averageMillis)]}
         />
       </div>
 

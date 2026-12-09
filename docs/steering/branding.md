@@ -33,9 +33,13 @@ and nothing stored is read.
   (`--accent-*`, `--second-*`, `--aurora-*`, `--font-heading`, the family
   `Lambda Brand Text`), so no component knows whose they are. No accent is
   written out as a hex; what is filled with it and written on is
-  `bg-accent-fill text-accent-ink`, never `bg-accent-500 text-white`. Status
-  colors and the charts' categories are not the operator's; the one measure of
-  an owner's chart is (`--accent-chart`).
+  `bg-accent-fill text-accent-ink`, never `bg-accent-500 text-white` - a
+  switch's knob and a radio's dot too. What is drawn outside the style sheets
+  reads the same values: Monaco's caret and selection are taken from the page
+  as it turns (`monaco.ts`). Status colors and the charts' categories are not
+  the operator's - those are the kit's `CHART_COLORS` (`ui/palette.ts`), one
+  palette for the editor and the panel, never a hex in a component; the one
+  measure of an owner's chart is (`--accent-chart`).
 - **Fonts are self-hosted (open)**: shared files, one font for text and one for
   headings, code keeping its own. Weights, slant and letters are
   read from the files (`FontFile`); which languages a font lacks letters for

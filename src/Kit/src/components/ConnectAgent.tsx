@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { CopyField } from './CopyField';
 import { IconCheck, IconCopy } from './Icons';
 import { useT } from '../i18n';
+import { useCopy } from '../ui/copy';
 
 /*
  * How to connect an agent of one's own to this server over MCP: the address,
@@ -164,22 +165,4 @@ function CodeBlock({ code, caption }: { code: string; caption: string }) {
       </pre>
     </div>
   );
-}
-
-/** Copies a value, and says so for a moment. */
-export function useCopy(value: string): [boolean, () => void] {
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-    } catch {
-      return;
-    }
-
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
-  };
-
-  return [copied, () => void copy()];
 }

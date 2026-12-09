@@ -1,13 +1,14 @@
-import { useId, useState, type RefObject } from 'react';
+import { useId, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 
 import { absoluteAddress, shownAddress } from '@genhttp-lambda/kit/address';
 import { api, isActive, type Feature, type SourceSettings } from '@genhttp-lambda/kit/api';
 import {
-  IconCheck, IconCode, IconCopy, IconExternal, IconPlay, IconSpinner, IconViewFull, IconViewSimple,
+  IconCode, IconExternal, IconPlay, IconSpinner, IconViewFull, IconViewSimple,
 } from '@genhttp-lambda/kit/components/Icons';
 import { PhoneNav, SideNav, type NavEntry, type NavGroup } from '@genhttp-lambda/kit/components/Navigation';
 import { Link as SiteLink } from '@genhttp-lambda/kit/i18n/links';
+import { CopyButton, copyText } from '@genhttp-lambda/kit/ui/copy';
 import { Menu, StatusBadge, TierBadge, menuItem, menuRule } from '@genhttp-lambda/kit/ui/ui';
 import { DATA_KINDS, kindOf, useControl, type FeatureView } from '../control/context';
 import { useKindName } from '../control/DataTab';
@@ -527,7 +528,7 @@ function Address({ url, live, primary = true }: { url: string; live: boolean; pr
       >
         {shown}
       </a>
-      <CopyButton value={url} />
+      <CopyButton text={url} label={said.copyAddress} />
       {live && (
         <a href={url} target="_blank" rel="noreferrer" className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
            title={said.openInTab} aria-label={said.open(shown)}>
@@ -538,31 +539,6 @@ function Address({ url, live, primary = true }: { url: string; live: boolean; pr
   );
 }
 
-function CopyButton({ value }: { value: string }) {
-  const said = useEditorT().frame;
-  const [copied, setCopied] = useState(false);
-
-  return (
-    <button
-      type="button"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 1500);
-        } catch {
-          // a clipboard that refuses is not worth an error
-        }
-      }}
-      className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
-      title={said.copyAddress}
-      aria-label={said.copyAddress}
-    >
-      {copied ? <IconCheck className="h-3.5 w-3.5 text-emerald-500" /> : <IconCopy className="h-3.5 w-3.5" />}
-    </button>
-  );
-}
-
 function CopyItem({ value, label, title, onDone }: { value: string; label: string; title: string; onDone: () => void }) {
   return (
     <button
@@ -570,12 +546,7 @@ function CopyItem({ value, label, title, onDone }: { value: string; label: strin
       role="menuitem"
       className={menuItem}
       onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-        } catch {
-          // as above
-        }
-
+        await copyText(value);
         onDone();
       }}
       title={title}

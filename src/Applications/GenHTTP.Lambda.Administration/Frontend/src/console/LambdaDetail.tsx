@@ -1,26 +1,22 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { ApiError, api, isDemo, type AdminLambdaDetail, type LambdaFile, type TypicalDay } from '@genhttp-lambda/kit/api';
 import { Chart } from '@genhttp-lambda/kit/components/Chart';
-import { Dialog } from '@genhttp-lambda/kit/components/Dialog';
 import { IconChevronLeft, IconExternal, IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { LambdaLink } from '@genhttp-lambda/kit/components/LambdaLink';
 import { useToast } from '@genhttp-lambda/kit/components/Toast';
 import { Entrances } from '@genhttp-lambda/kit/ui/Entrances';
 import { AgentMark, Ago, Empty, LevelMark, Meter, Sparkline, StatusBadge, TierBadge } from '@genhttp-lambda/kit/ui/ui';
 import { clock, ending, millis, origin, percent, span } from '@genhttp-lambda/kit/ui/format';
+import { CHART_COLORS } from '@genhttp-lambda/kit/ui/palette';
 import { BlockAction } from './BlockControl';
 import { ConnectivityAction } from './ConnectivityControl';
 import type { Access } from './context';
 import { Action, Actions, Card, Fact, Facts, Notice, Reading, Tile, Tiles, actionButton, bytes, count, plural, share } from './parts';
 import { DayChart, counted, describe, total, zone } from './day';
+import { DomainDialog, OnlineDialog, RemoveDialog, TierDialog, VersionDialog, type Asking, type Busy } from './LambdaDialogs';
 import { FEATURES, connectivityWord } from './uses';
-
-type Busy = 'deploy' | 'undeploy' | 'tier' | 'domain' | 'remove' | null;
-
-/** What the operator is asked to confirm, or nothing. */
-type Asking = { what: 'deploy'; version: number } | { what: 'undeploy' } | { what: 'remove' } | { what: 'tier' } | { what: 'domain' } | null;
 
 /**
  * One lambda, for whoever runs the installation: everything about it in one
@@ -43,16 +39,36 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [asking, setAsking] = useState<Asking>(null);
-  const [tier, setTier] = useState('');
-  const [domain, setDomain] = useState('');
-  const [domainProblem, setDomainProblem] = useState<string | null>(null);
   const [viewing, setViewing] = useState<{ version: number; files: LambdaFile[] } | null>(null);
 
+  /*
+   * Every read, and every answer that replaces what is shown, counts one up:
+   * a read is shown only where nothing was asked or shown since it started -
+   * so a read the timer started before a change is not drawn over the
+   * change's answer, and nothing is drawn once the page is left.
+   */
+  const generation = useRef(0);
+
+  const show = useCallback((next: AdminLambdaDetail) => {
+    generation.current++;
+    setDetail(next);
+  }, []);
+
   const load = useCallback(async () => {
+    const asked = ++generation.current;
+
     try {
-      setDetail(await api.admin.lambda(token, publicKey));
-      setFailure(null);
+      const found = await api.admin.lambda(token, publicKey);
+
+      if (asked === generation.current) {
+        setDetail(found);
+        setFailure(null);
+      }
     } catch (error) {
+      if (asked !== generation.current) {
+        return;
+      }
+
       if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
         deny();
       } else if (error instanceof ApiError && error.status === 404) {
@@ -68,7 +84,11 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
 
     const timer = window.setInterval(() => document.visibilityState === 'visible' && load(), 15_000);
 
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearInterval(timer);
+      // what is still on its way is for a page that is gone
+      generation.current++;
+    };
   }, [load]);
 
   async function act(kind: Busy, action: () => Promise<void>, failed: string) {
@@ -141,33 +161,28 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
       await load();
     }, 'Could not take lambda offline.');
 
-  const changeTier = () =>
+  const changeTier = (tier: string) =>
     act('tier', async () => {
-      setDetail(await api.admin.tier(token, lambda.publicKey, tier));
+      show(await api.admin.tier(token, lambda.publicKey, tier));
       setAsking(null);
       toast(`Moved “${lambda.publicKey}” to the ${tier} tier. Existing data and runtime state stay intact.`, 'success');
     }, 'Could not update tier.');
 
-  const changeDomain = () => {
-    setDomainProblem(null);
-
-    const value = domain.trim() || null;
-
-    return act('domain', async () => {
+  const changeDomain = (value: string | null, problem: (message: string) => void) =>
+    act('domain', async () => {
       try {
-        setDetail(await api.admin.domain(token, lambda.publicKey, value));
+        show(await api.admin.domain(token, lambda.publicKey, value));
         setAsking(null);
         toast(value ? `“${lambda.publicKey}” now routes to ${value}.` : 'Custom domain removed.', 'success');
       } catch (error) {
         if (error instanceof ApiError && error.status !== 401 && error.status !== 403) {
-          setDomainProblem(error.message);
+          problem(error.message);
           return;
         }
 
         throw error;
       }
     }, 'Could not update domain.');
-  };
 
   const remove = () =>
     act('remove', async () => {
@@ -184,7 +199,7 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
     }, 'Could not load version files.');
 
   const adopt = (next: AdminLambdaDetail) => {
-    setDetail(next);
+    show(next);
     changed();
   };
 
@@ -335,9 +350,9 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
                 height={150}
                 format={(v) => count(Math.round(v))}
                 series={[
-                  { label: 'Succeeded', color: ['#1a73e8', '#4285f4'], values: traffic.minutes.map((p) => Math.max(0, p.requests - p.failed - p.rejected)) },
-                  { label: 'Not found or refused', color: ['#e8710a', '#d56e0c'], values: traffic.minutes.map((p) => p.rejected) },
-                  { label: 'Failed', color: ['#c5221f', '#ea4335'], values: traffic.minutes.map((p) => p.failed) },
+                  { label: 'Succeeded', color: CHART_COLORS.blue, values: traffic.minutes.map((p) => Math.max(0, p.requests - p.failed - p.rejected)) },
+                  { label: 'Not found or refused', color: CHART_COLORS.orange, values: traffic.minutes.map((p) => p.rejected) },
+                  { label: 'Failed', color: CHART_COLORS.red, values: traffic.minutes.map((p) => p.failed) },
                 ]}
               />
             ) : (
@@ -523,7 +538,7 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
 
             <Action label="Tier" state={called(lambda.tier)} note={demo ? 'Demo tiers are managed automatically.' : undefined}>
               {!demo && (
-                <button type="button" onClick={() => { setTier(lambda.tier); setAsking({ what: 'tier' }); }} disabled={busy !== null} className={`btn-ghost ${actionButton}`}>
+                <button type="button" onClick={() => setAsking({ what: 'tier' })} disabled={busy !== null} className={`btn-ghost ${actionButton}`}>
                   Change…
                 </button>
               )}
@@ -537,7 +552,7 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
               {!blocked && !demo && (ownDomain || lambda.domain) && (
                 <button
                   type="button"
-                  onClick={() => { setDomain(lambda.domain ?? ''); setDomainProblem(null); setAsking({ what: 'domain' }); }}
+                  onClick={() => setAsking({ what: 'domain' })}
                   disabled={busy !== null}
                   className={`btn-ghost ${actionButton}`}
                 >
@@ -563,153 +578,29 @@ export function LambdaDetail({ access, publicKey }: { access: Access; publicKey:
 
       {/* ---------------------------------------------------------- dialogs */}
 
-      <Dialog
-        title={asking?.what === 'deploy' ? `Deploy version ${asking.version} of “${lambda.publicKey}”?` : `Take “${lambda.publicKey}” offline?`}
-        open={asking?.what === 'deploy' || asking?.what === 'undeploy'}
-        onClose={() => setAsking(null)}
-        footer={
-          <>
-            <button type="button" onClick={() => setAsking(null)} className="btn-ghost">Cancel</button>
-            {asking?.what === 'deploy' ? (
-              <button type="button" onClick={() => deploy(asking.version)} disabled={busy !== null} className="btn-primary">
-                {busy === 'deploy' && <IconSpinner />}
-                Deploy
-              </button>
-            ) : (
-              <button type="button" onClick={undeploy} disabled={busy !== null} className="btn-danger">
-                {busy === 'undeploy' && <IconSpinner />}
-                Take offline
-              </button>
-            )}
-          </>
-        }
-      >
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          {asking?.what === 'deploy'
-            ? <>The version compiles first and deploys only if compilation succeeds. {live ? `Version ${lambda.activeVersion} will be replaced. ` : ''}Runtime data stays intact, and deployment history will record this as an operator action.</>
-            : 'The app will stop serving requests until deployed again. All code and data remain intact, and the owner can deploy it again.'}
-        </p>
-      </Dialog>
-
-      <Dialog
-        title={`Change tier for “${lambda.publicKey}”`}
-        open={asking?.what === 'tier'}
-        onClose={() => setAsking(null)}
-        footer={
-          <>
-            <button type="button" onClick={() => setAsking(null)} className="btn-ghost">Cancel</button>
-            <button type="button" onClick={changeTier} disabled={busy !== null || tier === lambda.tier} className="btn-primary">
-              {busy === 'tier' && <IconSpinner />}
-              Update tier
-            </button>
-          </>
-        }
-      >
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          Changing the tier updates limits and retention without interrupting the running app or deleting existing data. Future saves and writes will follow the new tier’s limits.
-        </p>
-        <div role="radiogroup" aria-label="Tier" className="mt-4 space-y-2">
-          {tiers.map((name) => {
-            // a system lambda is never blocked, so a blocked one is not moved there
-            const closed = blocked && name === 'System' && name !== lambda.tier;
-
-            return (
-              <label key={name} className={`flex items-start gap-2.5 text-sm ${closed ? 'opacity-50' : 'cursor-pointer'}`}>
-                <input type="radio" name="tier" className="mt-0.5 accent-accent-500" checked={tier === name} disabled={closed} onChange={() => setTier(name)} />
-                <span>
-                  <span className="font-medium">{called(name)}</span>
-                  {name === lambda.tier && <span className="text-slate-500"> (current)</span>}
-                  <span className="block text-[13px] text-slate-500">
-                    {closed ? 'Unavailable while blocked: System lambdas cannot be blocked. Lift the block first.' : TIER_PURPOSE[name] ?? ''}
-                  </span>
-                </span>
-              </label>
-            );
-          })}
-        </div>
-        {lambda.domain && tier === 'Sandbox' && (
-          <p className="mt-3 text-[13px] text-amber-600 dark:text-amber-400">{lambda.domain} stays saved, but won’t be served while in the Sandbox tier.</p>
-        )}
-      </Dialog>
-
-      <Dialog
-        title={`Custom domain for “${lambda.publicKey}”`}
-        open={asking?.what === 'domain'}
-        onClose={() => setAsking(null)}
-        footer={
-          <>
-            <button type="button" onClick={() => setAsking(null)} className="btn-ghost">Cancel</button>
-            <button
-              type="button"
-              onClick={changeDomain}
-              disabled={busy !== null || domain.trim() === (lambda.domain ?? '') || (!ownDomain && domain.trim() !== '')}
-              className={domain.trim() === '' && lambda.domain ? 'btn-danger' : 'btn-primary'}
-            >
-              {busy === 'domain' && <IconSpinner />}
-              {domain.trim() === '' && lambda.domain ? 'Remove domain' : 'Save'}
-            </button>
-          </>
-        }
-      >
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          {ownDomain
-            ? 'Owners normally configure this in the editor; you can update or clear it here. The domain must point to this server.'
-            : 'Only Production and System lambdas support custom domains. You can still clear an existing domain here.'}
-        </p>
-        <input
-          value={domain}
-          onChange={(event) => setDomain(event.target.value)}
-          placeholder={ownDomain ? 'shop.example.com' : 'production only'}
-          disabled={!ownDomain && !lambda.domain}
-          spellCheck={false}
-          autoComplete="off"
-          aria-label="Domain"
-          className="field mt-4 font-mono"
+      {(asking?.what === 'deploy' || asking?.what === 'undeploy') && (
+        <OnlineDialog
+          lambda={lambda}
+          version={asking.what === 'deploy' ? asking.version : null}
+          busy={busy}
+          onClose={() => setAsking(null)}
+          onDeploy={deploy}
+          onUndeploy={undeploy}
         />
-        {domainProblem && <p className="mt-2 text-xs text-red-500">{domainProblem}</p>}
-      </Dialog>
+      )}
 
-      <Dialog
-        title={`Delete “${lambda.publicKey}”?`}
-        open={asking?.what === 'remove'}
-        onClose={() => setAsking(null)}
-        footer={
-          <>
-            <button type="button" onClick={() => setAsking(null)} className="btn-ghost">Cancel</button>
-            <button type="button" onClick={remove} disabled={busy !== null} className="btn-danger">
-              {busy === 'remove' && <IconSpinner />}
-              Delete
-            </button>
-          </>
-        }
-      >
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          All code, versions, data{lambda.domain ? ', and custom domain settings' : ''} will be permanently deleted. The editor link will stop working and this cannot be undone.
-        </p>
-      </Dialog>
+      {asking?.what === 'tier' && (
+        <TierDialog lambda={lambda} tiers={tiers} blocked={blocked} busy={busy} called={called} onClose={() => setAsking(null)} onChange={changeTier} />
+      )}
 
-      <Dialog title={`Version ${viewing?.version} of ${lambda.publicKey}`} open={viewing !== null} onClose={() => setViewing(null)} wide>
-        <div className="max-h-[60vh] space-y-4 overflow-auto">
-          {viewing?.files.map((file) => (
-            <div key={file.name}>
-              <p className="mb-1 font-mono text-xs text-slate-500">{file.name}</p>
-              <pre className="overflow-auto border border-grey-300 p-3 font-mono text-[12.5px] leading-relaxed dark:border-ink-800">
-                {file.encoding === 'base64' ? '(not text)' : file.code}
-              </pre>
-            </div>
-          ))}
-        </div>
-      </Dialog>
+      {asking?.what === 'domain' && <DomainDialog lambda={lambda} busy={busy} onClose={() => setAsking(null)} onSave={changeDomain} />}
+
+      {asking?.what === 'remove' && <RemoveDialog lambda={lambda} busy={busy} onClose={() => setAsking(null)} onRemove={remove} />}
+
+      {viewing && <VersionDialog publicKey={lambda.publicKey} version={viewing.version} files={viewing.files} onClose={() => setViewing(null)} />}
     </div>
   );
 }
-
-/** What each tier is for, in the dialog that moves a lambda. */
-const TIER_PURPOSE: Record<string, string> = {
-  Sandbox: 'For trying things out: goes offline when inactive and is deleted later.',
-  Production: 'For live apps: never expires, supports custom domains, and has higher storage limits.',
-  System: 'Core platform app: never expires, cannot be blocked, excluded from showcase, and deletable only by operators.',
-};
 
 /**
  * What waits about this lambda, or what the operator should know before

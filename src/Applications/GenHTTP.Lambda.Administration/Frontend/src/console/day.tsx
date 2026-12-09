@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import type { TypicalDay } from '@genhttp-lambda/kit/api';
-import { BLUE, GREY } from './charts';
+import { CHART_COLORS } from '@genhttp-lambda/kit/ui/palette';
+import { columnPath, niceCeiling, useWidth } from '@genhttp-lambda/kit/ui/plot';
 
 /*
  * A typical day by the hour, as the server counts it: in UTC, while the
@@ -153,20 +154,7 @@ export function DayChart({ day, dark, label, stretch, height = 150 }: { day: Typ
 
   // drawn at the width it has, so its text stays legible on a phone rather
   // than shrinking with a drawing made for a wide screen
-  const frame = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(720);
-
-  useEffect(() => {
-    const element = frame.current;
-
-    if (!element) return;
-
-    const observer = new ResizeObserver(() => setWidth(Math.max(280, Math.round(element.clientWidth))));
-
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, []);
+  const [frame, width] = useWidth(720);
 
   const slots = slotsOf(day, stretch);
   const name = NAMES[stretch];
@@ -205,7 +193,7 @@ export function DayChart({ day, dark, label, stretch, height = 150 }: { day: Typ
   const longest = runs.reduce<{ from: number; to: number } | null>((best, run) => (!best || run.to - run.from > best.to - best.from ? run : best), null);
   const named = runs.some((run) => run.to > run.from) ? runs.filter((run) => run.to > run.from) : longest ? [longest] : [];
 
-  const fill = (slot: Slot) => (day.known && !slot.marked ? GREY : BLUE)[dark ? 1 : 0];
+  const fill = (slot: Slot) => (day.known && !slot.marked ? CHART_COLORS.grey : CHART_COLORS.blue)[dark ? 1 : 0];
 
   const pointed = hover !== null ? slots[hover] : null;
 
@@ -230,7 +218,7 @@ export function DayChart({ day, dark, label, stretch, height = 150 }: { day: Typ
 
             return (
               <g key={slot.utc}>
-                {tall > 0 && <path d={column(x(i), top, thickness, tall)} fill={fill(slot)} opacity={hover === null || hover === i ? 1 : 0.55} />}
+                {tall > 0 && <path d={columnPath(x(i), top, thickness, tall)} fill={fill(slot)} opacity={hover === null || hover === i ? 1 : 0.55} />}
 
                 {i % every === 0 && (
                   <text x={x(i) + thickness / 2} y={height - 6} textAnchor="middle" className="fill-slate-500 text-[11px] tabular-nums">
@@ -295,23 +283,3 @@ export function DayChart({ day, dark, label, stretch, height = 150 }: { day: Typ
   );
 }
 
-/** A column grown from the baseline, its data end rounded. */
-function column(left: number, top: number, thickness: number, tall: number): string {
-  const r = Math.min(4, tall, thickness / 2);
-  const bottom = top + tall;
-
-  return `M${left},${bottom} V${top + r} Q${left},${top} ${left + r},${top} H${left + thickness - r} Q${left + thickness},${top} ${left + thickness},${top + r} V${bottom} Z`;
-}
-
-/** The top of the axis: a round figure at or above the largest. */
-function niceCeiling(value: number): number {
-  if (value <= 0) return 1;
-
-  const step = 10 ** Math.floor(Math.log10(value));
-
-  for (const multiple of [1, 2, 2.5, 5, 10]) {
-    if (value <= multiple * step) return multiple * step;
-  }
-
-  return 10 * step;
-}

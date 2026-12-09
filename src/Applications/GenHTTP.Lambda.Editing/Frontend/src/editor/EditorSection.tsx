@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { Feature } from '@genhttp-lambda/kit/api';
 import { IconSpinner } from '@genhttp-lambda/kit/components/Icons';
-import { AnalyticsTab } from '../control/AnalyticsTab';
+import { AnalyticsTab } from '../control/analytics/AnalyticsTab';
 import { ChangeTab } from '../control/ChangeTab';
 import { CodeTab } from '../control/CodeTab';
 import { ConnectivityTab } from '../control/ConnectivityTab';

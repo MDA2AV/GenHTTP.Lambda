@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { absoluteAddress } from '../address';
 import type { AgentStep, BuildResult, ChangeResult, Feature, RunBlocker, RunFile } from '../api';
@@ -7,6 +7,7 @@ import { IconCheck, IconExternal, IconSpark } from '../components/Icons';
 import { tagOf, useLanguage, useT } from '../i18n';
 import { Link } from '../i18n/links';
 import { useLifetimes } from '../site';
+import { useCopy } from '../ui/copy';
 import { Reply } from './Reply';
 import { buildDoing, changeDoing } from './steps';
 import type { Turn } from './store';
@@ -260,7 +261,7 @@ function EditorLink({ result }: { result: BuildResult }) {
   const t = useT();
   const said = t.buildBox;
   const { offlineDays, retentionDays, expires } = useLifetimes();
-  const [copied, setCopied] = useState(false);
+  const [copied, copy] = useCopy(result.editorUrl ?? '');
 
   if (!result.editorUrl) {
     return null;
@@ -280,11 +281,7 @@ function EditorLink({ result }: { result: BuildResult }) {
       <button
         type="button"
         className="btn-ghost mt-2 !px-3 !py-1 text-[13px]"
-        onClick={() => {
-          navigator.clipboard?.writeText(result.editorUrl ?? '');
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 1600);
-        }}
+        onClick={copy}
       >
         {copied ? t.common.copied : said.copyLink}
       </button>

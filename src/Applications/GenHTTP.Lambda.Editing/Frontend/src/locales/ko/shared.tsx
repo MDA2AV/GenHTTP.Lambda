@@ -59,6 +59,10 @@ export const shared: EditorMessages['shared'] = {
     none: '아직 데이터가 없어요.',
     time: '시간',
   },
+  ranked: {
+    showAll: (count) => `${count}개 모두 보기`,
+    showFewer: '적게 보기',
+  },
   diagnostics: {
     compiles: '오류 없이 컴파일돼요.',
     none: '아직 메시지가 없어요. 검사 또는 배포를 실행하면 코드가 컴파일돼요.',

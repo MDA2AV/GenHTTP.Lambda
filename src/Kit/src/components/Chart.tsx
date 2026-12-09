@@ -1,11 +1,12 @@
 import { useId, useState, type ReactNode } from 'react';
 
+import { chartFrame, type ChartColor } from '../ui/palette';
 import { useShared } from '../ui/words';
 
 export interface Series {
   label: string;
-  /** Light and dark steps, each validated against its own surface. */
-  color: [light: string, dark: string];
+  /** Light and dark steps, each validated against its own surface - one of the kit's CHART_COLORS. */
+  color: ChartColor;
   values: number[];
 }
 
@@ -68,10 +69,8 @@ export function Chart({ title, hint, labels, series, format, dark, height = 190,
   const x = (i: number) => (count < 2 ? plotW / 2 : (i / (count - 1)) * plotW);
   const y = (v: number) => plotH - (v / max) * plotH;
 
-  const ink = dark ? '#9aa0a6' : '#5f6368';
-  const grid = dark ? '#3c4043' : '#e8eaed';
-  // the page behind the chart, used to hold the bands apart
-  const surface = dark ? '#292a2d' : '#ffffff';
+  // the surface is the page behind the chart, used to hold the bands apart
+  const { ink, grid, surface } = chartFrame(dark);
 
   if (count === 0) {
     return (

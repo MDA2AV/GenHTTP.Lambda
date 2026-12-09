@@ -8,12 +8,7 @@ import { useControl } from './context';
 import { ago, bytes, clock, count, millis, percent, stamp } from '@genhttp-lambda/kit/ui/format';
 import { Empty, Figure, Pills, Section } from '@genhttp-lambda/kit/ui/ui';
 import { Entrances } from '@genhttp-lambda/kit/ui/Entrances';
-
-// the admin panel's palette, so a request is the same colour on both pages
-const BLUE: [string, string] = ['#1a73e8', '#4285f4'];
-const AMBER: [string, string] = ['#e8710a', '#d56e0c'];
-const RED: [string, string] = ['#c5221f', '#ea4335'];
-const PURPLE: [string, string] = ['#9334e6', '#a142f4'];
+import { CHART_COLORS } from '@genhttp-lambda/kit/ui/palette';
 
 type Window = 'hour' | 'day';
 
@@ -123,9 +118,9 @@ export function StatsTab() {
             shape="stacked"
             format={(v) => count(Math.round(v))}
             series={[
-              { label: said.answered, color: BLUE, values: points.map((p) => Math.max(0, p.requests - p.failed - p.rejected)) },
-              { label: said.rejectedSeries, color: AMBER, values: points.map((p) => p.rejected) },
-              { label: said.failedSeries, color: RED, values: points.map((p) => p.failed) },
+              { label: said.answered, color: CHART_COLORS.blue, values: points.map((p) => Math.max(0, p.requests - p.failed - p.rejected)) },
+              { label: said.rejectedSeries, color: CHART_COLORS.orange, values: points.map((p) => p.rejected) },
+              { label: said.failedSeries, color: CHART_COLORS.red, values: points.map((p) => p.failed) },
             ]}
           />
 
@@ -137,7 +132,7 @@ export function StatsTab() {
             shape="step"
             height={150}
             format={(v) => millis(v)}
-            series={[{ label: said.averageSeries, color: PURPLE, values: points.map((p) => p.averageMillis) }]}
+            series={[{ label: said.averageSeries, color: CHART_COLORS.purple, values: points.map((p) => p.averageMillis) }]}
           />
         </div>
       )}

@@ -48,8 +48,6 @@ export const analytics: EditorMessages['analytics'] = {
     views: 'Paginaweergaven per week',
     hits: 'Requests per week',
   },
-  showValues: 'Tabel tonen',
-  showChart: 'Grafiek tonen',
   day: 'Dag',
   week: 'Week van',
 
@@ -98,8 +96,6 @@ export const analytics: EditorMessages['analytics'] = {
     unconfirmed: 'Niet-geverifieerde crawlerclaim',
   },
   other: 'Overige',
-  showAll: (count) => `Alle ${count} tonen`,
-  showFewer: 'Minder tonen',
   share: (part, whole) => `${part} van ${whole}`,
   none: 'Nog geen gegevens.',
 

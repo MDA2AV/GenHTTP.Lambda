@@ -48,8 +48,6 @@ export const analytics: EditorMessages['analytics'] = {
     views: 'Haftalık sayfa görüntülemeleri',
     hits: 'Haftalık istekler',
   },
-  showValues: 'Tabloyu göster',
-  showChart: 'Grafiği göster',
   day: 'Gün',
   week: 'Hafta başlangıcı',
 
@@ -98,8 +96,6 @@ export const analytics: EditorMessages['analytics'] = {
     unconfirmed: 'Doğrulanmamış tarayıcı iddiası',
   },
   other: 'Diğer',
-  showAll: (count) => `Tümünü göster (${count})`,
-  showFewer: 'Daha az göster',
   share: (part, whole) => `${whole} içinden ${part}`,
   none: 'Henüz veri yok.',
 

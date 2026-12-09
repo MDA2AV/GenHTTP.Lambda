@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 
 import { useT } from '../i18n';
 import { Link } from '../i18n/links';
-import { ConnectAgent, useCopy } from './ConnectAgent';
+import { useCopy } from '../ui/copy';
+import { ConnectAgent } from './ConnectAgent';
 import { IconCheck, IconCopy } from './Icons';
 
 /**

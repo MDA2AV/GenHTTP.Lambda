@@ -23,3 +23,14 @@ entering a key switches secrets on.
   phone the sections are a bar that opens all of them, never a sideways
   scrolling row **(owner)** (`components/Navigation.tsx`, shared with the
   panel).
+
+## What the editor shares
+
+- **Charts, ranked lists and copying are the kit's**, the same in the
+  editor, the panel and the sites: `components/Chart` for a series over
+  time, `ui/Columns` for a count per interval, `ui/Ranked` for the largest
+  parts, all in `CHART_COLORS`; `ui/copy` (`useCopy`, `CopyButton`) for
+  anything copied to the clipboard. A section does not draw its own, and
+  what one needs that they lack is added there.
+- A section that grows past one concern becomes a folder of its own
+  (`control/analytics/`, `control/database/`): the tab, and a file per part.

@@ -59,6 +59,10 @@ export const shared: EditorMessages['shared'] = {
     none: 'Nog geen gegevens.',
     time: 'Tijd',
   },
+  ranked: {
+    showAll: (count) => `Alle ${count} tonen`,
+    showFewer: 'Minder tonen',
+  },
   diagnostics: {
     compiles: 'Compileert foutloos.',
     none: 'Nog geen meldingen. Voer Controleren of Deployen uit om je code te compileren.',

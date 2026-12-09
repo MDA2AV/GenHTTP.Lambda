@@ -4,8 +4,9 @@ import { Link } from 'react-router-dom';
 import { api, refusedToken, type AdminOverview, type AdminStorage, type Telemetry } from '@genhttp-lambda/kit/api';
 import { Chart } from '@genhttp-lambda/kit/components/Chart';
 import { Ago, Section, Sparkline, StatusBadge, TierBadge } from '@genhttp-lambda/kit/ui/ui';
+import { CHART_COLORS } from '@genhttp-lambda/kit/ui/palette';
 import { BlockedBadge } from './LambdaDetail';
-import { BLUE, Fill, GREEN, GREY, PURPLE } from './charts';
+import { Fill } from './charts';
 import { diskState, lambdaPage, lambdasWhere, type Access } from './context';
 import { AllClear, Card, Fact, Facts, Notice, Reading, Tile, Tiles, bytes, count, duration, plural, share, since } from './parts';
 import { UseMarks } from './uses';
@@ -100,10 +101,10 @@ export function DashboardSection({ access }: { access: Access }) {
             shape="step"
             height={170}
             series={[
-              { label: 'Created', color: BLUE, values: pick('created') },
-              { label: 'Saved', color: PURPLE, values: pick('saved') },
-              { label: 'Deployed', color: GREEN, values: pick('deployed') },
-              { label: 'Deleted', color: GREY, values: pick('deleted') },
+              { label: 'Created', color: CHART_COLORS.blue, values: pick('created') },
+              { label: 'Saved', color: CHART_COLORS.purple, values: pick('saved') },
+              { label: 'Deployed', color: CHART_COLORS.green, values: pick('deployed') },
+              { label: 'Deleted', color: CHART_COLORS.grey, values: pick('deleted') },
             ]}
           />
         ) : (

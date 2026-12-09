@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-import { IconCheck, IconChevronDown, IconCopy } from './Icons';
+import { CopyButton } from '../ui/copy';
+import { IconChevronDown } from './Icons';
 
 /** What copying says, in the words of the page it is on. */
 export interface CopyWords {
@@ -8,31 +9,8 @@ export interface CopyWords {
   copied: string;
 }
 
-/**
- * Copies a text, and says so for a moment - nothing at all where the
- * clipboard refuses, which is not worth an error.
- */
-function useCopy(text: string) {
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      return;
-    }
-
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
-  }
-
-  return { copied, copy };
-}
-
 /** The address a repository is cloned from, on one line, with a way to copy it. */
 export function CloneAddress({ url, words }: { url: string; words: CopyWords }) {
-  const { copied, copy } = useCopy(url);
-
   return (
     <div className="flex items-stretch border border-slate-200 bg-slate-50 dark:border-ink-800 dark:bg-ink-950">
       <input
@@ -42,36 +20,29 @@ export function CloneAddress({ url, words }: { url: string; words: CopyWords }) 
         aria-label={url}
         className="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-[12px] text-ink-800 outline-none dark:text-slate-200"
       />
-      <button
-        type="button"
-        onClick={copy}
-        aria-label={copied ? words.copied : words.copy}
-        title={copied ? words.copied : words.copy}
+      <CopyButton
+        text={url}
+        label={words.copy}
+        copiedLabel={words.copied}
         className="border-l border-slate-200 px-2.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:border-ink-800 dark:hover:bg-ink-850 dark:hover:text-slate-200"
-      >
-        {copied ? <IconCheck className="h-3.5 w-3.5 text-emerald-500" /> : <IconCopy className="h-3.5 w-3.5" />}
-      </button>
+      />
     </div>
   );
 }
 
 /** A command to type, with a way to copy it. */
 export function Command({ text, words }: { text: string; words: CopyWords }) {
-  const { copied, copy } = useCopy(text);
 
   // the button in a column of its own, so a long line scrolls beside it rather than under it
   return (
     <div className="mt-1.5 flex items-stretch border border-slate-200 bg-slate-50 dark:border-ink-800 dark:bg-ink-950">
       <pre className="min-w-0 flex-1 overflow-x-auto px-3 py-2 font-mono text-[12px] leading-5">{text}</pre>
-      <button
-        type="button"
-        onClick={copy}
+      <CopyButton
+        text={text}
+        label={words.copy}
+        copiedLabel={words.copied}
         className="flex items-start border-l border-slate-200 px-2.5 pt-2.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:border-ink-800 dark:hover:bg-ink-850 dark:hover:text-slate-200"
-        aria-label={copied ? words.copied : words.copy}
-        title={copied ? words.copied : words.copy}
-      >
-        {copied ? <IconCheck className="h-3.5 w-3.5 text-emerald-500" /> : <IconCopy className="h-3.5 w-3.5" />}
-      </button>
+      />
     </div>
   );
 }

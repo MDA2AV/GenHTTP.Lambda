@@ -59,6 +59,10 @@ export const shared: EditorMessages['shared'] = {
     none: 'Ancora nessun dato.',
     time: 'Ora',
   },
+  ranked: {
+    showAll: (count) => `Mostra tutti (${count})`,
+    showFewer: 'Mostra meno',
+  },
   diagnostics: {
     compiles: 'Compila senza errori.',
     none: 'Ancora nessun messaggio. Esegui Verifica o Deploy per compilare il codice.',

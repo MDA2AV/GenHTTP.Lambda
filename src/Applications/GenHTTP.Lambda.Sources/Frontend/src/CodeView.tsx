@@ -5,6 +5,7 @@ import { ApiError, api, type SourceFile, type SourceFileContent, type SourceKind
 import { IconCheck, IconChevronDown, IconChevronRight, IconCopy, IconDownload, IconExternal, IconFolder, IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { useSourceT } from './i18n';
 import { Link } from '@genhttp-lambda/kit/i18n/links';
+import { useCopy } from '@genhttp-lambda/kit/ui/copy';
 import { pictureType } from '@genhttp-lambda/kit/markdown';
 import { useFormat } from './format';
 import { colourable, highlight, languageOf } from './highlight';
@@ -452,22 +453,10 @@ function CodeLines({ text, language }: { text: string; language: string | null }
 
 function CopyText({ text }: { text: string }) {
   const words = useSourceT().file;
-  const [copied, setCopied] = useState(false);
+  const [copied, copy] = useCopy(text);
 
   return (
-    <button
-      type="button"
-      className="btn-ghost !px-2.5 !py-1 text-[13px]"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 1500);
-        } catch {
-          // a clipboard that refuses is not worth an error
-        }
-      }}
-    >
+    <button type="button" className="btn-ghost !px-2.5 !py-1 text-[13px]" onClick={copy}>
       {copied ? <IconCheck className="h-3.5 w-3.5 text-emerald-500" /> : <IconCopy className="h-3.5 w-3.5" />}
       <span className="sr-only sm:not-sr-only">{copied ? words.copied : words.copy}</span>
     </button>

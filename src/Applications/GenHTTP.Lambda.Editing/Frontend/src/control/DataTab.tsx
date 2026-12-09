@@ -6,7 +6,7 @@ import { IconAlert, IconDatabase, IconDownload, IconFolder, IconHistory, IconKey
 import { useToast } from '@genhttp-lambda/kit/components/Toast';
 import { useEditorT } from '../i18n';
 import { useControl, type DataKind } from './context';
-import { DatabasePanel } from './DatabasePanel';
+import { DatabasePanel } from './database/DatabasePanel';
 import { GroupList, Tree, Viewer, useWorkspace, type Selection } from './FileBrowser';
 import { bytes } from '@genhttp-lambda/kit/ui/format';
 import { SecretsPanel } from './SecretsPanel';

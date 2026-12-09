@@ -48,8 +48,6 @@ export const analytics: EditorMessages['analytics'] = {
     views: 'Visualizzazioni di pagina a settimana',
     hits: 'Richieste a settimana',
   },
-  showValues: 'Mostra tabella',
-  showChart: 'Mostra grafico',
   day: 'Giorno',
   week: 'Settimana del',
 
@@ -98,8 +96,6 @@ export const analytics: EditorMessages['analytics'] = {
     unconfirmed: 'Crawler dichiarato ma non verificato',
   },
   other: 'Altro',
-  showAll: (count) => `Mostra tutti (${count})`,
-  showFewer: 'Mostra meno',
   share: (part, whole) => `${part} su ${whole}`,
   none: 'Ancora nessun dato.',
 

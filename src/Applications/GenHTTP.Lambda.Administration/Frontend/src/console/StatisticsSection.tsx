@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react';
 import { api, refusedToken, type Activity, type AdminAgentOption, type AdminStorage, type EventHistory } from '@genhttp-lambda/kit/api';
 import { Chart } from '@genhttp-lambda/kit/components/Chart';
 import { Pills, Section } from '@genhttp-lambda/kit/ui/ui';
-import { BLUE, GREEN, GREY, ORANGE, PURPLE, RED, Ranked, Segments } from './charts';
+import { CHART_COLORS } from '@genhttp-lambda/kit/ui/palette';
+import { Ranked } from '@genhttp-lambda/kit/ui/Ranked';
+import { Segments } from './charts';
 import { lambdaPage, lambdasWhere, type Access } from './context';
 import { Card, Reading, Tile, Tiles, bytes, count, plural, share } from './parts';
 import { FEATURES } from './uses';
@@ -29,13 +31,13 @@ const inOrder = (names: string[], order: string[]) =>
   [...names].sort((a, b) => (order.includes(a) ? order.indexOf(a) : order.length) - (order.includes(b) ? order.indexOf(b) : order.length));
 
 /** The colours the values of an option of the agent's take, in turn - its options are its integration's, whatever they are. */
-const AGENT_COLORS = [BLUE, PURPLE, GREEN, ORANGE, GREY];
+const AGENT_COLORS = [CHART_COLORS.blue, CHART_COLORS.purple, CHART_COLORS.green, CHART_COLORS.orange, CHART_COLORS.grey];
 
 const ORIGINS = [
-  { origin: 'agent', label: 'Agent via MCP', color: BLUE },
-  { origin: 'api', label: 'REST API', color: ORANGE },
-  { origin: 'git', label: 'Git push', color: PURPLE },
-  { origin: 'template', label: 'Starter template', color: GREEN },
+  { origin: 'agent', label: 'Agent via MCP', color: CHART_COLORS.blue },
+  { origin: 'api', label: 'REST API', color: CHART_COLORS.orange },
+  { origin: 'git', label: 'Git push', color: CHART_COLORS.purple },
+  { origin: 'template', label: 'Starter template', color: CHART_COLORS.green },
 ];
 
 /**
@@ -118,10 +120,10 @@ export function StatisticsSection({ access }: { access: Access }) {
             format={(v) => count(v)}
             shape="step"
             series={[
-              { label: 'Created', color: BLUE, values: pick('created') },
-              { label: 'Saved', color: PURPLE, values: pick('saved') },
-              { label: 'Deployed', color: GREEN, values: pick('deployed') },
-              { label: 'Deleted', color: GREY, values: pick('deleted') },
+              { label: 'Created', color: CHART_COLORS.blue, values: pick('created') },
+              { label: 'Saved', color: CHART_COLORS.purple, values: pick('saved') },
+              { label: 'Deployed', color: CHART_COLORS.green, values: pick('deployed') },
+              { label: 'Deleted', color: CHART_COLORS.grey, values: pick('deleted') },
             ]}
           />
         )}
@@ -146,9 +148,9 @@ export function StatisticsSection({ access }: { access: Access }) {
             label="Status"
             dark={dark}
             parts={[
-              { label: 'Online', value: lambdas.online, color: BLUE, to: lambdasWhere({ state: 'online' }) },
-              { label: 'Offline', value: lambdas.offline, color: GREY, to: lambdasWhere({ state: 'offline' }) },
-              { label: 'Blocked', value: lambdas.blocked, color: RED, to: lambdasWhere({ state: 'blocked' }) },
+              { label: 'Online', value: lambdas.online, color: CHART_COLORS.blue, to: lambdasWhere({ state: 'online' }) },
+              { label: 'Offline', value: lambdas.offline, color: CHART_COLORS.grey, to: lambdasWhere({ state: 'offline' }) },
+              { label: 'Blocked', value: lambdas.blocked, color: CHART_COLORS.red, to: lambdasWhere({ state: 'blocked' }) },
             ]}
           />
         </Card>
@@ -158,15 +160,16 @@ export function StatisticsSection({ access }: { access: Access }) {
             label="Tiers"
             dark={dark}
             parts={[
-              { label: 'Sandbox', value: lambdas.tiers.Sandbox ?? 0, color: GREY, to: lambdasWhere({ tier: 'Sandbox' }), hint: 'trial & experiments' },
-              { label: 'Production', value: lambdas.tiers.Production ?? 0, color: BLUE, to: lambdasWhere({ tier: 'Production' }), hint: 'live apps' },
-              { label: 'System', value: lambdas.tiers.System ?? 0, color: PURPLE, to: lambdasWhere({ tier: 'System' }), hint: 'core platform apps' },
+              { label: 'Sandbox', value: lambdas.tiers.Sandbox ?? 0, color: CHART_COLORS.grey, to: lambdasWhere({ tier: 'Sandbox' }), hint: 'trial & experiments' },
+              { label: 'Production', value: lambdas.tiers.Production ?? 0, color: CHART_COLORS.blue, to: lambdasWhere({ tier: 'Production' }), hint: 'live apps' },
+              { label: 'System', value: lambdas.tiers.System ?? 0, color: CHART_COLORS.purple, to: lambdasWhere({ tier: 'System' }), hint: 'core platform apps' },
             ]}
           />
         </Card>
 
         <Card title="Feature usage" hint="Number of lambdas using each platform feature. Workspace storage is enabled by default.">
           <Ranked
+            format={count}
             limit={FEATURES.length}
             of={lambdas.total}
             empty="No lambdas yet."
@@ -186,8 +189,8 @@ export function StatisticsSection({ access }: { access: Access }) {
               label="Views"
               dark={dark}
               parts={[
-                { label: 'Simple view', value: lambdas.simple, color: ORANGE, to: lambdasWhere({ view: 'simple' }) },
-                { label: 'Full view', value: lambdas.full, color: BLUE, to: lambdasWhere({ view: 'full' }) },
+                { label: 'Simple view', value: lambdas.simple, color: CHART_COLORS.orange, to: lambdasWhere({ view: 'simple' }) },
+                { label: 'Full view', value: lambdas.full, color: CHART_COLORS.blue, to: lambdasWhere({ view: 'full' }) },
               ]}
             />
           </Card>
@@ -198,7 +201,7 @@ export function StatisticsSection({ access }: { access: Access }) {
               dark={dark}
               parts={[
                 ...ORIGINS.map((o) => ({ label: o.label, value: lambdas.saved[o.origin] ?? 0, color: o.color })),
-                { label: 'Other', value: other, color: GREY, hint: 'operator or platform' },
+                { label: 'Other', value: other, color: CHART_COLORS.grey, hint: 'operator or platform' },
               ]}
             />
           </Card>
@@ -235,6 +238,7 @@ export function StatisticsSection({ access }: { access: Access }) {
             <Reading what="traffic" />
           ) : (
             <Ranked
+              format={count}
               empty="No requests recorded yet."
               rows={activity.lambdas.filter((a) => a.requests > 0).map((a) => ({ key: a.publicKey, label: a.publicKey, value: a.requests, to: lambdaPage(a.publicKey), mono: true }))}
             />
@@ -246,6 +250,7 @@ export function StatisticsSection({ access }: { access: Access }) {
             <Reading what="traffic" />
           ) : (
             <Ranked
+              format={count}
               empty="No server errors recorded."
               rows={activity.lambdas
                 .filter((a) => a.failed > 0)
@@ -260,6 +265,7 @@ export function StatisticsSection({ access }: { access: Access }) {
             <Reading what="storage" />
           ) : (
             <Ranked
+              format={count}
               empty="Not scanned yet."
               rows={storage.largest.map((l) => ({ key: l.publicKey, label: l.publicKey, value: l.totalBytes, said: bytes(l.totalBytes), to: lambdaPage(l.publicKey), mono: true }))}
             />
@@ -272,6 +278,7 @@ export function StatisticsSection({ access }: { access: Access }) {
             <p className="py-3 text-[13px] text-slate-500">No lambdas expiring this week.</p>
           ) : (
             <Ranked
+              format={count}
               empty=""
               of={Math.max(lambdas.goingOffline, lambdas.removed, 1)}
               rows={[

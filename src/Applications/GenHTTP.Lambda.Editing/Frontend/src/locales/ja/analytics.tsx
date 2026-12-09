@@ -55,8 +55,6 @@ export const analytics: EditorMessages['analytics'] = {
     views: '1週間あたりのページビュー',
     hits: '1週間あたりのリクエスト',
   },
-  showValues: '表を表示',
-  showChart: 'グラフを表示',
   day: '日',
   week: '週の開始日',
 
@@ -106,8 +104,6 @@ export const analytics: EditorMessages['analytics'] = {
   },
   /** What did not fit in a day's list, gathered in one row. */
   other: 'その他',
-  showAll: (count) => `${count}件すべてを表示`,
-  showFewer: '表示を減らす',
   /** Next to a share in a list, on hover. */
   share: (part, whole) => `${whole}のうち${part}`,
   none: 'まだデータがありません。',

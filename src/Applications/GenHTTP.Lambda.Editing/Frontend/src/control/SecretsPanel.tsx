@@ -3,8 +3,9 @@ import { useSearchParams } from 'react-router-dom';
 
 import { ApiError, api, type SecretListing } from '@genhttp-lambda/kit/api';
 import { Dialog } from '@genhttp-lambda/kit/components/Dialog';
-import { IconAlert, IconCheck, IconCopy, IconEye, IconKey, IconLock, IconPlus, IconSpinner, IconTrash } from '@genhttp-lambda/kit/components/Icons';
+import { IconAlert, IconEye, IconKey, IconLock, IconPlus, IconSpinner, IconTrash } from '@genhttp-lambda/kit/components/Icons';
 import { useToast } from '@genhttp-lambda/kit/components/Toast';
+import { Snippet } from '../components/Snippet';
 import { useEditorT } from '../i18n';
 import { useControl } from './context';
 import { Ago } from '@genhttp-lambda/kit/ui/ui';
@@ -486,36 +487,8 @@ function HowTo() {
   return (
     <aside className="border-l-2 border-slate-300 pl-3 text-[13px] text-slate-600 dark:border-ink-700 dark:text-slate-400">
       <h3 className="font-medium text-slate-700 dark:text-slate-300">{said.howTo}</h3>
-      <p className="mt-1 leading-relaxed">{said.howToText((text) => <Snippet text={text} />)}</p>
+      <p className="mt-1 leading-relaxed">{said.howToText((text) => <Snippet text={text} label={said.copy} />)}</p>
     </aside>
-  );
-}
-
-function Snippet({ text }: { text: string }) {
-  const said = useEditorT().data.secrets;
-  const [copied, setCopied] = useState(false);
-
-  return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap bg-slate-100 px-1.5 py-0.5 align-baseline dark:bg-ink-850">
-      <code className="font-mono text-[12px] text-ink-900 dark:text-slate-200">{text}</code>
-      <button
-        type="button"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(text);
-            setCopied(true);
-            window.setTimeout(() => setCopied(false), 1500);
-          } catch {
-            // nothing to copy to is not worth an error
-          }
-        }}
-        className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
-        aria-label={said.copy}
-        title={said.copy}
-      >
-        {copied ? <IconCheck className="h-3 w-3 text-emerald-500" /> : <IconCopy className="h-3 w-3" />}
-      </button>
-    </span>
   );
 }
 

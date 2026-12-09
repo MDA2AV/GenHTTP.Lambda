@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { useCopy } from '@genhttp-lambda/kit/components/ConnectAgent';
+import { useCopy } from '@genhttp-lambda/kit/ui/copy';
 import { IconBranch, IconCheck, IconCopy, IconGitHub, IconGlobe, IconLayers, IconSend } from '@genhttp-lambda/kit/components/Icons';
 import { Reveal } from '@genhttp-lambda/kit/components/Reveal';
 import { Link } from '@genhttp-lambda/kit/i18n/links';

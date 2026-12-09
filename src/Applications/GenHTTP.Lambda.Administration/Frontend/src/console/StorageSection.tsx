@@ -5,7 +5,9 @@ import { api, refusedToken, type AdminLambdaStorage, type AdminStorage } from '@
 import { IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { useToast } from '@genhttp-lambda/kit/components/Toast';
 import { Empty, Section, TierBadge } from '@genhttp-lambda/kit/ui/ui';
-import { BLUE, Fill, GREY, Ranked, Segments } from './charts';
+import { CHART_COLORS } from '@genhttp-lambda/kit/ui/palette';
+import { Ranked } from '@genhttp-lambda/kit/ui/Ranked';
+import { Fill, Segments } from './charts';
 import { diskState, lambdaPage, type Access } from './context';
 import { Card, Notice, Reading, Tile, Tiles, actionButton, bytes, plural, share, since } from './parts';
 
@@ -124,8 +126,8 @@ export function StorageSection({ access }: { access: Access }) {
               dark={dark}
               unit={bytes}
               parts={[
-                { label: 'This installation', value: ours, color: BLUE },
-                { label: 'Other files on volume', value: Math.max(0, disk.size - disk.free - ours), color: GREY },
+                { label: 'This installation', value: ours, color: CHART_COLORS.blue },
+                { label: 'Other files on volume', value: Math.max(0, disk.size - disk.free - ours), color: CHART_COLORS.grey },
                 { label: 'Free', value: disk.free, color: ['#d2e3fc', '#394457'] },
               ]}
             />
