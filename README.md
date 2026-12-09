@@ -26,8 +26,8 @@ everything you need to run and use GenHTTP Lambda:
 - [Concepts](https://community.genhttp.run/docs/concepts/apps/) - apps and keys, versions, drafts, data, tiers and connectivity
 - [Connect an agent](https://community.genhttp.run/docs/build/mcp/) - Claude Code, Cursor, VS Code and any MCP client, plus git and the REST API
 - [The editor](https://community.genhttp.run/docs/editor/) - looking after an app: its history, drafts, records, keys and visitors
-- [Running a server](https://community.genhttp.run/docs/hosting/install/) - configuration, HTTPS and domains, the admin panel, security, backups, PostgreSQL and the build agent
-- [Extending](https://community.genhttp.run/docs/extending/custom-host/) - a host of your own and integrations for where data is kept
+- [Running a server](https://community.genhttp.run/docs/hosting/install/) - configuration, HTTPS and domains, the admin panel, security, backups and the build agent
+- [Extending](https://community.genhttp.run/docs/extending/custom-host/) - a host of your own, PostgreSQL and integrations for where data is kept
 
 ## Quick start
 

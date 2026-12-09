@@ -34,6 +34,9 @@
         <Project Path="src/Hosts/GenHTTP.Lambda.Cloud/GenHTTP.Lambda.Cloud.csproj" />
         <Project Path="src/Hosts/GenHTTP.Lambda.Community/GenHTTP.Lambda.Community.csproj" />
     </Folder>
+    <Folder Name="/samples/">
+        <Project Path="samples/enterprise/GenHTTP.Lambda.Enterprise.csproj" />
+    </Folder>
     <Folder Name="/analyzers/">
         <Project Path="analyzers/GenHTTP.Lambda.Analyzers/GenHTTP.Lambda.Analyzers.csproj" />
     </Folder>

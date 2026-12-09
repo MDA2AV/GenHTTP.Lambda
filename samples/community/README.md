@@ -53,24 +53,3 @@ One build runs at a time and the others wait; `LAMBDA_AGENT_CONCURRENCY` in
 `.env` lets more run at once, each taking up to 2 GB and one and a half cores
 while it runs. Several installations on one machine can share one build agent:
 [samples/shared-agent](../shared-agent/README.md) has two.
-
-## With PostgreSQL
-
-The databases - the platform's records, its analytics and every app's - in a
-PostgreSQL server beside it rather than in SQLite files. Choose it before you
-create apps; nothing is moved from one to the other.
-
-```bash
-POSTGRES_PASSWORD=a-long-random-password \
-  docker compose -f docker-compose.yml -f docker-compose.postgres.yml up -d
-```
-
-[docs/postgresql.md](../../docs/postgresql.md) has a server of your own, and
-what differs from SQLite.
-
-## Elsewhere than localhost
-
-Set `LAMBDA_PUBLIC_URL` to the address people reach the server at - the
-addresses of the apps are made from it - and put a reverse proxy in front of
-port 8080 for HTTPS. The [README](../../README.md) has the rest: the settings,
-your data, updating, and what to know before you let strangers build apps here.

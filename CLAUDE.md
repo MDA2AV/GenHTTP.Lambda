@@ -139,6 +139,12 @@ that serves each.
 try, look at the result, rework it; tokens are not the constraint, the quality
 of the result is.
 
+- **Alpha, with few installations (owner)**: backwards compatibility outside
+  the cloud is kept to a minimum - a variable, option or API that changes
+  needs no shim, refusal or migration path for self-hosted installations;
+  say what changed in the release's notes. genhttp.dev's data keeps working
+  through every release, and the rules on stored data stand (migrations,
+  versions never rewritten).
 - **Great UI/UX is expected (owner)**, not a screen that merely works: clear,
   calm, consistent with the rest of the platform, pleasant on a phone and in
   both themes.
@@ -200,6 +206,16 @@ GenHTTP way. Two hosts, two editions:
   and the showcase - translated, crisp, selling nothing. No terms, legal pages
   or organization; only what its operator names (`LAMBDA_CONTACT`,
   `LAMBDA_ABUSE_CONTACT`) is shown.
+
+- **Enterprise** (`samples/enterprise`) is a sample host, not an edition
+  **(owner)**: how an organization puts the components together for itself.
+  No release, nothing configurable - no environment read, its integrations
+  (PostgreSQL) and options hard-coded, since whoever builds it knows what it
+  runs on. A plain image of its own, built by its `docker-compose.yml` beside
+  PostgreSQL and never pushed to Docker Hub. It stays in the solution so that
+  it compiles. Proving
+  the platform on Kubernetes with the log, the database and the files on
+  systems of their own belongs in the samples too.
 
 ### Components
 
@@ -403,7 +419,9 @@ system…) without the rules changing. Observability is not one, for now.
   are `LocalLog`, SQLite, `LocalFiles`, `DatabaseSecrets` (in Core, since it
   needs the platform's database) and the Claude Code runner where
   `LAMBDA_AGENT_URL` names one - none otherwise. **Data is never moved
-  between integrations (owner)**.
+  between integrations (owner)**. **Both editions keep to the defaults, with
+  no variable to choose another (owner)**: PostgreSQL or any other
+  integration is a host of one's own, chosen in its code.
 
 - **An integration keeps; the platform decides (owner).** Whether a lambda has
   a kind of data, its room, names, values, counts, who reads what - all in the

@@ -1,0 +1,41 @@
+# The enterprise sample beside the PostgreSQL server it keeps its databases in.
+#
+#   docker compose up -d --build
+#
+# then http://localhost:8080, and the panel at /admin with the password in
+# Program.cs. Nothing here configures the server: what it runs on is in its code.
+
+name: genhttp-lambda-enterprise
+
+services:
+
+  lambda:
+    build:
+      context: ../..
+      dockerfile: samples/enterprise/Dockerfile
+    ports:
+      - "8080:8080"
+    volumes:
+      - lambda-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # the user owns the database and may create roles, which is all the platform needs
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: lambda
+      POSTGRES_PASSWORD: change-me
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "lambda"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  lambda-data:
+  postgres-data:

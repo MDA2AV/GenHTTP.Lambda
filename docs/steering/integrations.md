@@ -53,8 +53,15 @@ Read whole before changing an integration or its contract (`GenHTTP.Lambda.Integ
   **Build agent** section's **(owner)**. The usage report names them, never
   where they are.
 
-- **PostgreSQL is the community edition's (owner)**; genhttp.dev keeps SQLite.
-  Its shape is **(open)**: one database (`LAMBDA_POSTGRES_CONNECTION`), schemas
+- **The images choose no integration from the environment (owner)**: both
+  editions keep everything on their own disk - SQLite, `LocalFiles`,
+  `LocalLog`, `DatabaseSecrets` - with no variable to choose another; the agent
+  is the one exception, the Claude Code runner where `LAMBDA_AGENT_URL` names
+  one. Another integration is a host of one's own, which adds it in code on
+  the platform's builder. So no edition references PostgreSQL;
+  `samples/enterprise` and the tests do.
+- **PostgreSQL's shape is (open)**: one database (the connection it is built
+  with), schemas
   `platform`, `analytics`, one per lambda and per draft, a role per lambda
   reaching its own schemas only, a pool per lambda, room enforced by
   read-only connections once over it, drafts copied from the catalog in one

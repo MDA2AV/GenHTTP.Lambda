@@ -21,13 +21,15 @@ namespace GenHTTP.Lambda.Server;
 /// A value that cannot be read is read as if it were not set and said as the
 /// installation starts (<see cref="Ignored"/>), rather than dropped without a
 /// word; what would take the installation somewhere it was not meant to be -
-/// a port beyond 65535, a database it does not offer, a network nobody can
-/// read - stops it instead.
+/// a port beyond 65535, a network nobody can read - stops it instead.
+///
+/// No integration is chosen here: an image keeps everything on its own disk
+/// (SQLite, the local files and log), and a host that keeps data elsewhere
+/// says so in its code, on the platform's builder.
 /// </remarks>
 /// <param name="Platform">What the platform and its components are built with</param>
 /// <param name="Server">How the host serves it</param>
-/// <param name="Database">Which database the platform keeps its data in, which the host builds the integration of</param>
-public sealed record LambdaSettings(LambdaOptions Platform, ServerSettings Server, DatabaseSettings Database)
+public sealed record LambdaSettings(LambdaOptions Platform, ServerSettings Server)
 {
 
     #region Get-/Setters
@@ -57,14 +59,7 @@ public sealed record LambdaSettings(LambdaOptions Platform, ServerSettings Serve
     /// environment says not to - <c>LAMBDA_USAGE_REPORTS=false</c>, or
     /// <c>DO_NOT_TRACK</c>. Without, it sends none.
     /// </param>
-    /// <param name="databases">
-    /// The databases the host has an integration for, which <c>LAMBDA_DATABASE</c>
-    /// may choose from - SQLite alone unless the host says otherwise. Another
-    /// one asked for is refused as the installation starts, rather than
-    /// quietly left for SQLite.
-    /// </param>
-    public static LambdaSettings FromEnvironment(LambdaAddressing addressing = LambdaAddressing.Subdomains, bool usageReports = false,
-                                                 IReadOnlyCollection<DatabaseProvider>? databases = null)
+    public static LambdaSettings FromEnvironment(LambdaAddressing addressing = LambdaAddressing.Subdomains, bool usageReports = false)
     {
         var defaults = new LambdaOptions();
         var server = new ServerSettings();
@@ -132,35 +127,7 @@ public sealed record LambdaSettings(LambdaOptions Platform, ServerSettings Serve
             AcmeDirectory = read.Optional("LAMBDA_ACME_DIRECTORY")
         };
 
-        var database = ReadDatabase(read, databases ?? [DatabaseProvider.Sqlite]);
-
-        return new LambdaSettings(platform, serving, database) { Ignored = read.Ignored };
-    }
-
-    /// <summary>
-    /// Which database the environment asks for, and how to reach it.
-    /// </summary>
-    private static DatabaseSettings ReadDatabase(EnvironmentReader read, IReadOnlyCollection<DatabaseProvider> offered)
-    {
-        var named = read.Optional("LAMBDA_DATABASE");
-
-        var provider = named == null ? DatabaseProvider.Sqlite : DatabaseSettings.Parse(named);
-
-        if (provider is not { } chosen || !offered.Contains(chosen))
-        {
-            throw new InvalidOperationException($"LAMBDA_DATABASE: '{named}' is not a database this installation can keep its data in. "
-                                              + $"It offers: {string.Join(", ", offered.Select(DatabaseSettings.NameOf))}.");
-        }
-
-        if (chosen != DatabaseProvider.PostgreSql)
-        {
-            return new DatabaseSettings(chosen);
-        }
-
-        var connection = read.Optional("LAMBDA_POSTGRES_CONNECTION")
-                      ?? throw new InvalidOperationException("LAMBDA_DATABASE=postgresql needs LAMBDA_POSTGRES_CONNECTION: how to reach the database, such as Host=db;Database=lambda;Username=lambda;Password=...");
-
-        return new DatabaseSettings(chosen, connection, read.Optional("LAMBDA_POSTGRES_ROLE_PREFIX"), read.OptionalInt("LAMBDA_POSTGRES_POOL_SIZE"));
+        return new LambdaSettings(platform, serving) { Ignored = read.Ignored };
     }
 
     /// <summary>
@@ -195,11 +162,6 @@ public sealed record LambdaSettings(LambdaOptions Platform, ServerSettings Serve
         if (Platform.Addressing == LambdaAddressing.Paths && Platform.PublicUrl == null)
         {
             logger.LogInformation("LAMBDA_PUBLIC_URL is not set, so the addresses of the lambdas read http://localhost:{Port}/lambda/: set it to where the installation is reached, such as https://lambda.example.com", Platform.Port);
-        }
-
-        if (Database.Provider != DatabaseProvider.Sqlite)
-        {
-            logger.LogInformation("The records of the platform and the databases of the lambdas are kept in {Database}, as LAMBDA_DATABASE says", DatabaseSettings.NameOf(Database.Provider));
         }
 
         // said once, where the operator reads what the installation does on its own
