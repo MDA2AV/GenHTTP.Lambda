@@ -10,6 +10,7 @@ import { IconAlert, IconDots, IconExternal, IconKey, IconSpinner } from '../comp
 import { tagOf, useLanguage, useT } from '../i18n';
 import { Link } from '../i18n/links';
 import { useOrigin } from '../site';
+import { useCopy } from '../ui/copy';
 import { Switch } from '../ui/ui';
 import { Composer } from './Composer';
 import { Asked, BuildAnswer, ChangeAnswer, type AppHand, type Following } from './Turns';
@@ -736,7 +737,7 @@ function Header({
   const t = useT();
   const said = t.workspace;
   const [menu, setMenu] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, copy] = useCopy(editorLink);
   const holder = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -814,11 +815,7 @@ function Header({
               </a>
               <button
                 type="button"
-                onClick={() => {
-                  navigator.clipboard?.writeText(editorLink);
-                  setCopied(true);
-                  window.setTimeout(() => setCopied(false), 1600);
-                }}
+                onClick={copy}
                 className="block w-full px-4 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-ink-850"
               >
                 {copied ? t.common.copied : said.copyEditor}

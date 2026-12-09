@@ -48,8 +48,6 @@ export const analytics: EditorMessages['analytics'] = {
     views: '주별 페이지 조회수',
     hits: '주별 요청',
   },
-  showValues: '표 보기',
-  showChart: '차트 보기',
   day: '날짜',
   week: '주 시작일',
 
@@ -98,8 +96,6 @@ export const analytics: EditorMessages['analytics'] = {
     unconfirmed: '검증되지 않은 크롤러 주장',
   },
   other: '기타',
-  showAll: (count) => `${count}개 모두 보기`,
-  showFewer: '적게 보기',
   share: (part, whole) => `${whole} 중 ${part}`,
   none: '아직 데이터가 없어요.',
 

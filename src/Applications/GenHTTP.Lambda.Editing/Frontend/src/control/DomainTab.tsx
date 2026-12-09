@@ -3,11 +3,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { domainAddress } from '@genhttp-lambda/kit/address';
 import { ApiError, api, type DomainState } from '@genhttp-lambda/kit/api';
 import { Dialog } from '@genhttp-lambda/kit/components/Dialog';
-import { IconAlert, IconCheck, IconCopy, IconExternal, IconSpinner } from '@genhttp-lambda/kit/components/Icons';
+import { IconAlert, IconCheck, IconExternal, IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { LambdaLink } from '@genhttp-lambda/kit/components/LambdaLink';
 import { useToast } from '@genhttp-lambda/kit/components/Toast';
 import { useEditorT } from '../i18n';
 import { useControl } from './context';
+import { CopyButton } from '@genhttp-lambda/kit/ui/copy';
 import { Section } from '@genhttp-lambda/kit/ui/ui';
 
 /**
@@ -309,25 +310,6 @@ function Record({ type, name, value }: { type: string; name: string; value: stri
 
 function Copy({ value }: { value: string }) {
   const said = useEditorT().domain;
-  const [copied, setCopied] = useState(false);
 
-  return (
-    <button
-      type="button"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 1500);
-        } catch {
-          // a clipboard that refuses is not worth an error
-        }
-      }}
-      className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
-      title={said.copy}
-      aria-label={said.copyValue(value)}
-    >
-      {copied ? <IconCheck className="h-3.5 w-3.5 text-emerald-500" /> : <IconCopy className="h-3.5 w-3.5" />}
-    </button>
-  );
+  return <CopyButton text={value} label={said.copyValue(value)} title={said.copy} />;
 }

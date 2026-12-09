@@ -59,6 +59,10 @@ export const shared: EditorMessages['shared'] = {
     none: 'Henüz veri yok.',
     time: 'Zaman',
   },
+  ranked: {
+    showAll: (count) => `Tümünü göster (${count})`,
+    showFewer: 'Daha az göster',
+  },
   diagnostics: {
     compiles: 'Sorunsuz derleniyor.',
     none: 'Henüz mesaj yok. Kodunuzu derlemek için kontrol edin veya yayına alın.',

@@ -60,8 +60,6 @@ export const analytics = {
     views: 'Page views per week',
     hits: 'Requests per week',
   },
-  showValues: 'Show table',
-  showChart: 'Show chart',
   day: 'Day',
   week: 'Week of',
 
@@ -116,8 +114,6 @@ export const analytics = {
   },
   /** What did not fit in a day's list, gathered in one row. */
   other: 'Other',
-  showAll: (count: number) => `Show all ${count}`,
-  showFewer: 'Show fewer',
   /** Next to a share in a list, on hover. */
   share: (part: string, whole: string) => `${part} of ${whole}`,
   none: 'No data yet.',

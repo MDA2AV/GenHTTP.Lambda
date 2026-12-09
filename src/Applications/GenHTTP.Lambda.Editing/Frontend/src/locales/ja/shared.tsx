@@ -59,6 +59,10 @@ export const shared: EditorMessages['shared'] = {
     none: 'まだデータがありません。',
     time: '時刻',
   },
+  ranked: {
+    showAll: (count) => `${count}件すべてを表示`,
+    showFewer: '表示を減らす',
+  },
   diagnostics: {
     compiles: 'エラーなくコンパイルできました。',
     none: 'まだメッセージはありません。「チェック」または「デプロイ」を実行するとコードがコンパイルされます。',

@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 
 import { absoluteAddress } from '@genhttp-lambda/kit/address';
 import { isActive, isDemo } from '@genhttp-lambda/kit/api';
-import { IconAlert, IconCheck, IconCopy, IconExternal, IconGlobe, IconKey, IconMail, IconPlay, IconSpark, IconSpinner } from '@genhttp-lambda/kit/components/Icons';
+import { IconAlert, IconExternal, IconGlobe, IconKey, IconMail, IconPlay, IconSpark, IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { useInstallation } from '@genhttp-lambda/kit/installation';
 import { useEditorT } from '../i18n';
 import { useControl, type Control } from './context';
 import { AskForServices } from './ConnectivityTab';
+import { CopyButton } from '@genhttp-lambda/kit/ui/copy';
 import { count, span } from '@genhttp-lambda/kit/ui/format';
 import { Names } from './SecretsPanel';
 import { AgentMark, Ago, Figure, Section, Sparkline } from '@genhttp-lambda/kit/ui/ui';
@@ -197,27 +198,8 @@ function Beacon({ live }: { live: boolean }) {
 
 function Copy({ value }: { value: string }) {
   const said = useEditorT().simple;
-  const [copied, setCopied] = useState(false);
 
-  return (
-    <button
-      type="button"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 1500);
-        } catch {
-          // a clipboard that refuses is not worth an error
-        }
-      }}
-      className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
-      title={copied ? said.copied : said.copy}
-      aria-label={said.copy}
-    >
-      {copied ? <IconCheck className="h-4 w-4 text-emerald-500" /> : <IconCopy className="h-4 w-4" />}
-    </button>
-  );
+  return <CopyButton text={value} label={said.copy} copiedLabel={said.copied} icon="h-4 w-4" />;
 }
 
 /* ------------------------------------------------------------ is it wrong */

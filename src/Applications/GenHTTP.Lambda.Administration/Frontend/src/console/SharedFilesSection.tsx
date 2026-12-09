@@ -5,6 +5,7 @@ import { ApiError, api, refusedToken, type SharedFile, type SharedFiles } from '
 import { Dialog } from '@genhttp-lambda/kit/components/Dialog';
 import { IconCheck, IconCopy, IconExternal, IconFile, IconSpinner, IconTrash, IconUpload } from '@genhttp-lambda/kit/components/Icons';
 import { useToast } from '@genhttp-lambda/kit/components/Toast';
+import { useCopy } from '@genhttp-lambda/kit/ui/copy';
 import { Ago, Empty, Section } from '@genhttp-lambda/kit/ui/ui';
 import { drawn } from './BrandFields';
 import { faces } from './BrandPreview';
@@ -308,21 +309,10 @@ const specimen = (file: SharedFile) => `Lambda Shared ${file.name}`;
 
 /** A shared file: what it looks like, what it is, what uses it, and what may be done with it. */
 function Entry({ file, busy, onReplace, onDelete }: { file: SharedFile; busy: boolean; onReplace: () => void; onDelete: () => void }) {
-  const [copied, setCopied] = useState(false);
-
   const address = `${window.location.origin}${file.path}`;
   const uses = file.uses ?? [];
 
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(address);
-    } catch {
-      return;
-    }
-
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
-  }
+  const [copied, copy] = useCopy(address);
 
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-[13px]">
@@ -360,7 +350,7 @@ function Entry({ file, busy, onReplace, onDelete }: { file: SharedFile; busy: bo
       )}
 
       <div className="ml-auto flex shrink-0 items-center gap-0.5">
-        <button type="button" onClick={() => void copy()} className="btn-ghost !px-2 !py-1 text-xs" title={address}>
+        <button type="button" onClick={copy} className="btn-ghost !px-2 !py-1 text-xs" title={address}>
           {copied ? <IconCheck className="h-4 w-4" /> : <IconCopy className="h-4 w-4" />}
           <span className="hidden sm:inline">{copied ? 'Copied' : 'Address'}</span>
           <span className="sr-only sm:hidden">Copy the address of {file.name}</span>

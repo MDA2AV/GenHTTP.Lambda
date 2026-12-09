@@ -87,6 +87,12 @@ export const SHARED = {
     time: 'Time',
   },
 
+  /** A list of the largest parts, of which a few are shown at first. */
+  ranked: {
+    showAll: (count: number) => `Show all ${count}`,
+    showFewer: 'Show fewer',
+  },
+
   diagnostics: {
     compiles: 'Compiles cleanly.',
     none: 'No messages yet. Run Check or Deploy to compile your code.',

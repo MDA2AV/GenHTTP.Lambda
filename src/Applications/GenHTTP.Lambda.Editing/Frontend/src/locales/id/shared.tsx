@@ -59,6 +59,10 @@ export const shared: EditorMessages['shared'] = {
     none: 'Belum ada data.',
     time: 'Waktu',
   },
+  ranked: {
+    showAll: (count) => `Tampilkan semua ${count}`,
+    showFewer: 'Tampilkan lebih sedikit',
+  },
   diagnostics: {
     compiles: 'Berhasil dikompilasi tanpa error.',
     none: 'Belum ada pesan. Jalankan Periksa atau Deploy untuk mengompilasi kode Anda.',

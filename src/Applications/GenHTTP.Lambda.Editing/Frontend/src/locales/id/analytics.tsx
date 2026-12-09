@@ -48,8 +48,6 @@ export const analytics: EditorMessages['analytics'] = {
     views: 'Tampilan halaman per minggu',
     hits: 'Request per minggu',
   },
-  showValues: 'Tampilkan tabel',
-  showChart: 'Tampilkan grafik',
   day: 'Hari',
   week: 'Minggu',
 
@@ -98,8 +96,6 @@ export const analytics: EditorMessages['analytics'] = {
     unconfirmed: 'Klaim crawler belum terverifikasi',
   },
   other: 'Lainnya',
-  showAll: (count) => `Tampilkan semua ${count}`,
-  showFewer: 'Tampilkan lebih sedikit',
   share: (part, whole) => `${part} dari ${whole}`,
   none: 'Belum ada data.',
 

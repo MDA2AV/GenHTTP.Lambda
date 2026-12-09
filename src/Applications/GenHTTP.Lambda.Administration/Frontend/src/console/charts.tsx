@@ -1,32 +1,21 @@
-import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
 
+import type { ChartColor } from '@genhttp-lambda/kit/ui/palette';
+import { Named } from '@genhttp-lambda/kit/ui/Ranked';
 import { count, share } from './parts';
 
 /*
- * The charts of the dashboards that are not a series over time - the kit's
- * Chart draws those. Each answers one question: how a whole splits (a
- * segmented bar), or which parts are the largest (ranked bars).
+ * The charts of the dashboards that only the panel draws: how a whole splits
+ * (a segmented bar) and how much of it is used (a fill). The kit draws the
+ * rest - a series over time (Chart), a count per interval (Columns), which
+ * parts are the largest (Ranked) - in the colours of its palette
+ * (CHART_COLORS), the same as the editor's.
  */
-
-/** A colour as a step for each surface, validated against both. */
-export type Pair = [light: string, dark: string];
-
-// the categorical order, checked with the palette validator against both
-// surfaces, for colour blindness too - the server section's, in its order
-export const BLUE: Pair = ['#1a73e8', '#4285f4'];
-export const ORANGE: Pair = ['#e8710a', '#d56e0c'];
-export const PURPLE: Pair = ['#9334e6', '#a142f4'];
-export const GREEN: Pair = ['#188038', '#34a853'];
-/** What is left over, or nothing in particular. */
-export const GREY: Pair = ['#5f6368', '#9aa0a6'];
-/** Reserved for what is wrong: a blocked lambda, a server error. */
-export const RED: Pair = ['#c5221f', '#ea4335'];
 
 export interface Part {
   label: string;
   value: number;
-  color: Pair;
+  color: ChartColor;
   /** Where the part leads, the lambdas it counts say. */
   to?: string;
   /** A word on what the part is, under its name in the legend. */
@@ -115,71 +104,6 @@ export function Segments({ parts, dark, label, unit = (n) => count(n) }: {
   );
 }
 
-export interface Rank {
-  key: string;
-  label: ReactNode;
-  value: number;
-  /** Where the row leads. */
-  to?: string;
-  /** What the value is said as, where a count is not it. */
-  said?: string;
-  /** A word beside the figure - its share of something. */
-  aside?: string;
-  /** Drawn in red, for what is wrong. */
-  bad?: boolean;
-  mono?: boolean;
-}
-
-/**
- * The largest parts first, one bar each on one baseline - which compares
- * them more exactly than blocks laid end to end. One hue: the bars are told
- * apart by their names, not their colours.
- */
-export function Ranked({ rows, empty, limit = 8, of }: {
-  rows: Rank[];
-  empty: string;
-  /** How many are shown before the rest is asked for. */
-  limit?: number;
-  /** The whole the bars are measured against, where it is not the largest - every lambda, say. */
-  of?: number;
-}) {
-  const [all, setAll] = useState(false);
-
-  if (rows.length === 0) {
-    return <p className="py-3 text-[13px] text-slate-500">{empty}</p>;
-  }
-
-  const largest = Math.max(1, of ?? 0, ...rows.map((r) => r.value));
-  const shown = all ? rows : rows.slice(0, limit);
-
-  return (
-    <>
-      <ul className="space-y-1">
-        {shown.map((row) => (
-          <li key={row.key} className="relative flex items-center gap-3 text-[13px]">
-            <span
-              aria-hidden="true"
-              className={`absolute inset-y-0 left-0 rounded-r ${row.bad ? 'bg-red-500/15' : 'bg-accent-500/10 dark:bg-accent-400/15'}`}
-              style={{ width: `${(row.value / largest) * 100}%` }}
-            />
-            <span className={`relative min-w-0 flex-1 truncate px-2 py-1.5 ${row.mono ? 'font-mono text-[12px]' : ''}`}>
-              <Named to={row.to}>{row.label}</Named>
-            </span>
-            {row.aside && <span className="relative shrink-0 text-xs tabular-nums text-slate-500">{row.aside}</span>}
-            <span className="relative w-16 shrink-0 pr-1 text-right tabular-nums">{row.said ?? count(row.value)}</span>
-          </li>
-        ))}
-      </ul>
-
-      {rows.length > limit && (
-        <button type="button" onClick={() => setAll((was) => !was)} className="mt-2 text-xs text-accent-600 hover:underline dark:text-accent-400">
-          {all ? 'Show fewer' : `Show all ${rows.length}`}
-        </button>
-      )}
-    </>
-  );
-}
-
 /**
  * The ink for a label inside a fill: white on a dark one, near black on a
  * light one, by the fill's luminance - the same two in both themes.
@@ -192,15 +116,6 @@ function ink(fill: string): string {
   });
 
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? '#202124' : '#ffffff';
-}
-
-/** A name that leads somewhere where it has somewhere to lead. */
-function Named({ to, children }: { to?: string; children: ReactNode }) {
-  return to ? (
-    <Link to={to} className="text-ink-900 hover:text-accent-600 hover:underline dark:text-slate-200 dark:hover:text-accent-400">{children}</Link>
-  ) : (
-    <>{children}</>
-  );
 }
 
 /**
