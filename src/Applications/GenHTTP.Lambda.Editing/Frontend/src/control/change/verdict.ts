@@ -61,10 +61,11 @@ export function verdict(job: ChangeJob, active: number | undefined, feature: str
       return { tone: 'warn', headline: cutNotes[0], notes: [] };
     case 'ranOut':
       return { tone: 'warn', headline: words.unchanged, notes: [cut === 'timeout' ? words.timeout : words.turns] };
-    // a refusal is said as what the records say came of it: nothing, as a rule
+    // a refusal, or an error before it saved anything, is said as what the
+    // records say came of it: nothing, as a rule
     case 'declined':
-      return result?.unchanged ? unchanged : failed;
     case 'brokeOff':
+      return result?.unchanged ? unchanged : failed;
     case 'unchanged':
       return unchanged;
     case 'error':
