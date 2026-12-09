@@ -226,12 +226,27 @@ export function typeset(text, rules)
   return unwrapped(edit(source.text, edits));
 }
 
-/** The same typography for the strings of pages.json. */
+/** The same typography for the strings of a table's answer, in its objects and arrays too. */
 export function typesetJson(answer, rules)
 {
-  const value = JSON.parse(answer);
   const space = spacing(rules);
-  return JSON.stringify(typeof value === 'string' ? space(value) : Object.fromEntries(Object.entries(value).map(([key, text]) => [key, space(text)])));
+
+  const words = (value) =>
+  {
+    if (typeof value === 'string')
+    {
+      return space(value);
+    }
+
+    if (Array.isArray(value))
+    {
+      return value.map(words);
+    }
+
+    return value !== null && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, words(inner)])) : value;
+  };
+
+  return JSON.stringify(words(JSON.parse(answer)));
 }
 
 function escape(characters)

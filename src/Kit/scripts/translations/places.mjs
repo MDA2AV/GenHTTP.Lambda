@@ -1,7 +1,8 @@
 /**
- * What is translated and where: the catalogs of the frontends, the tables of
- * page titles, the languages, the glossary, and the folder the requests and
- * answers are kept in. A new catalog or table is added here.
+ * What is translated and where: the catalogs of the frontends, the tables -
+ * of page titles, and of the words of the link previews - the languages, the
+ * glossary, and the folder the requests and answers are kept in. A new catalog
+ * or table is added here.
  */
 
 import fs from 'node:fs';
@@ -36,12 +37,40 @@ export const CATALOG_TYPES = {
   community: 'Messages',
 };
 
-/** The tables of page titles, by how the requests and answers name them. */
+/**
+ * The tables - JSON files that hold every language's words of something - by
+ * how the requests and answers name them: where each is, how it keeps a
+ * language's words (its `kind`, see tables.mjs), what its words are where the
+ * key does not say it (`notes`, as JSON has no doc comments) and what is done
+ * once it changed (`then`).
+ */
 export const TABLES = {
-  'cloud/pages.json': 'src/Hosts/GenHTTP.Lambda.Cloud/Frontend/src/pages.json',
-  'community/pages.json': 'src/Hosts/GenHTTP.Lambda.Community/Frontend/src/pages.json',
-  'sources/pages.json': 'src/Applications/GenHTTP.Lambda.Sources/Frontend/src/pages.json',
-  'hosting/hosting.json': 'src/Serving/GenHTTP.Lambda.Execution/Resources/hosting.json',
+  'cloud/pages.json': { path: 'src/Hosts/GenHTTP.Lambda.Cloud/Frontend/src/pages.json', kind: 'pages' },
+  'community/pages.json': { path: 'src/Hosts/GenHTTP.Lambda.Community/Frontend/src/pages.json', kind: 'pages' },
+  'sources/pages.json': { path: 'src/Applications/GenHTTP.Lambda.Sources/Frontend/src/pages.json', kind: 'pages' },
+  'hosting/hosting.json': { path: 'src/Serving/GenHTTP.Lambda.Execution/Resources/hosting.json', kind: 'pages' },
+  'brand/cards.json': {
+    path: 'src/Kit/brand/cards.json',
+    kind: 'languages',
+    notes: {
+      facts: 'three short facts under the headline, each beside a tick',
+      public: 'a label on the address bar of an app anybody can open',
+      live: 'a label beside each app shown, which is online',
+      you: 'the face of the person using the app among the others: one word or an initial, in a small circle',
+      shared: 'the agent\'s answer in the chat: the app is online, here is its link',
+      title: 'the headline, in two lines - the second drawn in color',
+      sub: 'the sentence under the headline',
+      ask: 'what somebody asks the agent for, in a chat bubble',
+      reply: 'the agent\'s answer in the chat',
+      count: 'after the number of people using the app ("5 voting"); where the language writes the number elsewhere, {n} places it ("{n}人が投票中")',
+      apps: 'the names of apps people made and show',
+      tier: 'the label of the tier the app runs in, as the editor names it',
+      features: 'what every app has, one a line',
+      cloud: 'the label of an app running on genhttp.dev',
+      own: 'the label of the same app on a server of one\'s own',
+    },
+    then: 'The words of the link previews changed: draw them again with node src/Kit/brand/render.mjs.',
+  },
 };
 
 /** The words every language has fixed. */
@@ -50,11 +79,11 @@ export const GLOSSARY = path.join(REPOSITORY, CATALOGS.kit, 'glossary.json');
 /** How the bundles import the kit, which is resolved to its sources. */
 export const KIT_PACKAGE = '@genhttp-lambda/kit/';
 
-/** Whether a file is a table of page titles rather than a catalog. */
+/** Whether a file is a table rather than a catalog. */
 export const isTable = (file) => Object.hasOwn(TABLES, file);
 
 /** Where a table is. */
-export const tablePath = (file) => path.join(REPOSITORY, TABLES[file]);
+export const tablePath = (file) => path.join(REPOSITORY, TABLES[file].path);
 
 /** A file's catalog, and its path within a language's folder of that catalog. */
 export function split(file)

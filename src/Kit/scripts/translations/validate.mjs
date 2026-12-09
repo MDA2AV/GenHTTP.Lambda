@@ -7,6 +7,7 @@ import ts from 'typescript';
 
 import { toNode, unwrap } from './catalog.mjs';
 import { isTable } from './places.mjs';
+import { jsonNode } from './tables.mjs';
 import { parseExpression, withoutTypes } from './transform.mjs';
 
 /** The kit's calls a sentence marks its words up with; other methods (slice, toLocaleString) are a language's own business. */
@@ -160,6 +161,11 @@ export function treeProblems(english, translation, name = '')
 
   if (english.json !== undefined)
   {
+    if (typeof JSON.parse(translation.json) !== 'string')
+    {
+      return [severe('is not a JSON string')];
+    }
+
     const placeholders = (json) => new Set(JSON.parse(json).match(/\{\w+\}/g) ?? []);
     const lost = [...placeholders(english.json)].filter((placeholder) => !placeholders(translation.json).has(placeholder));
     return lost.length > 0 ? [severe(`lost the placeholders ${lost.join(', ')}`)] : [];
@@ -173,24 +179,18 @@ export function validate(item, answer)
 {
   if (isTable(item.file))
   {
-    const expected = JSON.parse(item.english);
+    let value;
 
     try
     {
-      const value = JSON.parse(answer);
-
-      if (typeof expected === 'string')
-      {
-        return typeof value === 'string' ? treeProblems({ kind: 'leaf', json: item.english }, { kind: 'leaf', json: answer }) : [{ severe: true, text: 'is not a JSON string' }];
-      }
-
-      const same = value && typeof value === 'object' && Object.keys(expected).every((key) => typeof value[key] === 'string');
-      return same ? [] : [{ severe: true, text: `is not a JSON object with ${Object.keys(expected).join(', ')}` }];
+      value = JSON.parse(answer);
     }
     catch
     {
       return [{ severe: true, text: 'is not JSON' }];
     }
+
+    return treeProblems(jsonNode(JSON.parse(item.english)), jsonNode(value));
   }
 
   const stripped = withoutTypes(answer);

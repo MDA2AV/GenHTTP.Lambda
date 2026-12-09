@@ -11,7 +11,7 @@ import ts from 'typescript';
 
 import { atCommit } from './git.mjs';
 import { isTable, KIT, KIT_PACKAGE, localeFile, onDisk, tablePath } from './places.mjs';
-import { parsePages } from './tables.mjs';
+import { parseTable } from './tables.mjs';
 
 /**
  * The tree of a catalog file: its exported objects by name, each node being an
@@ -295,15 +295,15 @@ function* walkNode(node, segments)
 
 /**
  * A catalog file of one language, as the base of the branch had it and as it
- * is now. Page titles are read the same way from pages.json.
+ * is now. A table is read the same way (tables.mjs).
  */
 export function load(file, language, base)
 {
   if (isTable(file))
   {
     return {
-      base: base ? parsePages(atCommit(base, tablePath(file)), language) : null,
-      now: parsePages(onDisk(tablePath(file)), language),
+      base: base ? parseTable(file, atCommit(base, tablePath(file)), language) : null,
+      now: parseTable(file, onDisk(tablePath(file)), language),
     };
   }
 

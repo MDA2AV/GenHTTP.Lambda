@@ -99,6 +99,11 @@ npm run translations -- apply     # the answers into the catalogs, checked
 npm run translations -- check     # every language against English
 ```
 
+The words of the link previews are translated the same way
+(`src/Kit/brand/cards.json`, a table like the pages'); `node
+src/Kit/brand/render.mjs` draws their pictures from `cards.html` once they
+changed.
+
 [steering/translations.md](steering/translations.md) has the rules.
 
 Build and test everything the way CI does:

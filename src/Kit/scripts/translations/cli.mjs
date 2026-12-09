@@ -9,19 +9,20 @@
  *   npm run translations -- show <file> <path>
  *
  * Every component with pages has a catalog of its own (CATALOGS in
- * places.mjs), and the sites, the published sources and the runner a table of
- * page titles (TABLES); a file is named by its catalog: kit/common.tsx,
- * editor/frame.tsx, cloud/pages.json.
+ * places.mjs), the sites, the published sources and the runner a table of
+ * page titles, and the link previews a table of their words (TABLES); a file
+ * is named by its catalog or table: kit/common.tsx, editor/frame.tsx,
+ * cloud/pages.json, brand/cards.json.
  *
  * `extract` compares the English catalogs (each catalog's en folder, and the
- * English titles and descriptions of the tables) with the base of the branch,
- * and writes one request per language into .translations/: the register and the
- * fixed words of that language, and each sentence that is new or changed, with
- * what it said before and what the language says now. A translator - the
- * `translator` agent, one per language - reads its request alone and writes
- * its answer beside it. `apply` puts the answers into the catalogs, checks that
- * each kept what is not words (parameters, interpolations, the kit's calls,
- * links), and removes what English no longer has.
+ * English of the tables) with the base of the branch, and writes one request
+ * per language into .translations/: the register and the fixed words of that
+ * language, and each sentence that is new or changed, with what it said before
+ * and what the language says now. A translator - the `translator` agent, one
+ * per language - reads its request alone and writes its answer beside it.
+ * `apply` puts the answers into the catalogs and tables, checks that each kept
+ * what is not words (parameters, interpolations, the kit's calls, links,
+ * placeholders), and removes what English no longer has.
  *
  * A sentence is a "leaf": a property whose value is not an object or an array
  * literal - a string, a template, a function returning one or some JSX. A new

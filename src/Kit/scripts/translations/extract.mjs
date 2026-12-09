@@ -13,6 +13,7 @@ import { formatPath, load, nodeAt, textOf, unwrap, walkLeaves } from './catalog.
 import { compare } from './diff.mjs';
 import { git } from './git.mjs';
 import { catalogFiles, GLOSSARY, isTable, languages, SOURCE, STEERING, TABLES, WORK } from './places.mjs';
+import { removesRoots } from './tables.mjs';
 
 export function extract(options)
 {
@@ -57,7 +58,7 @@ export function extract(options)
 
       for (const root of target.now?.roots.keys() ?? [])
       {
-        if (!now.roots.has(root) && !isTable(file))
+        if (!now.roots.has(root) && (!isTable(file) || removesRoots(file)))
         {
           work.removals.push({ file, path: [root] });
         }
@@ -253,10 +254,19 @@ const PAGE_OF_FILE = {
   'community/pages.json': 'the title and description search engines show for a page',
   'sources/pages.json': 'the title and description search engines show for a page',
   'hosting/hosting.json': 'the page shown where no app is online, at the domain the apps answer below',
+  'brand/cards.json': 'the picture a chat or a feed shows for a shared link: a headline, a sentence and a small scene of an app, drawn on it - as short as the English, or it is drawn smaller',
 };
 
 function pageOf(file, name)
 {
+  // a card of a page, or what every card shares
+  if (file === 'brand/cards.json')
+  {
+    const card = /^\/[\w-]*/.exec(name)?.[0];
+    const register = card === '/build' ? ', formal in Italian and Spanish as /build itself' : '';
+    return `${card ? `the link preview of ${card}${register}` : 'every link preview'} - ${PAGE_OF_FILE[file]}`;
+  }
+
   // a page of the editor's bundle, but not the editor
   if (file === 'editor/create.tsx')
   {

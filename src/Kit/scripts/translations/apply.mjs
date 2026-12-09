@@ -8,8 +8,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { indent, indentationAt, nodeAt, parseCatalog, unwrap } from './catalog.mjs';
-import { CATALOG_TYPES, CATALOGS, GLOSSARY, isTable, localeFile, onDisk, REPOSITORY, SOURCE, split, WORK } from './places.mjs';
-import { writePages } from './tables.mjs';
+import { CATALOG_TYPES, CATALOGS, GLOSSARY, isTable, localeFile, onDisk, REPOSITORY, SOURCE, split, TABLES, WORK } from './places.mjs';
+import { writeTable } from './tables.mjs';
 import { typeset, typesetJson, withoutTypes } from './transform.mjs';
 import { validate } from './validate.mjs';
 
@@ -41,6 +41,7 @@ export function apply()
 {
   const plan = JSON.parse(fs.readFileSync(path.join(WORK, 'plan.json'), 'utf8'));
   const glossary = JSON.parse(fs.readFileSync(GLOSSARY, 'utf8'));
+  const then = new Set();
   let failed = false;
 
   for (const [language, work] of Object.entries(plan.languages))
@@ -101,7 +102,11 @@ export function apply()
     {
       if (isTable(file))
       {
-        writePages(file, language, items, report);
+        // what is made of a table, like the pictures of the link previews, is made again
+        if (writeTable(file, language, items, report) && TABLES[file].then)
+        {
+          then.add(TABLES[file].then);
+        }
       }
       else
       {
@@ -159,6 +164,11 @@ export function apply()
   else
   {
     console.log('\nNext: npm run build (or npx tsc --noEmit), and read the diff of the languages you know.');
+  }
+
+  for (const line of then)
+  {
+    console.log(line);
   }
 }
 
