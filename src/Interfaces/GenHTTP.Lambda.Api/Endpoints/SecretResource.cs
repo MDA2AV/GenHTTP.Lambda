@@ -95,7 +95,7 @@ public sealed class SecretResource(ISecretService secrets, ILambdaLookup meta, I
     [Remarks("The copy its preview reads. The names the code reads are found in the feature's files.")]
     [Response(ResponseStatus.NotFound, ApiDocumentation.NoFeature, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The feature's secrets by name, and the names its code reads")]
-    public async ValueTask<SecretListingResponse> ListOfFeature([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature)
+    public async ValueTask<SecretListingResponse> ListOfFeature([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature)
         => Describe(await secrets.ListAsync(privateKey, feature));
 
     [ResourceMethod(Method.Put, "lambdas/:privateKey/features/:feature/secrets/:name")]
@@ -106,7 +106,7 @@ public sealed class SecretResource(ISecretService secrets, ILambdaLookup meta, I
     [Response(ResponseStatus.Conflict, "Secrets are switched off, or the copy has as many secrets as a lambda may keep.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [Response(ResponseStatus.NotFound, ApiDocumentation.NoFeature, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The secret, without its value")]
-    public async ValueTask<SecretResponse> PutOfFeature([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask<SecretResponse> PutOfFeature([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                                         [Summary("Its name, as the code reads it: letters, digits and underscores, not starting with a digit. Case sensitive.")] string name,
                                                         SecretRequest request, IRequest call)
     {
@@ -125,7 +125,7 @@ public sealed class SecretResource(ISecretService secrets, ILambdaLookup meta, I
     [Response(ResponseStatus.NoContent, ApiDocumentation.Deleted)]
     [Response(ResponseStatus.NotFound, "No lambda has this editor key, it has no such feature, or the copy has no secret of that name.",
               Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-    public async ValueTask DeleteOfFeature([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask DeleteOfFeature([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                            [Summary("Its name, case sensitive")] string name, IRequest call)
     {
         AgentRequests.OwnersOnly(call, "delete keys and passwords");

@@ -108,7 +108,8 @@ public static class ApiDocumentation
 
     public const string PrivateKey = "The editor key of the lambda. Holding it is what allows the call.";
 
-    public const string FeatureKey = "The key of the feature, as `key` in the answer that started it";
+    public const string Feature = "The feature: its `key`, its `branch`, or its `name` where no other feature of the lambda has it (a name several share is refused). "
+                                + "A slash in a branch is sent encoded: `fix%2Fmenu`";
 
     public const string VersionNumber = "The number of the version, counting from 1";
 
@@ -125,7 +126,7 @@ public static class ApiDocumentation
 
     public const string NoLambda = "No lambda has this editor key. A key that never existed and the key of a deleted lambda are answered alike.";
 
-    public const string NoFeature = "No lambda has this editor key, or the lambda has no feature with this key: it never existed, or it was merged or deleted.";
+    public const string NoFeature = "No lambda has this editor key, or the lambda has no feature by this key, branch or name: it never existed, or it was merged or deleted.";
 
     public const string Demo = "The lambda is a demo, which anybody may read and nobody may change. Create a lambda of your own from it instead: "
                              + "`POST /lambdas` with the demo's id as `template`. Or the operator blocked it (`Blocked`): nothing about it can be "

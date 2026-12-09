@@ -21,7 +21,7 @@ public sealed record ChangeRequest(
     string? Password = null,
     [Summary("The language of whoever asks, as a code like `de` or `pt-pt`, for the agent to answer in where the prompt does not tell")]
     string? Language = null,
-    [Summary("The key of a feature to go on with; left out, the agent starts a new one where it changes the app")]
+    [Summary("The feature to go on with - its key, its branch, or its name where no other feature has it; left out, the agent starts a new one where it changes the app")]
     string? Feature = null,
     [Summary("The conversation so far, oldest first, as the page keeps it - taken where the platform keeps no earlier message about the app")]
     IReadOnlyList<ConversationTurn>? History = null,

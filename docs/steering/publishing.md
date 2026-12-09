@@ -29,6 +29,9 @@ repository on disk.
 - **A branch is a feature**: pushing starts or replaces it and deploys its
   preview; `-o merge` merges, `-o deploy` puts a version online. A feature's
   branch name is kept when it is renamed.
+- **Every door takes a feature by its key, its branch, or a name no other
+  feature has** (`FeatureLookup`), since a push names the branch and a person
+  the name; answers and the agent journal name it by its key.
 - **Answers never hold the editor key** (build logs may be read by others).
 - Git appears in the full view and on `/source` only, never in the simple view
   or on `/build`.

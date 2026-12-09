@@ -106,7 +106,7 @@ public sealed class FeatureResource(IFeatureService features, ILambdaCatalog cat
     [Summary("Reads a feature with its files")]
     [Remarks("Its `revision` is what a later `PUT …/files` passes to be refused, rather than replace a save made since.")]
     [return: Summary("The feature with its files")]
-    public async ValueTask<FeatureContentResponse> Get([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask<FeatureContentResponse> Get([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                       [Summary("Only the files whose name starts with this - `docs/` for its documentation, `tests/` for its tests")] string? folder)
     {
         var found = await features.GetAsync(privateKey, feature);
@@ -128,7 +128,7 @@ public sealed class FeatureResource(IFeatureService features, ILambdaCatalog cat
     [Response(ResponseStatus.NotFound, "No lambda has this editor key, it has no such feature, or there is no version to move the base to.",
               Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The feature afterwards")]
-    public async ValueTask<FeatureResponse> Update([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask<FeatureResponse> Update([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                   UpdateFeatureRequest request)
     {
         var updated = await features.UpdateAsync(privateKey, feature, new FeatureUpdate(request.Name, request.Specification, request.Change, request.Base));
@@ -142,9 +142,9 @@ public sealed class FeatureResource(IFeatureService features, ILambdaCatalog cat
     [Summary("Deletes a feature")]
     [Remarks("With its preview and its copy of the data. Its files are gone for good unless they were merged. The lambda is not touched.")]
     [Response(ResponseStatus.NoContent, ApiDocumentation.Deleted)]
-    public async ValueTask Delete([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature, IRequest call)
+    public async ValueTask Delete([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature, IRequest call)
     {
-        var name = await features.DeleteAsync(privateKey, feature, AgentCallerConcern.Of(call));
+        var (_, name) = await features.DeleteAsync(privateKey, feature, AgentCallerConcern.Of(call));
 
         logger.LogInformation("Deleted feature '{Feature}' of lambda {Lambda}", name, await meta.PublicKeyOfAsync(privateKey));
     }
@@ -165,7 +165,7 @@ public sealed class FeatureResource(IFeatureService features, ILambdaCatalog cat
     [Response(ResponseStatus.Conflict, "The feature was saved again since `revision`. Read it again and make the change on top of what it holds now.",
               Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The feature afterwards, and what came of its preview where that was asked for")]
-    public async ValueTask<FeatureSavedResponse> PutFiles([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask<FeatureSavedResponse> PutFiles([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                                           [Summary("Whether to put its preview online with what was saved")] bool? deploy,
                                                           FeatureFilesRequest request, IRequest call)
         => await SaveAsync(privateKey, feature, VersionResource.FilesOf(request.Files), deploy, request.Specification, request.Change, AgentCallerConcern.Of(call), request.Revision);
@@ -182,7 +182,7 @@ public sealed class FeatureResource(IFeatureService features, ILambdaCatalog cat
     [Response(ResponseStatus.Conflict, "The feature was saved by somebody else while this change was being made. Try again.",
               Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The feature afterwards, and what came of its preview where that was asked for")]
-    public async ValueTask<FeatureSavedResponse> Change([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask<FeatureSavedResponse> Change([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                                         [Summary("Whether to put its preview online with what was saved")] bool? deploy,
                                                         VersionChangeRequest request, IRequest call)
     {
@@ -200,7 +200,7 @@ public sealed class FeatureResource(IFeatureService features, ILambdaCatalog cat
     [Response(ResponseStatus.Ok, "The files, as a zip archive", ContentType = ApiDocumentation.Zip)]
     [ResponseHeader(ResponseStatus.Ok, "Content-Disposition", "`attachment`, named after the start of the feature's key: `feature-3f9a1c2e.zip`")]
     [Response(ResponseStatus.BadRequest, "There is no such layout.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-    public async ValueTask<IResponse> GetArchive([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask<IResponse> GetArchive([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                 [Summary(ApiDocumentation.Layout)] string? layout, IRequest request)
     {
         var laid = VersionResource.LayoutOf(layout);
@@ -227,7 +227,7 @@ public sealed class FeatureResource(IFeatureService features, ILambdaCatalog cat
     [Response(ResponseStatus.BadRequest, "The body is not a zip archive, it is larger than a version may be, it has no `lambda.cs`, or a file in it cannot be part of a lambda.",
               Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The feature afterwards, and what came of its preview where that was asked for")]
-    public async ValueTask<FeatureSavedResponse> PutArchive([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask<FeatureSavedResponse> PutArchive([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                                             [Summary("Whether to put its preview online with what was saved")] bool? deploy,
                                                             [Summary("What the user wants from the feature and why; left out, the one it has is kept")] string? specification,
                                                             [Summary("What it changes, in a line; left out, the one it has is kept")] string? change,
@@ -261,7 +261,7 @@ public sealed class FeatureResource(IFeatureService features, ILambdaCatalog cat
     [Response(ResponseStatus.Ok, "The preview is online.")]
     [Response(ResponseStatus.UnprocessableEntity, "The code does not compile. `diagnostics` holds what the compiler said; whatever the preview served before, it still serves.",
               Type = typeof(FeaturePreviewResponse))]
-    public async ValueTask<Result<FeaturePreviewResponse>> Start([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature)
+    public async ValueTask<Result<FeaturePreviewResponse>> Start([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature)
     {
         var deployment = await features.DeployAsync(privateKey, feature);
 
@@ -276,7 +276,7 @@ public sealed class FeatureResource(IFeatureService features, ILambdaCatalog cat
     [Summary("Takes the preview of a feature offline")]
     [Remarks("The feature, its files and its copy of the data are kept. Nothing happens if the preview is offline already.")]
     [return: Summary("The feature afterwards")]
-    public async ValueTask<FeatureResponse> Stop([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature)
+    public async ValueTask<FeatureResponse> Stop([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature)
     {
         var stopped = await features.UndeployAsync(privateKey, feature);
 
@@ -292,7 +292,7 @@ public sealed class FeatureResource(IFeatureService features, ILambdaCatalog cat
              log, and read the same way (`GET /lambdas/{privateKey}/logs`): oldest first, followed with `since`.
              """)]
     [return: Summary("The lines, and where to carry on from")]
-    public async ValueTask<OwnerLogResponse> Logs([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask<OwnerLogResponse> Logs([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                  [Summary("The `cursor` of the previous answer: only what came after it. Left out, the last 500 lines.")] long? since,
                                  [Summary("The lowest level to answer with: `debug`, `info` (the default), `warn` or `error`")] string? level,
                                  [Summary("At most this many lines, up to 2000; by default 500, or 1000 with `since`")] int? limit)
@@ -318,7 +318,7 @@ public sealed class FeatureResource(IFeatureService features, ILambdaCatalog cat
              `…/workspace` and `…/secrets`.
              """)]
     [return: Summary("Every kind of data, as the feature's copy of it is")]
-    public async ValueTask<List<DataStoreResponse>> Data([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature)
+    public async ValueTask<List<DataStoreResponse>> Data([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature)
         => [.. (await data.ListAsync(privateKey, feature)).Select(DataResource.Describe)];
 
     [ResourceMethod(Method.Post, "lambdas/:privateKey/features/:feature/data/refresh")]
@@ -329,7 +329,7 @@ public sealed class FeatureResource(IFeatureService features, ILambdaCatalog cat
              fresh copy rather than what it held in memory.
              """)]
     [return: Summary("The feature afterwards")]
-    public async ValueTask<FeatureResponse> Refresh([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature)
+    public async ValueTask<FeatureResponse> Refresh([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature)
     {
         var refreshed = await features.RefreshDataAsync(privateKey, feature);
 
@@ -360,7 +360,7 @@ public sealed class FeatureResource(IFeatureService features, ILambdaCatalog cat
               Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [Response(ResponseStatus.BadRequest, "The feature holds exactly what the version it is based on holds, so there is nothing to merge.",
               Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-    public async ValueTask<Result<FeatureMergeResponse>> Merge([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask<Result<FeatureMergeResponse>> Merge([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                                                MergeFeatureRequest? request, IRequest call)
     {
         var note = new VersionNote(request?.Specification, request?.Change, VersionOrigin.Api, AgentCallerConcern.Of(call));
