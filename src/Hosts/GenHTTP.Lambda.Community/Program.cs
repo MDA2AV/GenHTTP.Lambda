@@ -13,10 +13,9 @@ using GenHTTP.Lambda.Sources;
 using GenHTTP.Modules.Layouting;
 
 // the LAMBDA_* variables, with the lambdas below /lambda/ on this address
-// unless LAMBDA_HOSTING_URL names a domain for them, the daily usage report
-// on unless LAMBDA_USAGE_REPORTS=false, and the data in SQLite unless
-// LAMBDA_DATABASE=postgresql
-var settings = LambdaSettings.FromEnvironment(LambdaAddressing.Paths, usageReports: true, databases: CommunityDatabase.Offered);
+// unless LAMBDA_HOSTING_URL names a domain for them, and the daily usage
+// report on unless LAMBDA_USAGE_REPORTS=false
+var settings = LambdaSettings.FromEnvironment(LambdaAddressing.Paths, usageReports: true);
 
 // the image's health check: asks the server running beside it, and starts nothing
 if (HealthProbe.IsRequested(args))
@@ -25,7 +24,9 @@ if (HealthProbe.IsRequested(args))
 }
 
 // whoever runs it may give it a name, a logo, colours and fonts of their own,
-// in the panel, and say whom it is for: themselves (home) or an organization (enterprise)
+// in the panel, and say whom it is for: themselves (home) or an organization (enterprise);
+// everything is kept on its own disk - SQLite, the files, the log - and a host of
+// one's own is where data is kept elsewhere
 await using var platform = await LambdaPlatform.Create()
                                                .Options(settings.Platform with
                                                {
@@ -33,7 +34,6 @@ await using var platform = await LambdaPlatform.Create()
                                                    Profile = InstallationProfile.Home,
                                                    Profiles = [InstallationProfile.Home, InstallationProfile.Enterprise]
                                                })
-                                               .Database(CommunityDatabase.Of(settings.Database))
                                                .BuildAsync();
 
 var site = Layout.Create()

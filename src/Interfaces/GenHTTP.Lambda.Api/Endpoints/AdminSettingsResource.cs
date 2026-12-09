@@ -126,7 +126,7 @@ public sealed class AdminSettingsResource(ISettingsService settings, ILimitsServ
              The database the platform keeps its records, its analytics and the lambdas' databases in, where the lambdas' files
              are kept, where their secrets are, where the log goes and - where there is one - the agent that builds apps, each
              with what it says about where, and whether it is the platform's own, which every installation has unless its host
-             chooses another. Chosen by the host as it starts (`LAMBDA_DATABASE` on the community edition), not here. Never a
+             chooses another. Chosen in the code of the host, not here: the images keep to the platform's own. Never a
              password, a key or a connection string.
              """)]
     [return: Summary("The database, the files, the secrets, the log and the agent, in that order")]

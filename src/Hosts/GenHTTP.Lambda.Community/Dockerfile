@@ -47,7 +47,6 @@ COPY src/Integrations/GenHTTP.Lambda.Integrations/GenHTTP.Lambda.Integrations.cs
 COPY src/Integrations/Databases/GenHTTP.Lambda.Integrations.Sqlite/GenHTTP.Lambda.Integrations.Sqlite.csproj src/Integrations/Databases/GenHTTP.Lambda.Integrations.Sqlite/
 COPY src/Integrations/Local/GenHTTP.Lambda.Integrations.Local/GenHTTP.Lambda.Integrations.Local.csproj src/Integrations/Local/GenHTTP.Lambda.Integrations.Local/
 COPY src/Integrations/Agents/GenHTTP.Lambda.Integrations.ClaudeCode/GenHTTP.Lambda.Integrations.ClaudeCode.csproj src/Integrations/Agents/GenHTTP.Lambda.Integrations.ClaudeCode/
-COPY src/Integrations/Databases/GenHTTP.Lambda.Integrations.PostgreSql/GenHTTP.Lambda.Integrations.PostgreSql.csproj src/Integrations/Databases/GenHTTP.Lambda.Integrations.PostgreSql/
 COPY src/Platform/GenHTTP.Lambda.Core/GenHTTP.Lambda.Core.csproj src/Platform/GenHTTP.Lambda.Core/
 COPY src/Serving/GenHTTP.Lambda.Web/GenHTTP.Lambda.Web.csproj src/Serving/GenHTTP.Lambda.Web/
 COPY src/Serving/GenHTTP.Lambda.Execution/GenHTTP.Lambda.Execution.csproj src/Serving/GenHTTP.Lambda.Execution/

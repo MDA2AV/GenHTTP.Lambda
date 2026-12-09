@@ -29,6 +29,8 @@
         <ProjectReference Include="../../src/Applications/GenHTTP.Lambda.Sources/GenHTTP.Lambda.Sources.csproj" />
         <ProjectReference Include="../../src/Hosts/GenHTTP.Lambda.Cloud/GenHTTP.Lambda.Cloud.csproj" />
         <ProjectReference Include="../../src/Hosts/GenHTTP.Lambda.Community/GenHTTP.Lambda.Community.csproj" />
+        <!-- no host ships it: tested as a host of somebody's own would add it -->
+        <ProjectReference Include="../../src/Integrations/Databases/GenHTTP.Lambda.Integrations.PostgreSql/GenHTTP.Lambda.Integrations.PostgreSql.csproj" />
     </ItemGroup>
 
 </Project>

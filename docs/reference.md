@@ -32,8 +32,9 @@ docker run -d --name lambda -p 8080:8080 -v lambda-data:/data genhttp/lambda
 
 The application is then available at <http://localhost:8080/>. Its data - the
 SQLite database, the stored code, and the workspaces and databases of the
-lambdas - lives in a named volume mounted at `/data` (or, the databases, in
-[PostgreSQL](postgresql.md) where it is told so). The lambdas answer
+lambdas - lives in a named volume mounted at `/data`: the image keeps
+everything on its own disk, and a host of one's own is where data is kept
+elsewhere - [PostgreSQL](postgresql.md), as `samples/enterprise` does. The lambdas answer
 below it, at `/lambda/{key}/` (see
 [Where the lambdas answer](#where-the-lambdas-answer)). `samples/community`
 does the same with Docker Compose, the build agent beside it as a profile.
@@ -874,8 +875,8 @@ underneath is a type the code cannot name. The room is enforced by SQLite with
 disk is full*. A feature's copy is taken with SQLite's backup, and an export
 carries the database as an ordinary SQLite file.
 
-On **PostgreSQL** (`GenHTTP.Lambda.Integrations.PostgreSql`, the community
-edition only - see [PostgreSQL](postgresql.md)) a database is the schema
+On **PostgreSQL** (`GenHTTP.Lambda.Integrations.PostgreSql`, which a host of
+one's own adds, as `samples/enterprise` does - see [PostgreSQL](postgresql.md)) a database is the schema
 `lambda_{id}`, and a feature's copy `lambda_{id}_feature_{feature}`, in the one
 database the installation is given. A lambda connects as a role of its own,
 `{prefix}_{id}`, which may use and create in its schemas and nothing else - not
@@ -1680,7 +1681,7 @@ project, the tests included, fails a build that breaks this (`GL0001`,
 | `GenHTTP.Lambda.Integrations` | `Integrations/` | the contracts of the integrations - the database, the files, the secrets, the log and the agent (`IDatabaseProvider`, `IFileProvider`, `ISecretProvider`, `ILogProvider`, `IAgentProvider`) - and nothing of the platform's (see [Integrations](#integrations)) |
 | `GenHTTP.Lambda.Integrations.Sqlite` | `Integrations/Databases/` | the database every installation has unless it chooses another: SQLite files in the data directory (`SqliteDatabase.Create()`) |
 | `GenHTTP.Lambda.Integrations.Local` | `Integrations/Local/` | the files and the log every installation has unless it chooses others: directories in the data directory (`LocalFiles`) and the newest lines in memory with the platform's records on the console (`LocalLog.Create()`) |
-| `GenHTTP.Lambda.Integrations.PostgreSql` | `Integrations/Databases/` | one PostgreSQL database, a schema per lambda (`PostgreSqlDatabase.Create(connection)`); referenced by the community host only |
+| `GenHTTP.Lambda.Integrations.PostgreSql` | `Integrations/Databases/` | one PostgreSQL database, a schema per lambda (`PostgreSqlDatabase.Create(connection)`); for a host of one's own - neither edition references it, `samples/enterprise` does |
 | `GenHTTP.Lambda.Integrations.ClaudeCode` | `Integrations/Agents/` | the build agent: Claude Code in containers, through the runner (`ClaudeCodeRunner.Create(url)`), where `LAMBDA_AGENT_URL` names one |
 | `GenHTTP.Lambda.Server` | `Serving/` | `LambdaServer.Create(platform)`: the engine, the ports, TLS and ACME, the platform's concerns around every request (`PlatformHosting`), the signals and the note about the run; `ServerSettings`; `LambdaSettings.FromEnvironment()`, the only place below the hosts that reads the environment |
 | `GenHTTP.Lambda.Cloud` | `Hosts/` | the host of genhttp.dev: `Program.cs`, `Website` (its own pages), `CloudInstallation` (its terms, its contact and abuse mailboxes, its legal pages), `CloudStructuredData`, its `Dockerfile` |
@@ -1690,13 +1691,14 @@ A host's `Program.cs` is the whole composition. The community edition's:
 
 ```csharp
 // the LAMBDA_* variables, with the lambdas below /lambda/ on this address
-// unless LAMBDA_HOSTING_URL names a domain for them, the daily usage report
-// on unless LAMBDA_USAGE_REPORTS=false, and the data in SQLite unless
-// LAMBDA_DATABASE=postgresql
-var settings = LambdaSettings.FromEnvironment(LambdaAddressing.Paths, usageReports: true, databases: CommunityDatabase.Offered);
+// unless LAMBDA_HOSTING_URL names a domain for them, and the daily usage
+// report on unless LAMBDA_USAGE_REPORTS=false
+var settings = LambdaSettings.FromEnvironment(LambdaAddressing.Paths, usageReports: true);
 
 // whoever runs it may give it a name, a logo, colours and fonts of their own,
-// in the panel, and say whom it is for: themselves (home) or an organization (enterprise)
+// in the panel, and say whom it is for: themselves (home) or an organization (enterprise);
+// everything is kept on its own disk - SQLite, the files, the log - and a host of
+// one's own is where data is kept elsewhere
 await using var platform = await LambdaPlatform.Create()
                                                .Options(settings.Platform with
                                                {
@@ -1704,7 +1706,6 @@ await using var platform = await LambdaPlatform.Create()
                                                    Profile = InstallationProfile.Home,
                                                    Profiles = [InstallationProfile.Home, InstallationProfile.Enterprise]
                                                })
-                                               .Database(CommunityDatabase.Of(settings.Database))
                                                .BuildAsync();
 
 var site = Layout.Create()
@@ -1721,9 +1722,21 @@ return await LambdaServer.Create(platform)
                          .RunAsync();
 ```
 
-The cloud's reads the environment with the lambdas at subdomains, no usage
-report and SQLite alone (`LambdaSettings.FromEnvironment()`, which refuses
-`LAMBDA_DATABASE=postgresql` there), adds what is its own to the options
+Neither edition chooses an integration from the environment: both keep their
+data in SQLite, the local files and the local log, and the agent is Claude
+Code's runner where `LAMBDA_AGENT_URL` names one. Data kept elsewhere is a
+host of one's own, which adds the integration on the platform's builder.
+
+`samples/enterprise` (`GenHTTP.Lambda.Enterprise`, in the solution so that it
+keeps compiling) is such a host - a sample, not an edition: no environment,
+its integrations and options written into its `Program.cs`, which an
+organization changes rather than configures. It keeps every database in
+PostgreSQL and references the community host for its front page. Its
+`Dockerfile` builds a plain image for `docker compose up` beside a PostgreSQL
+server (`docker-compose.yml`), never published.
+
+The cloud's reads the environment with the lambdas at subdomains and no usage
+report (`LambdaSettings.FromEnvironment()`), adds what is its own to the options
 (`CloudInstallation.Of(settings.Platform)`, which makes it the cloud) - but
 not the branding nor a choice of profile, genhttp.dev being GenHTTP Lambda -
 and has `Website` where this has `LandingPage`.
@@ -2189,7 +2202,7 @@ exchanged on its own:
 
 | Kind | Contract | Keeps | The platform's own | Others |
 |---|---|---|---|---|
-| database | `IDatabaseProvider` | the platform's records and analytics (`DatabaseStore.Platform` and `Analytics`), and the database of every lambda and draft | SQLite files in the data directory (`SqliteDatabase`) | PostgreSQL (`PostgreSqlDatabase`), community edition only |
+| database | `IDatabaseProvider` | the platform's records and analytics (`DatabaseStore.Platform` and `Analytics`), and the database of every lambda and draft | SQLite files in the data directory (`SqliteDatabase`) | PostgreSQL (`PostgreSqlDatabase`), for a host of one's own (`samples/enterprise`) |
 | files | `IFileProvider` | the workspace of every lambda and draft, and the platform's own files (`FileStore.Branding`, `Showcase` and `Shared`) | directories in the data directory (`LocalFiles`, `GenHTTP.Lambda.Integrations.Local`) | - |
 | secrets | `ISecretProvider` | the secrets of every lambda and draft | sealed in the platform's own records (`DatabaseSecrets`), wherever the database integration keeps them | - |
 | log | `ILogProvider` | what the platform said, how every request was answered and what the lambdas printed (see [The log](#the-log)) | the newest lines in memory, the platform's records on the console (`LocalLog`, `GenHTTP.Lambda.Integrations.Local`) | - |
@@ -2548,10 +2561,6 @@ not with a variable (see [Branding](#branding)).
 | `LAMBDA_LOG_MAX_LINES_PER_REQUEST`  | `200`            | before one request's output is cut off      |
 | `LAMBDA_MCP_ORIGINS`                | -                | hosts (or origins) a browser may use `/mcp` from |
 | `LAMBDA_SECRETS_KEY`                | `secrets.key`    | the installation's half of the key secrets are sealed with, see [Secrets](#secrets) |
-| `LAMBDA_DATABASE`                   | `sqlite`         | what keeps the databases: `sqlite`, or `postgresql` on the community edition (see [PostgreSQL](postgresql.md)); another the host does not offer is refused as it starts |
-| `LAMBDA_POSTGRES_CONNECTION`        | -                | with `postgresql`: how to reach the database, as Npgsql reads it - `Host=db;Database=lambda;Username=lambda;Password=...`; the user creates schemas in it and roles on the server |
-| `LAMBDA_POSTGRES_ROLE_PREFIX`       | `lambda`         | what the role of every lambda is called before its id; one per installation on a server |
-| `LAMBDA_POSTGRES_POOL_SIZE`         | `10`             | connections a lambda or a draft keeps open at most, each closed after a minute unused |
 | `LAMBDA_PUBLIC_URL`                 | - (the community image: `http://localhost:8080`) | canonical address, enables the sitemap; set, the platform answers only at its own names; below a path, the lambdas' addresses are made from it, see [Where the lambdas answer](#where-the-lambdas-answer) |
 | `LAMBDA_HOSTING_URL`                | `http://localhost:{LAMBDA_PORT}` | the domain the lambdas answer below, a subdomain each: `https://genhttp.run`; set, the community edition answers at subdomains as well |
 | `LAMBDA_ADDRESSING`                 | the host's       | `subdomains` or `paths`, over what the host and `LAMBDA_HOSTING_URL` say: genhttp.dev answers at subdomains, the community edition by path unless `LAMBDA_HOSTING_URL` is set |
