@@ -43,25 +43,30 @@ async function proxy(echoPort, idle) {
   return { server, asked, port: server.address().port };
 }
 
+/**
+ * Settles as the promise does, or fails after a few seconds: a socket left
+ * waiting fails the test rather than holding it.
+ */
+function limited(promise, what, ms = 5000) {
+  let timer;
+  const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${what} after ${ms} ms`)), ms); });
+
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
 /** A CONNECT to target through the proxy: the status it answered with, and the socket. */
-const tunnel = (port, target) => new Promise((resolve, reject) => {
+const tunnel = (port, target) => limited(new Promise((resolve, reject) => {
   const socket = connect(port, '127.0.0.1', () => socket.write(`CONNECT ${target} HTTP/1.1\r\nHost: ${target}\r\n\r\n`));
   socket.once('data', d => resolve({ socket, status: Number(String(d).split(' ')[1]) }));
   socket.once('error', reject);
-});
+}), `no answer to CONNECT ${target}`);
 
-const echoed = (socket, text) => new Promise(resolve => {
+const echoed = (socket, text) => limited(new Promise(resolve => {
   socket.once('data', d => resolve(String(d)));
   socket.write(text);
-});
+}), `nothing came back for ${text}`);
 
-/** Waits for a socket to close - for a while: one that stays open fails the test rather than holding it. */
-const closed = (socket, within = 5000) => new Promise((resolve, reject) => {
-  if (socket.destroyed) return resolve();
-
-  const timer = setTimeout(() => reject(new Error(`still open after ${within} ms`)), within);
-  socket.once('close', () => { clearTimeout(timer); resolve(); });
-});
+const closed = socket => limited(new Promise(resolve => (socket.destroyed ? resolve() : socket.once('close', resolve))), 'still open');
 
 test('a tunnel goes to an allowed host on 443, and nowhere else', { timeout: 15_000 }, async t => {
   t.mock.method(console, 'log', () => {});
@@ -75,7 +80,9 @@ test('a tunnel goes to an allowed host on 443, and nowhere else', { timeout: 15_
     assert.equal(await echoed(open.socket, 'hello'), 'hello', 'what goes in comes back through the tunnel');
     open.socket.destroy();
 
-    assert.equal((await tunnel(port, 'eu.api.example:443')).status, 200, 'a name below an allowed one is allowed');
+    const below = await tunnel(port, 'eu.api.example:443');
+    assert.equal(below.status, 200, 'a name below an allowed one is allowed');
+    below.socket.destroy();
 
     for (const target of ['evil.example:443', 'api.example:8443', 'api.example.evil:443']) {
       const refused = await tunnel(port, target);

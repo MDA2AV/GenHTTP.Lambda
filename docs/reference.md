@@ -3945,10 +3945,13 @@ opens, a new app beside the one it works on - and never sets or deletes a
 secret. A platform from before asks for snapshots (`GET /build/:id`) and is
 answered as it always was.
 
-The rules are checked without the internet by `docker/claude-code/fetch.test.mjs`,
-what the builds run on by `provider.test.mjs`, and both protocols and another
-API by `runner.test.mjs` (`node --test 'docker/claude-code/*.test.mjs'`, in
-CI).
+The rules are checked without the internet, each by the test of its file in
+`docker/claude-code` - the sites a request names by `sites.test.mjs`, the
+addresses by `addresses.test.mjs`, what a page comes back as by
+`pages.test.mjs`, the MCP door by `mcp.test.mjs`, the tools by
+`fetch.test.mjs`, the tunnels by `proxy.test.mjs` - what the builds run on by
+`provider.test.mjs`, and both protocols and another API by `runner.test.mjs`
+(`node --test 'docker/claude-code/*.test.mjs'`, in CI).
 
 **How many run at once.** Jobs on the clock - builds and changes alike - run
 `AGENT_CONCURRENCY` at a time (1 by default; at most 64), each in a container
