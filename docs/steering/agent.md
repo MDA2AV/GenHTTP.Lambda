@@ -160,8 +160,8 @@ is polled - so an installation and its runner are upgraded one after the other.
 - **Builds run `AGENT_CONCURRENCY` at once** (1 by default), a free place
   going to the installation with the fewest running (`docker/claude-code/lanes.mjs`);
   unbounded runs one per installation. A new file of the runner is copied in
-  its Dockerfile by name, and a rule of it is tested without docker
-  (`docker/claude-code/*.test.mjs`).
+  its Dockerfile by name (`image.test.mjs` checks it), and a rule of it is
+  tested without docker (`docker/claude-code/*.test.mjs`).
 - Builds load no built-in tool (`--tools ""` plus the denylist) but
   `WebSearch` where they search. `verify-tools.sh` checks what a build loaded from
   the CLI's first line; run it after every change of the CLI's version.

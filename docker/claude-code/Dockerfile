@@ -74,8 +74,15 @@ COPY --chown=builder:builder hosts.mjs /app/hosts.mjs
 COPY --chown=builder:builder lanes.mjs /app/lanes.mjs
 COPY --chown=builder:builder proxy.mjs /app/proxy.mjs
 # the page fetch the proxy serves, and the rule of which sites a build may
-# read, which the runner and the fetch both take from sites.mjs
+# read, which the runner and the fetch both take from sites.mjs - the fetch
+# being its tools (fetch.mjs), the door they are called through (mcp.mjs),
+# which addresses it reads (addresses.mjs), its requests (requests.mjs) and
+# what a page comes back as (pages.mjs)
 COPY --chown=builder:builder fetch.mjs /app/fetch.mjs
+COPY --chown=builder:builder mcp.mjs /app/mcp.mjs
+COPY --chown=builder:builder addresses.mjs /app/addresses.mjs
+COPY --chown=builder:builder requests.mjs /app/requests.mjs
+COPY --chown=builder:builder pages.mjs /app/pages.mjs
 COPY --chown=builder:builder sites.mjs /app/sites.mjs
 # what a build is told about the room it is in; the runner writes it into each
 # container's working directory so the CLI picks it up as project context

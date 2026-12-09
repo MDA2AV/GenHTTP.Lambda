@@ -19,48 +19,85 @@ import { connect } from 'node:net';
 
 import { serveFetch } from './fetch.mjs';
 
-const PORT = Number(process.env.PROXY_PORT ?? 3128);
+/**
+ * How long a tunnel may carry nothing, either way, before it is closed. Longer
+ * than the CLI waits for an answer of the API (ten minutes), so a call is never
+ * cut while it is waited for; what it cuts is a connection nobody uses any
+ * more, or whose other end is gone without saying so - which would otherwise
+ * hold its sockets for as long as the proxy runs.
+ */
+const IDLE = 15 * 60_000;
 
-if (process.env.PROXY_FETCH !== 'false') serveFetch(Number(process.env.PROXY_FETCH_PORT ?? 3129));
+/**
+ * Starts the CONNECT proxy: a tunnel to a host allowed, or a name below it,
+ * on 443 - and to nothing else. idle and connect are the time above and the
+ * network, which a test makes short and local.
+ */
+export function serveTunnels({ port, allowed, idle = IDLE, connect: reach = connect }) {
+  const permitted = host =>
+    allowed.some(name => host === name || host.endsWith('.' + name));
 
-const ALLOWED = (process.env.PROXY_ALLOW ?? 'api.anthropic.com,console.anthropic.com,statsig.anthropic.com,claude.ai')
-  .split(',')
-  .map(h => h.trim().toLowerCase())
-  .filter(Boolean);
-
-const permitted = host =>
-  ALLOWED.some(allowed => host === allowed || host.endsWith('.' + allowed));
-
-const server = createServer((req, res) => {
-  // anything that is not CONNECT is a plain request, and the agent has no
-  // business making one: everything it legitimately does is TLS
-  res.writeHead(405, { 'content-type': 'text/plain' });
-  res.end('this proxy only does CONNECT\n');
-});
-
-server.on('connect', (req, client, head) => {
-  const [host, port = '443'] = String(req.url ?? '').split(':');
-  const name = host.toLowerCase();
-
-  if (!permitted(name) || port !== '443') {
-    console.log(`refused ${req.url}`);
-    client.write('HTTP/1.1 403 Forbidden\r\n\r\n');
-    return client.destroy();
-  }
-
-  const upstream = connect(Number(port), name, () => {
-    client.write('HTTP/1.1 200 Connection Established\r\n\r\n');
-    if (head?.length) upstream.write(head);
-    upstream.pipe(client);
-    client.pipe(upstream);
+  const server = createServer((req, res) => {
+    // anything that is not CONNECT is a plain request, and the agent has no
+    // business making one: everything it legitimately does is TLS
+    res.writeHead(405, { 'content-type': 'text/plain' });
+    res.end('this proxy only does CONNECT\n');
   });
 
-  const drop = () => { upstream.destroy(); client.destroy(); };
+  server.on('connect', (req, client, head) => {
+    const [host, port = '443'] = String(req.url ?? '').split(':');
+    const name = host.toLowerCase();
 
-  upstream.on('error', drop);
-  client.on('error', drop);
+    if (!permitted(name) || port !== '443') {
+      console.log(`refused ${req.url}`);
+      client.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+      return client.destroy();
+    }
 
-  console.log(`allowed ${name}`);
-});
+    const upstream = reach(Number(port), name);
 
-server.listen(PORT, () => console.log(`egress proxy on ${PORT}, allowing: ${ALLOWED.join(', ')}`));
+    upstream.once('connect', () => {
+      client.write('HTTP/1.1 200 Connection Established\r\n\r\n');
+      if (head?.length) upstream.write(head);
+      upstream.pipe(client);
+      client.pipe(upstream);
+    });
+
+    const drop = () => { upstream.destroy(); client.destroy(); };
+
+    const idled = () => {
+      // both ends may fall idle at the same moment; the tunnel closes once
+      if (upstream.destroyed && client.destroyed) return;
+
+      console.log(`closed an idle tunnel to ${name}`);
+      drop();
+    };
+
+    // from the start: a connection that never comes about is idle too
+    upstream.setTimeout(idle, idled);
+    client.setTimeout(idle, idled);
+
+    upstream.on('error', drop);
+    client.on('error', drop);
+
+    console.log(`allowed ${name}`);
+  });
+
+  server.listen(port);
+
+  return server;
+}
+
+if (import.meta.main) {
+  const port = Number(process.env.PROXY_PORT ?? 3128);
+
+  if (process.env.PROXY_FETCH !== 'false') serveFetch(Number(process.env.PROXY_FETCH_PORT ?? 3129));
+
+  const allowed = (process.env.PROXY_ALLOW ?? 'api.anthropic.com,console.anthropic.com,statsig.anthropic.com,claude.ai')
+    .split(',')
+    .map(h => h.trim().toLowerCase())
+    .filter(Boolean);
+
+  serveTunnels({ port, allowed })
+    .once('listening', () => console.log(`egress proxy on ${port}, allowing: ${allowed.join(', ')}`));
+}
