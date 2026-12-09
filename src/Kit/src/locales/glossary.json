@@ -1,5 +1,5 @@
 {
-  "about": "The words every language has fixed for the platform, and how each language sets its text. scripts/translations.mjs puts a language's part into each request for a translator, beside its register from the table in docs/steering/translations.md. A word that changes in a language changes here first, then in its catalogs.",
+  "about": "The words every language has fixed for the platform, and how each language sets its text. scripts/translations/ puts a language's part into each request for a translator, beside its register from the table in docs/steering/translations.md. A word that changes in a language changes here first, then in its catalogs.",
   "languages": {
     "id": { "name": "Indonesian", "style": "Quotes “...”. Natural, concise Indonesian product copy; avoid literal English phrasing." },
     "de": { "name": "German", "style": "Quotes „...“. A dash is – with spaces, used sparingly. Natural, idiomatic German product copy; avoid English calques (e.g. 'indem Sie ...', 'Oder ... oder ...'), keep natural German word order around inline links." },

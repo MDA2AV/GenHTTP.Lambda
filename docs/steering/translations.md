@@ -55,8 +55,8 @@ A script hands each translator only what changed and puts the answers back:
 
 1. Write the English (the `en` catalogs and the English titles and
    descriptions of the tables of pages; the script lists them in `CATALOGS` and
-   `TABLES` of `src/Kit/scripts/translations.mjs`). A sentence whose place is
-   not plain from its key gets a doc comment saying where it appears.
+   `TABLES` of `src/Kit/scripts/translations/places.mjs`). A sentence whose
+   place is not plain from its key gets a doc comment saying where it appears.
 2. `npm run translations -- extract` (at the root) writes requests into
    `.translations/`: the register above, the glossary
    (`src/Kit/src/locales/glossary.json`), each changed sentence with the old
@@ -73,3 +73,8 @@ A script hands each translator only what changed and puts the answers back:
 - What a branch translated counts as done; after changing English again,
   commit and extract with `--base HEAD`. `--stale`, `--redo <path>`, `check`
   (CI fails on lost parameters or links) and `show <file> <path>` exist.
+- **The script is a module per concern** in `src/Kit/scripts/translations/`:
+  `cli.mjs` reads the command line and is the only one that does anything when
+  loaded, so every other part is tested on its own (`*.test.mjs` beside it,
+  `node --test 'src/Kit/scripts/translations/*.test.mjs'`, run by CI). A change
+  to what it reads, asks or writes comes with its test.
