@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 
 import { absoluteAddress } from '../address';
+import { classifyChangeOutcome, type Verdict } from '../agent/outcome';
 import type { AgentStep, BuildResult, ChangeResult, Feature, RunBlocker, RunFile } from '../api';
-import { FileList, RunBlockers, RunFiles, RunLog, RunOutcome, RunProgress, type ProgressWords, type Run, type Tone } from '../components/AgentRun';
+import { FileList, RunBlockers, RunFiles, RunLog, RunOutcome, RunProgress, type ProgressWords, type Run } from '../components/AgentRun';
 import { IconCheck, IconExternal, IconSpark } from '../components/Icons';
 import { tagOf, useLanguage, useT } from '../i18n';
 import { Link } from '../i18n/links';
@@ -317,74 +318,55 @@ export interface AppHand {
 }
 
 /**
- * How a message ended, in a line and its notes - read off the facts the
- * agent collected from the tools rather than off what the model said, the
- * way the editor's Change section reads them. An answer to a question has
- * no line: what the agent said is the answer.
+ * How a message ended, in a line and its notes - the kind the kit reads off
+ * the facts the agent collected from the tools (agent/outcome), in this
+ * page's words: what happened to the change, never which version it became.
+ * An answer to a question has no line: what the agent said is the answer.
  */
-function verdict(turn: Turn, said: ReturnType<typeof useT>['workspace']['results']): { tone: Tone; headline: string | null; notes: string[] } {
-  const result = turn.result;
-
-  if (turn.state === 'cancelled') {
-    return { tone: 'quiet', headline: said.stopped, notes: [] };
-  }
-
-  if (!result) {
-    return { tone: 'bad', headline: said.failed, notes: [] };
-  }
-
-  if (result.reason === 'unauthorised') {
-    return { tone: 'bad', headline: said.failed, notes: [said.unauthorised] };
-  }
-
-  if (result.reason === 'lost') {
-    return { tone: 'bad', headline: said.failed, notes: [said.lost] };
-  }
+function verdict(turn: Turn, said: ReturnType<typeof useT>['workspace']['results']): Verdict {
+  const { kind, cut } = classifyChangeOutcome(turn);
 
   // cut short, or broken off with an error, after it had done something:
   // what is there is as far as it got
-  const cut =
-    result.reason === 'timeout' ? [said.timedOut] : result.reason === 'turns' ? [said.usedUp] : result.reason === 'failed' ? [said.brokeOff] : [];
-  const version = result.version ?? null;
+  const cutNotes = cut === 'timeout' ? [said.timedOut] : cut === 'turns' ? [said.usedUp] : cut === 'failed' ? [said.brokeOff] : [];
 
-  if (result.ok && version == null && result.feature) {
-    return result.compiles === false
-      ? { tone: 'warn', headline: said.draftBroken, notes: cut }
-      : { tone: 'ready', headline: said.draft, notes: cut };
+  switch (kind) {
+    case 'stopped':
+      return { tone: 'quiet', headline: said.stopped, notes: [] };
+    case 'failed':
+      return { tone: 'bad', headline: said.failed, notes: [] };
+    case 'unauthorised':
+      return { tone: 'bad', headline: said.failed, notes: [said.unauthorised] };
+    case 'lost':
+      return { tone: 'bad', headline: said.failed, notes: [said.lost] };
+    case 'asked':
+      return { tone: 'answer', headline: said.asked, notes: [said.answerBelow] };
+    case 'draft':
+      return { tone: 'ready', headline: said.draft, notes: cutNotes };
+    case 'draftBroken':
+      return { tone: 'warn', headline: said.draftBroken, notes: cutNotes };
+    case 'earlier':
+      return { tone: 'good', headline: said.earlier, notes: cutNotes };
+    case 'online':
+      return { tone: 'good', headline: said.online, notes: cutNotes };
+    case 'broken':
+    case 'ready':
+    case 'saved':
+      return { tone: 'warn', headline: said.saved, notes: cutNotes };
+    case 'answered':
+      return { tone: 'answer', headline: null, notes: [] };
+    case 'declined':
+      return { tone: 'quiet', headline: null, notes: [] };
+    case 'cutShort':
+    case 'ranOut':
+      return { tone: 'warn', headline: cutNotes[0], notes: [] };
+    case 'brokeOff':
+      return { tone: 'warn', headline: said.failed, notes: [said.nothingSaved] };
+    case 'unchanged':
+      return { tone: 'quiet', headline: said.unchanged, notes: [] };
+    case 'error':
+      return { tone: 'bad', headline: said.failed, notes: turn.result?.error ? [turn.result.error] : [] };
   }
-
-  if (result.ok && version == null && result.online != null) {
-    return { tone: 'good', headline: said.earlier, notes: cut };
-  }
-
-  if (result.ok && version != null) {
-    if (result.online != null) {
-      return { tone: 'good', headline: said.online, notes: cut };
-    }
-
-    return { tone: 'warn', headline: said.saved, notes: cut };
-  }
-
-  // a question answered, or a setting changed: what the agent said is the
-  // answer - but only where the platform's records say so, never on the
-  // agent's word that something was done
-  if (result.answered || result.declined || (result.ok && cut.length === 0)) {
-    return { tone: result.declined ? 'quiet' : 'answer', headline: null, notes: [] };
-  }
-
-  if (result.ok) {
-    return { tone: 'warn', headline: cut[0], notes: [] };
-  }
-
-  if (cut.length > 0) {
-    return { tone: 'warn', headline: result.reason === 'failed' ? said.failed : cut[0], notes: result.reason === 'failed' ? [said.nothingSaved] : [] };
-  }
-
-  if (result.unchanged) {
-    return { tone: 'quiet', headline: said.unchanged, notes: [] };
-  }
-
-  return { tone: 'bad', headline: said.failed, notes: result.error ? [result.error] : [] };
 }
 
 /**

@@ -2,12 +2,15 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useSearchParams } from 'react-router-dom';
 
 import { absoluteAddress } from '../address';
-import { api, ApiError, followRun, isActive, type AgentState, type ChangeJob, type ChangeRequest, type Feature, type LambdaSummary } from '../api';
+import { useAgentStream } from '../agent/useAgentStream';
+import { useAllowanceReset } from '../agent/useAllowanceReset';
+import { useRememberedOnline } from '../agent/useRememberedOnline';
+import { api, ApiError, isActive, type AgentState, type ChangeJob, type ChangeRequest, type Feature, type LambdaSummary } from '../api';
 import { AgentChoice, useAgentChoice } from '../components/AgentChoice';
 import { useAttachments } from '../components/useAttachments';
 import { Dialog } from '../components/Dialog';
 import { IconAlert } from '../components/Icons';
-import { tagOf, useLanguage, useT } from '../i18n';
+import { useLanguage, useT } from '../i18n';
 import { Link } from '../i18n/links';
 import { useOrigin } from '../site';
 import { Switch } from '../ui/ui';
@@ -44,17 +47,6 @@ const HISTORY = 8;
 
 /** How long the platform keeps a run - a question older than that has nothing to carry on from. */
 const KEPT_RUNS = 29 * 24 * 60 * 60 * 1000;
-
-/** Whether changes go online once they work - remembered with the editor's Change section, which asks the same. */
-const ONLINE = 'lambda-change-online';
-
-function rememberedOnline(): boolean {
-  try {
-    return localStorage.getItem(ONLINE) !== 'no';
-  } catch {
-    return true;
-  }
-}
 
 /** What the agent answered to a turn, as the next message carries it along. */
 function replyOf(turn: Turn): string | null {
@@ -93,7 +85,8 @@ export function AppChat({
   const [following, setFollowing] = useState<Following | null>(null);
 
   const [prompt, setPrompt] = useState('');
-  const [online, setOnline] = useState(rememberedOnline);
+  // whether changes go online once they work - remembered with the editor's Change section, which asks the same
+  const [online, toggleOnline] = useRememberedOnline();
   const choice = useAgentChoice(agent?.offer);
   const attachments = useAttachments(agent?.offer.attachments, said.files);
   const [sending, setSending] = useState(false);
@@ -109,9 +102,6 @@ export function AppChat({
 
   const field = useRef<HTMLTextAreaElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-
-  /** Bumped to start following again, after a message is sent. */
-  const [round, setRound] = useState(0);
 
   const turns = app.turns;
   const name = summary?.lambda.publicKey ?? app.publicKey;
@@ -220,66 +210,16 @@ export function AppChat({
     [key, read, lost],
   );
 
-  // read once, so a page opened after a reload finds where things stand, and
-  // again whenever the page is looked at again; while a message is under way,
-  // told what happens as it happens. Listening only then: a browser keeps six
-  // connections to a site, which every open tab shares
-  useEffect(() => {
-    let alive = true;
-    let timer: number | undefined;
-    let close: (() => void) | undefined;
-    let patience = 5000;
-
-    const later = () => {
-      if (!alive) return;
-
-      window.clearTimeout(timer);
-      timer = window.setTimeout(start, patience);
-      patience = Math.min(patience * 2, 60_000);
-    };
-
-    const listen = () => {
-      close?.();
-      close = followRun<AgentState>(api.agent.events(key), 'state', (state) => alive && take(state), (state) => !isActive(state.job), later);
-    };
-
-    const start = async () => {
-      try {
-        const state = await api.agent.state(key);
-
-        if (!alive) return;
-
-        take(state);
-        patience = 5000;
-
-        if (isActive(state.job)) listen();
-      } catch (error) {
-        if (!alive) return;
-
-        // not there, not this browser's to read, or no agent: asking again changes nothing
-        if (error instanceof ApiError && [400, 403, 404].includes(error.status)) {
-          if (error.status === 404) setAgent(null);
-          return;
-        }
-
-        later();
-      }
-    };
-
-    const onLook = () => {
-      if (document.visibilityState === 'visible') void start();
-    };
-
-    void start();
-    document.addEventListener('visibilitychange', onLook);
-
-    return () => {
-      alive = false;
-      window.clearTimeout(timer);
-      close?.();
-      document.removeEventListener('visibilitychange', onLook);
-    };
-  }, [key, take, round]);
+  // where things stand, read as the page opens - so a page opened after a
+  // reload finds them - and pushed while a message is under way
+  const followAgain = useAgentStream({
+    privateKey: key,
+    onState: take,
+    // not there, not this browser's to read, or no agent: nothing to follow
+    onFailure: (error) => {
+      if (error instanceof ApiError && error.status === 404) setAgent(null);
+    },
+  });
 
   useEffect(() => () => hooks.current.onWorking(false), []);
 
@@ -376,10 +316,10 @@ export function AppChat({
       take(state);
 
       // under way now: followed as it goes on
-      setRound((n) => n + 1);
+      followAgain();
     } catch (error) {
       setProblem(error instanceof ApiError ? error.message : t.buildBox.failedToStart);
-      setRound((n) => n + 1);
+      followAgain();
     } finally {
       setSending(false);
     }
@@ -476,9 +416,7 @@ export function AppChat({
     window.requestAnimationFrame(() => field.current?.focus());
   };
 
-  // the allowance starts again at midnight UTC, which is some other hour here
-  const reset = new Date();
-  reset.setUTCHours(24, 0, 0, 0);
+  const reset = useAllowanceReset();
 
   const editorLink = `${origin}/editor/${key}`;
 
@@ -620,21 +558,7 @@ export function AppChat({
               footer={
                 <>
                   <span className="flex items-center gap-2" title={online ? said.goOnlineOn : said.goOnlineOff}>
-                    <Switch
-                      on={online}
-                      labelledBy="workspace-online"
-                      onToggle={() =>
-                        setOnline((was) => {
-                          try {
-                            localStorage.setItem(ONLINE, was ? 'no' : 'yes');
-                          } catch {
-                            // a browser that keeps nothing asks every time, which is fine
-                          }
-
-                          return !was;
-                        })
-                      }
-                    />
+                    <Switch on={online} labelledBy="workspace-online" onToggle={toggleOnline} />
                     <span id="workspace-online">{said.goOnline}</span>
                   </span>
 
@@ -643,7 +567,7 @@ export function AppChat({
                   {agent?.available && (
                     <span className={`ml-auto tabular-nums ${spent ? 'text-amber-600 dark:text-amber-400' : ''}`}>
                       {spent
-                        ? said.noneLeft(reset.toLocaleTimeString(tagOf(language), { hour: '2-digit', minute: '2-digit' }))
+                        ? said.noneLeft(reset)
                         : said.left(agent.left, agent.perDay)}
                     </span>
                   )}
