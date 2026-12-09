@@ -165,6 +165,8 @@ export const change: EditorMessages['change'] = {
     unchanged: '変更はありませんでした。',
     failed: '変更を完了できませんでした。',
     stopped: '変更を停止しました。',
+    answered: 'エージェントから返信がありました。',
+    asked: 'エージェントから質問があります。',
   },
   offTitle: 'お使いのエージェントで更新する',
   off: 'Claudeなど、MCP対応のお使いのエージェントを下のアドレスに接続し、編集用リンクを共有して変更したい内容を伝えてください。',

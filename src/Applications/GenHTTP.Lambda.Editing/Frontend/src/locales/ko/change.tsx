@@ -159,6 +159,8 @@ export const change: EditorMessages['change'] = {
     unchanged: '변경된 내용이 없어요.',
     failed: '변경 작업을 완료하지 못했어요.',
     stopped: '수정을 중지했어요.',
+    answered: '에이전트가 답변했어요.',
+    asked: '에이전트가 질문이 있어요.',
   },
   offTitle: '내 에이전트로 수정하기',
   off: 'MCP를 지원하는 에이전트(예: Claude)를 아래 주소에 연결하고, 에디터 링크를 공유한 뒤 바꿀 내용을 설명해 주세요.',

@@ -169,6 +169,8 @@ export const change: EditorMessages['change'] = {
     unchanged: 'Aucune modification effectuée.',
     failed: 'Impossible d’effectuer la modification.',
     stopped: 'Modification arrêtée.',
+    answered: 'L’agent a répondu.',
+    asked: 'L’agent a une question.',
   },
   offTitle: 'Modifier avec votre propre agent',
   off: 'Connectez votre propre agent compatible MCP (comme Claude) à l’adresse ci-dessous, partagez-lui votre lien d’édition et décrivez les modifications souhaitées.',
