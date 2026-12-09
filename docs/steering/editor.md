@@ -32,5 +32,17 @@ entering a key switches secrets on.
   parts, all in `CHART_COLORS`; `ui/copy` (`useCopy`, `CopyButton`) for
   anything copied to the clipboard. A section does not draw its own, and
   what one needs that they lack is added there.
+- **Asking the agent is the kit's (`src/Kit/src/agent/`)**, the same in the
+  Change section and the workspace on `/build`: following a run
+  (`useAgentStream`), the go-online switch this browser remembers
+  (`useRememberedOnline`), when the allowance starts again
+  (`useAllowanceReset`), what a box for the agent does - growing, the keys
+  that send, files pasted, dropped or picked (`usePromptComposer`,
+  `AttachedFiles`) - and how a change ended (`classifyChangeOutcome`). Each
+  page draws its own box around it and says an outcome's kind in its own
+  words and tone (`control/change/verdict.ts`, `workspace/Turns.tsx`): a
+  rule about what a run's records mean goes into the classifier, never into
+  one page; a new kind fails the build until both pages say it.
 - A section that grows past one concern becomes a folder of its own
-  (`control/analytics/`, `control/database/`): the tab, and a file per part.
+  (`control/analytics/`, `control/database/`, `control/change/`): the tab,
+  and a file per part.
