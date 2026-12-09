@@ -43,7 +43,9 @@ timer).
   cards; actions only in a section's header, a card titled as such (**Manage**)
   or a row's last cell. Each action that changes something confirms in a
   dialog first; a setting's switch or field is the exception. Notices lead to
-  where something is decided. Built from `console/parts.tsx`.
+  where something is decided. Built from `console/parts.tsx` and the kit's
+  charts (`Chart`, `ui/Columns`, `ui/Ranked`); a dialog of a page that does
+  more than confirm is a file of its own (`LambdaDialogs.tsx`).
 - **The operator never opens the editor to see how a lambda is set up
   (owner)**: its page sums up every editor section, read only. A feature the
   editor gains gets its line there (`console/uses.tsx`) and a census count.
