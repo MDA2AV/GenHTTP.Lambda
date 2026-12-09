@@ -24,7 +24,7 @@ namespace GenHTTP.Lambda.Services.Deployment.Compilation;
 /// and the dependency injection Entity Framework builds its services with -
 /// stays out, so the handle of a connection and the services behind a context
 /// are types the code cannot name. The code guard keeps a context on the
-/// connection the lambda is handed, see <see cref="CodeGuard.InspectEntityFramework" />.
+/// connection the lambda is handed, see <see cref="DatabaseGuard.InspectEntityFramework" />.
 /// </remarks>
 public static class ReferenceProvider
 {

@@ -136,9 +136,7 @@ internal static class LambdaCompiler
         // Entity Framework that is not on the lambda's connection - and,
         // where it may not connect, what would fetch from another server on
         // its behalf
-        List<CompilationDiagnostic> constructed = [.. CodeGuard.InspectConstruction(compilation), .. CodeGuard.InspectWaiting(compilation),
-                                                   .. CodeGuard.InspectEntityFramework(compilation),
-                                                   .. (request.Settings.Connectivity ? [] : CodeGuard.InspectConnectivity(compilation))];
+        var constructed = CodeGuard.InspectCompilation(compilation, request.Settings.Connectivity);
 
         if (constructed.Count > 0)
         {
