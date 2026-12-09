@@ -3868,8 +3868,14 @@ were issued for, and are removed hourly after.
 
 **Reading web pages.** A build reaches nothing outside the machine but
 the API its models run at, through the egress proxy beside the runner, which
-tunnels to the hosts it is given (`PROXY_ALLOW`) and no others. Pages are read through the
-page fetch the same proxy serves (`docker/claude-code/fetch.mjs`, port 3129, `/mcp`):
+tunnels to the hosts it is given (`PROXY_ALLOW`) and no others. A tunnel that
+carried nothing either way for fifteen minutes is closed - longer than the
+CLI waits for an answer, so what is closed is a connection nobody uses any
+more, or whose other end is gone. Pages are read through the page fetch the
+same proxy serves (`docker/claude-code/fetch.mjs`, port 3129, `/mcp`; which
+addresses it reads in `addresses.mjs`, its requests in `requests.mjs`, what a
+page comes back as in `pages.mjs`, the door the calls come through in
+`mcp.mjs`):
 
 - **Whose pages** is the runner's `AGENT_WEB`: `any` public site (the
   default, as a person's own Claude Code would), only the sites the person
