@@ -357,7 +357,8 @@ Read the reference's "How it is put together" before touching services.
 
 - **Platform schema**: EF Core migrated by Evolve from
   `Data/Migrations/V<n>__*.sql` (SQLite) and `Data/PostgreSql/V<n>__*.sql`;
-  **a schema change is a migration in every set**, each numbered on its own.
+  **a schema change is a migration in every set**, each numbered on its own,
+  and a new table gets its mapping in `Data/Mappings/`, a class per table.
   Existing migrations are never edited. **Before pushing a migration check the
   highest `V` on `origin/main`** - a duplicate fails every test. New files under
   `src/Platform/GenHTTP.Lambda.Core/Data/` are hidden by `.gitignore`'s `data/` on
@@ -379,7 +380,8 @@ Read the reference's "How it is put together" before touching services.
   container as the chain is built - never with `Dependent.Concern<T>()`, whose
   container is the server's, of which there is one. A component's
   singletons are made once by its builder (`ActivatorUtilities`); the
-  container is Core's and registers nothing of the components. What only one
+  container is Core's and registers nothing of the components; a class of
+  Core's is registered in its area's method of `PlatformServices`. What only one
   door needs stays at the door (`WorkspaceFiles`). What is one per process
   (the console, the compiled assemblies) is the runtime's, or installed by a
   service the platform owns where the process is its own (`ConsoleCapture`).
@@ -486,7 +488,7 @@ taken from every other request. So:
   Integration copies and removals wait until the turn is over.
 - **Never wait on a task** (`.Result`, `.Wait()`, `GetAwaiter().GetResult()`):
   on a reactor that core deadlocks for good. The code guard holds lambdas to it
-  (`CodeGuard.InspectWaiting`).
+  (`WaitingGuard`).
 - **No lock every request takes is held for more than a moment** (the log
   ring's: append under it, readers walk back only to their cursor).
 - **The console's lock comes first**: whatever writes to the real console takes

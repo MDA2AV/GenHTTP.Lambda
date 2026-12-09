@@ -1008,7 +1008,7 @@ connects nothing until it is allowed (`ConnectivityRule`).
   compiler to say a type is missing; and what other assemblies would fetch on
   the code's behalf - XML read from an address, a `DataSet` read from one, the
   keys of a bearer token's issuer, `Resource.FromWeb`, a mail client - is
-  asked of the compilation (`CodeGuard.InspectConnectivity`). What shares a name
+  asked of the compilation (`ConnectivityGuard`). What shares a name
   with them stays: an address family, a mail address, XML parsed from a string,
   a name of the lambda's own. It is governance like the rest of the guard, not
   a sandbox.
@@ -1713,11 +1713,12 @@ and has `Website` where this has `LandingPage`.
 
 `LambdaPlatform.Create().Options(...).BuildAsync()` builds and prepares the integrations,
 migrates the platform's records and its analytics through the database
-integration, builds the services into one container and reads what every
-request and page needs before the first request - the limits, the operator's
-switches, the guide's section, the domains served, the blocked addresses, the
-brand, the pictures moved out of the records they were kept in before - once,
-as the platform is built. It is awaited: on
+integration, builds the services into one container - what was handed in by
+the platform itself, the rest an area at a time (`PlatformServices`) - and
+reads what every request and page needs before the first request - the
+limits, the operator's switches, the guide's section, the domains served, the
+blocked addresses, the brand, the pictures moved out of the records they were
+kept in before - once, as the platform is built. It is awaited: on
 PostgreSQL that is where the server is first reached; every component's
 builder is handed the platform and takes what it needs from it, and makes its
 own singletons - the MCP tools, the pages of a bundle - from those services,
@@ -2106,10 +2107,14 @@ grammar colours each keystroke in the meantime so nothing waits on the network.
 
 Snippets are compiled against the GenHTTP module surface with its namespaces
 already imported, so no `using` directives are needed. A guard
-(`Compilation/CodeGuard.cs`) rejects code that reaches for the file system,
-processes, reflection, sockets or the internals of this application before it
-is ever compiled, and a lambda that does need files gets a workspace of its
-own, which it reaches through the platform.
+(`Compilation/CodeGuard.cs`, its passes in `Compilation/Guard/`) rejects code
+that reaches for the file system, processes, reflection, sockets or the
+internals of this application before it is ever compiled, and a lambda that
+does need files gets a workspace of its own, which it reaches through the
+platform. What is generated around the code - `LambdaEnvironment` and the
+classes behind `Workspace`, `Resources`, `Secret` and `Database` - is written
+by `SourceBuilder`, each of those classes from a scaffold of its own in
+`Compilation/Scaffolding/`.
 
 It also refuses code that waits for a task: `.Result`, `.Wait()`,
 `.GetAwaiter().GetResult()`, `Task.WaitAll`, `Task.WaitAny` and

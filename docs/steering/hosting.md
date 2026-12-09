@@ -1,6 +1,6 @@
 # Addresses, tiers and connectivity
 
-Read whole before changing where or how a lambda answers (addressing, domains, `www.`, unknown hosts, certificates, `ILambdaAddresses`), its tier and limits (`LambdaTier`, `TierPolicies`, `ILimitsService`, the panel's Limits), or whether it may connect (`ConnectivityRule`, `CodeGuard.InspectConnectivity`, `request_connectivity`). Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
+Read whole before changing where or how a lambda answers (addressing, domains, `www.`, unknown hosts, certificates, `ILambdaAddresses`), its tier and limits (`LambdaTier`, `TierPolicies`, `ILimitsService`, the panel's Limits), or whether it may connect (`ConnectivityRule`, `ConnectivityGuard`, `request_connectivity`). Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
 
 ## Where the lambdas answer
 
@@ -112,7 +112,7 @@ holds while nothing was decided (`ConnectivityRule`,
   connecting assemblies are not handed to the compiler (`ReferenceProvider`,
   `Network`); the code guard refuses their names with `LAMBDA0003` and binds
   what other assemblies fetch on the code's behalf (XML from a URL, a bearer
-  issuer, `Resource.FromWeb`, mail clients; `CodeGuard.InspectConnectivity`).
+  issuer, `Resource.FromWeb`, mail clients; `ConnectivityGuard`).
   Governance, not a sandbox. Keep the three together: a new way to connect is
   excluded or refused, and named in the message.
 - **Part of the build** (`BuildSettings`): taking it away rebuilds the lambda
