@@ -38,25 +38,13 @@ export function useWorkspace(): WorkspaceAccess {
   const { privateKey, feature } = useControl();
   const featureKey = feature?.info.key ?? null;
 
-  return useMemo(() => {
-    if (featureKey) {
-      return {
-        list: () => api.feature.workspace.list(privateKey, featureKey),
-        read: (path) => api.feature.workspace.read(privateKey, featureKey, path),
-        url: (path) => api.feature.workspace.url(privateKey, featureKey, path),
-        upload: (path, content) => api.feature.workspace.upload(privateKey, featureKey, path, content),
-        remove: (path) => api.feature.workspace.remove(privateKey, featureKey, path),
-      };
-    }
-
-    return {
-      list: () => api.files(privateKey),
-      read: (path) => api.readFile(privateKey, path),
-      url: (path) => api.fileUrl(privateKey, path),
-      upload: (path, content) => api.uploadFile(privateKey, path, content),
-      remove: (path) => api.deleteFile(privateKey, path),
-    };
-  }, [privateKey, featureKey]);
+  return useMemo(() => ({
+    list: () => api.workspace.list(privateKey, featureKey),
+    read: (path) => api.workspace.read(privateKey, path, featureKey),
+    url: (path) => api.workspace.url(privateKey, path, featureKey),
+    upload: (path, content) => api.workspace.upload(privateKey, path, content, featureKey),
+    remove: (path) => api.workspace.remove(privateKey, path, featureKey),
+  }), [privateKey, featureKey]);
 }
 
 /** Where a selected file lives: in the version, as code or a resource, or in the data. */

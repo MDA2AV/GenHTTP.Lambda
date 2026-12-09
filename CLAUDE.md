@@ -364,7 +364,11 @@ Read the reference's "How it is put together" before touching services.
   Windows: `git add -f`.
 
 - Frontends: React in an npm workspace at the root - the kit and a bundle per
-  component; public pages prerendered per language.
+  component; public pages prerendered per language. The REST API is called
+  through the kit's client, a module per domain in `src/Kit/src/api/`,
+  imported through its index only (`@genhttp-lambda/kit/api`). A new call
+  that serves a lambda and a feature's copy alike is one call, the feature
+  last and optional, its path from `scope`.
 
 - **Links in a lambda's front end are relative**: a lambda answers at the root
   of its address or below `/lambda/{key}/`, a preview below `/features/{key}/`.

@@ -1828,10 +1828,15 @@ platform.Start();
 The frontends are an npm workspace at the root (`package.json`,
 `tsconfig.base.json`). What they share is source, not a build: `src/Kit`
 (`@genhttp-lambda/kit`) has the shell and the components, the i18n machinery
-and the words several bundles use, the API client, the workspace of
+and the words several bundles use, the API client (`src/api/`), the workspace of
 `/build`, the guide of `/ship`, the showcase, the Tailwind preset, the Vite configuration every bundle is
 built with (`vite.ts`) and the scripts that translate and prerender
-(`scripts/translations.mjs`, `scripts/prerender.mjs`). Every component with
+(`scripts/translations.mjs`, `scripts/prerender.mjs`). The API client is a
+module per domain - lambdas, code, data, features, agent, analytics, showcase,
+sources, telemetry, admin, branding, platform - whose calls `index.ts` joins
+into one `api`, refusing to compile where two name a call alike; `client.ts`
+makes the requests and has the paths a lambda's calls and a feature's share
+(`scope`). The bundles import it as `@genhttp-lambda/kit/api`. Every component with
 pages has a `Frontend/` folder of its own - Editing, Administration, Sources,
 Cloud and Community - which `npm run build` at the root builds into `bundle/`
 beside its project; the project copies that into the output of every host
