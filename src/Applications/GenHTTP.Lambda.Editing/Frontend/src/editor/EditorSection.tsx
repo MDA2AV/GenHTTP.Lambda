@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { Feature } from '@genhttp-lambda/kit/api';
 import { IconSpinner } from '@genhttp-lambda/kit/components/Icons';
 import { AnalyticsTab } from '../control/analytics/AnalyticsTab';
-import { ChangeTab } from '../control/ChangeTab';
+import { ChangeTab } from '../control/change/ChangeTab';
 import { CodeTab } from '../control/CodeTab';
 import { ConnectivityTab } from '../control/ConnectivityTab';
 import { useControl, type FeatureView } from '../control/context';
