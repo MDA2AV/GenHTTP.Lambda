@@ -1082,6 +1082,9 @@ the section, so the sidebar marks it and the lambda is read again when it
 ends wherever the owner is - pushed to it as it goes on (`GET
 …/agent/events`), not asked after; and it is kept by the platform, so a
 reload, a second tab or a restart of the server finds it where it got to.
+The workspace on `/build` follows a message about an app with the same code,
+and both pages say how a change ended from one classification of its records,
+each in its own words (`src/Kit/src/agent/`).
 
 `/build` shows a build the way the simple view of this section shows a change,
 drawn by the same parts (`src/Kit/src/components/AgentRun.tsx`): what was asked, the step
