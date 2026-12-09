@@ -15,7 +15,7 @@
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "translations": "node src/Kit/scripts/translations.mjs"
+    "translations": "node src/Kit/scripts/translations/cli.mjs"
   },
   "devDependencies": {
     "@types/markdown-it": "^14.2.0",

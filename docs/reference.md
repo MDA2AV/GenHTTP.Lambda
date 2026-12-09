@@ -99,6 +99,11 @@ npm run translations -- apply     # the answers into the catalogs, checked
 npm run translations -- check     # every language against English
 ```
 
+The words of the link previews are translated the same way
+(`src/Kit/brand/cards.json`, a table like the pages'); `node
+src/Kit/brand/render.mjs` draws their pictures from `cards.html` once they
+changed.
+
 [steering/translations.md](steering/translations.md) has the rules.
 
 Build and test everything the way CI does:
@@ -1832,7 +1837,7 @@ The frontends are an npm workspace at the root (`package.json`,
 and the words several bundles use, the API client (`src/api/`), the workspace of
 `/build`, the guide of `/ship`, the showcase, the Tailwind preset, the Vite configuration every bundle is
 built with (`vite.ts`) and the scripts that translate and prerender
-(`scripts/translations.mjs`, `scripts/prerender.mjs`). The API client is a
+(`scripts/translations/`, `scripts/prerender.mjs`). The API client is a
 module per domain - lambdas, code, data, features, agent, analytics, showcase,
 sources, telemetry, admin, branding, platform - whose calls `index.ts` joins
 into one `api`, refusing to compile where two name a call alike; `client.ts`

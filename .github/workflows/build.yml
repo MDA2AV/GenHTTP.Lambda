@@ -40,6 +40,10 @@ jobs:
       - name: Check translations
         run: npm run translations -- check
 
+      # the translation script's parts, each on its own
+      - name: Test the translation script
+        run: node --test 'src/Kit/scripts/translations/*.test.mjs'
+
       # the build agent's runner - its page fetch, what its builds run on and
       # sign in with - and the samples' configurations, checked without the
       # internet and without a credential

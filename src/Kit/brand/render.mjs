@@ -1,10 +1,11 @@
 /*
  * Writes the icons and the link previews from logo.svg and cards.html next to
- * this file - a preview for every page in every language of cards.text.js:
+ * this file - a preview for every page in every language of cards.json:
  * the icons and the previews every site shares (the front page, the
  * showcase) into the kit's public/, which every bundle that wants them
  * copies (see vite.ts), and those of the cloud's own pages into its public/.
- * Run it after changing any of them:
+ * Run it after changing any of them - after `npm run translations -- apply`
+ * changed cards.json too:
  *
  *   node src/Kit/brand/render.mjs
  *
@@ -45,6 +46,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const profile = mkdtempSync(join(tmpdir(), 'brand-'));
 const port = 9400 + Math.floor(Math.random() * 400);
 
+// allowed to read files, as cards.html reads its words from cards.json beside it
 const chrome = spawn(chromePath, [
   '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
   '--hide-scrollbars', '--no-first-run', '--allow-file-access-from-files', 'about:blank',
@@ -88,6 +90,10 @@ try {
 
   const paths = await page.evaluate('window.CARDS');
   const languages = await page.evaluate('window.LANGUAGES');
+
+  if (!paths || !languages) {
+    throw new Error('cards.html drew no card: is cards.json beside it, and valid JSON?');
+  }
 
   // English where it always was, as PNG; every other language in a folder of
   // its own, as JPEG - a fifth of the size, which is most of a megabyte per

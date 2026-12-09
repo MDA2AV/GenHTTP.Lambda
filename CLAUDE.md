@@ -586,7 +586,8 @@ Build the frontend before the server when checking a page by hand.
 - **Everything a visitor or owner sees is translated into all supported
   languages, except the admin panel** (English only). That includes both
   sites, the workspace, showcase, sources, editor, the runner's hosting pages,
-  page metadata in every table of pages, and link previews (`cards.text.js`).
+  page metadata in every table of pages, and link previews
+  (`src/Kit/brand/cards.json`).
 
 Catalogs, registers and how a change is translated:
 [translations.md](docs/steering/translations.md).

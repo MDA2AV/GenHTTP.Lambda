@@ -4,7 +4,11 @@
   public page and language, 1200 by 630. Rendered by render.mjs, which opens
   this file with ?page=/path&lang=xx and keeps what is on the screen - so
   opening it in a browser shows exactly what will be written. The words are
-  in cards.text.js, one set per language.
+  in cards.json beside it, one set per language, which the translation script
+  keeps like any table of pages. A browser lets a page read a file beside it
+  when it comes from a server - npx vite src/Kit/brand, and open
+  /cards.html?page=/build&lang=de - or when it was started with
+  --allow-file-access-from-files, as render.mjs starts Chrome.
 -->
 <html lang="en">
 <head>
@@ -134,7 +138,6 @@
   <div class="scene" id="scene"></div>
 </div>
 
-<script src="cards.text.js"></script>
 <script>
   const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>';
   const lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -148,8 +151,25 @@
   const language = params.get('lang') ?? 'en';
   const page = params.get('page') ?? '/';
 
-  /** The words of the language, those every card shares and those of each card. */
-  const words = window.CARD_TEXT[language] ?? window.CARD_TEXT.en;
+  /**
+   * The words of every language, those every card shares and those of each
+   * card by the path of its page - read before anything is drawn, so the
+   * card is complete once the page has loaded.
+   */
+  const TEXT = (() => {
+    try {
+      const request = new XMLHttpRequest();
+      request.open('GET', 'cards.json', false);
+      request.send();
+      return JSON.parse(request.responseText);
+    } catch (error) {
+      document.body.textContent = 'cards.json could not be read beside this page: open it from a server (npx vite src/Kit/brand) or through render.mjs.';
+      throw error;
+    }
+  })();
+
+  /** The words of the language. */
+  const words = TEXT[language] ?? TEXT.en;
 
   document.documentElement.lang = language;
 
@@ -224,7 +244,7 @@
   }
 
   window.CARDS = Object.keys(SCENES);
-  window.LANGUAGES = Object.keys(window.CARD_TEXT);
+  window.LANGUAGES = Object.keys(TEXT);
 </script>
 </body>
 </html>

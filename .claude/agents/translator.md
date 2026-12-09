@@ -42,9 +42,11 @@ Each expression is TypeScript of the same shape as the English, with only the wo
 - Product and technical names stay: GenHTTP, Claude Code, Codex, Cursor, MCP, C#, .NET, SQLite, API names.
 - Strings are single-quoted; an apostrophe inside one is the typographic ’ or escaped as `\'`.
 - An object stays an object with the same keys, an array has the same number of entries.
-- A `pages.json` sentence is a JSON string in double quotes - a title or a description a search engine shows.
-  Use the words people in that language search with; keep a title near 60 characters and a description near
-  155, and keep placeholders like `{name}`.
+- A sentence of a table - a file ending in `.json` - is JSON: a string in double quotes, or where the English is an
+  object or an array, the same object or array with only its strings translated.
+- A `pages.json` sentence is a title or a description a search engine shows. Use the words people in that
+  language search with; keep a title near 60 characters and a description near 155, and keep placeholders like
+  `{name}`.
 
 ## The words
 

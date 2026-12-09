@@ -1,8 +1,4 @@
-/*
- * The words of the link previews (cards.html), one set per language: those
- * every card shares, and those of each card by the path of its page.
- */
-window.CARD_TEXT = {
+{
   "en": {
     "facts": [
       "Free",
@@ -1069,4 +1065,4 @@ window.CARD_TEXT = {
       "own": "셀프 호스팅"
     }
   }
-};
+}
