@@ -14,6 +14,10 @@ namespace GenHTTP.Lambda.Services.Features;
 /// deleted. Only a feature based on the newest version is merged; bringing a
 /// later version's changes in is left to whoever works on it, who says so by
 /// moving its base. Nothing here merges anything by itself.
+///
+/// Wherever a feature is named, its key, its branch or its name will do - the
+/// name only where no other feature of the lambda has it (see
+/// <see cref="FeatureLookup"/>). Answers and records name it by its key.
 /// </remarks>
 public interface IFeatureService
 {
@@ -81,8 +85,8 @@ public interface IFeatureService
     /// <summary>
     /// Removes a feature, its preview and its copy of the data.
     /// </summary>
-    /// <returns>The name it had, which is all there is left to say about it</returns>
-    ValueTask<string> DeleteAsync(string privateKey, string feature, VersionAuthor? author = null, CancellationToken cancellation = default);
+    /// <returns>The key and the name it had, which is all there is left to say about it</returns>
+    ValueTask<(string Key, string Name)> DeleteAsync(string privateKey, string feature, VersionAuthor? author = null, CancellationToken cancellation = default);
 
     /// <summary>
     /// The identities a feature's files and data are kept under, for the

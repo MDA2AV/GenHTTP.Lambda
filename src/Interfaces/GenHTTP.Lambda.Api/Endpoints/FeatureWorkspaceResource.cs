@@ -35,7 +35,7 @@ public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspac
     [Summary("Lists the files of a feature's workspace")]
     [Remarks("What the feature's preview reads and writes. The lambda's own workspace is not touched by it.")]
     [return: Summary("The files and folders of the feature's copy")]
-    public async ValueTask<WorkspaceListing> List([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature)
+    public async ValueTask<WorkspaceListing> List([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature)
         => await _files.ListAsync(await FeatureAsync(privateKey, feature, editable: false));
 
     [ResourceMethod("lambdas/:privateKey/features/:feature/workspace/:path")]
@@ -44,7 +44,7 @@ public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspac
     [Response(ResponseStatus.BadRequest, "The file is larger than 32 MB, or the path is empty or leads outside of the workspace.",
               Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The file, base64 encoded")]
-    public async ValueTask<FileResponse> Get([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask<FileResponse> Get([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                              [Summary(ApiDocumentation.WorkspacePath)] string path)
         => await _files.ReadAsync(await FeatureAsync(privateKey, feature, editable: false), path);
 
@@ -52,7 +52,7 @@ public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspac
     [Summary("Downloads a file of a feature's workspace")]
     [Response(ResponseStatus.Ok, "The bytes of the file", ContentType = "application/octet-stream")]
     [ResponseHeader(ResponseStatus.Ok, "Content-Disposition", "`attachment`, with the name of the file")]
-    public async ValueTask<IResponse> GetContent([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask<IResponse> GetContent([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                                  [Summary(ApiDocumentation.WorkspacePath)] string path, IRequest request)
         => await _files.SendAsync(await FeatureAsync(privateKey, feature, editable: false), path, request);
 
@@ -64,7 +64,7 @@ public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspac
               Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [Response(ResponseStatus.Conflict, "The lambda's workspace is switched off.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The file as it was written")]
-    public async ValueTask<WorkspaceEntry> PutContent([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask<WorkspaceEntry> PutContent([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                                       [Summary(ApiDocumentation.WorkspacePath)] string path, IRequest request)
         => await _files.ReceiveAsync(await FeatureAsync(privateKey, feature, editable: true), path, request);
 
@@ -74,7 +74,7 @@ public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspac
               Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [Response(ResponseStatus.Conflict, "The lambda's workspace is switched off.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The file as it was written")]
-    public async ValueTask<WorkspaceEntry> Put([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask<WorkspaceEntry> Put([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                                [Summary(ApiDocumentation.WorkspacePath)] string path, FileRequest request, IRequest call)
         => await _files.WriteAsync(await FeatureAsync(privateKey, feature, editable: true), path, request, call);
 
@@ -82,7 +82,7 @@ public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspac
     [Summary("Deletes from a feature's workspace")]
     [Response(ResponseStatus.NoContent, ApiDocumentation.Deleted)]
     [Response(ResponseStatus.BadRequest, "The path is empty or leads outside of the workspace.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
-    public async ValueTask Delete([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask Delete([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                   [Summary(ApiDocumentation.WorkspacePath)] string path, IRequest call)
         => await _files.DeleteAsync(await FeatureAsync(privateKey, feature, editable: true), path, call);
 
@@ -92,7 +92,7 @@ public sealed class FeatureWorkspaceResource(IFeatureService features, IWorkspac
               Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [Response(ResponseStatus.Conflict, "The lambda's workspace is switched off.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The feature's copy of the workspace afterwards")]
-    public async ValueTask<WorkspaceListing> PutFolder([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature,
+    public async ValueTask<WorkspaceListing> PutFolder([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature,
                                                        [Summary("Where the folder goes within the workspace, sent as one segment with its slashes encoded")] string path)
         => await _files.CreateFolderAsync(await FeatureAsync(privateKey, feature, editable: true), path);
 

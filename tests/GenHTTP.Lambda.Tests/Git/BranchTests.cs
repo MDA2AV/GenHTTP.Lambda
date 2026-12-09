@@ -58,6 +58,23 @@ public sealed class BranchTests
         Assert.AreEqual("LIVE", await fixture.CallAsync(feature.PreviewPath));
         Assert.AreEqual("live", await fixture.CallAsync("http://branched.localhost/"), "the lambda goes on as it was");
 
+        // the push named it by its branch, so that is what the one who pushed
+        // goes on with - the key is in the preview's address only
+        Assert.AreEqual(feature.Key, (await fixture.FeatureAsync(lambda, "louder")).Feature.Key, "a feature is found by the branch the push named");
+
+        // a branch with a folder, sent in one segment
+        await git.RunAsync("branched", "switch", "-c", "fix/menu", "main");
+        git.Write("branched", "resources/menu.txt", "menu");
+        await git.CommitAsync("branched", "Adds the menu");
+        await git.RunAsync("branched", "push", "-u", "origin", "fix/menu");
+
+        var menu = (await fixture.FeatureAsync(lambda, "fix%2Fmenu")).Feature;
+
+        Assert.AreEqual("fix/menu", menu.Branch, "a branch with a slash is found with the slash encoded");
+        Assert.AreNotEqual(feature.Key, menu.Key);
+
+        await git.RunAsync("branched", "switch", "louder");
+
         // pushed again, its files are replaced - a rewrite included
         git.Write("branched", "Project.cs", PushTests.ProjectOf(Repository.Says("LIVE!")));
         await git.RunAsync("branched", "add", "-A");

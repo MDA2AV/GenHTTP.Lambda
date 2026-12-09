@@ -70,7 +70,7 @@ public sealed class DatabaseResource(IDatabaseService databases)
     [Remarks("The copy its preview reads and writes, taken when the feature was started or its data last refreshed. Its migrations may have changed its schema.")]
     [Response(ResponseStatus.NotFound, ApiDocumentation.NoFeature, Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The feature's copy of the database and its tables")]
-    public async ValueTask<DatabaseResponse> GetOfFeature([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.FeatureKey)] string feature)
+    public async ValueTask<DatabaseResponse> GetOfFeature([Summary(ApiDocumentation.PrivateKey)] string privateKey, [Summary(ApiDocumentation.Feature)] string feature)
         => Describe(await databases.GetAsync(privateKey, feature));
 
     [ResourceMethod("lambdas/:privateKey/features/:feature/database/tables/:table")]
@@ -82,7 +82,7 @@ public sealed class DatabaseResource(IDatabaseService databases)
     [Response(ResponseStatus.Conflict, "The lambda's database is switched off.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("A page of rows")]
     public async ValueTask<DatabaseRowsResponse> RowsOfFeature([Summary(ApiDocumentation.PrivateKey)] string privateKey,
-                                                               [Summary(ApiDocumentation.FeatureKey)] string feature,
+                                                               [Summary(ApiDocumentation.Feature)] string feature,
                                                                [Summary("The name of the table or view, encoded as one segment")] string table,
                                                                [Summary("A column to sort by; left out, the order the rows were written in")] string? order,
                                                                [Summary("How many rows to skip")] int offset = 0,

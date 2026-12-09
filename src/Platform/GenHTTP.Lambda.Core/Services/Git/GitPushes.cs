@@ -271,7 +271,7 @@ public sealed class GitPushes(GitStore store, GitHistory history, ILambdaCatalog
 
         foreach (var (key, tip) in index.Features.Where(f => made.Contains(f.Value.Commit)).ToList())
         {
-            var name = await features.DeleteAsync(lambda.PrivateKey, key, lambda.Author);
+            var (_, name) = await features.DeleteAsync(lambda.PrivateKey, key, lambda.Author);
 
             index.Features.Remove(key);
 
@@ -304,7 +304,7 @@ public sealed class GitPushes(GitStore store, GitHistory history, ILambdaCatalog
                 return;
             }
 
-            var name = await features.DeleteAsync(lambda.PrivateKey, feature.Key, lambda.Author);
+            var (_, name) = await features.DeleteAsync(lambda.PrivateKey, feature.Key, lambda.Author);
 
             index.Features.Remove(feature.Key);
 

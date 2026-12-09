@@ -97,14 +97,22 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
 
     public async ValueTask<string?> GetNameAsync(string privateKey, string feature, CancellationToken cancellation = default)
     {
-        var key = feature.Trim().ToLowerInvariant();
-
         await using var database = await databases.CreateDbContextAsync(cancellation);
 
-        return await database.Features.AsNoTracking()
-                             .Where(f => f.Key == key && f.Lambda!.PrivateKey == privateKey)
-                             .Select(f => f.Name)
-                             .FirstOrDefaultAsync(cancellation);
+        if (await database.Lambdas.AsNoTracking().Where(l => l.PrivateKey == privateKey).Select(l => (long?)l.Id).FirstOrDefaultAsync(cancellation) is not { } lambdaId)
+        {
+            return null;
+        }
+
+        try
+        {
+            return (await FeatureLookup.FindAsync(database, lambdaId, feature, cancellation))?.Name;
+        }
+        catch (LambdaException)
+        {
+            // a name several features share names none of them
+            return null;
+        }
     }
 
     public ValueTask<ResolvedLambda?> ResolvePreviewAsync(string key) => preview.ResolveAsync(key);
@@ -501,7 +509,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
     {
         IReadOnlyList<VersionFile> files;
 
-        string name;
+        string name, key;
 
         int revision;
 
@@ -530,6 +538,8 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
 
             name = entity.Name;
 
+            key = entity.Key;
+
             revision = entity.Revision;
         }
 
@@ -542,14 +552,14 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
             return new FeatureMerge(name, false, null, check.Diagnostics, null);
         }
 
-        var (version, lambdaId, featureId, origin) = await MergedAsync(privateKey, feature, note, files, revision);
+        var (version, lambdaId, featureId, origin) = await MergedAsync(privateKey, key, note, files, revision);
 
         // the version is there from here on: what follows is seen through
         // however the caller fares, or a feature would stay behind that was merged
         await RemoveAsync(lambdaId, featureId);
 
         // for whoever merged it, which need not be whoever wrote it
-        await journal.RecordAsync(note?.Author, new AgentEffect(AgentEffectKind.Merged, lambdaId, version.Version, Feature: feature, Name: name), CancellationToken.None);
+        await journal.RecordAsync(note?.Author, new AgentEffect(AgentEffectKind.Merged, lambdaId, version.Version, Feature: key, Name: name), CancellationToken.None);
 
         DeploymentResult? deployment = null;
 
@@ -614,25 +624,25 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
         return (version, lambda.Id, entity.Id, origin);
     }
 
-    public async ValueTask<string> DeleteAsync(string privateKey, string feature, VersionAuthor? author = null, CancellationToken cancellation = default)
+    public async ValueTask<(string Key, string Name)> DeleteAsync(string privateKey, string feature, VersionAuthor? author = null, CancellationToken cancellation = default)
     {
-        var (lambdaId, featureId, name) = await DeletedAsync(privateKey, feature, cancellation);
+        var (lambdaId, featureId, key, name) = await DeletedAsync(privateKey, feature, cancellation);
 
         // seen through however the caller fares, once the feature is gone
         await RemoveAsync(lambdaId, featureId);
 
         logger.LogInformation("Deleted feature #{FeatureId} of lambda #{LambdaId}", featureId, lambdaId);
 
-        await journal.RecordAsync(author, new AgentEffect(AgentEffectKind.Discarded, lambdaId, Feature: feature, Name: name), CancellationToken.None);
+        await journal.RecordAsync(author, new AgentEffect(AgentEffectKind.Discarded, lambdaId, Feature: key, Name: name), CancellationToken.None);
 
-        return name;
+        return (key, name);
     }
 
     /// <summary>
     /// Deletes the feature, in its turn - its data is removed once the turn
     /// is over.
     /// </summary>
-    private async ValueTask<(long LambdaId, long FeatureId, string Name)> DeletedAsync(string privateKey, string feature, CancellationToken cancellation)
+    private async ValueTask<(long LambdaId, long FeatureId, string Key, string Name)> DeletedAsync(string privateKey, string feature, CancellationToken cancellation)
     {
         var (database, lambda, entity, turn) = await LockedAsync(privateKey, feature, cancellation);
 
@@ -642,7 +652,7 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
 
         await ForgetAsync(database, lambda.Id, entity);
 
-        return (lambda.Id, entity.Id, entity.Name);
+        return (lambda.Id, entity.Id, entity.Key, entity.Name);
     }
 
     public ValueTask<int> RunMaintenanceAsync(DateTime now, CancellationToken cancellation = default)
@@ -790,12 +800,8 @@ public sealed class FeatureService(IDbContextFactory<LambdaDbContext> databases,
         ?? throw LambdaException.NotFound("This lambda does not exist (or has been deleted).");
 
     private static async ValueTask<FeatureEntity> RequireFeatureAsync(LambdaDbContext database, long lambdaId, string feature, CancellationToken cancellation)
-    {
-        var key = feature.Trim().ToLowerInvariant();
-
-        return await database.Features.AsNoTracking().FirstOrDefaultAsync(f => f.LambdaId == lambdaId && f.Key == key, cancellation)
-            ?? throw LambdaException.NotFound($"This lambda has no feature '{feature}' (it may have been merged or deleted). read_lambda lists the ones it has.");
-    }
+        => await FeatureLookup.FindAsync(database, lambdaId, feature, cancellation)
+        ?? throw LambdaException.NotFound($"This lambda has no feature '{feature.Trim()}' by that key, branch or name (it may have been merged or deleted). read_lambda lists the ones it has.");
 
     private static async ValueTask<int?> NewestAsync(LambdaDbContext database, long lambdaId, CancellationToken cancellation = default)
         => await database.Deployments.Where(d => d.LambdaId == lambdaId).MaxAsync(d => (int?)d.Version, cancellation);

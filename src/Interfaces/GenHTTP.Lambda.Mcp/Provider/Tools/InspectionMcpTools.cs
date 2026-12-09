@@ -340,6 +340,7 @@ internal sealed class InspectionMcpTools(McpToolRunner runner, ILambdaCatalog ca
     {
         feature = info.Key,
         info.Name,
+        info.Branch,
         info.Specification,
         info.Change,
         @base = info.Base,

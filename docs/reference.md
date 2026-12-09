@@ -426,6 +426,15 @@ workspace and of the database, taken on a thread of its own and swapped in
 whole, so ten features of a lambda in production with a full workspace take ten times
 its room on disk.
 
+The API and the tools take a feature (`:feature`, `feature`) by its key, by
+its branch (see [Working with git](#working-with-git)), or by its name where no
+other feature of the lambda has it - tried in that order, the branch and the
+name without regard to case (`FeatureLookup`). A name several features share is
+refused (400), naming their branches. Answers name a feature by its key, which
+is also its preview's address; the branch and the name are only taken along
+with the editor key. A slash in a branch is sent encoded in a path:
+`features/fix%2Fmenu/`.
+
 **Data** is what the program keeps: the database, for its records; the
 workspace, its private files; and the secrets. It
 belongs to the lambda rather than to a version - every version reads and

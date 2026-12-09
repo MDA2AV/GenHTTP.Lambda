@@ -168,7 +168,7 @@ public sealed class McpTests
                      ("only the owner does it", "and never switches anything off, which deletes it"),
                      ("the whole front end", "resources"), ("accounts", "records"), ("users upload", "the workspace"),
                      ("No feature needed", "the flow without features stays"), ("create_feature", "and with one"),
-                     ("never its name", "a feature is named to the tools by its key"),
+                     ("its branch, or its name where no other feature has it", "a feature is named to the tools by its key, its branch or a name of its own"),
                      ("the front end in resources/web/ served by Resources.App(\"web\")", "the front end is part of the program, and shipped with it"),
                      ("never the front end in the workspace", "the front end"),
                      ("Records - entries, accounts, sessions, orders, votes, scores - in the database", "records"),
@@ -872,6 +872,53 @@ public sealed class McpTests
         Assert.IsTrue(online["ok"]!.GetValue<bool>(), online.ToJsonString());
         Assert.IsTrue(online["online"]!.GetValue<bool>(), "a merge put online says so as well");
         Assert.AreEqual(online["version"]!.GetValue<int>(), (await fixture.Catalog.GetAsync(lambda.PrivateKey))?.ActiveVersion);
+
+        await AFeatureIsNamedByItsKeyItsBranchOrANameNoOtherHasAsync(fixture, privateKey);
+    }
+
+    /// <summary>
+    /// An agent goes on with a feature by what it was told it is called - a
+    /// push names the branch, a person the name - not only by its key.
+    /// </summary>
+    private static async Task AFeatureIsNamedByItsKeyItsBranchOrANameNoOtherHasAsync(LambdaFixture fixture, string privateKey)
+    {
+        var first = await CreateFeatureAsync(fixture, privateKey, "Dark mode");
+        var second = await CreateFeatureAsync(fixture, privateKey, "Dark mode");
+
+        var byBranch = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey, ["feature"] = "dark-mode-2" }));
+
+        Assert.AreEqual(second, byBranch["feature"]!["feature"]!.GetValue<string>(), "a feature is found by its branch");
+        Assert.AreEqual("dark-mode-2", byBranch["feature"]!["branch"]!.GetValue<string>(), "and reading it says which that is");
+
+        var logs = await CallToolAsync(fixture, "read_logs", new JsonObject { ["privateKey"] = privateKey, ["feature"] = " DARK-MODE " });
+
+        Assert.IsFalse(logs["result"]!["isError"]?.GetValue<bool>() ?? false, $"the branch is taken however it is written: {Problem(logs)}");
+
+        var shared = await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey, ["feature"] = "dark mode" });
+
+        Assert.IsTrue(shared["result"]!["isError"]!.GetValue<bool>(), "a name two features have names neither");
+        Assert.Contains("'dark-mode', 'dark-mode-2'", Problem(shared), "the refusal names the branches that tell them apart");
+
+        var renamed = Structured(await CallToolAsync(fixture, "update_feature", new JsonObject { ["privateKey"] = privateKey, ["feature"] = "dark-mode-2", ["name"] = "Light mode" }));
+
+        Assert.AreEqual(second, renamed["feature"]!["feature"]!.GetValue<string>());
+        Assert.AreEqual("dark-mode-2", renamed["feature"]!["branch"]!.GetValue<string>(), "a branch stays when its feature is renamed");
+
+        var byName = Structured(await CallToolAsync(fixture, "read_lambda", new JsonObject { ["privateKey"] = privateKey, ["feature"] = "Dark mode" }));
+
+        Assert.AreEqual(first, byName["feature"]!["feature"]!.GetValue<string>(), "a name only one feature has names that one");
+
+        var missing = await CallToolAsync(fixture, "read_logs", new JsonObject { ["privateKey"] = privateKey, ["feature"] = "night-mode" });
+
+        Assert.IsTrue(missing["result"]!["isError"]!.GetValue<bool>());
+        Assert.Contains("key, branch or name", Problem(missing), "a feature nobody has says what it was looked for by");
+
+        foreach (var (named, key) in new[] { ("dark-mode", first), ("light mode", second) })
+        {
+            var deleted = Structured(await CallToolAsync(fixture, "delete_feature", new JsonObject { ["privateKey"] = privateKey, ["feature"] = named }));
+
+            Assert.AreEqual(key, deleted["deleted"]!.GetValue<string>(), $"deleted as '{named}', it is said by its key");
+        }
     }
 
     [TestMethod]

@@ -41,7 +41,7 @@ internal sealed class FeatureMcpTools(McpToolRunner runner, IFeatureService feat
     [Summary("Rename a feature, change what it says about itself, or move its base. merge_feature refuses a feature that is not based on the newest version, since merging it would undo what was saved after it branched off: bring the newer versions' changes into the feature first, then move base to the newest version here. Nothing checks that the changes really are in - that is up to you.")]
     public ValueTask<object> UpdateFeature(IRequest request,
                                            [Summary(McpToolFields.PrivateKey)] string privateKey,
-                                           [Summary("The feature, from create_feature or read_lambda.")] string feature,
+                                           [Summary("The feature: its key or branch from create_feature or read_lambda, or its name.")] string feature,
                                            [Summary("A new name."), MaxLength(FeatureService.MaxName)] string? name = null,
                                            [Summary("What the user wants from it and why.")] string? specification = null,
                                            [Summary("What it changes, in one line - what the version it is merged into will say.")] string? change = null,
@@ -176,11 +176,11 @@ internal sealed class FeatureMcpTools(McpToolRunner runner, IFeatureService feat
 
     private async ValueTask<ToolOutcome> RemoveFeatureAsync(string privateKey, string feature, VersionAuthor? author)
     {
-        var name = await features.DeleteAsync(privateKey, feature, author);
+        var (key, name) = await features.DeleteAsync(privateKey, feature, author);
 
         logger.LogInformation("Deleted feature '{Feature}' of lambda {Lambda}", name, await meta.PublicKeyOfAsync(privateKey));
 
-        return ToolOutcome.Ok(new { ok = true, deleted = feature.Trim().ToLowerInvariant() });
+        return ToolOutcome.Ok(new { ok = true, deleted = key });
     }
 
     #endregion
