@@ -210,8 +210,8 @@ export function SourceTab({ onChanged }: { onChanged?: () => void }) {
                       }`}
                     >
                       <span className="flex w-full items-center gap-2">
-                        <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${on ? 'border-accent-500 bg-accent-500 dark:border-accent-400 dark:bg-accent-400' : 'border-slate-300 dark:border-ink-700'}`}>
-                          {on && <span className="h-1.5 w-1.5 rounded-full bg-white dark:bg-ink-950" />}
+                        <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${on ? 'border-accent-fill bg-accent-fill' : 'border-slate-300 dark:border-ink-700'}`}>
+                          {on && <span className="h-1.5 w-1.5 rounded-full bg-accent-ink" />}
                         </span>
                         <span className="text-sm font-medium">{item.name}</span>
                       </span>
