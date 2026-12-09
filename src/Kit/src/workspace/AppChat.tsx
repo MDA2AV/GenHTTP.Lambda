@@ -2,17 +2,22 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useSearchParams } from 'react-router-dom';
 
 import { absoluteAddress } from '../address';
-import { api, ApiError, followRun, isActive, type AgentState, type ChangeJob, type ChangeRequest, type Feature, type LambdaSummary } from '../api';
+import { useAgentStream } from '../agent/useAgentStream';
+import { useAllowanceReset } from '../agent/useAllowanceReset';
+import { useRememberedOnline } from '../agent/useRememberedOnline';
+import { api, ApiError, isActive, type AgentState, type ChangeJob, type ChangeRequest, type Feature, type LambdaSummary } from '../api';
 import { AgentChoice, useAgentChoice } from '../components/AgentChoice';
 import { useAttachments } from '../components/useAttachments';
 import { Dialog } from '../components/Dialog';
-import { IconAlert, IconDots, IconExternal, IconKey, IconSpinner } from '../components/Icons';
-import { tagOf, useLanguage, useT } from '../i18n';
+import { IconAlert } from '../components/Icons';
+import { useLanguage, useT } from '../i18n';
 import { Link } from '../i18n/links';
 import { useOrigin } from '../site';
-import { useCopy } from '../ui/copy';
 import { Switch } from '../ui/ui';
+import { AppHeader } from './AppHeader';
+import { Attention } from './Attention';
 import { Composer } from './Composer';
+import { Notice } from './Notice';
 import { Asked, BuildAnswer, ChangeAnswer, type AppHand, type Following } from './Turns';
 import { activeState, describe, forget, keepTurn, remember, saidIn, touch, type KnownApp, type Turn } from './store';
 
@@ -42,17 +47,6 @@ const HISTORY = 8;
 
 /** How long the platform keeps a run - a question older than that has nothing to carry on from. */
 const KEPT_RUNS = 29 * 24 * 60 * 60 * 1000;
-
-/** Whether changes go online once they work - remembered with the editor's Change section, which asks the same. */
-const ONLINE = 'lambda-change-online';
-
-function rememberedOnline(): boolean {
-  try {
-    return localStorage.getItem(ONLINE) !== 'no';
-  } catch {
-    return true;
-  }
-}
 
 /** What the agent answered to a turn, as the next message carries it along. */
 function replyOf(turn: Turn): string | null {
@@ -91,7 +85,8 @@ export function AppChat({
   const [following, setFollowing] = useState<Following | null>(null);
 
   const [prompt, setPrompt] = useState('');
-  const [online, setOnline] = useState(rememberedOnline);
+  // whether changes go online once they work - remembered with the editor's Change section, which asks the same
+  const [online, toggleOnline] = useRememberedOnline();
   const choice = useAgentChoice(agent?.offer);
   const attachments = useAttachments(agent?.offer.attachments, said.files);
   const [sending, setSending] = useState(false);
@@ -107,9 +102,6 @@ export function AppChat({
 
   const field = useRef<HTMLTextAreaElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-
-  /** Bumped to start following again, after a message is sent. */
-  const [round, setRound] = useState(0);
 
   const turns = app.turns;
   const name = summary?.lambda.publicKey ?? app.publicKey;
@@ -218,66 +210,16 @@ export function AppChat({
     [key, read, lost],
   );
 
-  // read once, so a page opened after a reload finds where things stand, and
-  // again whenever the page is looked at again; while a message is under way,
-  // told what happens as it happens. Listening only then: a browser keeps six
-  // connections to a site, which every open tab shares
-  useEffect(() => {
-    let alive = true;
-    let timer: number | undefined;
-    let close: (() => void) | undefined;
-    let patience = 5000;
-
-    const later = () => {
-      if (!alive) return;
-
-      window.clearTimeout(timer);
-      timer = window.setTimeout(start, patience);
-      patience = Math.min(patience * 2, 60_000);
-    };
-
-    const listen = () => {
-      close?.();
-      close = followRun<AgentState>(api.agent.events(key), 'state', (state) => alive && take(state), (state) => !isActive(state.job), later);
-    };
-
-    const start = async () => {
-      try {
-        const state = await api.agent.state(key);
-
-        if (!alive) return;
-
-        take(state);
-        patience = 5000;
-
-        if (isActive(state.job)) listen();
-      } catch (error) {
-        if (!alive) return;
-
-        // not there, not this browser's to read, or no agent: asking again changes nothing
-        if (error instanceof ApiError && [400, 403, 404].includes(error.status)) {
-          if (error.status === 404) setAgent(null);
-          return;
-        }
-
-        later();
-      }
-    };
-
-    const onLook = () => {
-      if (document.visibilityState === 'visible') void start();
-    };
-
-    void start();
-    document.addEventListener('visibilitychange', onLook);
-
-    return () => {
-      alive = false;
-      window.clearTimeout(timer);
-      close?.();
-      document.removeEventListener('visibilitychange', onLook);
-    };
-  }, [key, take, round]);
+  // where things stand, read as the page opens - so a page opened after a
+  // reload finds them - and pushed while a message is under way
+  const followAgain = useAgentStream({
+    privateKey: key,
+    onState: take,
+    // not there, not this browser's to read, or no agent: nothing to follow
+    onFailure: (error) => {
+      if (error instanceof ApiError && error.status === 404) setAgent(null);
+    },
+  });
 
   useEffect(() => () => hooks.current.onWorking(false), []);
 
@@ -374,10 +316,10 @@ export function AppChat({
       take(state);
 
       // under way now: followed as it goes on
-      setRound((n) => n + 1);
+      followAgain();
     } catch (error) {
       setProblem(error instanceof ApiError ? error.message : t.buildBox.failedToStart);
-      setRound((n) => n + 1);
+      followAgain();
     } finally {
       setSending(false);
     }
@@ -474,9 +416,7 @@ export function AppChat({
     window.requestAnimationFrame(() => field.current?.focus());
   };
 
-  // the allowance starts again at midnight UTC, which is some other hour here
-  const reset = new Date();
-  reset.setUTCHours(24, 0, 0, 0);
+  const reset = useAllowanceReset();
 
   const editorLink = `${origin}/editor/${key}`;
 
@@ -484,7 +424,7 @@ export function AppChat({
 
   return (
     <>
-      <Header
+      <AppHeader
         name={name}
         about={summary?.documentation.about ?? app.about ?? null}
         summary={summary}
@@ -618,21 +558,7 @@ export function AppChat({
               footer={
                 <>
                   <span className="flex items-center gap-2" title={online ? said.goOnlineOn : said.goOnlineOff}>
-                    <Switch
-                      on={online}
-                      labelledBy="workspace-online"
-                      onToggle={() =>
-                        setOnline((was) => {
-                          try {
-                            localStorage.setItem(ONLINE, was ? 'no' : 'yes');
-                          } catch {
-                            // a browser that keeps nothing asks every time, which is fine
-                          }
-
-                          return !was;
-                        })
-                      }
-                    />
+                    <Switch on={online} labelledBy="workspace-online" onToggle={toggleOnline} />
                     <span id="workspace-online">{said.goOnline}</span>
                   </span>
 
@@ -641,7 +567,7 @@ export function AppChat({
                   {agent?.available && (
                     <span className={`ml-auto tabular-nums ${spent ? 'text-amber-600 dark:text-amber-400' : ''}`}>
                       {spent
-                        ? said.noneLeft(reset.toLocaleTimeString(tagOf(language), { hour: '2-digit', minute: '2-digit' }))
+                        ? said.noneLeft(reset)
                         : said.left(agent.left, agent.perDay)}
                     </span>
                   )}
@@ -713,294 +639,5 @@ export function AppChat({
         <p className="text-slate-600 dark:text-slate-400">{said.forgetText}</p>
       </Dialog>
     </>
-  );
-}
-
-/* ------------------------------------------------------------ the top */
-
-/** The app's name, what it is, whether it is online, and the way out to it and to its editor. */
-function Header({
-  name,
-  about,
-  summary,
-  address,
-  editorLink,
-  onForget,
-}: {
-  name: string;
-  about: string | null;
-  summary: LambdaSummary | null;
-  address: string | null;
-  editorLink: string;
-  onForget: () => void;
-}) {
-  const t = useT();
-  const said = t.workspace;
-  const [menu, setMenu] = useState(false);
-  const [copied, copy] = useCopy(editorLink);
-  const holder = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!menu) return;
-
-    const onPointer = (event: PointerEvent) => {
-      if (!holder.current?.contains(event.target as Node)) setMenu(false);
-    };
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setMenu(false);
-
-    document.addEventListener('pointerdown', onPointer);
-    document.addEventListener('keydown', onKey);
-
-    return () => {
-      document.removeEventListener('pointerdown', onPointer);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [menu]);
-
-  const lambda = summary?.lambda;
-  const state = !lambda ? null : lambda.blocked ? 'blocked' : lambda.deployedAt ? 'online' : 'offline';
-
-  return (
-    <header className="shrink-0 border-b border-slate-200 px-4 py-3 dark:border-ink-800 sm:px-6">
-      <div className="mx-auto flex w-full max-w-3xl items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h1 className="truncate text-[17px] font-semibold">{name}</h1>
-            {state && (
-              <span
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-px text-[11px] font-medium ${
-                  state === 'online'
-                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                    : state === 'blocked'
-                      ? 'bg-red-500/10 text-red-600 dark:text-red-400'
-                      : 'bg-slate-400/15 text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                <span className={`h-1.5 w-1.5 rounded-full ${state === 'online' ? 'bg-emerald-500' : state === 'blocked' ? 'bg-red-500' : 'bg-slate-400'}`} />
-                {state === 'online' ? said.online : state === 'blocked' ? said.blocked : said.offline}
-              </span>
-            )}
-          </div>
-          {about && <p className="mt-0.5 truncate text-sm text-slate-500">{about}</p>}
-        </div>
-
-        {address && state === 'online' && (
-          <a href={address} target="_blank" rel="noreferrer" className="btn-primary shrink-0 !px-3.5 !py-1.5 text-[13px]">
-            <IconExternal className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{said.openApp}</span>
-          </a>
-        )}
-
-        <div ref={holder} className="relative shrink-0">
-          <button
-            type="button"
-            onClick={() => setMenu((was) => !was)}
-            aria-expanded={menu}
-            aria-label={said.more}
-            title={said.more}
-            className="btn-ghost !px-2 !py-1.5"
-          >
-            <IconDots className="h-4 w-4" />
-          </button>
-
-          {menu && (
-            <div className="surface absolute right-0 top-full z-30 mt-1 w-60 py-1 shadow-lg">
-              {address && (
-                <a href={address} target="_blank" rel="noreferrer" className="block px-4 py-2 text-sm hover:bg-slate-100 dark:hover:bg-ink-850">
-                  {said.openApp}
-                </a>
-              )}
-              <a href={editorLink} target="_blank" rel="noreferrer" className="block px-4 py-2 text-sm hover:bg-slate-100 dark:hover:bg-ink-850">
-                {said.openEditor}
-              </a>
-              <button
-                type="button"
-                onClick={copy}
-                className="block w-full px-4 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-ink-850"
-              >
-                {copied ? t.common.copied : said.copyEditor}
-              </button>
-              <div className="my-1 border-t border-slate-200 dark:border-ink-800" />
-              <button
-                type="button"
-                onClick={() => {
-                  setMenu(false);
-                  onForget();
-                }}
-                className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-500/10 dark:text-red-400"
-              >
-                {said.forget}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    </header>
-  );
-}
-
-/* ------------------------------------------------------------ what waits */
-
-/**
- * What waits for the owner, above the conversation, and only while it does:
- * an app that is offline, the keys and passwords its code waits for, a
- * draft to try. Blocked, nothing else is offered.
- */
-function Attention({
-  privateKey,
-  summary,
-  features,
-  offered,
-  busy,
-  onDeploy,
-  onPutOnline,
-  onBringUp,
-  onSaved,
-}: {
-  privateKey: string;
-  summary: LambdaSummary;
-  features: Feature[];
-  /** The draft offered under the last answer already. */
-  offered: string | null;
-  busy: boolean;
-  onDeploy: () => void;
-  onPutOnline: (feature: Feature) => void;
-  onBringUp: (feature: Feature) => void;
-  onSaved: () => Promise<void>;
-}) {
-  const said = useT().workspace.attention;
-  const lambda = summary.lambda;
-
-  if (lambda.blocked) {
-    return <Notice tone="bad" title={said.blockedTitle} text={lambda.blockReason ?? said.blockedText} />;
-  }
-
-  const missing = summary.storage.missingSecrets ?? [];
-  const drafts = features.filter((feature) => feature.key !== offered && feature.online);
-  const offline = !lambda.deployedAt && lambda.latestVersion != null;
-
-  if (!offline && missing.length === 0 && drafts.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className="space-y-3">
-      {offline && (
-        <Notice tone="warn" title={said.offlineTitle} text={said.offlineText}>
-          <button type="button" onClick={onDeploy} disabled={busy} className="btn-primary !px-4 !py-1.5 text-[13px]">
-            {busy && <IconSpinner className="h-3.5 w-3.5" />}
-            {said.putBack}
-          </button>
-        </Notice>
-      )}
-
-      {missing.length > 0 && (
-        <Notice tone="warn" title={said.keysTitle(missing.length)} text={said.keysText}>
-          <div className="w-full space-y-2">
-            {missing.map((name) => (
-              <KeyField key={name} privateKey={privateKey} name={name} enabled={summary.storage.secretsEnabled} onSaved={onSaved} />
-            ))}
-          </div>
-        </Notice>
-      )}
-
-      {drafts.map((draft) => (
-        <Notice key={draft.key} tone="ready" title={said.draftTitle(draft.name)} text={draft.mergeable ? said.draftText : said.outOfDate}>
-          <a href={absoluteAddress(draft.previewPath)} target="_blank" rel="noreferrer" className="btn-primary !px-4 !py-1.5 text-[13px]">
-            <IconExternal className="h-3.5 w-3.5" />
-            {said.tryIt}
-          </a>
-          {draft.mergeable ? (
-            <button type="button" onClick={() => onPutOnline(draft)} disabled={busy} className="btn-ghost !px-3 !py-1.5 text-[13px]">
-              {said.putOnline}
-            </button>
-          ) : (
-            <button type="button" onClick={() => onBringUp(draft)} className="btn-ghost !px-3 !py-1.5 text-[13px]">
-              {said.bringUp}
-            </button>
-          )}
-        </Notice>
-      ))}
-    </div>
-  );
-}
-
-/**
- * One key or password the app's code waits for: its name, and a field for
- * its value. The value goes to the platform and nowhere else - never to the
- * agent - and is not shown again; switching secrets on is part of entering
- * the first, as in the editor's simple view.
- */
-function KeyField({ privateKey, name, enabled, onSaved }: { privateKey: string; name: string; enabled: boolean; onSaved: () => Promise<void> }) {
-  const said = useT().workspace.attention;
-  const [value, setValue] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-
-  async function save() {
-    if (!value) return;
-
-    setSaving(true);
-    setProblem(null);
-
-    try {
-      if (!enabled) {
-        await api.enableData(privateKey, 'secrets');
-      }
-
-      await api.secrets.set(privateKey, name, value);
-      setValue('');
-      await onSaved();
-    } catch {
-      setProblem(said.failed);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        void save();
-      }}
-      className="flex flex-wrap items-center gap-2"
-    >
-      <label htmlFor={`key-${name}`} className="flex min-w-[9rem] items-center gap-1.5 font-mono text-[13px]">
-        <IconKey className="h-3.5 w-3.5 text-slate-400" />
-        {name}
-      </label>
-      <input
-        id={`key-${name}`}
-        type="password"
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        placeholder={said.value}
-        autoComplete="off"
-        className="field min-w-0 flex-1 !py-1.5"
-      />
-      <button type="submit" disabled={saving || !value} className="btn-primary !px-4 !py-1.5 text-[13px]">
-        {saving && <IconSpinner className="h-3.5 w-3.5" />}
-        {said.save}
-      </button>
-      {problem && <p className="w-full text-xs text-red-600 dark:text-red-400">{problem}</p>}
-    </form>
-  );
-}
-
-/** Something the owner should know or do, in a line, a sentence and what to do about it. */
-function Notice({ tone, title, text, children }: { tone: 'warn' | 'bad' | 'ready'; title: string; text?: string; children?: React.ReactNode }) {
-  const look = {
-    warn: 'border-amber-500/40 bg-amber-500/5',
-    bad: 'border-red-500/40 bg-red-500/5',
-    ready: 'border-accent-500/40 bg-accent-500/5',
-  }[tone];
-
-  return (
-    <div className={`border px-4 py-3 ${look}`}>
-      <p className="text-sm font-semibold">{title}</p>
-      {text && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{text}</p>}
-      {children && <div className="mt-3 flex flex-wrap items-center gap-2">{children}</div>}
-    </div>
   );
 }

@@ -34,9 +34,9 @@ reading it.
 
 - [**The build agent**](docs/steering/agent.md) - a run and what it shows:
   `Services/Agents`, `IAgentProvider`, `docker/claude-code`, the options, the Change
-  section, a new MCP tool. Above all: just another client; what only the owner
-  does is refused to a run at every door; outcomes from the records, never the
-  agent's word.
+  section and what it shares with `/build` (`src/Kit/src/agent`), a new MCP tool.
+  Above all: just another client; what only the owner does is refused to a run
+  at every door; outcomes from the records, never the agent's word.
 
 - [**The editor**](docs/steering/editor.md) - its pages
   (`GenHTTP.Lambda.Editing/Frontend`), views and sections. Above all: Monaco

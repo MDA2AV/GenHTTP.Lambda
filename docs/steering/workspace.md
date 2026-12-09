@@ -42,3 +42,8 @@ question, a setting or a change.
   looked at (a browser keeps six connections to a site for all its tabs).
 - Before anything is asked it is the prerendered page that creates a website;
   the sidebar appears once the browser knows an app.
+- **What it shares with the editor's Change section is the kit's**
+  (`src/Kit/src/agent/`, listed in [editor.md](editor.md)): following a run,
+  the go-online switch, the box's behaviour and how a change ended - said
+  here in the workspace's words, which tell what happened to the change,
+  never which version it became.

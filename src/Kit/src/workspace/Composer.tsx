@@ -1,13 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
-import { FileList } from '../components/AgentRun';
+import { AttachedFiles } from '../agent/AttachedFiles';
+import { usePromptComposer } from '../agent/usePromptComposer';
 import { IconAlert, IconArrowUp, IconPaperclip, IconSpinner, IconStop } from '../components/Icons';
 import type { Attachments } from '../components/useAttachments';
 import { useT } from '../i18n';
 import { bytes } from '../ui/format';
-
-/** Measured before it is drawn in a browser; a page rendered on the server has nothing to measure. */
-const useMeasure = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /**
  * The box a message is typed into, at the foot of a conversation - or in the
@@ -15,7 +13,9 @@ const useMeasure = typeof window === 'undefined' ? useEffect : useLayoutEffect;
  *
  * Enter sends and Shift + Enter starts a new line, as in every chat people
  * know; on a phone, whose keyboard has no Shift worth the name, Enter is a new
- * line and the button sends. It grows with what is typed, up to a point.
+ * line and the button sends. It grows with what is typed, up to a point - all
+ * of which, and taking files, is what every box for the agent does
+ * (agent/usePromptComposer); this is how the chat draws it.
  *
  * Where the agent takes files, a paper clip picks them - pasting or dropping
  * one works as well - and they are shown above what is typed until sent.
@@ -66,49 +66,28 @@ export function Composer({
   attachments?: Attachments | null;
 }) {
   const said = useT().workspace;
-  const own = useRef<HTMLTextAreaElement>(null);
-  const box = field ?? own;
-  const picker = useRef<HTMLInputElement>(null);
-  const [dragging, setDragging] = useState(false);
 
-  const policy = attachments?.policy ?? null;
-  const full = policy != null && attachments != null && attachments.files.length >= policy.maxCount;
+  const composer = usePromptComposer({
+    value,
+    attachments,
+    onSend: () => {
+      if (ready && !running) {
+        onSend();
+      }
+    },
+    disabled,
+    tallest: large ? 320 : 240,
+    field,
+  });
 
-  const take = (files: FileList | null | undefined) => {
-    if (attachments && files && files.length > 0) {
-      attachments.add([...files]);
-    }
-  };
-
-  useMeasure(() => {
-    const area = box.current;
-
-    if (area) {
-      area.style.height = 'auto';
-      area.style.height = `${Math.min(area.scrollHeight, large ? 320 : 240)}px`;
-    }
-  }, [value, box, large]);
-
-  // a phone's keyboard sends with its button; Enter there is a new line
-  const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+  const { policy, full, dragging } = composer;
 
   const clip = policy && (
     <>
-      <input
-        ref={picker}
-        type="file"
-        multiple={policy.maxCount > 1}
-        accept={attachments?.accept}
-        className="hidden"
-        tabIndex={-1}
-        onChange={(event) => {
-          take(event.target.files);
-          event.target.value = '';
-        }}
-      />
+      {composer.picker}
       <button
         type="button"
-        onClick={() => picker.current?.click()}
+        onClick={composer.pick}
         disabled={disabled || full}
         aria-label={said.files.attach}
         title={said.files.attachHint(policy.maxCount, bytes(policy.maxBytes))}
@@ -121,29 +100,10 @@ export function Composer({
 
   const words = (
     <textarea
-      ref={box}
+      {...composer.textarea}
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      onPaste={(event) => {
-        // a picture pasted goes with the message, where the agent takes
-        // files - but what comes with text as well (a copy out of a
-        // spreadsheet carries a picture of itself) is pasted as text
-        if (policy && event.clipboardData.files.length > 0 && !event.clipboardData.types.includes('text/plain')) {
-          event.preventDefault();
-          take(event.clipboardData.files);
-        }
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' && !event.shiftKey && !coarse && !event.nativeEvent.isComposing) {
-          event.preventDefault();
-
-          if (ready && !running) {
-            onSend();
-          }
-        }
-      }}
       rows={large ? 2 : 1}
-      maxLength={2000}
       disabled={disabled}
       aria-label={label}
       placeholder={placeholder}
@@ -174,35 +134,12 @@ export function Composer({
   return (
     <div>
       <div
-        onDragOver={(event) => {
-          if (policy && !disabled && event.dataTransfer.types.includes('Files')) {
-            event.preventDefault();
-            setDragging(true);
-          }
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(event) => {
-          if (policy && !disabled) {
-            event.preventDefault();
-            setDragging(false);
-            take(event.dataTransfer.files);
-          }
-        }}
+        {...composer.drop}
         className={`surface p-2 shadow-sm transition-colors focus-within:border-accent-500 focus-within:ring-1 focus-within:ring-accent-500 dark:focus-within:border-accent-400 dark:focus-within:ring-accent-400 ${
           disabled ? 'opacity-60' : ''
         } ${dragging ? 'border-accent-500 ring-1 ring-accent-500' : ''}`}
       >
-        {attachments && (attachments.files.length > 0 || attachments.uploading) && (
-          <div className="flex flex-wrap items-center gap-2 px-1 pb-2 pt-1">
-            <FileList files={attachments.files} download={said.files.save} onRemove={attachments.remove} remove={said.files.remove} />
-            {attachments.uploading && (
-              <span role="status" className="inline-flex items-center">
-                <IconSpinner className="h-4 w-4 text-slate-400" />
-                <span className="sr-only">{said.files.uploading}</span>
-              </span>
-            )}
-          </div>
-        )}
+        <AttachedFiles attachments={attachments} className="px-1 pb-2 pt-1" />
 
         {large ? (
           // the first box of a page: what is typed spans the box, the paper

@@ -44,6 +44,11 @@ jobs:
       - name: Test the translation script
         run: node --test 'src/Kit/scripts/translations/*.test.mjs'
 
+      # what the kit decides without drawing anything - how a change of the
+      # agent ended - run by node as it is, its types stripped
+      - name: Test the kit
+        run: node --test 'src/Kit/src/**/*.test.ts'
+
       # the build agent's runner - its page fetch, what its builds run on and
       # sign in with - and the samples' configurations, checked without the
       # internet and without a credential

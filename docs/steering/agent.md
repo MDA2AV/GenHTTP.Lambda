@@ -12,8 +12,9 @@ records per tool call of a run (`RunSteps` at the MCP door), a closed set of
 what it did beyond the platform (a page, a search) and the agent's own short
 lines in the request's language - never English sentences from the agent
 system. `/build` and the Change section draw a run with the same parts
-(`components/AgentRun.tsx`). A new tool gets a step kind and words on both
-pages.
+(`components/AgentRun.tsx`), and follow and judge it with the same
+(`src/Kit/src/agent/`, see [editor.md](editor.md)). A new tool gets a step
+kind and words on both pages.
 
 ## The build agent
 
