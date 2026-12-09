@@ -11,7 +11,8 @@ namespace GenHTTP.Lambda.Tests.Web;
 
 /// <summary>
 /// The certificate the TLS endpoint is secured with, including the reload that
-/// keeps a renewal from needing a restart.
+/// keeps a renewal from needing a restart - and that a handshake is answered
+/// without looking at the disk.
 /// </summary>
 [TestClass]
 public sealed class CertificateTests
@@ -50,19 +51,33 @@ public sealed class CertificateTests
     }
 
     [TestMethod]
-    public void RenewedCertificatesArePickedUp()
+    public void RenewedCertificatesArePickedUpWithinAMinute()
     {
         using var workspace = new TemporaryDirectory();
 
         var options = Write(workspace, "before.example");
 
-        using var loader = new CertificateLoader(options, null, NullLogger<CertificateLoader>.Instance);
+        var clock = new ManualClock();
 
-        Assert.AreEqual("CN=before.example", loader.Provide(null)?.Subject);
+        using var loader = new CertificateLoader(options, null, NullLogger<CertificateLoader>.Instance, clock);
+
+        var before = loader.Provide(null);
+
+        Assert.AreEqual("CN=before.example", before?.Subject);
 
         Write(workspace, "after.example");
 
+        Assert.AreSame(before, loader.Provide(null), "a handshake within the minute is answered with what is loaded, without looking at the disk");
+
+        clock.Advance(CertificateLoader.CheckEvery);
+
+        Assert.AreEqual("CN=after.example", loader.Provide(null)?.Subject, "once the minute is up, the renewal is presented");
+        Assert.AreNotEqual(IntPtr.Zero, before!.Handle, "the one replaced may still be in a handshake, so it is kept a while");
+
+        clock.Advance(CertificateLoader.CheckEvery);
+
         Assert.AreEqual("CN=after.example", loader.Provide(null)?.Subject);
+        Assert.AreEqual(IntPtr.Zero, before.Handle, "and let go of at the look after");
     }
 
     [TestMethod]
@@ -72,11 +87,21 @@ public sealed class CertificateTests
 
         var options = Write(workspace, "intact.example");
 
-        using var loader = new CertificateLoader(options, null, NullLogger<CertificateLoader>.Instance);
+        var clock = new ManualClock();
+
+        using var loader = new CertificateLoader(options, null, NullLogger<CertificateLoader>.Instance, clock);
 
         Touch(options.CertificatePath!, "-----BEGIN CERTIFICATE-----\nnot a certificate\n-----END CERTIFICATE-----");
 
+        clock.Advance(CertificateLoader.CheckEvery);
+
         Assert.AreEqual("CN=intact.example", loader.Provide(null)?.Subject, "a half written file must not take the endpoint down");
+
+        Write(workspace, "repaired.example");
+
+        clock.Advance(CertificateLoader.CheckEvery);
+
+        Assert.AreEqual("CN=repaired.example", loader.Provide(null)?.Subject, "the next write is another attempt");
     }
 
     [TestMethod]
@@ -289,6 +314,21 @@ public sealed class CertificateTests
     }
 
     private static long _tick;
+
+    /// <summary>
+    /// A clock that moves only when it is told to, so a test says when the
+    /// files are due to be looked at again.
+    /// </summary>
+    private sealed class ManualClock : TimeProvider
+    {
+        private long _ticks;
+
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        public override long GetTimestamp() => _ticks;
+
+        internal void Advance(TimeSpan by) => _ticks += by.Ticks;
+    }
 
     private sealed class TemporaryDirectory : IDisposable
     {

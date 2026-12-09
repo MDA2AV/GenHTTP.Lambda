@@ -39,7 +39,10 @@ edition answers **by path** (`{public address}/lambda/{key}/`,
   (`LambdaKeys.TryRead`), never by the rules for claiming one
   (`TryNormalize`): a later rule must not take an existing lambda offline.
 - The wildcard certificate is presented to every name with no certificate of
-  its own (`CertificateLoader`).
+  its own (`CertificateLoader`). A handshake reads no file and takes no lock:
+  the files are looked at again at most once a minute (`CheckEvery`), by one
+  handshake while the others go on, and a certificate replaced is disposed of
+  a look later, not while a handshake may hold it.
 - The hosting domain's own page and a subdomain with nothing online
   (`HostingPages`) are rendered by the server - no script of the site at the
   hosting domain - with their words in `pages.json`.

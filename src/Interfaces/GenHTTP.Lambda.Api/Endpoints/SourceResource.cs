@@ -6,6 +6,7 @@ using GenHTTP.Api.Protocol;
 
 using GenHTTP.Lambda.Api.Infrastructure;
 using GenHTTP.Lambda.Api.Model;
+using GenHTTP.Lambda.Infrastructure;
 using GenHTTP.Lambda.Services.Hosting;
 using GenHTTP.Lambda.Services.Meta;
 using GenHTTP.Lambda.Services.Source;
@@ -31,12 +32,28 @@ namespace GenHTTP.Lambda.Api;
 /// data: the files come out of the zip it was packed into once, never out of
 /// the lambda's database, workspace or secrets. Listed under the tag
 /// <see cref="LambdaSourceResource"/> describes.
+///
+/// Opening the zip and reading out of it is done away from the reactor, in
+/// one hop per request (<see cref="Offload"/>): a file is unpacked to be
+/// read, up to a megabyte of it, and the zip of a large lambda has a long
+/// list of files to read first. What comes back is plain values, since an
+/// entry of the zip is gone with the zip.
 /// </remarks>
 [Tag(ApiDocumentation.OpenSource)]
 public sealed class SourceResource(ISourceService sources, ILambdaAddresses addresses, ILogger<SourceResource> logger)
 {
 
     public const int PageSize = 24;
+
+    /// <summary>
+    /// Where the layout of the API mounts it, below <see cref="PlatformRoutes.ApiBase"/>.
+    /// </summary>
+    internal const string Mount = "sources";
+
+    /// <summary>
+    /// What the addresses it hands out begin with: <c>/api/v1/sources</c>.
+    /// </summary>
+    private const string BasePath = PlatformRoutes.ApiBase + "/" + Mount;
 
     /// <summary>
     /// How long a file may be to be shown as text rather than fetched as it is.
@@ -120,13 +137,18 @@ public sealed class SourceResource(ISourceService sources, ILambdaAddresses addr
     {
         var archive = await RequireAsync(publicKey, version);
 
-        using var zip = ZipFile.OpenRead(archive.File);
+        var (files, size) = await Offload.Run(() =>
+        {
+            using var zip = ZipFile.OpenRead(archive.File);
 
-        var files = Entries(zip, archive.Root).Select(e => new SourceFileResponse(e.Path, e.Entry.Length, SourceKinds.Of(e.Path)))
-                                              .OrderBy(f => f.Path, StringComparer.Ordinal)
-                                              .ToList();
+            var listed = Entries(zip, archive.Root).Select(e => new SourceFileResponse(e.Path, e.Entry.Length, SourceKinds.Of(e.Path)))
+                                                   .OrderBy(f => f.Path, StringComparer.Ordinal)
+                                                   .ToList();
 
-        return new SourceTreeResponse(publicKey, version, archive.Root, new FileInfo(archive.File).Length, files, ZipPath(publicKey, version));
+            return (listed, new FileInfo(archive.File).Length);
+        });
+
+        return new SourceTreeResponse(publicKey, version, archive.Root, size, files, ZipPath(publicKey, version));
     }
 
     [ResourceMethod(":publicKey/versions/:version/files/:path")]
@@ -140,21 +162,25 @@ public sealed class SourceResource(ISourceService sources, ILambdaAddresses addr
     {
         var archive = await RequireAsync(publicKey, version);
 
-        using var zip = ZipFile.OpenRead(archive.File);
-
-        var entry = Find(zip, archive, path);
-
-        var raw = $"/api/v1/sources/{publicKey}/versions/{version}/raw/{Uri.EscapeDataString(path)}";
-
-        string? text = null;
-
-        if (entry.Length <= MaxText && !Pictures.ContainsKey(Path.GetExtension(path)))
+        var (length, isText, text) = await Offload.Run(() =>
         {
-            text = ReadText(entry);
-        }
+            using var zip = ZipFile.OpenRead(archive.File);
 
-        return new SourceFileContentResponse(path, entry.Length, SourceKinds.Of(path), text != null || (entry.Length > MaxText && LooksLikeText(entry)),
-                                             text, raw);
+            var entry = Find(zip, archive, path);
+
+            string? read = null;
+
+            if (entry.Length <= MaxText && !Pictures.ContainsKey(Path.GetExtension(path)))
+            {
+                read = ReadText(entry);
+            }
+
+            return (entry.Length, read != null || (entry.Length > MaxText && LooksLikeText(entry)), read);
+        });
+
+        var raw = $"{BasePath}/{publicKey}/versions/{version}/raw/{Uri.EscapeDataString(path)}";
+
+        return new SourceFileContentResponse(path, length, SourceKinds.Of(path), isText, text, raw);
     }
 
     /// <remarks>
@@ -180,25 +206,31 @@ public sealed class SourceResource(ISourceService sources, ILambdaAddresses addr
     {
         var archive = await RequireAsync(publicKey, version);
 
-        string type;
-
-        long length;
-
-        using (var zip = ZipFile.OpenRead(archive.File))
+        var (length, type) = await Offload.Run(() =>
         {
+            using var zip = ZipFile.OpenRead(archive.File);
+
             var entry = Find(zip, archive, path);
 
-            length = entry.Length;
+            var sent = Pictures.TryGetValue(Path.GetExtension(path), out var picture)
+                     ? picture
+                     : LooksLikeText(entry) ? "text/plain; charset=utf-8" : "application/octet-stream";
 
-            type = Pictures.TryGetValue(Path.GetExtension(path), out var picture)
-                 ? picture
-                 : LooksLikeText(entry) ? "text/plain; charset=utf-8" : "application/octet-stream";
+            return (entry.Length, sent);
+        });
+
+        IResponseContent content = new ZipEntryContent(archive.File, $"{archive.Root}/{path}", length, type);
+
+        // unpacked while it is sent: where that is work, away from the reactor
+        if (length > VersionResource.InPlace)
+        {
+            content = new OffloadedContent(content);
         }
 
         var name = path[(path.LastIndexOf('/') + 1)..];
 
         var response = request.Respond()
-                              .Content(new ZipEntryContent(archive.File, $"{archive.Root}/{path}", length, type))
+                              .Content(content)
                               .Header("X-Content-Type-Options", "nosniff")
                               .Header("Content-Security-Policy", "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox")
                               // a version never changes, what it is published under may
@@ -284,7 +316,7 @@ public sealed class SourceResource(ISourceService sources, ILambdaAddresses addr
     private static LambdaException NotPublished(string publicKey)
         => LambdaException.NotFound($"There is no published source at '{publicKey}'.");
 
-    private static string ZipPath(string publicKey, int version) => $"/api/v1/sources/{publicKey}/versions/{version}/zip";
+    private static string ZipPath(string publicKey, int version) => $"{BasePath}/{publicKey}/versions/{version}/zip";
 
     /// <summary>
     /// The files of the project, by their path below its folder.

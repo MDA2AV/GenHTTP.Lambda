@@ -2567,8 +2567,19 @@ not with a variable (see [Branding](#branding)).
 | `LAMBDA_CERTIFICATE_DIRECTORY`      | -                | further certificates, one folder per name   |
 | `LAMBDA_ACME_DIRECTORY`             | -                | web root an ACME client writes challenges to |
 
+A value the installation cannot read - a word where a number belongs, `1` for
+`true`, an engine nobody knows - is read as if the variable were not set, so
+an installation keeps starting, and a warning as it starts names the
+variable, the value and what it would have to be (`LambdaSettings.Ignored`,
+`Report`). Numbers are read the same on every
+machine (`0.25`, never `0,25`), names in any case. What would take the
+installation somewhere it was not meant to be stops it instead: a port number
+outside 0 to 65535, a database the host does not offer, a network in
+`LAMBDA_UNBLOCKABLE_NETWORKS` that is none. Empty is not set.
+
 The server runs on GenHTTP's own engine on .NET sockets (`internal`) unless
-told otherwise, and so does an unknown value: it runs wherever .NET does. The
+told otherwise, and so does an unknown value, with that warning: it runs
+wherever .NET does. The
 io_uring engine (`ioxide`) is the faster one, but it runs on Linux only and
 container runtimes block the syscall in their default seccomp profile, so it
 is chosen only where it is known to work - genhttp.dev does, in
@@ -2889,9 +2900,10 @@ LAMBDA_CERTIFICATE_KEY=/certs/privkey.pem
 A PKCS#12 archive works just as well - leave the key empty and set
 `LAMBDA_CERTIFICATE_PASSWORD` instead. On Kestrel and the internal engine the
 certificate is read again when the files change, so a renewal is picked up
-without a restart; the
-io_uring engine takes the files when it opens its port, and is restarted to
-serve a renewal.
+without a restart - within a minute, since a handshake is answered with what
+is loaded and the files are looked at once a minute, by one handshake while
+the others go on (`CertificateLoader`). The io_uring engine takes the files
+when it opens its port, and is restarted to serve a renewal.
 
 ### Shipping resources
 
@@ -3057,8 +3069,8 @@ install -m 0640 -o root -g 1001 /etc/letsencrypt/live/genhttp.run/privkey.pem   
 ```
 
 Like every certificate in the folder, it is found on startup. Kestrel and the
-internal engine read a renewal as it is written; the io_uring engine takes the
-files when it opens
+internal engine read a renewal within a minute of it being written; the
+io_uring engine takes the files when it opens
 its port, so the hook that installs a renewal restarts the container. A
 server whose certificates include no wildcard of the hosting domain presents
 the default one to every name, as it always did - and says so on startup, as
