@@ -4,14 +4,14 @@ Read whole before writing or changing any sentence a visitor or owner reads - a 
 
 ## Catalogs
 
-- **Every bundle has its own catalog** (`<component>/Frontend/src/locales/`);
-  the kit's (`src/Kit/src/locales`) holds what several share (the workspace of
+- **Every bundle has its own catalog** (`Frontend/<component>/src/locales/`);
+  the kit's (`Frontend/Kit/src/locales`) holds what several share (the workspace of
   `/build` among it, so formal in Italian and Spanish). Site catalogs combine
   both (`defineSite`).
 
 - Languages: `id de en es fr it nl pl pt pt-pt tr ja ko`
-  (`src/Kit/src/i18n/languages.ts`, mirrored in
-  `GenHTTP.Lambda.Web/SiteLanguages.cs`). English is the source; every other
+  (`Frontend/Kit/src/i18n/languages.ts`, mirrored in
+  `Platform/Web/SiteLanguages.cs`). English is the source; every other
   catalog is typed as it, so a missing string fails the build. A new language
   goes into both lists, every catalog, every table - of pages, and of the link
   previews - and the social images.
@@ -55,12 +55,12 @@ A script hands each translator only what changed and puts the answers back:
 
 1. Write the English (the `en` catalogs, the English titles and descriptions
    of the tables of pages, the English of the link previews; the script lists
-   them in `CATALOGS` and `TABLES` of `src/Kit/scripts/translations/places.mjs`).
+   them in `CATALOGS` and `TABLES` of `Frontend/Kit/scripts/translations/places.mjs`).
    A sentence whose place is not plain from its key gets a doc comment saying
    where it appears - in a table, which is JSON, a note in its `notes`.
-2. `npm run translations -- extract` (at the root) writes requests into
+2. `npm run translations -- extract` (in `Frontend/`) writes requests into
    `.translations/`: the register above, the glossary
-   (`src/Kit/src/locales/glossary.json`), each changed sentence with the old
+   (`Frontend/Kit/src/locales/glossary.json`), each changed sentence with the old
    English and the current translation.
 3. One `translator` agent (`.claude/agents/translator.md`) per request, all at
    once, each told only its request's path.
@@ -68,7 +68,7 @@ A script hands each translator only what changed and puts the answers back:
    parameter, interpolation, kit call, link or placeholder, removes what
    English dropped, and gives French its non-breaking spaces. Then `npm run
    build` - and where the link previews' words changed, which apply says,
-   `node src/Kit/brand/render.mjs` draws their pictures again.
+   `node Frontend/Kit/brand/render.mjs` draws their pictures again.
 
 - **The translator runs on Sonnet (owner)**, pinned in its definition; do not
   override it with the Agent tool's `model`.
@@ -80,14 +80,14 @@ A script hands each translator only what changed and puts the answers back:
 - What a branch translated counts as done; after changing English again,
   commit and extract with `--base HEAD`. `--stale`, `--redo <path>`, `check`
   (CI fails on lost parameters or links) and `show <file> <path>` exist.
-- **The link previews' words are a table**, `src/Kit/brand/cards.json` - a
+- **The link previews' words are a table**, `Frontend/Kit/brand/cards.json` - a
   language each, then the words every card shares and each card's by the path
   of its page - so `extract`, `apply` and `check` cover them like the pages.
   `cards.html` reads it beside itself, so it is drawn from a server or through
   `render.mjs`. It is JSON and nothing else: what is not a language is not a
   key at its top, since every key there is drawn as one.
-- **The script is a module per concern** in `src/Kit/scripts/translations/`:
+- **The script is a module per concern** in `Frontend/Kit/scripts/translations/`:
   `cli.mjs` reads the command line and is the only one that does anything when
   loaded, so every other part is tested on its own (`*.test.mjs` beside it,
-  `node --test 'src/Kit/scripts/translations/*.test.mjs'`, run by CI). A change
+  `node --test 'Frontend/Kit/scripts/translations/*.test.mjs'`, run by CI). A change
   to what it reads, asks or writes comes with its test.

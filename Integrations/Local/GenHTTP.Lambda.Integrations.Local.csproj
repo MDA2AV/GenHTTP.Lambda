@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+        Where every installation keeps its files and its log unless it chooses
+        other integrations: directories in its data directory and the newest
+        log lines in memory with the platform's records on the console.
+    -->
+    <PropertyGroup>
+        <RootNamespace>GenHTTP.Lambda.Integrations.Local</RootNamespace>
+        <AssemblyName>GenHTTP.Lambda.Integrations.Local</AssemblyName>
+
+        <Description>Local filesystem and in-memory logging integrations for GenHTTP Lambda.</Description>
+        <PackageTags>GenHTTP Lambda Integration Files Logging Local</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- what a file and a directory are served as -->
+        <PackageReference Include="GenHTTP.Modules.IO" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../../API/GenHTTP.Lambda.Api.csproj" />
+    </ItemGroup>
+
+</Project>

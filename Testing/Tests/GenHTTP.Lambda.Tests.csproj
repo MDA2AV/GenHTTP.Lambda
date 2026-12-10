@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <RootNamespace>GenHTTP.Lambda.Tests</RootNamespace>
+        <AssemblyName>GenHTTP.Lambda.Tests</AssemblyName>
+
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="MSTest" />
+
+        <PackageReference Include="GenHTTP.Testing" />
+
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../../Platform/Core/GenHTTP.Lambda.Core.csproj" />
+        <ProjectReference Include="../../Platform/Web/GenHTTP.Lambda.Web.csproj" />
+        <ProjectReference Include="../../Platform/Execution/GenHTTP.Lambda.Execution.csproj" />
+        <ProjectReference Include="../../Platform/Rest/GenHTTP.Lambda.Rest.csproj" />
+        <ProjectReference Include="../../Platform/Mcp/GenHTTP.Lambda.Mcp.csproj" />
+        <ProjectReference Include="../../Platform/Server/GenHTTP.Lambda.Server.csproj" />
+        <ProjectReference Include="../../Platform/Editing/GenHTTP.Lambda.Editing.csproj" />
+        <ProjectReference Include="../../Platform/Administration/GenHTTP.Lambda.Administration.csproj" />
+        <ProjectReference Include="../../Platform/Sources/GenHTTP.Lambda.Sources.csproj" />
+        <ProjectReference Include="../../Platform/Landing/GenHTTP.Lambda.Landing.csproj" />
+        <ProjectReference Include="../../Hosts/Cloud/GenHTTP.Lambda.Cloud.csproj" />
+        <!-- no host ships it: tested as a host of somebody's own would add it -->
+        <ProjectReference Include="../../Integrations/PostgreSql/GenHTTP.Lambda.Integrations.PostgreSql.csproj" />
+    </ItemGroup>
+
+</Project>

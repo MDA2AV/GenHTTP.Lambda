@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+        The agent integration of the platform's own: Claude Code in a
+        throwaway container per run, driven by the runner in deploy/claude-code,
+        which this speaks to over HTTP. What it can do is what the runner
+        says of itself, so an older runner is spoken to as it was and a newer
+        one offers more.
+    -->
+    <PropertyGroup>
+        <RootNamespace>GenHTTP.Lambda.Integrations.ClaudeCode</RootNamespace>
+        <AssemblyName>GenHTTP.Lambda.Integrations.ClaudeCode</AssemblyName>
+
+        <Description>Claude Code build agent integration for GenHTTP Lambda.</Description>
+        <PackageTags>GenHTTP Lambda Integration ClaudeCode Agent AI</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../../API/GenHTTP.Lambda.Api.csproj" />
+    </ItemGroup>
+
+</Project>

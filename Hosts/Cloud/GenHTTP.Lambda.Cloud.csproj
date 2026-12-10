@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- genhttp.dev: the components, and the pages of the site that are this host's own -->
+    <PropertyGroup>
+
+        <OutputType>Exe</OutputType>
+
+        <RootNamespace>GenHTTP.Lambda.Cloud</RootNamespace>
+        <AssemblyName>GenHTTP.Lambda.Cloud</AssemblyName>
+
+        <ServerGarbageCollection>true</ServerGarbageCollection>
+        <IsPackable>false</IsPackable>
+
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../../Platform/Core/GenHTTP.Lambda.Core.csproj" />
+        <ProjectReference Include="../../Platform/Web/GenHTTP.Lambda.Web.csproj" />
+        <ProjectReference Include="../../Platform/Execution/GenHTTP.Lambda.Execution.csproj" />
+        <ProjectReference Include="../../Platform/Rest/GenHTTP.Lambda.Rest.csproj" />
+        <ProjectReference Include="../../Platform/Mcp/GenHTTP.Lambda.Mcp.csproj" />
+        <ProjectReference Include="../../Platform/Server/GenHTTP.Lambda.Server.csproj" />
+        <ProjectReference Include="../../Platform/Editing/GenHTTP.Lambda.Editing.csproj" />
+        <ProjectReference Include="../../Platform/Administration/GenHTTP.Lambda.Administration.csproj" />
+        <ProjectReference Include="../../Platform/Sources/GenHTTP.Lambda.Sources.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+
+        <!-- the built bundle is no part of the assembly -->
+        <None Remove="bundle/**" />
+
+        <!-- the site's bundle, which "npm run build" in Frontend/ puts into bundle/ (see Website) -->
+        <Content Include="bundle/**" Link="bundles/cloud/%(RecursiveDir)%(Filename)%(Extension)"
+                 CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+
+    </ItemGroup>
+
+</Project>

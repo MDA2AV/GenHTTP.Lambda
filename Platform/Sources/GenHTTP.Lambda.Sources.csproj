@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- the pages of the published sources, and their public git repositories -->
+    <PropertyGroup>
+        <RootNamespace>GenHTTP.Lambda.Sources</RootNamespace>
+        <AssemblyName>GenHTTP.Lambda.Sources</AssemblyName>
+
+        <Description>Open-source code browser and read-only git repository endpoints for GenHTTP Lambda.</Description>
+        <PackageTags>GenHTTP Lambda Sources OpenSource Git UI</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../Core/GenHTTP.Lambda.Core.csproj" />
+        <ProjectReference Include="../Web/GenHTTP.Lambda.Web.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+
+        <!-- the built bundle is no part of the assembly -->
+        <None Remove="bundle/**;buildTransitive/**" />
+
+        <!--
+            The bundle "npm run build" in Frontend/ puts into bundle/, carried
+            into the output of every host in this solution below bundles/sources/,
+            and packed into bundles/sources/ in the NuGet package where
+            buildTransitive/GenHTTP.Lambda.Sources.targets delivers it cleanly.
+        -->
+        <Content Include="bundle/**/*" Link="bundles/sources/%(RecursiveDir)%(Filename)%(Extension)"
+                 CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+                 Pack="true" PackagePath="bundles/sources/%(RecursiveDir)%(Filename)%(Extension)" />
+
+        <None Include="buildTransitive/GenHTTP.Lambda.Sources.targets" Pack="true" PackagePath="buildTransitive/" Visible="false" />
+
+    </ItemGroup>
+
+</Project>

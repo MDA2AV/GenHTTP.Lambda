@@ -66,7 +66,7 @@ API, with GenHTTP's documentation attributes beside the code.
   remarks.
 - **Tags are concepts, not classes**, ordered and grouped in `ApiDocumentation`
   (`x-tagGroups`). The introduction is
-  `src/Interfaces/GenHTTP.Lambda.Api/Resources/Introduction.md`; shared wording is a
+  `Platform/Rest/Resources/Introduction.md`; shared wording is a
   constant of `ApiDocumentation`.
 - **Authentication describes itself**: the admin token's concern declares the
   `adminToken` scheme and its 401/403; elsewhere the editor key in the path is

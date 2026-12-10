@@ -1,6 +1,6 @@
 # The editor
 
-Read whole before changing the editor's pages (`src/Applications/GenHTTP.Lambda.Editing/Frontend`): what its views show, how its sections are laid out, and what is loaded where. The panel shares its navigation. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
+Read whole before changing the editor's pages (`Frontend/Editing`): what its views show, how its sections are laid out, and what is loaded where. The panel shares its navigation. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
 
 ## The simple view's sections
 
@@ -32,7 +32,7 @@ entering a key switches secrets on.
   parts, all in `CHART_COLORS`; `ui/copy` (`useCopy`, `CopyButton`) for
   anything copied to the clipboard. A section does not draw its own, and
   what one needs that they lack is added there.
-- **Asking the agent is the kit's (`src/Kit/src/agent/`)**, the same in the
+- **Asking the agent is the kit's (`Frontend/Kit/src/agent/`)**, the same in the
   Change section and the workspace on `/build`: following a run
   (`useAgentStream`), the go-online switch this browser remembers
   (`useRememberedOnline`), when the allowance starts again

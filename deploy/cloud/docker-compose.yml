@@ -6,7 +6,7 @@
 # of the subscription the builds run on - are read from .env beside this file,
 # which is not tracked.
 #
-# The community edition is run with samples/community instead.
+# The community edition is run with docs/samples/community instead.
 
 # Named, because compose would name the project after this folder otherwise -
 # and with it the containers and the volume with every lambda's data in it.
@@ -17,7 +17,7 @@ services:
   lambda:
     build:
       context: ../..
-      dockerfile: src/Hosts/GenHTTP.Lambda.Cloud/Dockerfile
+      dockerfile: Hosts/Cloud/Dockerfile
     image: genhttp-lambda:latest
     ports:
       # the ports have to match the ones the server binds: it upgrades plain
@@ -178,7 +178,7 @@ services:
   #               reads pages of the sites a build's request names.
   agent:
     build:
-      context: ../../docker/claude-code
+      context: ../claude-code
     image: genhttp-agent:latest
     environment:
       AGENT_PORT: 8401

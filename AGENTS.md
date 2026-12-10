@@ -14,5 +14,5 @@ Before planning or making any change:
    routes, API contracts, configuration, and operations before modifying a
    feature.
 
-Note: `docker/claude-code/AGENTS.md` is the brief of the build agent inside its
+Note: `deploy/claude-code/AGENTS.md` is the brief of the build agent inside its
 throwaway container, not a steering file for this repository.

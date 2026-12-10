@@ -15,18 +15,72 @@
 
         <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
 
+        <Authors>Andreas Nägeli</Authors>
+
+        <PackageProjectUrl>https://genhttp.dev/</PackageProjectUrl>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageIcon>icon.png</PackageIcon>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+
+        <RepositoryType>git</RepositoryType>
+        <RepositoryUrl>https://github.com/genhttp/genhttp-lambda</RepositoryUrl>
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <Deterministic>true</Deterministic>
+
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);CS1591,CS1572,CS1573</NoWarn>
+
     </PropertyGroup>
 
     <!--
-        The repository's own rules (analyzers/), for every project of it, the
-        tests included: one top-level type per file, named after it. Handed to
-        the compiler only, never referenced or shipped. Only the platform's
-        projects (GenHTTP.Lambda.*) are held to them: a host somebody builds
-        in a checkout of their own is theirs to lay out.
+        .NET 11 can compile async methods into the runtime itself rather than
+        into a state machine class per method. A server is almost entirely
+        await, so this is where its allocation goes - and it is decided when
+        each assembly is compiled, so it is set for all platform, integration
+        and host assemblies.
+
+        Still a preview feature, hence the switch: build with
+        -p:RuntimeAsync=false to get the state machines back, which is the
+        first thing to try if something asynchronous starts misbehaving.
+    -->
+    <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('GenHTTP.Lambda.')) and '$(MSBuildProjectName)' != 'GenHTTP.Lambda.Analyzers' and '$(MSBuildProjectName)' != 'GenHTTP.Lambda.Tests' and '$(MSBuildProjectName)' != 'GenHTTP.Lambda.Enterprise'">
+        <RuntimeAsync Condition="'$(RuntimeAsync)' == ''">true</RuntimeAsync>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(RuntimeAsync)' == 'true'">
+        <Features>$(Features);runtime-async=on</Features>
+    </PropertyGroup>
+
+    <!--
+        Refuses, at compile time, what the server must not call - EF Core's
+        synchronous methods, waiting for a task, Task.Run (see
+        Resources/BannedSymbols.txt). Every component runs on the same
+        reactors, so every component is held to it.
+    -->
+    <ItemGroup Condition="$(MSBuildProjectName.StartsWith('GenHTTP.Lambda.')) and '$(MSBuildProjectName)' != 'GenHTTP.Lambda.Analyzers' and '$(MSBuildProjectName)' != 'GenHTTP.Lambda.Tests' and '$(MSBuildProjectName)' != 'GenHTTP.Lambda.Enterprise'">
+        <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+        <AdditionalFiles Include="$(MSBuildThisFileDirectory)Resources/BannedSymbols.txt" Link="BannedSymbols.txt" Visible="false" />
+    </ItemGroup>
+
+    <!--
+        The repository's own rules (Testing/Analyzers/), for every project of
+        it, the tests included: one top-level type per file, named after it.
+        Handed to the compiler only, never referenced or shipped. Only the
+        platform's projects (GenHTTP.Lambda.*) are held to them: a host
+        somebody builds in a checkout of their own is theirs to lay out.
     -->
     <ItemGroup Condition="$(MSBuildProjectName.StartsWith('GenHTTP.Lambda.')) and '$(MSBuildProjectName)' != 'GenHTTP.Lambda.Analyzers'">
-        <ProjectReference Include="$(MSBuildThisFileDirectory)analyzers/GenHTTP.Lambda.Analyzers/GenHTTP.Lambda.Analyzers.csproj"
+        <ProjectReference Include="$(MSBuildThisFileDirectory)Testing/Analyzers/GenHTTP.Lambda.Analyzers.csproj"
                           OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    </ItemGroup>
+
+    <!-- icon and README shipped with every NuGet package -->
+    <ItemGroup>
+        <None Include="$(MSBuildThisFileDirectory)Resources/icon.png" Pack="true" PackagePath="\" Visible="false" />
+        <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
     </ItemGroup>
 
 </Project>

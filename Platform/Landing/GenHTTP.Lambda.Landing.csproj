@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+        The default landing pages for self-hosted and enterprise installations:
+        the front page, the /build workspace, the /ship developer guide and the
+        /showcase listing.
+    -->
+    <PropertyGroup>
+        <RootNamespace>GenHTTP.Lambda.Landing</RootNamespace>
+        <AssemblyName>GenHTTP.Lambda.Landing</AssemblyName>
+
+        <Description>Landing page, /build workspace, /ship guide and /showcase UI for self-hosted and custom GenHTTP Lambda hosts.</Description>
+        <PackageTags>GenHTTP Lambda Landing Portal Showcase Workspace UI</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../Core/GenHTTP.Lambda.Core.csproj" />
+        <ProjectReference Include="../Web/GenHTTP.Lambda.Web.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+
+        <!-- the built bundle is no part of the assembly -->
+        <None Remove="bundle/**;buildTransitive/**" />
+
+        <!--
+            The bundle "npm run build" in Frontend/ puts into bundle/, carried
+            into the output of every host in this solution below bundles/landing/,
+            and packed into bundles/landing/ in the NuGet package where
+            buildTransitive/GenHTTP.Lambda.Landing.targets delivers it cleanly.
+        -->
+        <Content Include="bundle/**/*" Link="bundles/landing/%(RecursiveDir)%(Filename)%(Extension)"
+                 CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+                 Pack="true" PackagePath="bundles/landing/%(RecursiveDir)%(Filename)%(Extension)" />
+
+        <None Include="buildTransitive/GenHTTP.Lambda.Landing.targets" Pack="true" PackagePath="buildTransitive/" Visible="false" />
+
+    </ItemGroup>
+
+</Project>

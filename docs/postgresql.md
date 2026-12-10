@@ -11,7 +11,7 @@ Choose it when you would rather back up, replicate and watch a PostgreSQL
 server than a directory of files, or already run one. SQLite stays the simpler
 choice: one container, one volume, nothing else.
 
-[`samples/enterprise`](../samples/enterprise/README.md) is such a host: the
+[`docs/samples/enterprise`](samples/enterprise/README.md) is such a host: the
 components put together as the community edition does, with
 `.Database(PostgreSqlDatabase.Create(connection))` on the platform's builder
 and the connection written into its code, run with `docker compose up` beside

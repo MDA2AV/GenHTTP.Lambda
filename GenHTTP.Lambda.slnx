@@ -1,46 +1,47 @@
 <Solution>
-    <Folder Name="/src/" />
-    <Folder Name="/src/Platform/">
-        <Project Path="src/Platform/GenHTTP.Lambda.Core/GenHTTP.Lambda.Core.csproj" />
+    <Folder Name="/API/">
+        <Project Path="API/GenHTTP.Lambda.Api.csproj" />
     </Folder>
-    <Folder Name="/src/Integrations/">
-        <Project Path="src/Integrations/GenHTTP.Lambda.Integrations/GenHTTP.Lambda.Integrations.csproj" />
+    <Folder Name="/Platform/">
+        <Project Path="Platform/Core/GenHTTP.Lambda.Core.csproj" />
+        <Project Path="Platform/Web/GenHTTP.Lambda.Web.csproj" />
+        <Project Path="Platform/Execution/GenHTTP.Lambda.Execution.csproj" />
+        <Project Path="Platform/Server/GenHTTP.Lambda.Server.csproj" />
+        <Project Path="Platform/Rest/GenHTTP.Lambda.Rest.csproj" />
+        <Project Path="Platform/Mcp/GenHTTP.Lambda.Mcp.csproj" />
+        <Project Path="Platform/Editing/GenHTTP.Lambda.Editing.csproj" />
+        <Project Path="Platform/Administration/GenHTTP.Lambda.Administration.csproj" />
+        <Project Path="Platform/Sources/GenHTTP.Lambda.Sources.csproj" />
+        <Project Path="Platform/Landing/GenHTTP.Lambda.Landing.csproj" />
     </Folder>
-    <Folder Name="/src/Integrations/Agents/">
-        <Project Path="src/Integrations/Agents/GenHTTP.Lambda.Integrations.ClaudeCode/GenHTTP.Lambda.Integrations.ClaudeCode.csproj" />
+    <Folder Name="/Integrations/">
+        <Project Path="Integrations/ClaudeCode/GenHTTP.Lambda.Integrations.ClaudeCode.csproj" />
+        <Project Path="Integrations/Local/GenHTTP.Lambda.Integrations.Local.csproj" />
+        <Project Path="Integrations/PostgreSql/GenHTTP.Lambda.Integrations.PostgreSql.csproj" />
+        <Project Path="Integrations/Sqlite/GenHTTP.Lambda.Integrations.Sqlite.csproj" />
     </Folder>
-    <Folder Name="/src/Integrations/Databases/">
-        <Project Path="src/Integrations/Databases/GenHTTP.Lambda.Integrations.Sqlite/GenHTTP.Lambda.Integrations.Sqlite.csproj" />
-        <Project Path="src/Integrations/Databases/GenHTTP.Lambda.Integrations.PostgreSql/GenHTTP.Lambda.Integrations.PostgreSql.csproj" />
+    <Folder Name="/Hosts/">
+        <Project Path="Hosts/Cloud/GenHTTP.Lambda.Cloud.csproj" />
+        <Project Path="Hosts/Community/GenHTTP.Lambda.Community.csproj" />
     </Folder>
-    <Folder Name="/src/Integrations/Local/">
-        <Project Path="src/Integrations/Local/GenHTTP.Lambda.Integrations.Local/GenHTTP.Lambda.Integrations.Local.csproj" />
+    <Folder Name="/Samples/">
+        <Project Path="docs/samples/enterprise/GenHTTP.Lambda.Enterprise.csproj" />
     </Folder>
-    <Folder Name="/src/Interfaces/">
-        <Project Path="src/Interfaces/GenHTTP.Lambda.Api/GenHTTP.Lambda.Api.csproj" />
-        <Project Path="src/Interfaces/GenHTTP.Lambda.Mcp/GenHTTP.Lambda.Mcp.csproj" />
+    <Folder Name="/Resources/">
+        <File Path="Resources/BannedSymbols.txt" />
+        <File Path="Resources/icon.png" />
     </Folder>
-    <Folder Name="/src/Applications/">
-        <Project Path="src/Applications/GenHTTP.Lambda.Editing/GenHTTP.Lambda.Editing.csproj" />
-        <Project Path="src/Applications/GenHTTP.Lambda.Administration/GenHTTP.Lambda.Administration.csproj" />
-        <Project Path="src/Applications/GenHTTP.Lambda.Sources/GenHTTP.Lambda.Sources.csproj" />
+    <Folder Name="/Solution Items/">
+        <File Path="AGENTS.md" />
+        <File Path="CLAUDE.md" />
+        <File Path="Directory.Build.props" />
+        <File Path="Directory.Packages.props" />
+        <File Path="global.json" />
+        <File Path="LICENSE" />
+        <File Path="README.md" />
     </Folder>
-    <Folder Name="/src/Serving/">
-        <Project Path="src/Serving/GenHTTP.Lambda.Execution/GenHTTP.Lambda.Execution.csproj" />
-        <Project Path="src/Serving/GenHTTP.Lambda.Web/GenHTTP.Lambda.Web.csproj" />
-        <Project Path="src/Serving/GenHTTP.Lambda.Server/GenHTTP.Lambda.Server.csproj" />
-    </Folder>
-    <Folder Name="/src/Hosts/">
-        <Project Path="src/Hosts/GenHTTP.Lambda.Cloud/GenHTTP.Lambda.Cloud.csproj" />
-        <Project Path="src/Hosts/GenHTTP.Lambda.Community/GenHTTP.Lambda.Community.csproj" />
-    </Folder>
-    <Folder Name="/samples/">
-        <Project Path="samples/enterprise/GenHTTP.Lambda.Enterprise.csproj" />
-    </Folder>
-    <Folder Name="/analyzers/">
-        <Project Path="analyzers/GenHTTP.Lambda.Analyzers/GenHTTP.Lambda.Analyzers.csproj" />
-    </Folder>
-    <Folder Name="/tests/">
-        <Project Path="tests/GenHTTP.Lambda.Tests/GenHTTP.Lambda.Tests.csproj" />
+    <Folder Name="/Testing/">
+        <Project Path="Testing/Analyzers/GenHTTP.Lambda.Analyzers.csproj" />
+        <Project Path="Testing/Tests/GenHTTP.Lambda.Tests.csproj" />
     </Folder>
 </Solution>

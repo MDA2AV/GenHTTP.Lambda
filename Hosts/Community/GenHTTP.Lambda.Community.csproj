@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+        The community edition: every component, with lambdas below /lambda/ on
+        the one address an installation is run at, and the landing page.
+    -->
+    <PropertyGroup>
+
+        <OutputType>Exe</OutputType>
+
+        <RootNamespace>GenHTTP.Lambda.Community</RootNamespace>
+        <AssemblyName>GenHTTP.Lambda.Community</AssemblyName>
+
+        <ServerGarbageCollection>true</ServerGarbageCollection>
+        <IsPackable>false</IsPackable>
+
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../../Platform/Core/GenHTTP.Lambda.Core.csproj" />
+        <ProjectReference Include="../../Platform/Web/GenHTTP.Lambda.Web.csproj" />
+        <ProjectReference Include="../../Platform/Execution/GenHTTP.Lambda.Execution.csproj" />
+        <ProjectReference Include="../../Platform/Rest/GenHTTP.Lambda.Rest.csproj" />
+        <ProjectReference Include="../../Platform/Mcp/GenHTTP.Lambda.Mcp.csproj" />
+        <ProjectReference Include="../../Platform/Server/GenHTTP.Lambda.Server.csproj" />
+        <ProjectReference Include="../../Platform/Editing/GenHTTP.Lambda.Editing.csproj" />
+        <ProjectReference Include="../../Platform/Administration/GenHTTP.Lambda.Administration.csproj" />
+        <ProjectReference Include="../../Platform/Sources/GenHTTP.Lambda.Sources.csproj" />
+        <ProjectReference Include="../../Platform/Landing/GenHTTP.Lambda.Landing.csproj" />
+    </ItemGroup>
+
+</Project>

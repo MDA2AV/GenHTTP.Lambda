@@ -1,14 +1,15 @@
 name: Release
 
-# Publishes the community edition and its build agent to Docker Hub:
+# Publishes the community edition and its build agent to Docker Hub, and the
+# composable NuGet packages to nuget.org:
 #
-#   genhttp/lambda         the server (src/Hosts/GenHTTP.Lambda.Community/Dockerfile)
-#   genhttp/lambda-agent   the build agent and its egress proxy (docker/claude-code)
+#   genhttp/lambda         the server (Hosts/Community/Dockerfile)
+#   genhttp/lambda-agent   the build agent and its egress proxy (deploy/claude-code)
+#   GenHTTP.Lambda.*       API, platform components and integrations on nuget.org
 #
-# for amd64 and arm64, tagged with the version and as latest. Runs for a tag
-# v1.2.3, or by hand with a version. Needs the repository secrets
-# DOCKERHUB_USERNAME and DOCKERHUB_TOKEN (an access token of the genhttp
-# account with read and write access).
+# Runs for a tag v1.2.3, or by hand with a version.
+# - Docker Hub uses the repository secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN.
+# - NuGet uses Trusted Publishing (NuGet/login@v1) under the production environment.
 
 on:
   push:
@@ -36,10 +37,10 @@ jobs:
         include:
           - image: genhttp/lambda
             context: .
-            file: src/Hosts/GenHTTP.Lambda.Community/Dockerfile
+            file: Hosts/Community/Dockerfile
           - image: genhttp/lambda-agent
-            context: docker/claude-code
-            file: docker/claude-code/Dockerfile
+            context: deploy/claude-code
+            file: deploy/claude-code/Dockerfile
 
     steps:
 
@@ -87,3 +88,83 @@ jobs:
             org.opencontainers.image.licenses=MIT
           cache-from: type=gha,scope=release-${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=release-${{ matrix.image }}
+
+  packages:
+
+    name: NuGet Packages
+
+    runs-on: ubuntu-latest
+
+    environment:
+      name: production
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      # the tag without its v, or the version asked for
+      - name: Version
+        id: version
+        run: |
+          set -euo pipefail
+          version="${{ github.event.inputs.version }}"
+          if [ -z "$version" ]; then version="${GITHUB_REF_NAME#v}"; fi
+          echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$' || { echo "'$version' is no version"; exit 1; }
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      # UI components (Editing, Administration, Sources, Landing) ship their built bundles inside their packages
+      - name: Build frontends
+        working-directory: Frontend
+        run: |
+          npm ci
+          npm run build -w @genhttp-lambda/editor -w @genhttp-lambda/admin -w @genhttp-lambda/sources -w @genhttp-lambda/landing
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore GenHTTP.Lambda.slnx
+
+      - name: Build
+        run: dotnet build GenHTTP.Lambda.slnx --configuration Release --no-restore -p:ContinuousIntegrationBuild=true -p:Version=${{ steps.version.outputs.value }}
+
+      - name: Pack
+        run: dotnet pack GenHTTP.Lambda.slnx --configuration Release --no-build --output ./artifacts -p:Version=${{ steps.version.outputs.value }}
+
+      - name: Verify packages
+        run: |
+          set -euo pipefail
+          ls -la artifacts
+          for pkg in Editing Administration Sources Landing; do
+            nupkg="artifacts/GenHTTP.Lambda.${pkg}.${{ steps.version.outputs.value }}.nupkg"
+            test -f "$nupkg" || { echo "missing $nupkg"; exit 1; }
+            unzip -l "$nupkg" | grep -q "bundles/" || { echo "$nupkg is missing its frontend bundle"; exit 1; }
+          done
+
+      - name: Login to NuGet (trusted publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: Kaliumhexacyanoferrat
+
+      - name: Publish packages to NuGet
+        working-directory: artifacts
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push '*.nupkg' --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- the operator's panel, over the REST API -->
+    <PropertyGroup>
+        <RootNamespace>GenHTTP.Lambda.Administration</RootNamespace>
+        <AssemblyName>GenHTTP.Lambda.Administration</AssemblyName>
+
+        <Description>Operator administration panel for GenHTTP Lambda installations.</Description>
+        <PackageTags>GenHTTP Lambda Administration Panel Operator UI</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../Core/GenHTTP.Lambda.Core.csproj" />
+        <ProjectReference Include="../Web/GenHTTP.Lambda.Web.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+
+        <!-- the built bundle is no part of the assembly -->
+        <None Remove="bundle/**;buildTransitive/**" />
+
+        <!--
+            The bundle "npm run build" in Frontend/ puts into bundle/, carried
+            into the output of every host in this solution below bundles/admin/,
+            and packed into bundles/admin/ in the NuGet package where
+            buildTransitive/GenHTTP.Lambda.Administration.targets delivers it cleanly.
+        -->
+        <Content Include="bundle/**/*" Link="bundles/admin/%(RecursiveDir)%(Filename)%(Extension)"
+                 CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+                 Pack="true" PackagePath="bundles/admin/%(RecursiveDir)%(Filename)%(Extension)" />
+
+        <None Include="buildTransitive/GenHTTP.Lambda.Administration.targets" Pack="true" PackagePath="buildTransitive/" Visible="false" />
+
+    </ItemGroup>
+
+</Project>
