@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+        What the components with pages share to serve them: a bundle of a
+        single page application, its table of pages, the prerendered bodies
+        and the languages they are in.
+    -->
+    <PropertyGroup>
+        <RootNamespace>GenHTTP.Lambda.Web</RootNamespace>
+        <AssemblyName>GenHTTP.Lambda.Web</AssemblyName>
+
+        <Description>Frontend bundle serving, localization, branding and prerendering primitives for GenHTTP Lambda components.</Description>
+        <PackageTags>GenHTTP Lambda Web SPA Prerendering</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../Core/GenHTTP.Lambda.Core.csproj" />
+    </ItemGroup>
+
+</Project>

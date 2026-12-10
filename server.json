@@ -5,7 +5,7 @@
   "description": "Write, deploy and host small C# web services and sites at a public address.",
   "websiteUrl": "https://genhttp.dev",
   "repository": {
-    "url": "https://github.com/MDA2AV/GenHTTP.Lambda",
+    "url": "https://github.com/genhttp/genhttp-lambda",
     "source": "github"
   },
   "version": "0.1.0",

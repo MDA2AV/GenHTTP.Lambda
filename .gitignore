@@ -56,20 +56,23 @@ CodeCoverage/
 TestResult.xml
 nunit-*.xml
 
-# Node (the npm workspace of the frontends, at the root)
+# Node (the npm workspace of the frontends, in Frontend/)
 node_modules/
 .npm
 *.tsbuildinfo
 
-# The built bundles, which "npm run build" puts beside the project of each
-# component and the projects copy into a host's output - the images and CI
-# build them from source
-src/*/*/bundle/
-src/*/*/Frontend/.prerender/
+# The built bundles, which "npm run build" in Frontend/ puts beside the project
+# of each component and the projects copy into a host's output - the images and
+# CI build them from source
+Platform/*/bundle/
+Hosts/*/bundle/
+Frontend/*/.prerender/
 .translations/
 
 # Runtime data: the SQLite database, the stored code and the lambda workspaces
-data/
+# Anchored so Platform/Core/Data/ is not shadowed on case-insensitive file systems
+/data/
+docs/samples/*/data/
 
 # the worktrees Claude Code makes for parallel work
 .claude/worktrees/

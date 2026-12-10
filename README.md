@@ -86,19 +86,20 @@ return Inline.Create()
 
 ## For developers
 
-GenHTTP Lambda is a set of components - the platform's services, the REST API,
-the MCP endpoint, the runner that serves the apps, the editor, the
-administration panel and the published sources - which a host composes the
-way any GenHTTP application is composed, in folders by role below `src/`.
-`src/Hosts/GenHTTP.Lambda.Community` is the community edition's host,
-`src/Hosts/GenHTTP.Lambda.Cloud` genhttp.dev's;
+GenHTTP Lambda is a set of composable NuGet packages - the extension API
+(`GenHTTP.Lambda.Api`), the platform components (`GenHTTP.Lambda.Core`,
+`Rest`, `Mcp`, `Execution`, `Server`, `Web`, `Editing`, `Administration`,
+`Sources`, `Landing`) and the integrations (`Sqlite`, `PostgreSql`, `Local`,
+`ClaudeCode`) - which a host puts together the way any GenHTTP application is
+composed. `Hosts/Community` is the community edition's host, `Hosts/Cloud`
+genhttp.dev's, and `docs/samples/enterprise` shows a custom host on PostgreSQL;
 [A host of your own](https://community.genhttp.run/docs/extending/custom-host/)
 shows how to write another. Building and running from source requires the
 .NET 11 SDK and Node 26:
 
 ```bash
-npm install && npm run build                              # the frontends
-dotnet run --project src/Hosts/GenHTTP.Lambda.Community -c Release
+cd Frontend && npm install && npm run build && cd ..      # the frontends
+dotnet run --project Hosts/Community -c Release
 ```
 
 - [docs/reference.md](docs/reference.md) - routes, the API, configuration,

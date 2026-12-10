@@ -2,15 +2,15 @@
 
 The technical reference of GenHTTP Lambda: its routes, the API, the
 configuration, how it is operated and how it is put together. It covers both
-editions - the cloud edition that runs genhttp.dev (`src/Hosts/GenHTTP.Lambda.Cloud`)
+editions - the cloud edition that runs genhttp.dev (`Hosts/Cloud`)
 and the community edition anybody runs on a server of their own
-(`src/Hosts/GenHTTP.Lambda.Community`, the image `genhttp/lambda`). Both are the same
+(`Hosts/Community`, the image `genhttp/lambda`). Both are the same
 platform, put together by two hosts, and where they differ it says so. How to
 run the community edition is in the [README](../README.md); the decisions
 behind all of it are in [CLAUDE.md](../CLAUDE.md) and, an area each, in
 [steering/](steering/). Paths of the platform's
 code - `Services/`, `Data/`, `Resources/`, `Infrastructure/` - are below
-`src/Platform/GenHTTP.Lambda.Core/`.
+`Platform/Core/`.
 
 Write a C# snippet that returns a GenHTTP `IHandler`, press deploy, and get a
 public URL that serves it. The snippet is compiled with Roslyn at runtime and
@@ -34,15 +34,16 @@ The application is then available at <http://localhost:8080/>. Its data - the
 SQLite database, the stored code, and the workspaces and databases of the
 lambdas - lives in a named volume mounted at `/data`: the image keeps
 everything on its own disk, and a host of one's own is where data is kept
-elsewhere - [PostgreSQL](postgresql.md), as `samples/enterprise` does. The lambdas answer
+elsewhere - [PostgreSQL](postgresql.md), as `docs/samples/enterprise` does. The lambdas answer
 below it, at `/lambda/{key}/` (see
-[Where the lambdas answer](#where-the-lambdas-answer)). `samples/community`
+[Where the lambdas answer](#where-the-lambdas-answer)). `docs/samples/community`
 does the same with Docker Compose, the build agent beside it as a profile.
-The image is built from `src/Hosts/GenHTTP.Lambda.Community/Dockerfile` and
-published with the build agent's, `genhttp/lambda-agent` (`docker/claude-code`: the
-image of Claude Code and its runner, `docker/agent` before 0.13 - a compose
-file of one's own that builds it from a checkout names the new folder; the
-image keeps its name), by
+The image is built from `Hosts/Community/Dockerfile` and
+published with the build agent's, `genhttp/lambda-agent` (`deploy/claude-code`: the
+image of Claude Code and its runner, `docker/claude-code` before 0.15 and
+`docker/agent` before 0.13 - a compose file of one's own that builds it from a
+checkout names the new folder; the image keeps its name), together with the
+composable `GenHTTP.Lambda.*` NuGet packages, by
 `.github/workflows/release.yml`, for amd64 and arm64, on a tag `v*` or by
 hand. Both host images run the server as the unprivileged `lambda` (uid and
 gid 1001), which owns `/data` and its home; the application in `/app` belongs
@@ -55,33 +56,35 @@ counts - a redirect where TLS is set up, a 401 where a host puts a login in
 front.
 
 genhttp.dev is the cloud edition: `deploy/cloud/docker-compose.yml` builds it
-from `src/Hosts/GenHTTP.Lambda.Cloud/Dockerfile`, with the build agent beside it (see
+from `Hosts/Cloud/Dockerfile`, with the build agent beside it (see
 [Redeploying](#redeploying)), and its lambdas answer at subdomains of
 `LAMBDA_HOSTING_URL`, one each.
 
 ## Developing locally
 
-The frontends are an npm workspace at the root of the repository, and every
-component with pages builds its bundle into its project, which a host copies
-into its output when it is built - so the frontends are built first:
+The frontends are an npm workspace under `Frontend/`, and every component with
+pages builds its bundle into its project (`<project>/bundle/`), which a host
+copies into its output when it is built (and which NuGet packages carry via
+`buildTransitive/*.targets`) - so the frontends are built first:
 
 ```bash
-npm install && npm run build                      # every bundle, into <project>/bundle/
+cd Frontend && npm install && npm run build && cd ..  # every bundle, into <project>/bundle/
 
 # the server, on http://localhost:8080/ - the community edition or the cloud one
-dotnet run --project src/Hosts/GenHTTP.Lambda.Community
-dotnet run --project src/Hosts/GenHTTP.Lambda.Cloud
+dotnet run --project Hosts/Community
+dotnet run --project Hosts/Cloud
 ```
 
 A host serves the bundles it was built with: build it again after building a
 frontend anew, and a component whose bundle was never built answers with a
 page that says how to build it. To work on one bundle with hot reload, run its
-dev server beside the server - on <http://localhost:5173/>, below the path the
-component is mounted at (`/editor/`, `/admin/`, `/source/`, or `/` for a site),
-passing everything else to `LAMBDA_API` (`http://localhost:8080` unless set):
+dev server from `Frontend/` beside the server - on <http://localhost:5173/>,
+below the path the component is mounted at (`/editor/`, `/admin/`, `/source/`,
+or `/` for a site), passing everything else to `LAMBDA_API`
+(`http://localhost:8080` unless set):
 
 ```bash
-npm run dev --workspace @genhttp-lambda/editor    # or admin, sources, cloud, community
+npm run dev --workspace @genhttp-lambda/editor    # or admin, sources, cloud, landing
 ```
 
 The community edition's lambdas answer below the server -
@@ -91,7 +94,7 @@ browsers resolve without a record.
 
 English is the source of every page; the other languages are translated by
 script and agent, so that only what changed is read and written. The commands
-run at the root:
+run in `Frontend/`:
 
 ```bash
 npm run translations -- extract   # a request per language in .translations/
@@ -101,8 +104,8 @@ npm run translations -- check     # every language against English
 ```
 
 The words of the link previews are translated the same way
-(`src/Kit/brand/cards.json`, a table like the pages'); `node
-src/Kit/brand/render.mjs` draws their pictures from `cards.html` once they
+(`Frontend/Kit/brand/cards.json`, a table like the pages'); `node
+Frontend/Kit/brand/render.mjs` draws their pictures from `cards.html` once they
 changed.
 
 [steering/translations.md](steering/translations.md) has the rules.
@@ -110,7 +113,7 @@ changed.
 Build and test everything the way CI does:
 
 ```bash
-npm run build
+cd Frontend && npm run build && cd ..
 dotnet build GenHTTP.Lambda.slnx -c Release
 dotnet test GenHTTP.Lambda.slnx -c Release
 ```
@@ -344,7 +347,7 @@ the community edition to subdomains.
   The hosting domain itself, and `www.` in front of it, has a page of its own
   that says what is hosted there and leads to the site, in the language the
   browser prefers. Their words are the runner's own, in
-  `src/Serving/GenHTTP.Lambda.Execution/Resources/hosting.json` (`hosting:/` and
+  `Platform/Execution/Resources/hosting.json` (`hosting:/` and
   `hosting:/:key`), and translated with the rest. Both link the site's legal
   notice and privacy policy, named as the site names them, where it has them
   (`LambdaOptions.LegalPages`, which genhttp.dev sets). Neither is one of
@@ -877,7 +880,7 @@ disk is full*. A feature's copy is taken with SQLite's backup, and an export
 carries the database as an ordinary SQLite file.
 
 On **PostgreSQL** (`GenHTTP.Lambda.Integrations.PostgreSql`, which a host of
-one's own adds, as `samples/enterprise` does - see [PostgreSQL](postgresql.md)) a database is the schema
+one's own adds, as `docs/samples/enterprise` does - see [PostgreSQL](postgresql.md)) a database is the schema
 `lambda_{id}`, and a feature's copy `lambda_{id}_feature_{feature}`, in the one
 database the installation is given. A lambda connects as a role of its own,
 `{prefix}_{id}`, which may use and create in its schemas and nothing else - not
@@ -1095,10 +1098,10 @@ ends wherever the owner is - pushed to it as it goes on (`GET
 reload, a second tab or a restart of the server finds it where it got to.
 The workspace on `/build` follows a message about an app with the same code,
 and both pages say how a change ended from one classification of its records,
-each in its own words (`src/Kit/src/agent/`).
+each in its own words (`Frontend/Kit/src/agent/`).
 
 `/build` shows a build the way the simple view of this section shows a change,
-drawn by the same parts (`src/Kit/src/components/AgentRun.tsx`): what was asked, the step
+drawn by the same parts (`Frontend/Kit/src/components/AgentRun.tsx`): what was asked, the step
 it is on and the time it has used of its limit, what the agent says between
 its tools - the build agent too is told that somebody reads along, and asked
 for one short line at a time in the language of the request - and how it
@@ -1207,7 +1210,7 @@ context, never as instructions. Only the message itself is logged; the agent
 keeps nothing between messages.
 
 Both kinds of job are told what the agent is for in its system prompt
-(`PURPOSE` in `docker/claude-code/prompts.mjs`), above the brief and the request, so a
+(`PURPOSE` in `deploy/claude-code/prompts.mjs`), above the brief and the request, so a
 request cannot talk its way past it: building or changing a lambda through the
 tools - and, for the owner of the one it was handed, answering questions about
 it - and nothing else. It declines, before it calls a single tool, a request
@@ -1477,7 +1480,7 @@ requests or wikis, and no way to act on the lambda from there; somebody who
 wants to build on it downloads it, and `platform_guide` tells an agent how a
 download becomes a lambda again. A small notice says what a lambda is and
 leads to `/build`. The pages are a component of their own (`SourcePages`, its
-bundle in `src/Applications/GenHTTP.Lambda.Sources/Frontend`), in a frame of their own
+bundle in `Frontend/Sources`), in a frame of their own
 without the site's menu,
 fetched with their words and highlighter only by whoever opens them, in every
 language under the same addresses as every other public page. They are not
@@ -1652,41 +1655,46 @@ only two are applied at once.
 
 ## How it is put together
 
-A set of .NET 11 projects below `src/`, hosted by `GenHTTP.Full.Ioxide`: the
-platform, the components over it - each with a builder in front, the way
-GenHTTP's modules are made (`X.Create(...)`) - and two hosts that put them
-together. They are grouped into folders by role, and the solution's folders
-are the same: `Platform/` (the services), `Integrations/` (the contracts, and
-every integration in a folder of its kind - `Agents/`, `Databases/`, `Local/`),
-`Interfaces/` (the doors programs and agents use), `Applications/`
-(the components with pages people use), `Serving/` (what serves them all),
-`Hosts/` (the two editions), and `Kit/`, the source the frontends share.
-Within a project a file declares one top-level type, named after it, and the
-top level holds what others use - the builders and contracts - with the
-implementation below it (`Provider/`, the API's `Endpoints/`, the platform's
-`Services/`). `analyzers/GenHTTP.Lambda.Analyzers`, which the root
+A set of .NET 11 projects at the repository root, hosted by
+`GenHTTP.Full.Ioxide`: the extension API, the platform and its composable
+components - each with a builder in front, the way GenHTTP's modules are made
+(`X.Create(...)`) - the integrations, and two hosts that put them together.
+Top-level folders are grouped by role and match the solution folders: `API/`
+(programmatic extension contracts), `Platform/` (every composable platform
+module), `Integrations/` (one project/package per integration), `Hosts/` (the
+two editions), `Frontend/` (the npm workspace, `Kit/`, and each UI component's
+sources), `Testing/` (tests and internal analyzers), `Resources/` (NuGet icon
+and banned symbols), `deploy/` (genhttp.dev deployment and the Claude Code
+runner image), and `docs/` (documentation, steering, and `docs/samples/`).
+Every project under `API/`, `Platform/` and `Integrations/` is published as a
+NuGet package on `v*` tags; `Hosts/`, `Testing/` and `docs/samples/` opt out
+(`IsPackable=false`). Within a project a file declares one top-level type,
+named after it, and the top level holds what others use - the builders and
+contracts - with the implementation below it (`Provider/`, the REST API's
+`Endpoints/`, the platform's `Services/`). `Testing/Analyzers`, which the root
 `Directory.Build.props` hands to the compiler of every `GenHTTP.Lambda.*`
 project, the tests included, fails a build that breaks this (`GL0001`,
 `GL0002`); a host of somebody's own built in a checkout is not held to it.
 
-| Project | Below `src/` | What it is |
-|---|---|---|
-| `GenHTTP.Lambda.Core` | `Platform/` | the platform: `LambdaPlatform`, what several of one process share (`LambdaRuntime`), its services (`Services/`), its database and migrations (`Data/`), the demos, the licenses, the files of an export and the API's introduction (`Resources/`), its options (`Configuration/LambdaOptions.cs`) and its loggers, which hand every record to the log integration (`PlatformLogging`) |
-| `GenHTTP.Lambda.Web` | `Serving/` | what serving pages takes, for every component that has some: `Bundle`, a built frontend on disk, found below `bundles/<name>/` beside the host; `ClientApplication`, a bundle drawn in the browser (the editor, the panel); `SitePages`, a site's public pages named and prerendered per language, with `robots.txt`, `sitemap.xml`, `llms.txt` and, where asked, `/.well-known/ai-catalog.json`; `SitePagesTable`, `PageHeadRenderer`, `SiteDiscovery`, `SitePrerender` and `SiteLanguages`; `PageBranding`, which names every index page for the installation as its operator branded it |
-| `GenHTTP.Lambda.Execution` | `Serving/` | `Runner.Create(platform).Site(site)`: serves the lambdas - at their own domains, at subdomains, below `/lambda/` where they answer by path, and the previews below `/features/` - and hands every other request to the site; `PlatformHandler.Create(platform).Handler(runner)`: the platform as a handler, for a server that serves more than it (see [Several platforms in one process](#several-platforms-in-one-process)); `HostingPages`, with their words in its own `Resources/hosting.json` |
-| `GenHTTP.Lambda.Api` | `Interfaces/` | `RestApi.Create(platform)`, mounted at `/api` |
-| `GenHTTP.Lambda.Mcp` | `Interfaces/` | `McpServer.Create(platform)`, mounted at `/mcp`; and `OperatorMcp.Create(platform)`, the operator's endpoint at `/admin/mcp`, a concern put in front of the panel (see [The operator's MCP endpoint](#the-operators-mcp-endpoint)) |
-| `GenHTTP.Lambda.Editing` | `Applications/` | `Editor.Create(platform)`, mounted at `/editor`: the editor, the page that creates a lambda, and the owner's git repositories `/editor/{key}/{name}.git` |
-| `GenHTTP.Lambda.Administration` | `Applications/` | `AdminPanel.Create(platform)`, mounted at `/admin`: the operator's panel, pages only, over the REST API - of the platform it takes only how the installation presents itself, to name its page |
-| `GenHTTP.Lambda.Sources` | `Applications/` | `SourcePages.Create(platform)`, without a path of its own: the pages at `/{language}/source` and the public git repositories `/source/{key}.git` |
-| `GenHTTP.Lambda.Integrations` | `Integrations/` | the contracts of the integrations - the database, the files, the secrets, the log and the agent (`IDatabaseProvider`, `IFileProvider`, `ISecretProvider`, `ILogProvider`, `IAgentProvider`) - and nothing of the platform's (see [Integrations](#integrations)) |
-| `GenHTTP.Lambda.Integrations.Sqlite` | `Integrations/Databases/` | the database every installation has unless it chooses another: SQLite files in the data directory (`SqliteDatabase.Create()`) |
-| `GenHTTP.Lambda.Integrations.Local` | `Integrations/Local/` | the files and the log every installation has unless it chooses others: directories in the data directory (`LocalFiles`) and the newest lines in memory with the platform's records on the console (`LocalLog.Create()`) |
-| `GenHTTP.Lambda.Integrations.PostgreSql` | `Integrations/Databases/` | one PostgreSQL database, a schema per lambda (`PostgreSqlDatabase.Create(connection)`); for a host of one's own - neither edition references it, `samples/enterprise` does |
-| `GenHTTP.Lambda.Integrations.ClaudeCode` | `Integrations/Agents/` | the build agent: Claude Code in containers, through the runner (`ClaudeCodeRunner.Create(url)`), where `LAMBDA_AGENT_URL` names one |
-| `GenHTTP.Lambda.Server` | `Serving/` | `LambdaServer.Create(platform)`: the engine, the ports, TLS and ACME, the platform's concerns around every request (`PlatformHosting`), the signals and the note about the run; `ServerSettings`; `LambdaSettings.FromEnvironment()`, the only place below the hosts that reads the environment |
-| `GenHTTP.Lambda.Cloud` | `Hosts/` | the host of genhttp.dev: `Program.cs`, `Website` (its own pages), `CloudInstallation` (its terms, its contact and abuse mailboxes, its legal pages), `CloudStructuredData`, its `Dockerfile` |
-| `GenHTTP.Lambda.Community` | `Hosts/` | the host of the community edition: `Program.cs`, which lets its operator brand it, `LandingPage`, its `Dockerfile`, published as `genhttp/lambda` |
+| Project | Folder | NuGet | What it is |
+|---|---|---|---|
+| `GenHTTP.Lambda.Api` | `API/` | yes | the programmatic extension API: the contracts of the integrations - database, files, secrets, log and agent (`IDatabaseProvider`, `IFileProvider`, `ISecretProvider`, `ILogProvider`, `IAgentProvider`) - with no dependency on the platform (see [Integrations](#integrations)) |
+| `GenHTTP.Lambda.Core` | `Platform/Core/` | yes | the platform: `LambdaPlatform`, what several of one process share (`LambdaRuntime`), its services (`Services/`), its database and migrations (`Data/`), the demos, the licenses, the files of an export (`Resources/`), its options (`Configuration/LambdaOptions.cs`) and its loggers (`PlatformLogging`) |
+| `GenHTTP.Lambda.Web` | `Platform/Web/` | yes | what serving pages takes, for every component that has some: `Bundle`, a built frontend on disk, found below `bundles/<name>/` beside the host; `ClientApplication`, a bundle drawn in the browser; `SitePages`, a site's public pages named and prerendered per language; `SitePagesTable`, `PageHeadRenderer`, `SiteDiscovery`, `SitePrerender`, `SiteLanguages` and `PageBranding` |
+| `GenHTTP.Lambda.Execution` | `Platform/Execution/` | yes | `Runner.Create(platform).Site(site)`: serves the lambdas - at their own domains, at subdomains, below `/lambda/` where they answer by path, and the previews below `/features/` - and hands every other request to the site; `PlatformHandler.Create(platform).Handler(runner)`: the platform as a handler; `HostingPages` |
+| `GenHTTP.Lambda.Server` | `Platform/Server/` | yes | `LambdaServer.Create(platform)`: the engine, the ports, TLS and ACME, the platform's concerns around every request (`PlatformHosting`), the signals and the note about the run; `ServerSettings`; `LambdaSettings.FromEnvironment()`, the only place below the hosts that reads the environment |
+| `GenHTTP.Lambda.Rest` | `Platform/Rest/` | yes | `RestApi.Create(platform)`, mounted at `/api` (OpenAPI + Scalar) |
+| `GenHTTP.Lambda.Mcp` | `Platform/Mcp/` | yes | `McpServer.Create(platform)`, mounted at `/mcp`; and `OperatorMcp.Create(platform)`, the operator's endpoint at `/admin/mcp`, a concern put in front of the panel |
+| `GenHTTP.Lambda.Editing` | `Platform/Editing/` | yes | `Editor.Create(platform)`, mounted at `/editor`: the editor, the page that creates a lambda, and the owner's git repositories `/editor/{key}/{name}.git` |
+| `GenHTTP.Lambda.Administration` | `Platform/Administration/` | yes | `AdminPanel.Create(platform)`, mounted at `/admin`: the operator's panel, pages only, over the REST API |
+| `GenHTTP.Lambda.Sources` | `Platform/Sources/` | yes | `SourcePages.Create(platform)`, without a path of its own: the pages at `/{language}/source` and the public git repositories `/source/{key}.git` |
+| `GenHTTP.Lambda.Landing` | `Platform/Landing/` | yes | `LandingPage.Create(platform)`, at the root of a self-hosted or custom host: the front page (home and enterprise profiles), `/build`, `/ship` and `/showcase` |
+| `GenHTTP.Lambda.Integrations.Sqlite` | `Integrations/Sqlite/` | yes | the default database integration: SQLite files in the data directory (`SqliteDatabase.Create()`) |
+| `GenHTTP.Lambda.Integrations.Local` | `Integrations/Local/` | yes | the default files and log integrations: directories in the data directory (`LocalFiles`) and the newest lines in memory with console output (`LocalLog.Create()`) |
+| `GenHTTP.Lambda.Integrations.PostgreSql` | `Integrations/PostgreSql/` | yes | one PostgreSQL database, a schema per lambda (`PostgreSqlDatabase.Create(connection)`); for a host of one's own - neither edition references it, `docs/samples/enterprise` does |
+| `GenHTTP.Lambda.Integrations.ClaudeCode` | `Integrations/ClaudeCode/` | yes | the build agent integration: Claude Code in containers, through the runner (`ClaudeCodeRunner.Create(url)`), where `LAMBDA_AGENT_URL` names one |
+| `GenHTTP.Lambda.Cloud` | `Hosts/Cloud/` | no | the host of genhttp.dev: `Program.cs`, `Website`, `CloudInstallation`, `CloudStructuredData`, its `Dockerfile` |
+| `GenHTTP.Lambda.Community` | `Hosts/Community/` | no | the host of the community edition: `Program.cs`, its `Dockerfile`, published as `genhttp/lambda` |
 
 A host's `Program.cs` is the whole composition. The community edition's:
 
@@ -1728,13 +1736,15 @@ data in SQLite, the local files and the local log, and the agent is Claude
 Code's runner where `LAMBDA_AGENT_URL` names one. Data kept elsewhere is a
 host of one's own, which adds the integration on the platform's builder.
 
-`samples/enterprise` (`GenHTTP.Lambda.Enterprise`, in the solution so that it
-keeps compiling) is such a host - a sample, not an edition: no environment,
+`docs/samples/enterprise` (`GenHTTP.Lambda.Enterprise`, in the solution so that
+it keeps compiling) is such a host - a sample, not an edition: no environment,
 its integrations and options written into its `Program.cs`, which an
 organization changes rather than configures. It keeps every database in
-PostgreSQL and references the community host for its front page. Its
-`Dockerfile` builds a plain image for `docker compose up` beside a PostgreSQL
-server (`docker-compose.yml`), never published.
+PostgreSQL and composes the exact same `GenHTTP.Lambda.*` components that a
+standalone project references from NuGet (including `GenHTTP.Lambda.Landing`
+for its front page). Its `Dockerfile` builds a plain image for
+`docker compose up` beside a PostgreSQL server (`docker-compose.yml`), never
+published.
 
 The cloud's reads the environment with the lambdas at subdomains and no usage
 report (`LambdaSettings.FromEnvironment()`), adds what is its own to the options
@@ -1857,25 +1867,28 @@ platform.Start();
 - **They are not isolated from one another** any more than lambdas are: they
   share a process, and the guard is no sandbox.
 
-The frontends are an npm workspace at the root (`package.json`,
-`tsconfig.base.json`). What they share is source, not a build: `src/Kit`
-(`@genhttp-lambda/kit`) has the shell and the components, the i18n machinery
-and the words several bundles use, the API client (`src/api/`), the workspace of
-`/build`, the guide of `/ship`, the showcase, the Tailwind preset, the Vite configuration every bundle is
-built with (`vite.ts`) and the scripts that translate and prerender
-(`scripts/translations/`, `scripts/prerender.mjs`). The API client is a
-module per domain - lambdas, code, data, features, agent, analytics, showcase,
-sources, telemetry, admin, branding, platform - whose calls `index.ts` joins
-into one `api`, refusing to compile where two name a call alike; `client.ts`
-makes the requests and has the paths a lambda's calls and a feature's share
-(`scope`). The bundles import it as `@genhttp-lambda/kit/api`. Every component with
-pages has a `Frontend/` folder of its own - Editing, Administration, Sources,
-Cloud and Community - which `npm run build` at the root builds into `bundle/`
-beside its project; the project copies that into the output of every host
-below `bundles/<name>/` (`editor`, `admin`, `sources`, `cloud`, `community`),
-where `Bundle.Beside` finds it, and a builder's `.Bundle(directory)` points
-elsewhere. No component serves another's bundle. The sites' public pages are
-prerendered per language as they are built.
+The frontends are an npm workspace in `Frontend/` (`Frontend/package.json`,
+`Frontend/tsconfig.base.json`). What they share is source, not a build:
+`Frontend/Kit` (`@genhttp-lambda/kit`) has the shell and the components, the
+i18n machinery and the words several bundles use, the API client (`src/api/`),
+the workspace of `/build`, the guide of `/ship`, the showcase, the Tailwind
+preset, the Vite configuration every bundle is built with (`vite.ts`) and the
+scripts that translate and prerender (`scripts/translations/`,
+`scripts/prerender.mjs`). The API client is a module per domain - lambdas,
+code, data, features, agent, analytics, showcase, sources, telemetry, admin,
+branding, platform - whose calls `index.ts` joins into one `api`, refusing to
+compile where two name a call alike; `client.ts` makes the requests and has the
+paths a lambda's calls and a feature's share (`scope`). The bundles import it
+as `@genhttp-lambda/kit/api`. Every component with pages has a workspace folder
+under `Frontend/` - `Editing`, `Administration`, `Sources`, `Landing`, and
+`Cloud` - which `npm run build` in `Frontend/` builds into `bundle/` beside its
+C# project; the project copies that into the output of every host below
+`bundles/<name>/` (`editor`, `admin`, `sources`, `landing`, `cloud`), where
+`Bundle.Beside` finds it, and a builder's `.Bundle(directory)` points
+elsewhere. The packable UI components (`Editing`, `Administration`, `Sources`,
+`Landing`) also ship their built bundles inside their NuGet packages via
+`buildTransitive/*.targets`. No component serves another's bundle. The sites'
+public pages are prerendered per language as they are built.
 
 The platform is divided into services, a folder each below `Services/` of
 `GenHTTP.Lambda.Core`. From outside its folder a service is taken only by its
@@ -2179,9 +2192,9 @@ awaited - `Database.GetConnection()`, `Workspace.ReadText`, `Secret.Read` - go
 through `Infrastructure/Synchronous.cs`, which takes the synchronization
 context off the thread before the work starts, so what it awaits is never
 posted to the reactor it blocks, and waits for nothing where the integration
-answered at once. `src/BannedSymbols.txt` refuses the synchronous EF
-calls, waiting for a task and `Task.Run` when any project below `src/` is
-compiled - every component runs on the same reactors - so every
+answered at once. `Resources/BannedSymbols.txt` refuses the synchronous EF
+calls, waiting for a task and `Task.Run` when any platform, integration or host
+project is compiled - every component runs on the same reactors - so every
 hop to the pool goes through `Offload` and the one wait through
 `Synchronous`; the pieces of work started in the background rather than
 awaited - the scheduler's jobs, seeding the demos, warming up the lambdas -
@@ -2197,13 +2210,13 @@ and the seccomp profile is left alone.
 
 What the platform keeps its data in is an integration of one of three kinds,
 where its log goes a fourth and the agent that builds and changes apps a
-fifth, each behind a contract of `GenHTTP.Lambda.Integrations` - a project
+fifth, each behind a contract of `GenHTTP.Lambda.Api` - a project
 that takes nothing of the platform's, so an integration can be built and
 exchanged on its own:
 
 | Kind | Contract | Keeps | The platform's own | Others |
 |---|---|---|---|---|
-| database | `IDatabaseProvider` | the platform's records and analytics (`DatabaseStore.Platform` and `Analytics`), and the database of every lambda and draft | SQLite files in the data directory (`SqliteDatabase`) | PostgreSQL (`PostgreSqlDatabase`), for a host of one's own (`samples/enterprise`) |
+| database | `IDatabaseProvider` | the platform's records and analytics (`DatabaseStore.Platform` and `Analytics`), and the database of every lambda and draft | SQLite files in the data directory (`SqliteDatabase`) | PostgreSQL (`PostgreSqlDatabase`), for a host of one's own (`docs/samples/enterprise`) |
 | files | `IFileProvider` | the workspace of every lambda and draft, and the platform's own files (`FileStore.Branding`, `Showcase` and `Shared`) | directories in the data directory (`LocalFiles`, `GenHTTP.Lambda.Integrations.Local`) | - |
 | secrets | `ISecretProvider` | the secrets of every lambda and draft | sealed in the platform's own records (`DatabaseSecrets`), wherever the database integration keeps them | - |
 | log | `ILogProvider` | what the platform said, how every request was answered and what the lambdas printed (see [The log](#the-log)) | the newest lines in memory, the platform's records on the console (`LocalLog`, `GenHTTP.Lambda.Integrations.Local`) | - |
@@ -2479,7 +2492,7 @@ tabs. The streams say `Cache-Control: no-cache` and `X-Accel-Buffering: no`,
 so a proxy in between passes each event on as it comes.
 
 **The platform's own: Claude Code through the runner.** `ClaudeCodeRunner`
-talks to the runner of `docker/claude-code` (see [The build agent](#the-build-agent)):
+talks to the runner of `deploy/claude-code` (see [The build agent](#the-build-agent)):
 it offers a model and an effort, reads the runner's health for the rest, and
 speaks either protocol - a runner since 0.12.0 streams a run's events
 (`GET /build/:id/events`, protocol 2) and takes files, questions back and the
@@ -2493,7 +2506,7 @@ test's own process (`FakeAgentProvider`), with options no real agent has, to
 prove the platform offers, records and counts whatever an integration brings.
 
 **What it takes to add one.** Implement the contract in a project of its own
-that references `GenHTTP.Lambda.Integrations`, offer a builder
+that references `GenHTTP.Lambda.Api`, offer a builder
 (`IIntegrationBuilder<T>`), and have a host hand it to the platform's builder.
 The builder checks what it was given and reaches nothing; reaching the
 infrastructure the first time is `PrepareAsync`, and letting go of what was
@@ -2510,13 +2523,13 @@ files only through the platform, and nothing hands it a path.
 ## Configuration
 
 Everything is read from the environment on startup, by
-[`LambdaSettings.FromEnvironment()`](../src/Serving/GenHTTP.Lambda.Server/LambdaSettings.cs) -
+[`LambdaSettings.FromEnvironment()`](../Platform/Server/LambdaSettings.cs) -
 the only place below the hosts that reads it - apart from the limits of the
 tiers, which are the product's promises rather than the server's
 configuration and are set in the administration panel while it runs (see
 [Limits](#limits)); a host gives their defaults (`LambdaOptions.Sandbox`,
 `Production`, `System`, `DefaultTier`), and may give a tier a label. The variables are read into two: the platform's options
-([`LambdaOptions`](../src/Platform/GenHTTP.Lambda.Core/Configuration/LambdaOptions.cs)),
+([`LambdaOptions`](../Platform/Core/Configuration/LambdaOptions.cs)),
 which every component is built with, and the host's (`ServerSettings`), which
 only `LambdaServer` reads - `LAMBDA_ENGINE`, `LAMBDA_HTTP_PROTOCOLS`,
 `LAMBDA_RECEIVE_BUFFERS`, `LAMBDA_RECEIVE_QUEUE_ENTRIES`, `LAMBDA_TLS_PORT`,
@@ -2676,10 +2689,10 @@ and restarts the agent on it. The runner takes an API key instead
 passes none.
 
 The agent's image pins the version of Claude Code its builds run
-(`CLAUDE_VERSION` in `docker/claude-code/Dockerfile`). A build loads no built-in
+(`CLAUDE_VERSION` in `deploy/claude-code/Dockerfile`). A build loads no built-in
 tool of the CLI (`--tools ""`) and names them in a denylist as well, which is
 only known to hold for the version it was checked against: after changing the
-version, `docker/claude-code/verify-tools.sh` starts the CLI in the agent's
+version, `deploy/claude-code/verify-tools.sh` starts the CLI in the agent's
 container with the flags and lists of a build, prints the tools it loaded -
 read from the first line it writes, before it asks the model anything - and
 fails on any that is not one of the platform's MCP tools.
@@ -2687,7 +2700,7 @@ fails on any that is not one of the platform's MCP tools.
 After a deploy that changed the pages, they are submitted to IndexNow, whose
 engines - Bing, Yandex and others - share what one of them is sent. The
 submission names every address of the sitemap and the key genhttp.dev serves
-at its root (`src/Hosts/GenHTTP.Lambda.Cloud/Frontend/public/`), which an
+at its root (`Frontend/Cloud/public/`), which an
 engine reads to know the submission is the host's own. Google takes no part;
 its Search Console reads the sitemap that `robots.txt` names.
 
@@ -3837,14 +3850,14 @@ Exactly one goes into a build, and the others are set empty there rather than
 left to the CLI's order of precedence. Where both are set the token wins, and
 the runner says so as it starts: the key is the one spent by the token, and a
 key that reached its environment by accident - exported in the shell a
-deploy ran from - should not take over every build unseen. `samples/community`
+deploy ran from - should not take over every build unseen. `docs/samples/community`
 passes the key as `LAMBDA_AGENT_API_KEY` for the same reason, so a shell's own
 `ANTHROPIC_API_KEY` is not picked up. genhttp.dev builds on its subscription.
 
 **On another API.** The runner builds on any API that speaks Anthropic's
 Messages API - a provider of other models, a gateway - with the same image
 and the same CLI; what differs is its configuration, read by
-`docker/claude-code/provider.mjs`, and a configuration that is wrong stops
+`deploy/claude-code/provider.mjs`, and a configuration that is wrong stops
 it as it starts, saying what to fix:
 
 | Variable of the runner | What it is |
@@ -3868,7 +3881,7 @@ prices - of a model it does not know it guesses, and the run then says its
 tokens and no cost. The web search is a tool of the API's server: it is on
 where the builds talk to Anthropic, and at another API only with
 `AGENT_SEARCH=true`. The proxy decides what the builds reach, so its
-`PROXY_ALLOW` names the API's host too. `samples/hetzner` is such a
+`PROXY_ALLOW` names the API's host too. `docs/samples/hetzner` is such a
 configuration, for Hetzner's Inference API - an experiment, with what works
 there and what does not in its README.The section shows what the runner says of itself, from its health, asked in
 the background at most once a minute: where it listens, whether it answers,
@@ -3926,7 +3939,7 @@ tunnels to the hosts it is given (`PROXY_ALLOW`) and no others. A tunnel that
 carried nothing either way for fifteen minutes is closed - longer than the
 CLI waits for an answer, so what is closed is a connection nobody uses any
 more, or whose other end is gone. Pages are read through the page fetch the
-same proxy serves (`docker/claude-code/fetch.mjs`, port 3129, `/mcp`; which
+same proxy serves (`deploy/claude-code/fetch.mjs`, port 3129, `/mcp`; which
 addresses it reads in `addresses.mjs`, its requests in `requests.mjs`, what a
 page comes back as in `pages.mjs`, the door the calls come through in
 `mcp.mjs`):
@@ -3934,7 +3947,7 @@ page comes back as in `pages.mjs`, the door the calls come through in
 - **Whose pages** is the runner's `AGENT_WEB`: `any` public site (the
   default, as a person's own Claude Code would), only the sites the person
   `named` - in the request and, from the workspace, in their earlier messages,
-  never in what the agent answered (`docker/claude-code/sites.mjs`): a name with
+  never in what the agent answered (`deploy/claude-code/sites.mjs`): a name with
   `https://` or `www.` in front, or ending in a country's two letters or a
   common top-level domain, at most ten - or `off`. Which it is goes into the
   header `X-Fetch-Sites` of the configuration the runner writes (`*` for any),
@@ -4000,12 +4013,12 @@ secret. A platform from before asks for snapshots (`GET /build/:id`) and is
 answered as it always was.
 
 The rules are checked without the internet, each by the test of its file in
-`docker/claude-code` - the sites a request names by `sites.test.mjs`, the
+`deploy/claude-code` - the sites a request names by `sites.test.mjs`, the
 addresses by `addresses.test.mjs`, what a page comes back as by
 `pages.test.mjs`, the MCP door by `mcp.test.mjs`, the tools by
 `fetch.test.mjs`, the tunnels by `proxy.test.mjs` - what the builds run on by
 `provider.test.mjs`, and both protocols and another API by `runner.test.mjs`
-(`node --test 'docker/claude-code/*.test.mjs'`, in CI).
+(`node --test 'deploy/claude-code/*.test.mjs'`, in CI).
 
 **How many run at once.** Jobs on the clock - builds and changes alike - run
 `AGENT_CONCURRENCY` at a time (1 by default; at most 64), each in a container
@@ -4020,7 +4033,7 @@ to the installation with the fewest jobs running, and only then to the oldest.
 
 **One runner for several installations.** Installations on the same machine
 can share one runner - one image, one credential, one limit on how many builds
-run - instead of each running its own (`samples/shared-agent` has two, with
+run - instead of each running its own (`docs/samples/shared-agent` has two, with
 what has to hold in any layout). The runner then names them in `AGENT_HOSTS`,
 a JSON array, or in the file `AGENT_HOSTS_FILE` names:
 
@@ -4076,7 +4089,7 @@ and move it into place, in a folder that is mounted rather than the file alone
 (a bind mount of a single file keeps showing the one that was replaced). An
 installation is the same while it is called the same. What `AGENT_HOSTS` itself
 names is fixed as the runner starts. The rules are checked by
-`docker/claude-code/hosts.test.mjs` and `lanes.test.mjs`, and the runner as the
+`deploy/claude-code/hosts.test.mjs` and `lanes.test.mjs`, and the runner as the
 servers see it - with a stand-in for docker - by `runner.test.mjs`.
 
 ### Who it is for

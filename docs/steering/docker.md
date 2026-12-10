@@ -1,8 +1,8 @@
 # Docker images, backups and releases
 
-Read whole before changing a Dockerfile (`src/Hosts/*/Dockerfile`, `docker/claude-code`), `deploy/cloud`, the health check (`HealthProbe`) or `.github/workflows/release.yml`. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
+Read whole before changing a Dockerfile (`Hosts/*/Dockerfile`, `deploy/claude-code`), `deploy/cloud`, the health check (`HealthProbe`) or `.github/workflows/release.yml`. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
 
-- **Docker**: a Dockerfile per host (`src/<host>/Dockerfile`, built from the
+- **Docker**: a Dockerfile per host (`Hosts/<host>/Dockerfile`, built from the
   root). **The community image runs on GenHTTP's internal engine (owner)**:
   io_uring is blocked by container runtimes' default seccomp profile. **Both
   host images are chiseled (owner)** (`aspnet:11.0-resolute-chiseled-extra`):
@@ -16,8 +16,11 @@ Read whole before changing a Dockerfile (`src/Hosts/*/Dockerfile`, `docker/claud
   runs: databases by SQLite's online backup, never copied as files and never
   by stopping the server; `secrets.key` and the repository's password kept
   apart from both. `.github/workflows/release.yml` publishes `genhttp/lambda`
-  and `genhttp/lambda-agent` (amd64, arm64) on a `v*` tag or by hand only.
-  The agent's image is Claude Code's (`docker/claude-code`; `docker/agent`
-  until 0.13): another agent system gets a folder of its own, and another
-  provider for Claude Code is configuration of this one, never an image.
-  Image names are what installations pull, so they stay when a folder moves.
+  and `genhttp/lambda-agent` (amd64, arm64) to Docker Hub and all composable
+  `GenHTTP.Lambda.*` NuGet packages (using NuGet Trusted Publishing via
+  `NuGet/login@v1` under the `production` environment) on a `v*` tag or by hand
+  only. The agent's image is Claude Code's (`deploy/claude-code`;
+  `docker/claude-code` until 0.14, `docker/agent` until 0.13): another agent
+  system gets a folder of its own, and another provider for Claude Code is
+  configuration of this one, never an image. Image names are what installations
+  pull, so they stay when a folder moves.

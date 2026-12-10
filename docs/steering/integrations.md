@@ -1,6 +1,6 @@
 # Integrations in detail
 
-Read whole before changing an integration or its contract (`GenHTTP.Lambda.Integrations*`), the log (`ILogProvider`, `LocalLog`, `PlatformLogging`, `LogService`), PostgreSQL, or the panel's Integrations section. The rules every change needs are under Integrations in CLAUDE.md. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
+Read whole before changing an integration or its contract (`GenHTTP.Lambda.Api`, `GenHTTP.Lambda.Integrations.*`), the log (`ILogProvider`, `LocalLog`, `PlatformLogging`, `LogService`), PostgreSQL, or the panel's Integrations section. The rules every change needs are under Integrations in CLAUDE.md. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
 
 - **The log is stateless: fired and asked (owner).** The platform keeps
   nothing of the integration's between two calls - no scope, handle or
@@ -59,7 +59,7 @@ Read whole before changing an integration or its contract (`GenHTTP.Lambda.Integ
   is the one exception, the Claude Code runner where `LAMBDA_AGENT_URL` names
   one. Another integration is a host of one's own, which adds it in code on
   the platform's builder. So no edition references PostgreSQL;
-  `samples/enterprise` and the tests do.
+  `docs/samples/enterprise` and the tests do.
 - **PostgreSQL's shape is (open)**: one database (the connection it is built
   with), schemas
   `platform`, `analytics`, one per lambda and per draft, a role per lambda

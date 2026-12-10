@@ -26,35 +26,38 @@ jobs:
         with:
           node-version: 26
           cache: npm
-          cache-dependency-path: package-lock.json
+          cache-dependency-path: Frontend/package-lock.json
 
-      # one workspace at the root: the kit and the frontend of every component
+      # one workspace in Frontend/: the kit and the frontend of every component
       - name: Install dependencies
+        working-directory: Frontend
         run: npm ci
 
       # type checks and builds every bundle, prerendering the sites' pages
       - name: Build
+        working-directory: Frontend
         run: npm run build
 
       # the types catch a missing sentence; this catches one that lost a parameter or a link
       - name: Check translations
+        working-directory: Frontend
         run: npm run translations -- check
 
       # the translation script's parts, each on its own
       - name: Test the translation script
-        run: node --test 'src/Kit/scripts/translations/*.test.mjs'
+        run: node --test 'Frontend/Kit/scripts/translations/*.test.mjs'
 
       # what the kit and the pages decide without drawing anything - how a
       # change of the agent ended, and what the editor says of it - run by
       # node as it is, its types stripped
       - name: Test the kit
-        run: node --test 'src/Kit/src/**/*.test.ts' 'src/Applications/*/Frontend/src/**/*.test.ts'
+        run: node --test 'Frontend/Kit/src/**/*.test.ts' 'Frontend/*/src/**/*.test.ts'
 
       # the build agent's runner - its page fetch, what its builds run on and
       # sign in with - and the samples' configurations, checked without the
       # internet and without a credential
       - name: Test the agent's runner and the samples
-        run: node --test 'docker/claude-code/*.test.mjs' 'samples/*/*.test.mjs'
+        run: node --test 'deploy/claude-code/*.test.mjs' 'docs/samples/*/*.test.mjs'
 
       # CLAUDE.md and the areas' files within their budgets, every area listed
       - name: Check the steering files
@@ -65,7 +68,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bundles
-          path: src/*/*/bundle
+          path: |
+            Platform/*/bundle
+            Hosts/*/bundle
           retention-days: 7
 
   backend:
@@ -102,6 +107,10 @@ jobs:
           LAMBDA_TEST_POSTGRES: Host=localhost;Username=postgres;Password=postgres
         run: dotnet test GenHTTP.Lambda.slnx --no-build -c Release --logger "console;verbosity=normal"
 
+      # verify every composable project packs cleanly
+      - name: Pack
+        run: dotnet pack GenHTTP.Lambda.slnx --no-build -c Release -o artifacts
+
   cloud:
 
     name: Image (cloud)
@@ -122,7 +131,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: src/Hosts/GenHTTP.Lambda.Cloud/Dockerfile
+          file: Hosts/Cloud/Dockerfile
           load: true
           tags: genhttp-lambda:ci
           cache-from: type=gha,scope=cloud
@@ -199,7 +208,7 @@ jobs:
 
           # the IndexNow key, at the root where the engines read it: named
           # after the key, and holding it - without, every submission is refused
-          key=$(ls src/Hosts/GenHTTP.Lambda.Cloud/Frontend/public | grep -E '^[0-9a-f]{32}\.txt$' | sed 's/\.txt$//')
+          key=$(ls Frontend/Cloud/public | grep -E '^[0-9a-f]{32}\.txt$' | sed 's/\.txt$//')
           test -n "$key" || { echo "expected an IndexNow key in the site's public files"; exit 1; }
           served=$(call "http://localhost:8080/$key.txt")
           test "$served" = "$key" || { echo "expected /$key.txt to hold the IndexNow key, got '$served'"; exit 1; }
@@ -235,7 +244,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: src/Hosts/GenHTTP.Lambda.Community/Dockerfile
+          file: Hosts/Community/Dockerfile
           load: true
           tags: genhttp/lambda:ci
           cache-from: type=gha,scope=community

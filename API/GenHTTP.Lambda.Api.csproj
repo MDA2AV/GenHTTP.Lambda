@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+        Programmatic extension API of GenHTTP Lambda: the contracts an
+        integration implements - database, files, secrets, log and build agent -
+        with no dependency on the platform's implementation, so an integration
+        can be built, shipped and exchanged on its own.
+    -->
+    <PropertyGroup>
+        <RootNamespace>GenHTTP.Lambda.Api</RootNamespace>
+        <AssemblyName>GenHTTP.Lambda.Api</AssemblyName>
+
+        <Description>Public extension API for GenHTTP Lambda: integration contracts for databases, file storage, secrets, logging and build agents.</Description>
+        <PackageTags>GenHTTP Lambda API Integrations Contracts Extensibility</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+
+        <!-- what a context of Entity Framework is configured with, and the connections handed out -->
+        <PackageReference Include="Microsoft.EntityFrameworkCore" />
+
+        <!-- what files are served as -->
+        <PackageReference Include="GenHTTP.Api" />
+
+    </ItemGroup>
+
+</Project>

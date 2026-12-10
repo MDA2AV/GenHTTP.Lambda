@@ -1,0 +1,22 @@
+# the repository's .dockerignore, but for this sample's own folder, which it leaves out
+**/bin
+**/obj
+**/node_modules
+**/dist
+Platform/*/bundle
+Hosts/*/bundle
+Frontend/*/.prerender
+Testing/Tests
+docs/*
+!docs/samples
+docs/samples/*
+!docs/samples/enterprise
+docs/samples/enterprise/data
+.git
+.github
+.claude
+.translations
+.vs
+.idea
+*.md
+deploy

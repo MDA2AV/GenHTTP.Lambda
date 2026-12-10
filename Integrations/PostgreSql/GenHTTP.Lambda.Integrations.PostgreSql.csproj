@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+        A database for installations that keep their data in PostgreSQL: the
+        platform's records and analytics in schemas of their own, and every
+        lambda's database a schema of its own under a role of its own.
+    -->
+    <PropertyGroup>
+        <RootNamespace>GenHTTP.Lambda.Integrations.PostgreSql</RootNamespace>
+        <AssemblyName>GenHTTP.Lambda.Integrations.PostgreSql</AssemblyName>
+
+        <Description>PostgreSQL database integration for GenHTTP Lambda: dedicated schemas and isolated roles per app.</Description>
+        <PackageTags>GenHTTP Lambda Integration PostgreSQL Database Npgsql</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Npgsql" />
+        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../../API/GenHTTP.Lambda.Api.csproj" />
+    </ItemGroup>
+
+</Project>

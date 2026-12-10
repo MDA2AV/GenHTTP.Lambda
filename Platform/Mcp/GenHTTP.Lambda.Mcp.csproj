@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- the tools an agent changes lambdas with, over the Model Context Protocol -->
+    <PropertyGroup>
+        <RootNamespace>GenHTTP.Lambda.Mcp</RootNamespace>
+        <AssemblyName>GenHTTP.Lambda.Mcp</AssemblyName>
+
+        <Description>Model Context Protocol (MCP) endpoints for GenHTTP Lambda: agent and operator tool servers.</Description>
+        <PackageTags>GenHTTP Lambda MCP Agent AI Tools</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../Core/GenHTTP.Lambda.Core.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="PdfPig" />
+    </ItemGroup>
+
+</Project>

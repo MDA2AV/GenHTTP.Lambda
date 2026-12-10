@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- the editor of a lambda behind its key, the page that creates one, and the owner's git repositories -->
+    <PropertyGroup>
+        <RootNamespace>GenHTTP.Lambda.Editing</RootNamespace>
+        <AssemblyName>GenHTTP.Lambda.Editing</AssemblyName>
+
+        <Description>Web editor and git repository endpoints for managing GenHTTP Lambda apps.</Description>
+        <PackageTags>GenHTTP Lambda Editor Git Web UI</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../Core/GenHTTP.Lambda.Core.csproj" />
+        <ProjectReference Include="../Web/GenHTTP.Lambda.Web.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+
+        <!-- the built bundle is no part of the assembly -->
+        <None Remove="bundle/**;buildTransitive/**" />
+
+        <!--
+            The bundle "npm run build" in Frontend/ puts into bundle/, carried
+            into the output of every host in this solution below bundles/editor/,
+            and packed into bundles/editor/ in the NuGet package where
+            buildTransitive/GenHTTP.Lambda.Editing.targets delivers it cleanly.
+        -->
+        <Content Include="bundle/**/*" Link="bundles/editor/%(RecursiveDir)%(Filename)%(Extension)"
+                 CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+                 Pack="true" PackagePath="bundles/editor/%(RecursiveDir)%(Filename)%(Extension)" />
+
+        <None Include="buildTransitive/GenHTTP.Lambda.Editing.targets" Pack="true" PackagePath="buildTransitive/" Visible="false" />
+
+    </ItemGroup>
+
+</Project>

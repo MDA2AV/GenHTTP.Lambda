@@ -28,18 +28,18 @@ What leads to each, and a few of its rules as a reminder - not instead of
 reading it.
 
 - [**The workspace**](docs/steering/workspace.md) - the chat on `/build`
-  (`src/Kit/src/workspace`). Above all: kept in the browser, no accounts; every
+  (`Frontend/Kit/src/workspace`). Above all: kept in the browser, no accounts; every
   message through the existing doors; under an answer only what the file lists
   **(owner)**.
 
 - [**The build agent**](docs/steering/agent.md) - a run and what it shows:
-  `Services/Agents`, `IAgentProvider`, `docker/claude-code`, the options, the Change
-  section and what it shares with `/build` (`src/Kit/src/agent`), a new MCP tool.
+  `Services/Agents`, `IAgentProvider`, `deploy/claude-code`, the options, the Change
+  section and what it shares with `/build` (`Frontend/Kit/src/agent`), a new MCP tool.
   Above all: just another client; what only the owner does is refused to a run
   at every door; outcomes from the records, never the agent's word.
 
 - [**The editor**](docs/steering/editor.md) - its pages
-  (`GenHTTP.Lambda.Editing/Frontend`), views and sections. Above all: Monaco
+  (`Frontend/Editing`), views and sections. Above all: Monaco
   only through `monacoLoader.ts`; on a phone the sections are a bar, never a
   sideways row **(owner)**.
 
@@ -86,7 +86,7 @@ reading it.
   line in the panel.
 
 - [**Integrations in detail**](docs/steering/integrations.md) -
-  `GenHTTP.Lambda.Integrations*`, the log (`ILogProvider`, `LocalLog`),
+  `GenHTTP.Lambda.Api`, `GenHTTP.Lambda.Integrations.*`, the log (`ILogProvider`, `LocalLog`),
   PostgreSQL. Above all: the log is fired and asked; towards a lambda nothing
   changes when an integration does.
 
@@ -195,19 +195,19 @@ of the result is.
 **(owner)** The platform is a set of components that hosts put together the
 GenHTTP way. Two hosts, two editions:
 
-- **Cloud** (`src/Hosts/GenHTTP.Lambda.Cloud`) is genhttp.dev: lambdas at subdomains
+- **Cloud** (`Hosts/Cloud`) is genhttp.dev: lambdas at subdomains
   of the hosting domain, the marketing site (front page of features, `/build`,
   `/ship`, `/self-hosting`), legal pages, terms, contact and abuse mailbox,
   structured data (`CloudInstallation`, `CloudStructuredData`).
 
-- **Community** (`src/Hosts/GenHTTP.Lambda.Community`), the Docker image
+- **Community** (`Hosts/Community`), the Docker image
   `genhttp/lambda`: every feature of the cloud, the build agent included,
-  behind a simpler front page for developers, the same `/build` and `/ship`,
-  and the showcase - translated, crisp, selling nothing. No terms, legal pages
-  or organization; only what its operator names (`LAMBDA_CONTACT`,
-  `LAMBDA_ABUSE_CONTACT`) is shown.
+  behind a simpler front page for developers (`GenHTTP.Lambda.Landing`), the
+  same `/build` and `/ship`, and the showcase - translated, crisp, selling
+  nothing. No terms, legal pages or organization; only what its operator names
+  (`LAMBDA_CONTACT`, `LAMBDA_ABUSE_CONTACT`) is shown.
 
-- **Enterprise** (`samples/enterprise`) is a sample host, not an edition
+- **Enterprise** (`docs/samples/enterprise`) is a sample host, not an edition
   **(owner)**: how an organization puts the components together for itself.
   No release, nothing configurable - no environment read, its integrations
   (PostgreSQL) and options hard-coded, since whoever builds it knows what it
@@ -225,18 +225,20 @@ needs is given to its builder, not read from the environment.
 - **The projects** - their builders, where each is mounted, a host's
   `Program.cs` - are in the reference (How it is put together).
 
-- **The folders below `src/` are the roles (owner)**, and the solution's
-  folders are the same: `Platform/` (Core), `Integrations/` (the contracts, and
-  every integration in a folder of its kind: `Agents/`, `Databases/`, and
-  `Local/` for the files and the log on the machine's own disk), `Interfaces/`
-  (API, MCP), `Applications/` (editor, panel, sources), `Serving/` (Execution,
-  Web, Server), `Hosts/` (cloud, community), and `Kit/`. A new project joins
-  the folder of its role - an integration the folder of its kind below
-  `Integrations/`, a door for programs or agents `Interfaces/`, a component
-  with pages people use `Applications/`, a host `Hosts/` - and keeps its
-  `GenHTTP.Lambda.*` name. Moving one moves every path that names it
-  (project references, the slnx, the Dockerfiles, the npm workspaces, the
-  ignore files, the translation script, the workflows, the docs).
+- **The top-level folders are the roles (owner)**, matching the solution
+  folders and keeping a C#-backend first impression at the root: `API/`
+  (`GenHTTP.Lambda.Api`, programmatic extension contracts), `Platform/` (every
+  composable platform module: `Core`, `Web`, `Execution`, `Server`, `Rest`,
+  `Mcp`, `Editing`, `Administration`, `Sources`, `Landing`), `Integrations/`
+  (one project/package per integration: `ClaudeCode`, `Local`, `PostgreSql`,
+  `Sqlite`), `Hosts/` (`Cloud`, `Community`), `Frontend/` (all Node/React
+  workspace files and `Kit/`), `Testing/` (`Tests`, `Analyzers`), `Resources/`
+  (`icon.png`, `BannedSymbols.txt`), `deploy/` (`cloud/`, `claude-code/`), and
+  `docs/` (including `docs/samples/`). A new project joins its role folder and
+  keeps its `GenHTTP.Lambda.*` assembly/package name. Moving one moves every
+  path that names it (project references, the slnx, the Dockerfiles, the npm
+  workspaces, the ignore files, the translation script, the workflows, the
+  docs).
 
 - **A host's `Program.cs` is the composition, short and plain**: read the
   settings, build the platform, lay out the components, hand it to the runner
@@ -284,15 +286,19 @@ needs is given to its builder, not read from the environment.
   `LambdaAccess`, the analytics' wire shape), never one door reaching into the
   other.
 
-- **Every component with pages owns its frontend (owner)**: sources in its
-  `Frontend/`, built by the root npm workspace into its `bundle/`, copied
-  beside the host's assemblies (`bundles/<name>/`, `Bundle.Beside`). No
-  component serves another's bundle. What they share is source: the kit
-  (`src/Kit`, `@genhttp-lambda/kit`). A link into another bundle loads it
+- **Every component with pages owns its bundle (owner)**: sources live in the
+  npm workspace under `Frontend/` (`Frontend/Kit` as `@genhttp-lambda/kit`,
+  plus a workspace per UI component), built into each component's `bundle/`,
+  copied beside the host's assemblies (`bundles/<name>/`, `Bundle.Beside`), and
+  packed into the component's NuGet package via `buildTransitive/*.targets`. No
+  component serves another's bundle. A link into another bundle loads it
   (`claim`, `owns`).
 
-- Shipped as project references for now; meant to become NuGet packages, so a
-  component takes nothing from a host.
+- **Composable parts ship as NuGet packages (owner)**: `GenHTTP.Lambda.Api`,
+  every `Platform/*` module and every `Integrations/*` project are packable
+  NuGet packages (published on `v*` tags via Trusted Publishing); hosts
+  (`Hosts/*`), samples (`docs/samples/*`), tests and analyzers opt out
+  (`IsPackable=false`). A component takes nothing from a host.
 
 ## Domain model
 
@@ -379,13 +385,11 @@ Read the reference's "How it is put together" before touching services.
   **a schema change is a migration in every set**, each numbered on its own,
   and a new table gets its mapping in `Data/Mappings/`, a class per table.
   Existing migrations are never edited. **Before pushing a migration check the
-  highest `V` on `origin/main`** - a duplicate fails every test. New files under
-  `src/Platform/GenHTTP.Lambda.Core/Data/` are hidden by `.gitignore`'s `data/` on
-  Windows: `git add -f`.
+  highest `V` on `origin/main`** - a duplicate fails every test.
 
-- Frontends: React in an npm workspace at the root - the kit and a bundle per
-  component; public pages prerendered per language. The REST API is called
-  through the kit's client, a module per domain in `src/Kit/src/api/`,
+- Frontends: React in an npm workspace under `Frontend/` - the kit and a bundle
+  per component; public pages prerendered per language. The REST API is called
+  through the kit's client, a module per domain in `Frontend/Kit/src/api/`,
   imported through its index only (`@genhttp-lambda/kit/api`). A new call
   that serves a lambda and a feature's copy alike is one call, the feature
   last and optional, its path from `scope`.
@@ -412,7 +416,7 @@ integrations that can be exchanged (PostgreSQL, S3, Vault, Seq, another agent
 system…) without the rules changing. Observability is not one, for now.
 
 - One of each kind per installation, behind the contracts in
-  `GenHTTP.Lambda.Integrations` (`ILogProvider`, `IDatabaseProvider`,
+  `GenHTTP.Lambda.Api` (`ILogProvider`, `IDatabaseProvider`,
   `IFileProvider`, `ISecretProvider`, `IAgentProvider`), which takes nothing
   of the platform's. A host chooses them on the builder (`.Log(...)`,
   `.Database(...)`, `.Files(...)`, `.Secrets(...)`, `.Agent(...)`); defaults
@@ -489,7 +493,7 @@ taken from every other request. So:
   Secret.ReadAsync`, EF's async methods in async routes. The plain forms stay
   for old code, through `Synchronous`, which takes the synchronization context
   off before waiting. Only functions handed to lambdas go through it.
-- **Enforced when compiling, noticed when running**: `src/BannedSymbols.txt`
+- **Enforced when compiling, noticed when running**: `Resources/BannedSymbols.txt`
   (RS0030) bans EF's synchronous methods, waiting on tasks, `File.*Async`
   helpers and `Task.Run`, every overload by id; only `Synchronous` and
   `Offload` suppress it (and background starts, saying why). A query
@@ -595,7 +599,7 @@ not the request. A new endpoint or tool gets its line in the same change
 ```bash
 dotnet build GenHTTP.Lambda.slnx -c Release
 dotnet test GenHTTP.Lambda.slnx -c Release
-npm run build      # at the root: type checks and builds every bundle; CI runs it too
+cd Frontend && npm run build   # type checks and builds every bundle; CI runs it too
 ```
 
 The server starts on GenHTTP's internal engine, which runs anywhere; Ioxide
@@ -608,7 +612,7 @@ Build the frontend before the server when checking a page by hand.
   languages, except the admin panel** (English only). That includes both
   sites, the workspace, showcase, sources, editor, the runner's hosting pages,
   page metadata in every table of pages, and link previews
-  (`src/Kit/brand/cards.json`).
+  (`Frontend/Kit/brand/cards.json`).
 
 Catalogs, registers and how a change is translated:
 [translations.md](docs/steering/translations.md).
@@ -652,7 +656,7 @@ What agents and callers are told: [guide.md](docs/steering/guide.md).
   DTOs is a folder (`Api/Model/Admin/`, a service's `Model/`). Nested types,
   and `file` types only their file uses, stay with their owner; the parts of a
   partial type may add a suffix (`McpTools.Lambdas.cs`). The build enforces it
-  for every `GenHTTP.Lambda.*` project (`analyzers/`, `GL0001` and `GL0002`),
+  for every `GenHTTP.Lambda.*` project (`Testing/Analyzers/`, `GL0001` and `GL0002`),
   not for a host somebody builds in a checkout of their own. **The tests
   follow the same rule**, foldered by area.
 - **The top level of a project is its public surface (owner)**: builders,

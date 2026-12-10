@@ -1,8 +1,8 @@
 # The build agent
 
-Read whole before changing anything a run of the build agent does or shows: `Services/Agents`, `IAgentProvider`, the Claude Code runner (`GenHTTP.Lambda.Integrations.ClaudeCode`, `docker/claude-code`), the options under the box, the Change section, the steps of a run - and a new MCP tool, which gets a step. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
+Read whole before changing anything a run of the build agent does or shows: `Services/Agents`, `IAgentProvider`, the Claude Code runner (`GenHTTP.Lambda.Integrations.ClaudeCode`, `deploy/claude-code`), the options under the box, the Change section, the steps of a run - and a new MCP tool, which gets a step. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
 
-`docker/claude-code/AGENTS.md` is the brief of the build agent inside its throwaway
+`deploy/claude-code/AGENTS.md` is the brief of the build agent inside its throwaway
 container, not a steering file for this repository. Do not merge the two.
 
 ## Steps
@@ -13,7 +13,7 @@ what it did beyond the platform (a page, a search) and the agent's own short
 lines in the request's language - never English sentences from the agent
 system. `/build` and the Change section draw a run with the same parts
 (`components/AgentRun.tsx`), and follow and judge it with the same
-(`src/Kit/src/agent/`, see [editor.md](editor.md)). A new tool gets a step
+(`Frontend/Kit/src/agent/`, see [editor.md](editor.md)). A new tool gets a step
 kind and words on both pages.
 
 ## The build agent
@@ -61,7 +61,7 @@ from those records. These rules hold for any agent; the runner's own follow.
   event kind into the contract as an addition: a later agent sends what an
   earlier platform does not know, and it is skipped.
 
-**Its purpose** (`PURPOSE` in `docker/claude-code/prompts.mjs` for Claude Code, kept
+**Its purpose** (`PURPOSE` in `deploy/claude-code/prompts.mjs` for Claude Code, kept
 apart from the brief because the brief carries text typed by anybody): it
 builds or changes a lambda through the platform's tools and - for the owner of
 the one it was handed - answers questions, changes settings, researches on the
@@ -108,7 +108,7 @@ agent builds and changes apps at all.
   allowance spent.
 
 **Claude Code through the runner** (`GenHTTP.Lambda.Integrations.ClaudeCode`,
-`docker/claude-code`): Opus at high effort by default, Sonnet and Haiku beside it,
+`deploy/claude-code`): Opus at high effort by default, Sonnet and Haiku beside it,
 Fable behind the password. It speaks two protocols - the runner of this
 release streams events and takes files, questions and limits; one from before
 is polled - so an installation and its runner are upgraded one after the other.
@@ -119,7 +119,7 @@ is polled - so an installation and its runner are upgraded one after the other.
   another API (`ANTHROPIC_BASE_URL`) only its `ANTHROPIC_AUTH_TOKEN` goes
   in: Anthropic's credentials never go to anybody else.
 - **What the builds run on is the runner's configuration, never a job's**
-  (`docker/claude-code/provider.mjs`): the API's address, its credential, the
+  (`deploy/claude-code/provider.mjs`): the API's address, its credential, the
   models (`AGENT_MODELS`, short names to identifiers, labels, windows,
   prices), the efforts, the CLI's settings (`CLAUDE_CODE_*`, `ANTHROPIC_*`,
   handed to every build). A job names a short name and an effort the runner
@@ -127,10 +127,10 @@ is polled - so an installation and its runner are upgraded one after the other.
   shared, and an address a job named would carry its credential away.
   Another provider is configuration of the same image and the same
   integration, never an image or an integration of its own: a sample of its
-  own (`samples/<provider>`) is the configuration, and removing it removes
+  own (`docs/samples/<provider>`) is the configuration, and removing it removes
   the provider. The panel's privacy statement names whoever the runner says runs
   the models, never Anthropic by default where it said another.
-- **Web pages: GET and HEAD, made by the proxy (owner)** (`docker/claude-code/fetch.mjs`,
+- **Web pages: GET and HEAD, made by the proxy (owner)** (`deploy/claude-code/fetch.mjs`,
   an MCP server beside the tunnels): never a tunnel to another host, since the
   proxy cannot see a method inside TLS. Public addresses only, checked on the
   address connected to. **Any public site by default (owner)** (`AGENT_WEB`),
@@ -152,17 +152,17 @@ is polled - so an installation and its runner are upgraded one after the other.
   A cost is said only where it is known - the operator's prices, or the CLI's
   for Anthropic's models - never the CLI's guess for a model it does not know.
 - **One runner may build for several installations on a machine (owner)**
-  (`AGENT_HOSTS`, `docker/claude-code/hosts.mjs`), each known by a token of its
+  (`AGENT_HOSTS`, `deploy/claude-code/hosts.mjs`), each known by a token of its
   own, which says which installation asks: its MCP and origin are the
   runner's configuration, never the request's. Jobs are filed per
   installation; one is answered, waits for and stops only its own. A file
   (`AGENT_HOSTS_FILE`) is followed as it changes, without a restart. Without
   `AGENT_HOSTS` the runner is the single installation's - keep both working.
 - **Builds run `AGENT_CONCURRENCY` at once** (1 by default), a free place
-  going to the installation with the fewest running (`docker/claude-code/lanes.mjs`);
+  going to the installation with the fewest running (`deploy/claude-code/lanes.mjs`);
   unbounded runs one per installation. A new file of the runner is copied in
   its Dockerfile by name (`image.test.mjs` checks it), and a rule of it is
-  tested without docker (`docker/claude-code/*.test.mjs`).
+  tested without docker (`deploy/claude-code/*.test.mjs`).
 - Builds load no built-in tool (`--tools ""` plus the denylist) but
   `WebSearch` where they search. `verify-tools.sh` checks what a build loaded from
   the CLI's first line; run it after every change of the CLI's version.

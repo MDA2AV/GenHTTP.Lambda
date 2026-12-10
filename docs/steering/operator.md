@@ -1,6 +1,6 @@
 # Blocking and the operator's doors
 
-Read whole before changing blocking (`LambdaGuard.EnsureUnblocked`, address blocks), the operator's panel (`src/Applications/GenHTTP.Lambda.Administration`) or the operator's MCP endpoint (`/admin/mcp`) - and before adding a door, an operator route or a section to the editor. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
+Read whole before changing blocking (`LambdaGuard.EnsureUnblocked`, address blocks), the operator's panel (`Platform/Administration`, `Frontend/Administration`) or the operator's MCP endpoint (`/admin/mcp`) - and before adding a door, an operator route or a section to the editor. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
 
 ## Blocking
 

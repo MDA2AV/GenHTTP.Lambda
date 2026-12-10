@@ -1,13 +1,13 @@
 # The workspace (`/build`)
 
-Read whole before changing the chat on `/build` (`src/Kit/src/workspace`, the build pages of both editions): what it keeps, the doors it goes through, what is shown above the conversation and under an answer. What a run does is [agent.md](agent.md). Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
+Read whole before changing the chat on `/build` (`Frontend/Kit/src/workspace`, the build pages of both editions): what it keeps, the doors it goes through, what is shown above the conversation and under an answer. What a run does is [agent.md](agent.md). Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
 
 **(owner)** A chat like ChatGPT or Claude: the apps this browser knows in a
 sidebar, a conversation about the one open, the box at its foot. A message is a
 question, a setting or a change.
 
 - **Kept in the browser by editor key (owner)** - local storage
-  (`src/Kit/src/workspace/store.ts`), the newest sixty turns. No accounts. The
+  (`Frontend/Kit/src/workspace/store.ts`), the newest sixty turns. No accounts. The
   platform keeps the runs themselves for thirty days, so a run is found after
   a reload or a restart; the privacy page says so. An app is remembered when
   built there or added by its editor link or key; demos are not added. The address names the open app by its public key (`?app=`),
@@ -43,7 +43,7 @@ question, a setting or a change.
 - Before anything is asked it is the prerendered page that creates a website;
   the sidebar appears once the browser knows an app.
 - **What it shares with the editor's Change section is the kit's**
-  (`src/Kit/src/agent/`, listed in [editor.md](editor.md)): following a run,
+  (`Frontend/Kit/src/agent/`, listed in [editor.md](editor.md)): following a run,
   the go-online switch, the box's behaviour and how a change ended - said
   here in the workspace's words, which tell what happened to the change,
   never which version it became.
