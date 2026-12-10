@@ -69,6 +69,27 @@ Current translation:
 `);
 });
 
+test('a request on the pages of genhttp.dev says the words people search for them with, and only for those pages', () =>
+{
+  const glossary = {
+    ...GLOSSARY,
+    languages: { de: { name: 'German', search: { '/': 'App mit KI erstellen', '/build': 'Website erstellen kostenlos', '/ship': 'Vibe Coding' } } },
+  };
+
+  const [searched] = requests('de', [
+    item('/build.title', '"Make a website with AI"', { file: 'cloud/pages.json' }),
+    item('platform.eyebrow', "'Free AI app builder'", { file: 'cloud/platform.tsx' }),
+    item('build.title', "'Make a website with AI'", { file: 'cloud/build.tsx' }),
+    item('common.copy', "'Copy'"),
+  ], glossary, 'formal');
+
+  assert.match(searched.text, /## Words people search with\n\n.+\n\n- \/build: Website erstellen kostenlos\n- \/: App mit KI erstellen\n\n## Sentences/, 'each page once, in the order its sentences come');
+  assert.doesNotMatch(searched.text, /Vibe Coding/, 'not the words of a page the request has nothing on');
+
+  const [elsewhere] = requests('de', [item('common.copy', "'Copy'"), item('/build.title', '"Build"', { file: 'community/pages.json' })], glossary, 'formal');
+  assert.doesNotMatch(elsewhere.text, /Words people search with/, 'the community\'s pages are not written for search');
+});
+
 test('many sentences are split into parts a translator reads in one go, each with the header', () =>
 {
   const long = `'${'word '.repeat(400)}'`;

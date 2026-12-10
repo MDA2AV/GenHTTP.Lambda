@@ -1,13 +1,13 @@
 import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
-  eyebrow: 'Hosting gratis para apps de vibe coding',
-  title: 'De localhost a un enlace en línea',
+  eyebrow: 'Hosting gratis con base de datos para apps de vibe coding',
+  title: 'De localhost a un enlace público',
   intro:
-    '¿Has creado una app con Claude Code, Codex o Cursor que solo funciona en local? Conecta tu agente y pídele que la publique aquí. En unos minutos estará en línea en una URL pública, con su propia base de datos y actualizaciones en tiempo real para todos los visitantes.',
+    '¿Has creado una app con Claude Code, Codex o Cursor que solo funciona en local? Conecta tu agente por MCP y pídele que despliegue aquí la app. En unos minutos estará en línea en una URL pública, con un backend gratis: su propia base de datos y actualizaciones en tiempo real para todos los visitantes.',
   facts: ['Gratis', 'Sin registro', 'Sin tarjeta', 'Nada que instalar'],
 
-  stepsTitle: 'Sube tu app web a internet en tres pasos',
+  stepsTitle: 'Despliega desde Claude Code, Codex o Cursor en tres pasos',
   step: (n) => `Paso ${n}`,
   steps: [
     {
@@ -24,7 +24,7 @@ export const ship: Messages['ship'] = {
     },
   ],
 
-  togetherTitle: 'Más que hosting estático: base de datos y multijugador integrados',
+  togetherTitle: 'Más que hosting estático: un backend gratis con base de datos y multijugador',
   together:
     'Los servicios de hosting estático entregan una copia aislada a cada navegador, así que lo que se guarda en localStorage se queda en ese dispositivo. Aquí cada app tiene su propia base de datos y envío en tiempo real desde el servidor. Las acciones se reflejan al instante para todos y los datos se conservan entre visitas.',
   sayLike: 'Después, dentro de tu proyecto, prueba un prompt como',
@@ -39,20 +39,27 @@ export const ship: Messages['ship'] = {
       '¿De verdad es gratis?',
       <>
         Sí, sin registro, sin tarjeta ni periodo de prueba. Tu app permanece en línea mientras se use. Tras {offline} días
-        sin visitas ni cambios se desconecta, y a los {removed} días se elimina.
+        sin visitas ni cambios se desconecta, y a los {removed} días se elimina. Las organizaciones sin ánimo de lucro,
+        como proyectos de código abierto, clubes y asociaciones, pueden pedirnos que mantengamos su app en línea de
+        forma permanente, incluso sin tráfico regular, y que funcione en un dominio propio que ellas mismas aporten y
+        configuren.
       </>,
     ],
     [
-      '¿Puedo desplegar mi app aquí con Claude Code, Codex o Cursor?',
-      'Sí, y también con cualquier otro agente compatible con servidores MCP remotos. Añade la dirección MCP una vez y pídele que publique. Tu agente despliega la app, comprueba que funciona y te devuelve el enlace.',
+      '¿Cómo publico una app creada con Claude Code, Codex o Cursor?',
+      'Añade la dirección del servidor MCP a tu agente una vez y pídele que despliegue tu app. Él la publica, comprueba que funciona y te devuelve el enlace público. Cualquier otro agente compatible con servidores MCP remotos funciona igual.',
     ],
     [
-      '¿Por qué mis amigos no pueden abrir mi enlace de localhost?',
-      'Porque localhost solo apunta a tu propio ordenador mientras la app está en marcha. Los túneles dejan de funcionar en cuanto cierras el portátil. Al publicarla aquí, la app se aloja en nuestros servidores y el enlace funciona a cualquier hora.',
+      '¿Cómo comparto una app que funciona en localhost?',
+      'No puedes compartir localhost en sí: solo apunta a tu propio ordenador mientras la app está en marcha, y un túnel deja de funcionar en cuanto cierras el portátil. Al publicarla aquí, la app se aloja en nuestros servidores y su enlace público funciona a cualquier hora.',
     ],
     [
-      '¿Necesito un servidor, un backend o Supabase?',
-      'No. Cada app incluye de serie su propia base de datos, almacenamiento de archivos y actualizaciones en tiempo real, sin ningún servicio de backend adicional que configurar ni pagar.',
+      '¿Puedo compartir un artefacto de Claude o una página HTML con un enlace público?',
+      'Sí. Añade la dirección del servidor MCP a Claude como conector personalizado, o a tu agente de programación, y pídele que publique aquí la página. Cualquiera puede abrir el enlace sin cuenta, y la página puede guardar lo que envíen los visitantes en su propia base de datos.',
+    ],
+    [
+      '¿Hay hosting de backend gratis con base de datos?',
+      'Sí. Cada app incluye su propia base de datos, almacenamiento de archivos y actualizaciones en tiempo real, sin servidor, Supabase, Firebase ni otro servicio de backend que configurar ni pagar.',
     ],
     [
       '¿Puedo hacer mi juego multijugador sin mantener un servidor?',

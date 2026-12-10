@@ -2,11 +2,11 @@ import type { Messages } from '../en';
 
 export const platform: Messages['platform'] = {
 
-  eyebrow: 'AI로 앱 만들기, 호스팅까지 한 번에',
-  title: '앱을 만드는 데는 몇 분이면 돼요.',
+  eyebrow: '무료 AI 앱 만들기, 호스팅까지 한 번에',
+  title: 'AI로 앱 만들기, 몇 분이면 돼요.',
   titleAccent: '나머지는 이미 다 갖춰져 있어요.',
   intro:
-    'AI 에이전트에게 원하는 앱을 설명하거나 Claude Code, Codex, Cursor를 연결해 보세요. 호스팅이 포함된 상태로 몇 분 만에 온라인에 올라가며, 바로 공유할 수 있는 링크와 함께 기본 내장된 기록, 버전 이력, 분석, 사용자 지정 도메인 지원까지 모두 제공돼요.',
+    'AI 에이전트에게 원하는 앱을 설명하거나 Claude Code, Codex, Cursor를 연결해 보세요. 무료 호스팅과 바로 공유할 수 있는 링크로 몇 분 만에 온라인에 올라가며, 전용 데이터베이스, 버전 이력, 분석, 사용자 지정 도메인 지원까지 모두 제공돼요.',
   build: '앱 만들기',
   ownAgent: '내 에이전트 사용하기',
   free: '가입이나 카드 등록 없이 무료로 시작해 보세요.',

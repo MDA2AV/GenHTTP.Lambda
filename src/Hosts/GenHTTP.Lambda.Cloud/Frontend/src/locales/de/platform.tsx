@@ -2,11 +2,11 @@ import type { Messages } from '../en';
 
 export const platform: Messages['platform'] = {
 
-  eyebrow: 'KI-App-Builder, Hosting inklusive',
-  title: 'Eine App in Minuten erstellen.',
+  eyebrow: 'App mit KI erstellen – kostenlos, mit Hosting',
+  title: 'Eine App mit KI in Minuten erstellen.',
   titleAccent: 'Alles andere ist bereits integriert.',
   intro:
-    'Beschreiben Sie unserem KI-Agenten eine App oder verbinden Sie Claude Code, Codex oder Cursor. In wenigen Minuten ist sie mit Hosting und einem Link zum Teilen online – inklusive Einträgen, Versionsverlauf, Analyse und eigener Domain.',
+    'Beschreiben Sie unserem KI-Agenten eine App oder verbinden Sie Claude Code, Codex oder Cursor. In wenigen Minuten ist sie mit kostenlosem Hosting und einem Link zum Teilen online – mit eigener Datenbank, Versionsverlauf, Analyse und Unterstützung für eigene Domains.',
   build: 'App erstellen',
   ownAgent: 'Eigenen Agenten nutzen',
   free: 'Kostenlos ausprobieren, ohne Anmeldung und Kreditkarte.',

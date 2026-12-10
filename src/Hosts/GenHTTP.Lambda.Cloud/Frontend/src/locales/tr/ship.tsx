@@ -1,13 +1,13 @@
 import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
-  eyebrow: 'Vibe coding için ücretsiz hosting',
-  title: 'Localhost’tan canlı bir linke',
+  eyebrow: 'Vibe coding uygulamaları için veritabanlı ücretsiz hosting',
+  title: 'Localhost’tan herkese açık bir linke',
   intro:
-    'Claude Code, Codex veya Cursor ile yalnızca bilgisayarınızda çalışan bir uygulama mı geliştirdiniz? Ajanınızı bağlayın ve uygulamayı burada yayınlamasını söyleyin. Birkaç dakika içinde, kendi veritabanına ve tüm ziyaretçiler için gerçek zamanlı güncellemelere sahip herkese açık bir adreste yayına girer.',
+    'Claude Code, Codex veya Cursor ile yalnızca bilgisayarınızda çalışan bir uygulama mı geliştirdiniz? Ajanınızı MCP üzerinden bağlayın ve uygulamayı buraya yayına almasını söyleyin. Birkaç dakika içinde herkese açık bir adreste yayına girer; ücretsiz bir backend ile birlikte: kendi veritabanı ve tüm ziyaretçiler için gerçek zamanlı güncellemeler.',
   facts: ['Ücretsiz', 'Üyelik yok', 'Kredi kartı yok', 'Kurulum yok'],
 
-  stepsTitle: 'Localhost’taki uygulamanızı üç adımda yayınlayın',
+  stepsTitle: 'Claude Code, Codex veya Cursor’dan üç adımda yayına alın',
   step: (n) => `Adım ${n}`,
   steps: [
     {
@@ -24,7 +24,7 @@ export const ship: Messages['ship'] = {
     },
   ],
 
-  togetherTitle: 'Statik barındırmadan fazlası: dahili veritabanı ve çok oyunculu destek',
+  togetherTitle: 'Statik barındırmadan fazlası: veritabanı ve çok oyunculu destekli ücretsiz bir backend',
   together:
     'Statik barındırma hizmetleri her tarayıcıya ayrı bir kopya sunar; bu nedenle localStorage’a kaydedilen veriler tek bir cihazda kalır. Burada ise her uygulamanın kendi veritabanı ve gerçek zamanlı sunucu iletişimi vardır. Yapılan işlemler herkese anında görünür ve veriler ziyaretler arasında korunur.',
   sayLike: 'Ardından projenizin içinde şuna benzer bir istem deneyin',
@@ -39,20 +39,27 @@ export const ship: Messages['ship'] = {
       'Gerçekten ücretsiz mi?',
       <>
         Evet; üyelik, kredi kartı veya deneme süresi yoktur. Uygulamanız kullanıldığı sürece yayında kalır. Ziyaret veya
-        güncelleme olmadan {offline} gün geçerse yayından kaldırılır, {removed} gün sonra ise silinir.
+        güncelleme olmadan {offline} gün geçerse yayından kaldırılır, {removed} gün sonra ise silinir. Açık kaynak
+        projeleri, kulüpler ve dernekler gibi kâr amacı gütmeyen kuruluşlar, uygulamalarının düzenli trafik olmasa bile
+        kalıcı olarak yayında kalmasını ve kendi getirip kurdukları bir özel alan adında çalıştırılmasını bizden
+        isteyebilir.
       </>,
     ],
     [
-      'Claude Code, Codex veya Cursor uygulamamı burada yayına alabilir mi?',
-      'Evet; uzak MCP sunucularını destekleyen diğer tüm ajanlar da bunu yapabilir. MCP adresini bir kez ekleyin, ardından uygulamanızı yayınlamasını isteyin. Ajanınız uygulamayı yayına alır, çalıştığını doğrular ve linki size iletir.',
+      'Claude Code, Codex veya Cursor ile yaptığım uygulamayı nasıl yayına alırım?',
+      'MCP sunucusunun adresini ajanınıza bir kez ekleyin, ardından uygulamanızı yayına almasını isteyin. Ajan uygulamayı yayınlar, çalıştığını doğrular ve herkese açık linki size iletir. Uzak MCP sunucularını destekleyen diğer tüm ajanlar da aynı şekilde çalışır.',
     ],
     [
-      'Arkadaşlarım localhost linkimi neden açamıyor?',
-      'Çünkü localhost yalnızca uygulama çalışırken kendi bilgisayarınızı gösterir. Tüneller ise dizüstü bilgisayarınızı kapattığınız anda durur. Uygulamayı burada yayınladığınızda sunucularımızda barındırılır ve linkiniz kesintisiz çalışmaya devam eder.',
+      'Localhost’ta çalışan bir uygulamayı nasıl paylaşırım?',
+      'Localhost’un kendisini paylaşamazsınız: yalnızca uygulama çalışırken kendi bilgisayarınızı gösterir ve bir tünel, dizüstü bilgisayarınızı kapattığınız anda durur. Uygulamayı burada yayınladığınızda sunucularımızda barındırılır; böylece herkese açık linki kesintisiz çalışmaya devam eder.',
     ],
     [
-      'Sunucu, backend veya Supabase gerekir mi?',
-      'Hayır. Her uygulama kendi veritabanı, dosya depolama alanı ve gerçek zamanlı güncellemelerle birlikte hazır gelir; yapılandırılacak veya ücret ödenecek ek bir backend hizmetine gerek yoktur.',
+      'Bir Claude artifact’ini veya HTML sayfasını herkese açık bir linkle paylaşabilir miyim?',
+      'Evet. MCP sunucusunun adresini Claude’a özel bağlayıcı olarak ya da kodlama ajanınıza ekleyin ve sayfayı burada yayınlamasını isteyin. Linki herkes hesap olmadan açabilir; sayfa da ziyaretçilerin gönderdiklerini kendi veritabanında kaydedebilir.',
+    ],
+    [
+      'Veritabanlı ücretsiz backend hosting var mı?',
+      'Evet. Her uygulama kendi veritabanını, dosya depolama alanını ve gerçek zamanlı güncellemeleri içerir; kurulacak veya ücret ödenecek bir sunucu, Supabase, Firebase ya da başka bir backend hizmeti gerekmez.',
     ],
     [
       'Sunucu çalıştırmadan oyunumu çok oyunculu yapabilir miyim?',

@@ -1,13 +1,13 @@
 import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
-  eyebrow: 'Gratis hosting voor vibe-coded apps',
-  title: 'Van localhost naar een live link',
+  eyebrow: 'Gratis hosting met database voor vibe-coded apps',
+  title: 'Van localhost naar een openbare link',
   intro:
-    'Heb je met Claude Code, Codex of Cursor een app gebouwd die alleen lokaal draait? Koppel je agent en zeg dat hij hem hier moet publiceren. Binnen een paar minuten staat de app live op een openbare URL, met een eigen database en realtime updates voor elke bezoeker.',
+    'Heb je met Claude Code, Codex of Cursor een app gebouwd die alleen lokaal draait? Koppel je agent via MCP en zeg dat hij de app hier moet deployen. Binnen een paar minuten staat de app live op een openbare URL, met een gratis backend: een eigen database en realtime updates voor elke bezoeker.',
   facts: ['Gratis', 'Geen account', 'Geen creditcard', 'Niets te installeren'],
 
-  stepsTitle: 'Je app online zetten in drie stappen',
+  stepsTitle: 'Deployen vanuit Claude Code, Codex of Cursor in drie stappen',
   step: (n) => `Stap ${n}`,
   steps: [
     {
@@ -24,7 +24,7 @@ export const ship: Messages['ship'] = {
     },
   ],
 
-  togetherTitle: 'Meer dan statische hosting: database en multiplayer ingebouwd',
+  togetherTitle: 'Meer dan statische hosting: een gratis backend met database en multiplayer',
   together:
     'Statische hosts sturen elke browser een losse kopie, waardoor alles wat in localStorage wordt opgeslagen op één apparaat blijft. Hier krijgt elke app een eigen database en realtime server-push. Acties zijn voor iedereen direct zichtbaar en gegevens blijven tussen bezoeken bewaard.',
   sayLike: 'Probeer dan in je project bijvoorbeeld een prompt als',
@@ -40,19 +40,26 @@ export const ship: Messages['ship'] = {
       <>
         Ja, zonder registratie, creditcard of proefperiode. Je app blijft online zolang hij gebruikt wordt. Na {offline}{' '}
         dagen zonder bezoek of wijziging gaat hij offline, en na {removed} dagen wordt hij verwijderd.
+        Non-profitorganisaties, zoals open source-projecten, clubs en verenigingen, kunnen ons vragen hun app permanent
+        online te houden, ook zonder regelmatig verkeer, en hem te laten draaien op een eigen domein dat ze zelf
+        meebrengen en instellen.
       </>,
     ],
     [
-      'Kunnen Claude Code, Codex of Cursor mijn app hier deployen?',
-      'Ja, net als elke andere agent die remote MCP-servers ondersteunt. Voeg het MCP-adres één keer toe en vraag de agent om de app te publiceren. Hij deployt je app, controleert of hij draait en geeft je de link.',
+      'Hoe deploy ik een app die is gemaakt met Claude Code, Codex of Cursor?',
+      'Voeg het adres van de MCP-server één keer toe aan je agent en vraag hem je app te deployen. Hij publiceert de app, controleert of hij draait en geeft je de openbare link. Elke andere agent die remote MCP-servers ondersteunt werkt op dezelfde manier.',
     ],
     [
-      'Waarom kunnen mijn vrienden mijn localhost-link niet openen?',
-      'Omdat localhost alleen naar je eigen computer verwijst zolang de app daar draait. Tunnels stoppen zodra je je laptop dichtklapt. Als je hier publiceert, draait de app op onze servers zodat de link dag en nacht blijft werken.',
+      'Hoe deel ik een app die op localhost draait?',
+      'Localhost zelf kun je niet delen: het verwijst alleen naar je eigen computer zolang de app daar draait, en een tunnel stopt zodra je je laptop dichtklapt. Als je hier publiceert, draait de app op onze servers, zodat de openbare link dag en nacht blijft werken.',
     ],
     [
-      'Heb ik een server, een backend of Supabase nodig?',
-      'Nee. Elke app heeft standaard een eigen database, bestandsopslag en realtime updates, zonder dat je een extra backenddienst hoeft in te stellen of te betalen.',
+      'Kan ik een Claude-artifact of een HTML-pagina delen met een openbare link?',
+      'Ja. Voeg het adres van de MCP-server toe aan Claude als eigen connector, of aan je codeeragent, en vraag hem de pagina hier te publiceren. Iedereen kan de link openen zonder account, en de pagina kan bewaren wat bezoekers insturen in een eigen database.',
+    ],
+    [
+      'Is er gratis backend-hosting met een database?',
+      'Ja. Elke app heeft een eigen database, bestandsopslag en realtime updates, zonder dat je een server, Supabase, Firebase of andere backenddienst hoeft in te stellen of te betalen.',
     ],
     [
       'Kan ik mijn game multiplayer maken zonder zelf een server te draaien?',

@@ -38,17 +38,41 @@ Read whole before changing the front pages, the menu, `/ship`, `/self-hosting`, 
 - **`/self-hosting` (owner)** sets genhttp.dev and the community edition side
   by side: **neither preferred** - drawn alike, same order, same weight of
   button, every row a fact taken from the code, not memory.
-- **The words each page is found by**: the public pages use what people type
-  into a search engine (checked against Google's suggestions per language),
-  each page its own words so they do not compete - `/` an *AI app builder with
-  free hosting* (database, version history, analytics in description and
-  H2s); `/build` *create a website with AI*, free, *no sign-up*, in each
-  language's word for website; `/ship` *host a vibe-coded app*, from Claude
-  Code, Codex, Cursor, localhost; `/self-hosting` an *open source AI app
-  builder*, self-hosted. What nobody should need (a server, a domain, a
-  sign-up, a card) is said as not their concern. Words go in `pages.json`, the
-  H1 and H2s. Nothing is claimed the platform does not keep: no "unlimited",
-  no "forever". The community's pages are not written for search.
+- **The words each page is found by** are measured, not guessed: Google
+  Autocomplete (what people type) and Google Trends (how often, one phrasing
+  against another, in the language's country). Each page has its own words so
+  they do not compete - `/` a *free AI app builder* with hosting and *a
+  database*, *make an app with AI*; `/build` a *free AI website builder*,
+  *make a website with AI*, *no sign-up*; `/ship` *deploy* from Claude Code,
+  Codex and Cursor, *free hosting with a database* (a free backend) for
+  vibe-coded apps, *localhost* to a *public link*; `/self-hosting` an *open
+  source AI app builder*, self-hosted. What nobody should need (a server, a
+  domain, a sign-up, a card) is said as not their concern. Words go in
+  `pages.json`, the H1 and H2s, and the questions. Nothing is claimed the
+  platform does not keep: no "unlimited", no "forever" - a question may ask it
+  in the words people search with, and its answer says what is kept: online
+  while it is used, and for good for non-profits (open source projects, clubs,
+  associations), who get production on request with a domain they bring and
+  set up **(owner)**. The
+  community's pages are not written for search.
+- **Each language has its own words**, in `glossary.json` (`search`), which the
+  translation script hands every translator of these pages - a literal
+  translation of the English phrase is often one nobody types: "KI-App-Builder"
+  and "créer une app avec l'IA" are hardly searched, "App mit KI erstellen" and
+  "créer une application" are. A change to a page's words measures them again
+  and updates the glossary in the same change.
+- **What was measured (December 2026)**: worldwide "AI app builder" and "AI
+  website builder" are searched alike, both far below Lovable, Replit or
+  Vercel: head terms a young domain does not win soon. The long tail is where it
+  does: the questions people ask ("can AI build a website for me for free",
+  "how to deploy an app made with Claude Code", "how to share a Claude artifact
+  with anyone", "free backend hosting with a database") and the uses ("make a
+  booking website / a poll / a sign-up sheet free"). So each page answers them
+  in its questions (`Questions`, folded, in the page as it is sent), in the
+  words people ask them with. "Host a vibe-coded app" and "MCP hosting" are
+  hardly searched; "vibe coding" and "Claude Code" are, in every language.
+  Google shows no FAQ rich results for a site like this, so the questions get
+  no `FAQPage` markup.
 
 ## Who an installation is for
 

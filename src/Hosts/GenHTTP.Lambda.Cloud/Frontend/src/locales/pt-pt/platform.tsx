@@ -2,11 +2,11 @@ import type { Messages } from '../en';
 
 export const platform: Messages['platform'] = {
 
-  eyebrow: 'Apps com IA e alojamento grátis',
-  title: 'Cria uma app em minutos.',
+  eyebrow: 'Criar apps com IA grátis, com alojamento',
+  title: 'Cria uma app com IA em minutos.',
   titleAccent: 'Tudo o resto já vem incluído.',
   intro:
-    'Descreve uma app ao nosso agente de IA ou liga o Claude Code, o Codex ou o Cursor. Fica online em minutos com alojamento incluído e um link para partilhar, com registos, histórico de versões, análise de visitas e suporte para domínio próprio já integrados.',
+    'Descreve uma app ao nosso agente de IA ou liga o Claude Code, o Codex ou o Cursor. Fica online em minutos com alojamento grátis e um link para partilhar, com base de dados própria, histórico de versões, análise de visitas e suporte para domínio próprio.',
   build: 'Criar uma app',
   ownAgent: 'Usar o teu próprio agente',
   free: 'Grátis para experimentar, sem registo nem cartão de crédito.',

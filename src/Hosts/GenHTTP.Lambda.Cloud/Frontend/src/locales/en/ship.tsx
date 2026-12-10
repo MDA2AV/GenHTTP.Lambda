@@ -3,17 +3,19 @@ import type { ReactNode } from 'react';
 /**
  * /ship, the guide for developers who built an app with their own agent and
  * want it online: connect the agent, ask it to publish, share the link - in
- * the words they search for (hosting a vibe-coded app, from localhost, with a
- * database and multiplayer built in).
+ * the words they search for (deploying from Claude Code, Codex or Cursor, free
+ * hosting with a database for a vibe-coded app, from localhost to a public
+ * link, multiplayer built in).
  */
 export const ship = {
-  eyebrow: 'Free hosting for vibe-coded apps',
-  title: 'From localhost to a live link',
+  /** The first line of the heading, small and above the rest: free hosting with a database for apps made with an agent, in the words the language searches with. */
+  eyebrow: 'Free hosting with a database for vibe-coded apps',
+  title: 'From localhost to a public link',
   intro:
-    'Built an app with Claude Code, Codex, or Cursor that only runs locally? Connect your agent and tell it to publish here. In a few minutes it’s live at a public URL with its own database and real-time updates for every visitor.',
+    'Built an app with Claude Code, Codex, or Cursor that only runs locally? Connect your agent over MCP and tell it to deploy the app here. In a few minutes it’s live at a public URL, with a free backend: its own database and real-time updates for every visitor.',
   facts: ['Free', 'No sign-up', 'No credit card', 'Nothing to install'],
 
-  stepsTitle: 'Three steps from localhost to a public link',
+  stepsTitle: 'Deploy from Claude Code, Codex, or Cursor in three steps',
   step: (n: number) => `Step ${n}`,
   steps: [
     {
@@ -30,7 +32,7 @@ export const ship = {
     },
   ],
 
-  togetherTitle: 'More than static hosting: database and multiplayer built in',
+  togetherTitle: 'More than static hosting: a free backend with a database and multiplayer',
   together:
     'Static hosts serve an isolated copy to each browser, so anything saved in localStorage stays on one device. Here, every app gets its own database and real-time server push. Actions show up for everyone immediately, and data persists between visits.',
 
@@ -52,20 +54,26 @@ export const ship = {
       'Is it really free?',
       <>
         Yes, with no sign-up, credit card, or trial. Your app stays online as long as it’s used. After {offline} days
-        without a visit or update it goes offline, and after {removed} days it’s removed.
+        without a visit or update it goes offline, and after {removed} days it’s removed. Non-profits, such as open
+        source projects, clubs, and associations, can ask us to keep their app online permanently, even without regular
+        traffic, and run it on a custom domain they bring and set up themselves.
       </>,
     ],
     [
-      'Can Claude Code, Codex, or Cursor deploy my app here?',
-      'Yes, along with any other agent that supports remote MCP servers. Add the MCP address once, then ask it to publish. Your agent deploys the app, verifies it’s running, and returns the link.',
+      'How do I deploy an app made with Claude Code, Codex, or Cursor?',
+      'Add the MCP server address to your agent once, then ask it to deploy your app. It publishes the app, verifies it’s running, and returns the public link. Any other agent that supports remote MCP servers works the same way.',
     ],
     [
-      'Why can’t my friends open my localhost link?',
-      'Because localhost only points to your own computer while the app is running. Tunnels stop working as soon as you close your laptop. Publishing here hosts the app on our servers so the link keeps working around the clock.',
+      'How do I share an app that runs on localhost?',
+      'You can’t share localhost itself: it only points to your own computer while the app is running, and a tunnel stops working as soon as you close your laptop. Publishing here hosts the app on our servers, so its public link keeps working around the clock.',
     ],
     [
-      'Do I need a server, a backend, or Supabase?',
-      'No. Every app includes its own database, file storage, and real-time updates out of the box, with no extra backend service to configure or pay for.',
+      'Can I share a Claude artifact or an HTML page with a public link?',
+      'Yes. Add the MCP server address to Claude as a custom connector, or to your coding agent, and ask it to publish the page here. Anyone can open the link without an account, and the page can save what visitors submit in its own database.',
+    ],
+    [
+      'Is there free backend hosting with a database?',
+      'Yes. Every app includes its own database, file storage, and real-time updates, with no server, Supabase, Firebase, or other backend service to set up or pay for.',
     ],
     [
       'Can I make my game multiplayer without running a server?',

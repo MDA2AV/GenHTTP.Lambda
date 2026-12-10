@@ -2,11 +2,11 @@ import type { Messages } from '../en';
 
 export const platform: Messages['platform'] = {
 
-  eyebrow: 'Kreator aplikacji AI z hostingiem',
-  title: 'Stwórz aplikację w kilka minut.',
+  eyebrow: 'Aplikacja AI za darmo, z hostingiem',
+  title: 'Stwórz aplikację z AI w kilka minut.',
   titleAccent: 'Cała reszta jest już wbudowana.',
   intro:
-    'Opisz aplikację naszemu agentowi AI albo podłącz Claude Code, Codex lub Cursor. W kilka minut będzie online – z hostingiem i linkiem do udostępnienia, a także z wbudowanymi wpisami, historią wersji, analityką i obsługą własnej domeny.',
+    'Opisz aplikację naszemu agentowi AI albo podłącz Claude Code, Codex lub Cursor. W kilka minut będzie online – z darmowym hostingiem i linkiem do udostępnienia, a także z własną bazą danych, historią wersji, analityką i obsługą własnej domeny.',
   build: 'Stwórz aplikację',
   ownAgent: 'Użyj własnego agenta',
   free: 'Wypróbuj za darmo – bez rejestracji i bez karty kredytowej.',

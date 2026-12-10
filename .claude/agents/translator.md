@@ -47,6 +47,10 @@ Each expression is TypeScript of the same shape as the English, with only the wo
 - A `pages.json` sentence is a title or a description a search engine shows. Use the words people in that
   language search with; keep a title near 60 characters and a description near 155, and keep placeholders like
   `{name}`.
+- Where the request lists **Words people search with** for a page, they were measured, not guessed: put them in
+  that page's title, description and headings in the form people type them - the English may use other words
+  for the same thing, and a literal translation of an English search phrase is often one nobody types. Keep
+  every sentence natural, and claim nothing the English does not.
 
 ## The words
 

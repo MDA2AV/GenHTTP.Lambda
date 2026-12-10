@@ -1,9 +1,9 @@
 import type { Messages } from '../en';
 
 export const build: Messages['build'] = {
-  title: 'Yapay zekâ ile web sitesi oluşturun',
+  title: 'Yapay zekâ ile web sitesi yapın',
   intro:
-    'İstediğiniz web sitesini veya uygulamayı anlatın; sizin için oluşturup barındıralım. Ücretsiz ve üyeliksiz olarak, birkaç dakika içinde paylaşmaya hazır bir link alın.',
+    'İstediğiniz web sitesini veya uygulamayı anlatın; yapay zekâmız sizin için oluşturup barındırsın. Ücretsiz ve üyeliksiz olarak, birkaç dakika içinde paylaşabileceğiniz bir link alın.',
   points: [
     {
       title: 'Kod bilmenize gerek yok',
@@ -22,16 +22,32 @@ export const build: Messages['build'] = {
   questionsTitle: 'Başlamadan önce',
   questions: (offline, removed) => [
     [
-      'Yapay zekâ benim için gerçekten ücretsiz bir web sitesi yapabilir mi?',
-      `Evet. Ne istediğinizi anlatın; yapay zekâmız sitenizi oluştursun, barındırsın ve size yayında bir link versin. Üyelik, kredi kartı veya deneme süresi gerekmez. Siteniz kullanıldığı sürece yayında kalır: ${offline} gün boyunca ziyaret veya değişiklik olmazsa yayından kaldırılır, ${removed} gün sonra ise silinir.`,
+      'Yapay zekâ benim için ücretsiz web sitesi yapabilir mi?',
+      'Evet. Ne istediğinizi anlatın; yapay zekâmız sitenizi oluştursun, barındırsın ve size yayında bir link versin. Üyelik, kredi kartı veya deneme süresi gerekmez.',
+    ],
+    [
+      'Nasıl bir web sitesi yapabilirim?',
+      'İnsanların gerçekten kullanabileceği etkileşimli siteler ve araçlar: kort veya oda rezervasyon sayfası, anket, kayıt listesi, test, skor tablosu, etkinlik sayfası ya da arkadaşlarınızla oynayacağınız bir oyun. Ne istediğinizi sade bir dille anlatmanız yeterlidir.',
+    ],
+    [
+      'Kod bilmeden uygulama yapabilir miyim?',
+      'Evet. Hiç kodla uğraşmanız gerekmez. Web sitenizin, uygulamanızın veya oyununuzun ne yapması gerektiğini anlatın; gerisini yapay zekâ halleder.',
     ],
     [
       'Hosting, sunucu veya alan adı gerekir mi?',
       'Hayır. Web siteniz barındırma, güvenlik ve güncellemeler dahil olarak sunucularımızda çalışır. Hemen paylaşmaya hazır bir link alırsınız, bu nedenle alan adı satın almanız da gerekmez.',
     ],
     [
-      'Kod bilmeden uygulama yapabilir miyim?',
-      'Evet. Hiç kodla uğraşmanız gerekmez. Web sitenizin, uygulamanızın veya oyununuzun ne yapması gerektiğini anlatın; gerisini yapay zekâ halleder.',
+      'Sonsuza kadar ücretsiz mi?',
+      `Kullanıldığı sürece ücretsiz ve yayında kalır. ${offline} gün boyunca ziyaret veya değişiklik olmazsa yayından kaldırılır, ${removed} gün sonra ise silinir. Kulüpler, dernekler ve açık kaynak projeleri gibi kâr amacı gütmeyen kuruluşlar, sitelerinin düzenli ziyaret olmasa bile kalıcı olarak yayında kalmasını ve kendi getirip kurdukları bir alan adında çalıştırılmasını bizden isteyebilir.`,
+    ],
+    [
+      'Kendi alan adımı kullanabilir miyim?',
+      'Web siteniz, alan adımız altında kendine ait bir linkle başlar. Özel alan adları, dernek ve açık kaynak projeleri gibi kâr amacı gütmeyen kuruluşlara talep üzerine, şirketlere ise anlaşma ile sunulur.',
+    ],
+    [
+      'Web sitemde reklam gösterilir mi?',
+      'Hayır, reklam göstermiyoruz. Yapay zekâ sayfanın altına web sitesinin nerede yapıldığını gösteren küçük bir not ekler; isterseniz kaldırır.',
     ],
     [
       'Ziyaretçiler kayıt, oy veya mesaj gönderebilir mi?',

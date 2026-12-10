@@ -1,9 +1,9 @@
 import type { Messages } from '../en';
 
 export const build: Messages['build'] = {
-  title: 'Crie um site com IA',
+  title: 'Criar site com IA',
   intro:
-    'Descreva o site ou app que você quer, e nós o criamos e hospedamos para você. Em poucos minutos você recebe um link no ar para compartilhar, de graça e sem cadastro.',
+    'Descreva o site ou app que você quer, e nossa IA o cria e hospeda para você. Em poucos minutos você recebe um link para compartilhar, de graça e sem cadastro.',
   points: [
     {
       title: 'Sem saber programar',
@@ -22,16 +22,32 @@ export const build: Messages['build'] = {
   questionsTitle: 'Antes de começar',
   questions: (offline, removed) => [
     [
-      'A IA realmente cria um site de graça para mim?',
-      `Sim. Descreva o que você quer, e nossa IA cria, hospeda e entrega um link no ar. Não precisa de cadastro, cartão de crédito nem período de teste. Seu site fica no ar enquanto estiver em uso: depois de ${offline} dias sem visitas nem mudanças, ele sai do ar, e depois de ${removed} dias é removido.`,
+      'Dá para criar um site grátis com IA?',
+      'Sim. Descreva o que você quer, e nossa IA cria, hospeda e entrega um link no ar. Não precisa de cadastro, cartão de crédito nem período de teste.',
+    ],
+    [
+      'Que tipo de site posso criar?',
+      'Sites interativos e ferramentas que as pessoas podem realmente usar: uma página de reserva de quadras ou salas, uma enquete, uma lista de inscrição, um quiz, um ranking, a página de um evento ou um jogo para jogar com os amigos. Basta descrever o que você quer em linguagem simples.',
+    ],
+    [
+      'Posso criar um app sem saber programar?',
+      'Sim. Você não precisa mexer em código nenhum. Apenas descreva o que o seu site, app ou jogo deve fazer, e a IA cuida do resto.',
     ],
     [
       'Preciso de hospedagem, servidor ou domínio?',
       'Não. Seu site roda em nossos servidores, com hospedagem, segurança e atualizações incluídas. Você recebe na hora um link pronto para compartilhar, então também não precisa comprar domínio.',
     ],
     [
-      'Posso criar um app sem saber programar?',
-      'Sim. Você não precisa mexer em código nenhum. Apenas descreva o que o seu site, app ou jogo deve fazer, e a IA cuida do resto.',
+      'É grátis para sempre?',
+      `Ele continua grátis e no ar enquanto estiver em uso. Depois de ${offline} dias sem visitas nem mudanças, ele sai do ar, e depois de ${removed} dias é removido. Organizações sem fins lucrativos, como clubes, associações e projetos de código aberto, podem pedir para manter o site no ar permanentemente, mesmo sem visitas regulares, e rodá-lo em um domínio que elas mesmas trazem e configuram.`,
+    ],
+    [
+      'Posso usar um domínio próprio?',
+      'Seu site começa com um link próprio no nosso domínio. Domínios próprios estão disponíveis sob consulta para organizações sem fins lucrativos, como clubes e projetos de código aberto, e para empresas mediante acordo.',
+    ],
+    [
+      'Meu site vai mostrar anúncios?',
+      'Não, não exibimos anúncios. A IA adiciona um pequeno crédito no rodapé mostrando onde o site foi criado e o remove se você pedir.',
     ],
     [
       'Os visitantes podem enviar inscrições, votos ou mensagens?',
@@ -43,7 +59,7 @@ export const build: Messages['build'] = {
     ],
     [
       'Como faço para mudar depois?',
-      'Seu site fica na sua lista nesta página, então você pode pedir alterações ou acompanhar como ele está por aqui mesmo. Para editar de outro dispositivo, use seu link de edição. Se uma mudança não ficar boa, você pode voltar para uma versão anterior a qualquer momento.',
+      'Seu site fica na sua lista nesta página, então você pode pedir mudanças ou acompanhar como ele está por aqui mesmo. Para editar de outro dispositivo, use seu link de edição. Se uma mudança não ficar boa, você pode voltar para uma versão anterior a qualquer momento.',
     ],
   ],
 

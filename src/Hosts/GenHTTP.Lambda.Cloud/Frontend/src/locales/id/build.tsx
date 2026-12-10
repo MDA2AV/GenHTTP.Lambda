@@ -1,9 +1,9 @@
 import type { Messages } from '../en';
 
 export const build: Messages['build'] = {
-  title: 'Buat website dengan AI',
+  title: 'Membuat website dengan AI',
   intro:
-    'Jelaskan website atau aplikasi yang Anda inginkan, lalu kami akan membuat dan mengurus hosting-nya untuk Anda. Dalam beberapa menit, Anda akan mendapat link aktif untuk dibagikan, gratis dan tanpa perlu mendaftar.',
+    'Jelaskan website atau aplikasi yang Anda inginkan, lalu AI kami akan membuat dan mengurus hosting-nya untuk Anda. Dalam beberapa menit, Anda mendapat link untuk dibagikan, gratis dan tanpa perlu mendaftar.',
   points: [
     {
       title: 'Tanpa coding, cukup diceritakan',
@@ -22,16 +22,32 @@ export const build: Messages['build'] = {
   questionsTitle: 'Sebelum mulai',
   questions: (offline, removed) => [
     [
-      'Apakah AI benar-benar bisa membuat website gratis untuk saya?',
-      `Ya. Jelaskan apa yang Anda inginkan, lalu AI kami akan membuatnya, mengurus hosting-nya, dan memberi Anda link aktif. Tidak perlu mendaftar, kartu kredit, atau masa uji coba. Website Anda tetap online selama masih digunakan: setelah ${offline} hari tanpa kunjungan atau perubahan, website akan dimatikan, dan setelah ${removed} hari akan dihapus.`,
+      'Bisakah saya membuat website gratis dengan AI?',
+      'Bisa. Jelaskan apa yang Anda inginkan, lalu AI kami akan membuatnya, mengurus hosting-nya, dan memberi Anda link aktif. Tidak perlu mendaftar, kartu kredit, atau masa uji coba.',
+    ],
+    [
+      'Website seperti apa yang bisa saya buat?',
+      'Website dan alat interaktif yang benar-benar bisa digunakan orang: halaman pemesanan lapangan atau ruangan, polling, lembar pendaftaran, kuis, papan peringkat, halaman acara, atau game untuk dimainkan bersama teman. Cukup jelaskan apa yang Anda inginkan dengan bahasa sehari-hari.',
+    ],
+    [
+      'Bisakah saya membuat aplikasi tanpa coding?',
+      'Bisa. Anda tidak perlu menyentuh kode sama sekali. Cukup jelaskan apa yang harus dilakukan website, aplikasi, atau game Anda, dan AI akan menangani sisanya.',
     ],
     [
       'Apakah saya perlu hosting, server, atau domain?',
       'Tidak. Website Anda berjalan di server kami, sudah termasuk hosting, keamanan, dan pembaruan. Anda langsung menerima link siap pakai untuk dibagikan, sehingga tidak perlu membeli domain juga.',
     ],
     [
-      'Bisakah saya membuat aplikasi tanpa bisa coding?',
-      'Bisa. Anda tidak perlu menyentuh kode sama sekali. Cukup jelaskan apa yang harus dilakukan website, aplikasi, atau game Anda, dan AI akan menangani sisanya.',
+      'Apakah gratis selamanya?',
+      `Website tetap gratis dan online selama masih digunakan. Setelah ${offline} hari tanpa kunjungan atau perubahan, website akan dimatikan, dan setelah ${removed} hari akan dihapus. Organisasi nirlaba, seperti klub, asosiasi, dan proyek open source, dapat meminta kami untuk menjaga website mereka tetap online secara permanen, bahkan tanpa kunjungan rutin, dan menjalankannya di domain yang mereka bawa dan atur sendiri.`,
+    ],
+    [
+      'Bisakah saya memakai domain sendiri?',
+      'Website Anda dimulai dengan link sendiri di domain kami. Domain kustom tersedia atas permintaan untuk organisasi nirlaba, seperti klub dan proyek open source, dan untuk perusahaan melalui kesepakatan.',
+    ],
+    [
+      'Apakah website saya akan menampilkan iklan?',
+      'Tidak, kami tidak menampilkan iklan. AI menambahkan kredit kecil di bagian bawah yang menunjukkan tempat website dibuat, dan akan menghapusnya jika Anda memintanya.',
     ],
     [
       'Bisakah pengunjung mengirim pendaftaran, suara, atau pesan?',
