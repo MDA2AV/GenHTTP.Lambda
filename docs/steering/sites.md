@@ -73,6 +73,12 @@ Read whole before changing the front pages, the menu, `/ship`, `/self-hosting`, 
   hardly searched; "vibe coding" and "Claude Code" are, in every language.
   Google shows no FAQ rich results for a site like this, so the questions get
   no `FAQPage` markup.
+- **IndexNow**: genhttp.dev serves its key at the root, a file of the cloud
+  frontend's `public/` named after the key and holding it, so Bing and the
+  other IndexNow engines take the pages submitted for the host as its owner's.
+  Public by design. It stays at the root - a key further down covers only the
+  pages below it - and the cloud image's smoke test fails without it. Pages
+  are submitted after a deploy that changed them (the reference, Redeploying).
 
 ## Who an installation is for
 

@@ -139,6 +139,7 @@ the previews, and the host's site the rest (see
 | `/source/:publicKey.git` | the published code as a git repository, read only     |
 | `/terms`, `/privacy`, `/imprint` | genhttp.dev: the legal pages                  |
 | `/robots.txt`, `/sitemap.xml`, `/llms.txt` | what the site says about its host (`SitePages`); genhttp.dev also describes its MCP server and API at `/.well-known/ai-catalog.json`, with the API's description at `/api/v1/scalar/` as its documentation |
+| `/{key}.txt`         | genhttp.dev: its IndexNow key, which shows Bing and the other IndexNow engines that the pages submitted for the host are its owner's (see [Redeploying](#redeploying)) |
 | `/editor/create`     | the creation assistant (`Editor`)                         |
 | `/editor/:privateKey`| the editor for one lambda                                 |
 | `/editor/:privateKey/:name.git` | the lambda as a git repository, to clone and push to (any name; the editor offers the public key) |
@@ -2679,6 +2680,23 @@ version, `docker/claude-code/verify-tools.sh` starts the CLI in the agent's
 container with the flags and lists of a build, prints the tools it loaded -
 read from the first line it writes, before it asks the model anything - and
 fails on any that is not one of the platform's MCP tools.
+
+After a deploy that changed the pages, they are submitted to IndexNow, whose
+engines - Bing, Yandex and others - share what one of them is sent. The
+submission names every address of the sitemap and the key genhttp.dev serves
+at its root (`src/Hosts/GenHTTP.Lambda.Cloud/Frontend/public/`), which an
+engine reads to know the submission is the host's own. Google takes no part;
+its Search Console reads the sitemap that `robots.txt` names.
+
+```bash
+key=2c953af4c77f17762a1d03d4c27bb670
+curl -s https://genhttp.dev/sitemap.xml | grep -o '<loc>[^<]*' | cut -c6- \
+  | jq -R . | jq -s --arg key "$key" '{host: "genhttp.dev", key: $key, keyLocation: "https://genhttp.dev/\($key).txt", urlList: .}' \
+  | curl -s -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json; charset=utf-8' --data-binary @- https://api.indexnow.org/indexnow
+```
+
+`200` is taken, `202` taken while the key is still being checked; `403` is a
+key the engine did not find at the root, `422` an address of another host.
 
 ### Backups
 
