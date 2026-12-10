@@ -21,6 +21,12 @@
              lambda is compiled against what is loaded, and may use any of it -->
         <PackageReference Include="GenHTTP.Full.Ioxide" />
 
+        <!-- not used directly: lifts what GenHTTP.Modules.Authentication brings in
+             through Microsoft.IdentityModel.Tokens (>= 10.0.2) above
+             CVE-2026-128145 (GHSA-jhxf-6qff-p2jg); drop it once that chain asks
+             for a patched version itself -->
+        <PackageReference Include="Microsoft.Bcl.Cryptography" />
+
         <PackageReference Include="GenHTTP.Modules.Git" />
 
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
