@@ -21,6 +21,9 @@
         <!-- serves every lambda as a git repository, see Services/Git -->
         <PackageVersion Include="GenHTTP.Modules.Git" Version="0.2.0" />
 
+        <!-- a security floor for a package the framework brings in, see GenHTTP.Lambda.Core -->
+        <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+
         <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
 
         <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
