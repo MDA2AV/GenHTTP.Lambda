@@ -9,12 +9,12 @@ import type { ReactNode } from 'react';
  * does not exist.
  */
 export const platform = {
-  /** The first line of the heading of the front page, small and above the rest: what people search for to find it. */
-  eyebrow: 'AI app builder with free hosting',
-  title: 'Build an app in minutes.',
+  /** The first line of the heading of the front page, small and above the rest: what people search for to find it (an app made with AI, free, hosted - in the words the language searches with). */
+  eyebrow: 'Free AI app builder with hosting',
+  title: 'Make an app with AI in minutes.',
   titleAccent: 'Everything else is already built in.',
   intro:
-    'Describe an app to our AI agent, or connect Claude Code, Codex, or Cursor. It goes online in minutes with hosting included and a link you can share, backed by built-in records, version history, analytics, and custom domain support.',
+    'Describe an app to our AI agent, or connect Claude Code, Codex, or Cursor. It goes online in minutes with free hosting and a link you can share, backed by its own database, version history, analytics, and custom domain support.',
   build: 'Create an app',
   ownAgent: 'Use your own agent',
   free: 'Free to try, with no sign-up or credit card.',

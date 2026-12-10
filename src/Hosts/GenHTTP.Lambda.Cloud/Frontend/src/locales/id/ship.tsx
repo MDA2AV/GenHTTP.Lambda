@@ -1,13 +1,13 @@
 import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
-  eyebrow: 'Hosting gratis untuk vibe coding',
-  title: 'Dari localhost ke link online',
+  eyebrow: 'Hosting gratis dengan database untuk vibe coding',
+  title: 'Dari localhost ke link publik',
   intro:
-    'Sudah membuat aplikasi dengan Claude Code, Codex, atau Cursor yang baru berjalan secara lokal? Hubungkan agen Anda dan minta untuk memublikasikannya di sini. Dalam beberapa menit, aplikasi Anda langsung online di URL publik lengkap dengan database sendiri dan pembaruan real-time untuk setiap pengunjung.',
+    'Sudah membuat aplikasi dengan Claude Code, Codex, atau Cursor yang baru berjalan secara lokal? Hubungkan agen Anda lewat MCP dan minta untuk men-deploy aplikasinya di sini. Dalam beberapa menit, aplikasi Anda langsung online di URL publik, dengan backend gratis: database sendiri dan pembaruan real-time untuk setiap pengunjung.',
   facts: ['Gratis', 'Tanpa daftar', 'Tanpa kartu kredit', 'Tanpa instalasi'],
 
-  stepsTitle: 'Tiga langkah dari localhost ke link publik',
+  stepsTitle: 'Deploy dari Claude Code, Codex, atau Cursor dalam tiga langkah',
   step: (n) => `Langkah ${n}`,
   steps: [
     {
@@ -24,7 +24,7 @@ export const ship: Messages['ship'] = {
     },
   ],
 
-  togetherTitle: 'Lebih dari sekadar hosting statis: database dan multiplayer bawaan',
+  togetherTitle: 'Lebih dari sekadar hosting statis: backend gratis dengan database dan multiplayer',
   together:
     'Hosting statis menyajikan salinan terpisah untuk setiap browser, sehingga data di localStorage hanya tersimpan di satu perangkat. Di sini, setiap aplikasi dilengkapi database sendiri dan pembaruan server secara real-time. Setiap aksi langsung terlihat oleh semua orang, dan data tetap tersimpan di setiap kunjungan.',
   sayLike: 'Lalu, di dalam proyek Anda, coba prompt seperti',
@@ -44,16 +44,20 @@ export const ship: Messages['ship'] = {
       </>,
     ],
     [
-      'Bisakah Claude Code, Codex, atau Cursor men-deploy aplikasi saya di sini?',
-      'Bisa, termasuk agen lain yang mendukung server MCP remote. Tambahkan alamat MCP sekali saja, lalu minta agen untuk memublikasikannya. Agen Anda akan men-deploy aplikasi, memastikan aplikasi berjalan, lalu memberikan link-nya.',
+      'Bagaimana cara men-deploy aplikasi buatan Claude Code, Codex, atau Cursor?',
+      'Tambahkan alamat server MCP ke agen Anda sekali saja, lalu minta agen untuk memublikasikan aplikasinya. Agen akan men-deploy aplikasi, memastikan aplikasi berjalan, lalu memberikan link publiknya. Hal yang sama berlaku untuk agen lain yang mendukung server MCP remote.',
     ],
     [
-      'Mengapa teman saya tidak bisa membuka link localhost saya?',
-      'Karena localhost hanya mengarah ke komputer Anda sendiri selama aplikasi dijalankan. Tunnel juga berhenti bekerja begitu laptop Anda ditutup. Dengan memublikasikannya di sini, aplikasi Anda berjalan di server kami sehingga link-nya tetap aktif sepanjang waktu.',
+      'Bagaimana cara membagikan aplikasi yang berjalan di localhost?',
+      'Localhost sendiri tidak bisa dibagikan: ia hanya mengarah ke komputer Anda sendiri selama aplikasi dijalankan, dan tunnel berhenti bekerja begitu laptop Anda ditutup. Dengan memublikasikannya di sini, aplikasi berjalan di server kami sehingga link publiknya tetap aktif sepanjang waktu.',
     ],
     [
-      'Apakah saya perlu server, backend, atau Supabase?',
-      'Tidak. Setiap aplikasi sudah dilengkapi database sendiri, penyimpanan file, dan pembaruan real-time sejak awal, tanpa perlu menyiapkan atau membayar layanan backend tambahan.',
+      'Bisakah saya membagikan artifact Claude atau halaman HTML dengan link publik?',
+      'Bisa. Tambahkan alamat server MCP ke Claude sebagai konektor kustom, atau ke agen coding Anda, lalu minta agen untuk memublikasikan halamannya di sini. Siapa saja bisa membuka link tanpa akun, dan halaman dapat menyimpan apa yang dimasukkan pengunjung di database sendiri.',
+    ],
+    [
+      'Apakah ada hosting backend gratis dengan database?',
+      'Ada, dan itu bagian dari setiap aplikasi: database sendiri, penyimpanan file, dan pembaruan real-time, tanpa perlu menyiapkan atau membayar server, Supabase, Firebase, atau layanan backend lain.',
     ],
     [
       'Bisakah saya membuat game multiplayer tanpa menjalankan server sendiri?',

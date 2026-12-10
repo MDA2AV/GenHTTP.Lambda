@@ -1,13 +1,13 @@
 import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
-  eyebrow: 'Hébergement gratuit pour le vibe coding',
-  title: 'De localhost à un lien en ligne',
+  eyebrow: 'Hébergement gratuit avec base de données pour le vibe coding',
+  title: 'De localhost à un lien public',
   intro:
-    'Vous avez créé une application avec Claude Code, Codex ou Cursor qui ne tourne qu’en local ? Connectez votre agent et demandez-lui de la publier ici. En quelques minutes, elle est en ligne à une URL publique avec sa propre base de données et des mises à jour en temps réel pour chaque visiteur.',
+    'Vous avez créé une application avec Claude Code, Codex ou Cursor qui ne tourne qu’en local ? Connectez votre agent via MCP et demandez-lui de déployer l’application ici. En quelques minutes, elle est en ligne à une URL publique, avec un backend gratuit : sa propre base de données et des mises à jour en temps réel pour chaque visiteur.',
   facts: ['Gratuit', 'Sans inscription', 'Sans carte bancaire', 'Rien à installer'],
 
-  stepsTitle: 'De localhost à un lien public en trois étapes',
+  stepsTitle: 'Déployez depuis Claude Code, Codex ou Cursor en trois étapes',
   step: (n) => `Étape ${n}`,
   steps: [
     {
@@ -24,7 +24,7 @@ export const ship: Messages['ship'] = {
     },
   ],
 
-  togetherTitle: 'Bien plus qu’un hébergement statique : base de données et multijoueur intégrés',
+  togetherTitle: 'Bien plus qu’un hébergement statique : un backend gratuit avec base de données et multijoueur',
   together:
     'Les hébergeurs statiques servent une copie isolée à chaque navigateur : tout ce qui est enregistré dans localStorage reste sur un seul appareil. Ici, chaque application dispose de sa propre base de données et de mises à jour serveur en temps réel. Les actions s’affichent instantanément pour tout le monde et les données persistent d’une visite à l’autre.',
   sayLike: 'Ensuite, dans votre projet, essayez une instruction comme',
@@ -44,16 +44,20 @@ export const ship: Messages['ship'] = {
       </>,
     ],
     [
-      'Claude Code, Codex ou Cursor peuvent-ils déployer mon application ici ?',
-      'Oui, ainsi que tout autre agent prenant en charge les serveurs MCP distants. Ajoutez l’adresse MCP une seule fois, puis demandez-lui de publier. Votre agent déploie l’application, vérifie qu’elle fonctionne et vous renvoie le lien.',
+      'Comment déployer une application créée avec Claude Code, Codex ou Cursor ?',
+      'Ajoutez une seule fois l’adresse du serveur MCP à votre agent, puis demandez-lui de publier l’application. Il la déploie, vérifie qu’elle fonctionne et vous renvoie le lien public. Cela fonctionne de la même façon avec tout autre agent prenant en charge les serveurs MCP distants.',
     ],
     [
-      'Pourquoi mes amis ne peuvent-ils pas ouvrir mon lien localhost ?',
-      'Parce que localhost pointe uniquement vers votre propre ordinateur, et seulement tant que l’application tourne. Les tunnels cessent de fonctionner dès que vous fermez votre ordinateur portable. En publiant ici, l’application est hébergée sur nos serveurs et le lien reste accessible en permanence.',
+      'Comment partager une application qui tourne sur localhost ?',
+      'Vous ne pouvez pas partager localhost lui-même : il pointe uniquement vers votre propre ordinateur, et seulement tant que l’application tourne, et un tunnel cesse de fonctionner dès que vous fermez votre ordinateur portable. En publiant ici, l’application est hébergée sur nos serveurs et son lien public reste accessible en permanence.',
     ],
     [
-      'Ai-je besoin d’un serveur, d’un backend ou de Supabase ?',
-      'Non. Chaque application inclut d’emblée sa propre base de données, son stockage de fichiers et des mises à jour en temps réel, sans aucun service backend supplémentaire à configurer ni à payer.',
+      'Puis-je partager un artefact Claude ou une page HTML avec un lien public ?',
+      'Oui. Ajoutez l’adresse du serveur MCP à Claude comme connecteur personnalisé, ou à votre agent de code, et demandez-lui de publier la page ici. Tout le monde peut ouvrir le lien sans compte, et la page peut enregistrer ce que les visiteurs saisissent dans sa propre base de données.',
+    ],
+    [
+      'Existe-t-il un hébergement backend gratuit avec base de données ?',
+      'Oui, il est inclus dans chaque application : sa propre base de données, son stockage de fichiers et des mises à jour en temps réel, sans serveur, Supabase, Firebase ni autre service backend à configurer ou à payer.',
     ],
     [
       'Puis-je rendre mon jeu multijoueur sans gérer de serveur ?',

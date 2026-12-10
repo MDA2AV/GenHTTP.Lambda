@@ -73,6 +73,10 @@ A script hands each translator only what changed and puts the answers back:
 - **The translator runs on Sonnet (owner)**, pinned in its definition; do not
   override it with the Agent tool's `model`.
 - Fixed words per language are in `glossary.json`; a term changes there first.
+  So are the words people search with for each page of genhttp.dev written for
+  search (a language's `search`, by route): a request with sentences on such a
+  page lists them, and the translator uses them in its title, description and
+  headings ([sites.md](sites.md) says how they are found).
 - What a branch translated counts as done; after changing English again,
   commit and extract with `--base HEAD`. `--stale`, `--redo <path>`, `check`
   (CI fails on lost parameters or links) and `show <file> <path>` exist.

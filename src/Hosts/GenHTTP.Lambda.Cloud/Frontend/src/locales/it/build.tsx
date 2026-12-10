@@ -3,7 +3,7 @@ import type { Messages } from '../en';
 export const build: Messages['build'] = {
   title: 'Creare un sito web con l’AI',
   intro:
-    'Descriva il sito web o l’app che desidera: ci occupiamo noi di creazione e hosting. In pochi minuti riceve un link già online da condividere, gratis e senza registrazione.',
+    'Descriva il sito web o l’app che desidera: la nostra AI li crea e li ospita per Lei. In pochi minuti riceve un link da condividere, gratis e senza registrazione.',
   points: [
     {
       title: 'Senza saper programmare',
@@ -22,16 +22,32 @@ export const build: Messages['build'] = {
   questionsTitle: 'Prima di iniziare',
   questions: (offline, removed) => [
     [
-      'L’AI può davvero creare un sito web gratis per me?',
-      `Sì. Descriva ciò che desidera: la nostra AI lo crea, lo ospita e Le fornisce un link già online. Non servono registrazione, carta di credito né periodi di prova. Il sito resta online finché viene usato: dopo ${offline} giorni senza visite né modifiche viene messo offline, e dopo ${removed} giorni viene eliminato.`,
+      'L’AI può creare un sito web gratis per me?',
+      'Sì. Descriva ciò che desidera: la nostra AI lo crea, lo ospita e Le fornisce un link già online. Non servono registrazione, carta di credito né periodi di prova.',
+    ],
+    [
+      'Che tipo di sito web posso creare?',
+      'Uno che fa qualcosa per chi lo apre: una pagina di prenotazione per campi o sale, un sondaggio, un foglio di iscrizione, un quiz, una classifica, la pagina di un evento o un gioco da fare con gli amici. Lo descriva con parole Sue, come lo spiegherebbe a una persona.',
+    ],
+    [
+      'Posso creare un’app senza saper programmare?',
+      'Sì. Non dovrà mai mettere mano al codice. Le basta descrivere cosa deve fare il sito web, l’app o il gioco, e l’AI pensa al resto.',
     ],
     [
       'Mi servono un hosting, un server o un dominio?',
       'No. Il Suo sito funziona sui nostri server con hosting, sicurezza e aggiornamenti inclusi. Riceve subito un link pronto da condividere, quindi non serve nemmeno acquistare un dominio.',
     ],
     [
-      'Posso creare un’app senza saper programmare?',
-      'Sì. Non dovrà mai mettere mano al codice. Le basta descrivere cosa deve fare il sito web, l’app o il gioco, e l’AI pensa al resto.',
+      'È gratis per sempre?',
+      `Resta gratis e online finché viene usato. Dopo ${offline} giorni senza visite né modifiche viene messo offline, e dopo ${removed} giorni viene eliminato.`,
+    ],
+    [
+      'Posso usare un dominio mio?',
+      'Il Suo sito parte da un indirizzo proprio sul nostro dominio. Un dominio personalizzato è disponibile su richiesta per le organizzazioni senza scopo di lucro, come associazioni e progetti open source, e per le aziende previo accordo.',
+    ],
+    [
+      'Il mio sito mostrerà pubblicità?',
+      'No, non mostriamo pubblicità. L’AI aggiunge in fondo una piccola riga che indica dove il sito è stato creato, e la toglie se Lei lo richiede.',
     ],
     [
       'I visitatori possono inviare iscrizioni, voti o messaggi?',

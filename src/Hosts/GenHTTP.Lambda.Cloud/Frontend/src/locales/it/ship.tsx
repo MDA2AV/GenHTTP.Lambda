@@ -1,13 +1,13 @@
 import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
-  eyebrow: 'Hosting gratuito per il vibe coding',
-  title: 'Da localhost a un link online',
+  eyebrow: 'Hosting gratuito con database per il vibe coding',
+  title: 'Da localhost a un link pubblico',
   intro:
-    'Hai creato un’app con Claude Code, Codex o Cursor che gira solo in locale? Collega il tuo agente e digli di pubblicarla qui. In pochi minuti sarà online a un URL pubblico, con un suo database e aggiornamenti in tempo reale per ogni visitatore.',
+    'Hai creato un’app con Claude Code, Codex o Cursor che gira solo in locale? Collega il tuo agente tramite MCP e digli di fare il deploy dell’app qui. In pochi minuti sarà online a un URL pubblico, con un backend gratuito: un suo database e aggiornamenti in tempo reale per ogni visitatore.',
   facts: ['Gratis', 'Senza registrazione', 'Senza carta di credito', 'Niente da installare'],
 
-  stepsTitle: 'Metti online la tua web app in tre passi',
+  stepsTitle: 'Fai il deploy da Claude Code, Codex o Cursor in tre passi',
   step: (n) => `Passo ${n}`,
   steps: [
     {
@@ -24,7 +24,7 @@ export const ship: Messages['ship'] = {
     },
   ],
 
-  togetherTitle: 'Più di un hosting statico: database e multiplayer integrati',
+  togetherTitle: 'Più di un hosting statico: un backend gratuito con database e multiplayer',
   together:
     'Gli hosting statici servono una copia isolata a ogni browser, quindi tutto ciò che viene salvato in localStorage resta su un solo dispositivo. Qui ogni app dispone del proprio database e di aggiornamenti push dal server in tempo reale: le azioni appaiono subito a tutti e i dati restano salvati tra una visita e l’altra.',
   sayLike: 'Poi, nel tuo progetto, prova un prompt come',
@@ -43,16 +43,20 @@ export const ship: Messages['ship'] = {
       </>,
     ],
     [
-      'Claude Code, Codex o Cursor possono fare il deploy della mia app qui?',
-      'Sì, insieme a qualsiasi altro agente che supporti i server MCP remoti. Aggiungi l’indirizzo MCP una sola volta, poi chiedigli di pubblicare: l’agente fa il deploy dell’app, verifica che sia attiva e ti restituisce il link.',
+      'Come faccio il deploy di un’app creata con Claude Code, Codex o Cursor?',
+      'Aggiungi una sola volta l’indirizzo del server MCP al tuo agente, poi chiedigli di pubblicare l’app. L’agente fa il deploy, verifica che sia attiva e ti restituisce il link pubblico. Lo stesso vale per qualsiasi altro agente che supporti i server MCP remoti.',
     ],
     [
-      'Perché i miei amici non riescono ad aprire il mio link localhost?',
-      'Perché localhost punta solo al tuo computer e solo mentre l’app è in esecuzione. I tunnel smettono di funzionare appena chiudi il portatile. Pubblicandola qui, l’app gira sui nostri server e il link resta attivo 24 ore su 24.',
+      'Come condivido un’app che gira su localhost?',
+      'Non puoi condividere localhost in sé: punta solo al tuo computer e solo mentre l’app è in esecuzione, e un tunnel smette di funzionare appena chiudi il portatile. Pubblicandola qui, l’app gira sui nostri server e il suo link pubblico resta attivo 24 ore su 24.',
     ],
     [
-      'Mi serve un server, un backend o Supabase?',
-      'No. Ogni app include già il proprio database, spazio per i file e aggiornamenti in tempo reale, senza alcun servizio backend aggiuntivo da configurare o pagare.',
+      'Posso condividere un artifact di Claude o una pagina HTML con un link pubblico?',
+      'Sì. Aggiungi l’indirizzo del server MCP a Claude come connettore personalizzato, oppure al tuo agente di programmazione, e chiedigli di pubblicare qui la pagina. Chiunque può aprire il link senza account, e la pagina può salvare ciò che i visitatori inseriscono in un database tutto suo.',
+    ],
+    [
+      'Esiste un hosting backend gratuito con database?',
+      'Sì, è incluso in ogni app: database proprio, spazio per i file e aggiornamenti in tempo reale, senza server, Supabase, Firebase o altri servizi backend da configurare o pagare.',
     ],
     [
       'Posso rendere multiplayer il mio gioco senza gestire un server?',

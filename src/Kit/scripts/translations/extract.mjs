@@ -291,6 +291,54 @@ function pageOf(file, name)
   return PAGE_OF_FILE[file] ?? file;
 }
 
+/**
+ * The pages of genhttp.dev whose words are chosen for a search engine, by the
+ * catalog file their sentences are in. Their titles and descriptions are the
+ * routes of cloud/pages.json; the community's pages are not written for search.
+ */
+const SEARCHED = {
+  'cloud/platform.tsx': '/',
+  'cloud/build.tsx': '/build',
+  'cloud/ship.tsx': '/ship',
+  'cloud/selfHosting.tsx': '/self-hosting',
+};
+
+/** The page of genhttp.dev a sentence is on, where it is one people find by searching; null otherwise. */
+function searchedPage(item)
+{
+  if (item.file === 'cloud/pages.json')
+  {
+    return /^\/[\w-]*/.exec(item.name)?.[0] ?? null;
+  }
+
+  return SEARCHED[item.file] ?? null;
+}
+
+/**
+ * What people type into a search engine in the language, for each page of
+ * genhttp.dev the request has sentences on - from the glossary, where it was
+ * researched, so a translator does not have to guess it.
+ */
+function searchWords(language, items, glossary)
+{
+  const search = glossary.languages[language]?.search ?? {};
+  const pages = [...new Set(items.map(searchedPage).filter((page) => page !== null && search[page]))];
+
+  if (pages.length === 0)
+  {
+    return [];
+  }
+
+  return [
+    '',
+    '## Words people search with',
+    '',
+    'What people in this language type into a search engine for these pages. Use them in the titles, descriptions and headings of the page, in the form people type them, where they read naturally - never at the cost of a natural sentence.',
+    '',
+    ...pages.map((page) => `- ${page}: ${search[page]}`),
+  ];
+}
+
 /** What each kind of item asks of the translator. */
 const SAID = {
   new: 'New.',
@@ -330,6 +378,8 @@ export function requests(language, items, glossary, register)
       header.push(`- ${term.en} → ${translation}${term.note ? ` (${term.note})` : ''}`);
     }
   }
+
+  header.push(...searchWords(language, items, glossary));
 
   const blocks = items.map((item) =>
   {

@@ -2,11 +2,11 @@ import type { Messages } from '../en';
 
 export const platform: Messages['platform'] = {
 
-  eyebrow: 'Uygulama yapan yapay zekâ, hosting dahil',
-  title: 'Dakikalar içinde uygulama oluşturun.',
+  eyebrow: 'Hosting dahil ücretsiz yapay zekâ ile uygulama yapma',
+  title: 'Yapay zekâ ile dakikalar içinde uygulama yapın.',
   titleAccent: 'Gerisi zaten hazır.',
   intro:
-    'Uygulamanızı yapay zekâ ajanımıza anlatın ya da Claude Code, Codex veya Cursor’ı bağlayın. Barındırma dahil ve paylaşabileceğiniz bir linkle dakikalar içinde yayına girer; yerleşik kayıtlar, sürüm geçmişi, analitik ve özel alan adı desteğiyle birlikte gelir.',
+    'Uygulamanızı yapay zekâ ajanımıza anlatın ya da Claude Code, Codex veya Cursor’ı bağlayın. Ücretsiz hosting ve paylaşabileceğiniz bir linkle dakikalar içinde yayına girer; kendi veritabanı, sürüm geçmişi, analitik ve özel alan adı desteğiyle birlikte gelir.',
   build: 'Uygulama oluşturun',
   ownAgent: 'Kendi ajanınızı kullanın',
   free: 'Üyelik veya kredi kartı olmadan ücretsiz deneyin.',

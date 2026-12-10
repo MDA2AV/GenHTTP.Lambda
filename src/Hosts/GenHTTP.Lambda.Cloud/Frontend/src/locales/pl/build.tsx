@@ -3,7 +3,7 @@ import type { Messages } from '../en';
 export const build: Messages['build'] = {
   title: 'Stwórz stronę internetową z AI',
   intro:
-    'Opisz stronę internetową lub aplikację, którą chcesz mieć, a my ją dla ciebie zbudujemy i będziemy hostować. W kilka minut dostaniesz działający link do udostępnienia – za darmo i bez rejestracji.',
+    'Opisz stronę internetową lub aplikację, którą chcesz mieć, a nasze AI ją zbuduje i będzie hostować. W kilka minut dostaniesz link do udostępnienia – za darmo i bez rejestracji.',
   points: [
     {
       title: 'Bez programowania',
@@ -22,16 +22,32 @@ export const build: Messages['build'] = {
   questionsTitle: 'Zanim zaczniesz',
   questions: (offline, removed) => [
     [
-      'Czy AI naprawdę stworzy dla mnie stronę internetową za darmo?',
-      `Tak. Opisz, czego potrzebujesz, a nasze AI zbuduje stronę, uruchomi ją na naszych serwerach i da ci działający link. Bez rejestracji, karty kredytowej i okresu próbnego. Strona działa tak długo, jak ktoś z niej korzysta: po ${offline} dniach bez odwiedzin ani zmian zostaje wyłączona, a po ${removed} dniach zostaje usunięta.`,
+      'Czy AI zrobi dla mnie stronę internetową za darmo?',
+      'Tak. Opisz, czego potrzebujesz, a nasze AI zbuduje stronę, uruchomi ją na naszych serwerach i da ci działający link. Bez rejestracji, karty kredytowej i okresu próbnego.',
+    ],
+    [
+      'Jaką stronę internetową mogę zrobić?',
+      'Taką, która coś robi dla osób, które ją otwierają: stronę rezerwacji kortów lub sal, ankietę, listę zapisów, quiz, ranking, stronę wydarzenia albo grę dla znajomych. Opisz ją własnymi słowami, tak jak wyjaśniłbyś to drugiej osobie.',
+    ],
+    [
+      'Czy mogę stworzyć aplikację bez znajomości programowania?',
+      'Tak. W ogóle nie musisz mieć do czynienia z kodem. Po prostu opisz, co ma robić twoja strona, aplikacja lub gra, a AI zajmie się resztą.',
     ],
     [
       'Czy potrzebuję hostingu, serwera albo domeny?',
       'Nie. Twoja strona działa na naszych serwerach – hosting, bezpieczeństwo i aktualizacje są już zapewnione. Od razu dostajesz gotowy link do udostępnienia, więc nie musisz też kupować domeny.',
     ],
     [
-      'Czy mogę stworzyć aplikację bez znajomości programowania?',
-      'Tak. W ogóle nie musisz mieć do czynienia z kodem. Po prostu opisz, co ma robić twoja strona, aplikacja lub gra, a AI zajmie się resztą.',
+      'Czy to jest darmowe na zawsze?',
+      `Strona pozostaje darmowa i online tak długo, jak ktoś z niej korzysta. Po ${offline} dniach bez odwiedzin i zmian zostaje wyłączona, a po ${removed} dniach usunięta.`,
+    ],
+    [
+      'Czy mogę użyć własnej domeny?',
+      'Twoja strona zaczyna pod osobnym adresem w naszej domenie. Własna domena jest dostępna na życzenie dla organizacji non-profit, takich jak kluby i projekty open source, a dla firm – po uzgodnieniu.',
+    ],
+    [
+      'Czy moja strona będzie wyświetlać reklamy?',
+      'Nie, nie pokazujemy żadnych reklam. AI dodaje na dole małą linijkę z informacją, gdzie strona powstała, i usuwa ją, jeśli o to poprosisz.',
     ],
     [
       'Czy odwiedzający mogą wysyłać zapisy, głosy lub wiadomości?',

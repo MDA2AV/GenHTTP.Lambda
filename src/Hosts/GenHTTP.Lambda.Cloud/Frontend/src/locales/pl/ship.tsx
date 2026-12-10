@@ -1,13 +1,13 @@
 import type { Messages } from '../en';
 
 export const ship: Messages['ship'] = {
-  eyebrow: 'Darmowy hosting aplikacji z vibe codingu',
-  title: 'Z localhosta do działającego linku',
+  eyebrow: 'Darmowy hosting z bazą danych dla aplikacji z vibe codingu',
+  title: 'Z localhosta pod publiczny link',
   intro:
-    'Masz aplikację zbudowaną w Claude Code, Codex lub Cursor, która działa tylko lokalnie? Podłącz swojego agenta i powiedz mu, żeby ją tu opublikował. Po kilku minutach zacznie działać pod publicznym adresem URL, z własną bazą danych i aktualizacjami na żywo dla każdego odwiedzającego.',
+    'Masz aplikację zbudowaną w Claude Code, Codex lub Cursor, która działa tylko lokalnie? Podłącz swojego agenta przez MCP i powiedz mu, żeby wdrożył tu aplikację. Po kilku minutach zacznie działać pod publicznym adresem URL, z darmowym backendem: własną bazą danych i aktualizacjami na żywo dla każdego odwiedzającego.',
   facts: ['Za darmo', 'Bez rejestracji', 'Bez karty kredytowej', 'Bez instalacji'],
 
-  stepsTitle: 'Opublikuj aplikację webową w trzech krokach',
+  stepsTitle: 'Wdróż z Claude Code, Codex lub Cursor w trzech krokach',
   step: (n) => `Krok ${n}`,
   steps: [
     {
@@ -24,7 +24,7 @@ export const ship: Messages['ship'] = {
     },
   ],
 
-  togetherTitle: 'Więcej niż statyczny hosting: baza danych i tryb wieloosobowy w zestawie',
+  togetherTitle: 'Więcej niż statyczny hosting: darmowy backend z bazą danych i trybem wieloosobowym',
   together:
     'Statyczne hostingi wysyłają każdej przeglądarce osobną kopię aplikacji, więc wszystko zapisane w localStorage zostaje na jednym urządzeniu. Tutaj każda aplikacja ma własną bazę danych i aktualizacje z serwera w czasie rzeczywistym. Każda akcja od razu pojawia się u wszystkich, a dane zostają między wizytami.',
   sayLike: 'Potem w swoim projekcie wypróbuj na przykład taki prompt',
@@ -43,16 +43,20 @@ export const ship: Messages['ship'] = {
       </>,
     ],
     [
-      'Czy Claude Code, Codex lub Cursor mogą tu wdrożyć moją aplikację?',
-      'Tak, podobnie jak każdy inny agent obsługujący zdalne serwery MCP. Dodaj adres MCP raz, a potem poproś o publikację. Agent wdroży aplikację, sprawdzi, czy działa, i zwróci ci link.',
+      'Jak wdrożyć aplikację zrobioną w Claude Code, Codex lub Cursor?',
+      'Dodaj adres serwera MCP do swojego agenta raz, a potem poproś go o publikację aplikacji. Agent wdroży ją, sprawdzi, czy działa, i zwróci publiczny link. Tak samo działa każdy inny agent obsługujący zdalne serwery MCP.',
     ],
     [
-      'Dlaczego znajomi nie mogą otworzyć mojego linku z localhosta?',
-      'Ponieważ localhost wskazuje wyłącznie twój własny komputer i działa tylko wtedy, gdy aplikacja jest na nim uruchomiona. Tunele przestają działać w chwili zamknięcia laptopa. Publikacja tutaj uruchamia aplikację na naszych serwerach, dzięki czemu link działa przez całą dobę.',
+      'Jak udostępnić aplikację, która działa na localhost?',
+      'Samego localhosta udostępnić się nie da: wskazuje wyłącznie twój własny komputer, gdy aplikacja jest uruchomiona, a tunel przestaje działać w chwili zamknięcia laptopa. Publikacja tutaj uruchamia aplikację na naszych serwerach, dzięki czemu jej publiczny link działa przez całą dobę.',
     ],
     [
-      'Czy potrzebuję serwera, backendu albo Supabase?',
-      'Nie. Każda aplikacja ma od razu własną bazę danych, miejsce na pliki i aktualizacje w czasie rzeczywistym – bez dodatkowych usług backendowych do konfigurowania ani opłacania.',
+      'Czy mogę udostępnić artefakt Claude lub stronę HTML pod publicznym linkiem?',
+      'Tak. Dodaj adres serwera MCP do Claude jako własny konektor albo do swojego agenta programistycznego i poproś o opublikowanie strony tutaj. Każdy może otworzyć link bez konta, a strona może zapisywać to, co wpisują odwiedzający, we własnej bazie danych.',
+    ],
+    [
+      'Czy jest darmowy hosting backendu z bazą danych?',
+      'Tak, to część każdej aplikacji: własna baza danych, miejsce na pliki i aktualizacje w czasie rzeczywistym – bez serwera, Supabase, Firebase ani innej usługi backendowej do konfigurowania czy opłacania.',
     ],
     [
       'Czy mogę zrobić grę wieloosobową bez własnego serwera?',

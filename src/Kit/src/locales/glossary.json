@@ -1,22 +1,115 @@
 {
-  "about": "The words every language has fixed for the platform, and how each language sets its text. scripts/translations/ puts a language's part into each request for a translator, beside its register from the table in docs/steering/translations.md. A word that changes in a language changes here first, then in its catalogs.",
+  "about": "The words every language has fixed for the platform, and how each language sets its text. scripts/translations/ puts a language's part into each request for a translator, beside its register from the table in docs/steering/translations.md. A word that changes in a language changes here first, then in its catalogs. A language's search holds, for each page of genhttp.dev written for search, what people in that language type into a search engine for it - measured with Google Trends and Autocomplete in the country of the language (December 2026; see docs/steering/sites.md) - and goes into a request with sentences on that page.",
   "languages": {
-    "id": { "name": "Indonesian", "style": "Quotes “...”. Natural, concise Indonesian product copy; avoid literal English phrasing." },
-    "de": { "name": "German", "style": "Quotes „...“. A dash is – with spaces, used sparingly. Natural, idiomatic German product copy; avoid English calques (e.g. 'indem Sie ...', 'Oder ... oder ...'), keep natural German word order around inline links." },
-    "es": { "name": "Spanish", "style": "Quotes «...». Natural, clear Spanish product copy; avoid literal English phrasing and respect formal/informal split." },
+    "id": {
+      "name": "Indonesian",
+      "style": "Quotes “...”. Natural, concise Indonesian product copy; avoid literal English phrasing.",
+      "search": {
+        "/": "membuat aplikasi dengan AI, buat aplikasi (far more than \"membuat website dengan AI\"), gratis; say what people do (buat aplikasi), not a noun for the tool (\"pembuat aplikasi\")",
+        "/build": "buat website gratis, membuat website gratis dengan AI, tanpa coding",
+        "/ship": "hosting gratis (dengan database), vibe coding, cara deploy aplikasi"
+      }
+    },
+    "de": {
+      "name": "German",
+      "style": "Quotes „...“. A dash is – with spaces, used sparingly. Natural, idiomatic German product copy; avoid English calques (e.g. 'indem Sie ...', 'Oder ... oder ...'), keep natural German word order around inline links.",
+      "search": {
+        "/": "App mit KI erstellen, App erstellen kostenlos (ohne Anmeldung); \"KI-App-Builder\" is hardly searched",
+        "/build": "Website erstellen kostenlos, Website mit KI erstellen kostenlos ohne Anmeldung, Homepage erstellen kostenlos",
+        "/ship": "Vibe Coding, Claude Code (both far more than any word for hosting), kostenlos hosten, mit Datenbank"
+      }
+    },
+    "es": {
+      "name": "Spanish",
+      "style": "Quotes «...». Natural, clear Spanish product copy; avoid literal English phrasing and respect formal/informal split.",
+      "search": {
+        "/": "crear app con IA (gratis), crear aplicación con IA, crear app sin programar; say what people do (crear app), not a noun for the tool (\"creador de apps\" is hardly searched)",
+        "/build": "crear web gratis (con IA) - far more than \"crear página web\"; sin registro",
+        "/ship": "hosting gratis (con base de datos), publicar una web, publicar app, vibe coding; \"alojar\" and \"desplegar\" are hardly searched"
+      }
+    },
     "fr": {
       "name": "French",
       "style": "Quotes « ... », apostrophe ’. Write an ordinary space before ? ! : ; » and after «: it becomes a non-breaking one by itself. Natural, crisp French product copy; avoid English calques.",
-      "typography": { "nbspBefore": "?!:;»", "nbspAfter": "«" }
+      "typography": { "nbspBefore": "?!:;»", "nbspAfter": "«" },
+      "search": {
+        "/": "créer une application (nine times \"créer une app\"), application IA, hébergement gratuit; \"avec l'IA\" is rarely searched, \"créateur d'applications\" hardly",
+        "/build": "créer un site gratuit (far more than \"créer un site internet gratuit\"), créer un site avec l'IA, sans inscription",
+        "/ship": "hébergement gratuit, mettre en ligne un site, vibe coding, base de données; \"déployer une application\" is hardly searched"
+      }
     },
-    "it": { "name": "Italian", "style": "Quotes «...», apostrophe ’. Natural, clear Italian product copy; respect formal/informal split." },
-    "nl": { "name": "Dutch", "style": "Quotes ‘...’, apostrophe ’. Natural, direct Dutch product copy; avoid literal English phrasing." },
-    "pl": { "name": "Polish", "style": "Quotes „...”. Natural, idiomatic Polish product copy; inflect terms naturally." },
-    "pt": { "name": "Brazilian Portuguese", "style": "Quotes “...”. Natural, clear Brazilian Portuguese product copy; avoid literal English phrasing." },
-    "pt-pt": { "name": "European Portuguese", "style": "Quotes «...». Portugal's spelling and words (ecrã, ficheiro, guardar), never Brazil's. Natural, clear European Portuguese." },
-    "tr": { "name": "Turkish", "style": "Quotes “...”. A suffix on a name or code takes ’ (GenHTTP’nin). Natural Turkish word order and clear product copy." },
-    "ja": { "name": "Japanese", "style": "Quotes 「...」. No space between Japanese and a number or a Latin word (バージョン3, lambdaを作成). Natural Japanese software UI phrasing." },
-    "ko": { "name": "Korean", "style": "Quotes ‘...’ or “...”. Natural, clear Korean software UI phrasing." }
+    "it": {
+      "name": "Italian",
+      "style": "Quotes «...», apostrophe ’. Natural, clear Italian product copy; respect formal/informal split.",
+      "search": {
+        "/": "creare app con AI (gratis), creare app con intelligenza artificiale, creare app senza programmare; say what people do (creare app), not \"app builder\"",
+        "/build": "creare sito web gratis (con AI), crea sito web gratis, senza registrazione",
+        "/ship": "hosting gratuito (con database), pubblicare un sito web gratis, vibe coding; \"deploy\" was not found searched"
+      }
+    },
+    "nl": {
+      "name": "Dutch",
+      "style": "Quotes ‘...’, apostrophe ’. Natural, direct Dutch product copy; avoid literal English phrasing.",
+      "search": {
+        "/": "app maken (met AI), app maken gratis; say what people do (app maken), not \"app-builder\"",
+        "/build": "website maken, gratis website maken (met AI), zonder account",
+        "/ship": "gratis hosting, website online zetten, vibe coding"
+      }
+    },
+    "pl": {
+      "name": "Polish",
+      "style": "Quotes „...”. Natural, idiomatic Polish product copy; inflect terms naturally.",
+      "search": {
+        "/": "aplikacja AI (za darmo); \"kreator aplikacji\" is hardly searched",
+        "/build": "strona internetowa (za darmo), stworzyć stronę internetową z AI, kreator stron AI za darmo",
+        "/ship": "darmowy hosting (z bazą danych), vibe coding; \"wdrożyć\" was not found searched"
+      }
+    },
+    "pt": {
+      "name": "Brazilian Portuguese",
+      "style": "Quotes “...”. Natural, clear Brazilian Portuguese product copy; avoid literal English phrasing.",
+      "search": {
+        "/": "criar app com IA (grátis), criar aplicativo com IA",
+        "/build": "criar site com IA, criar site grátis (gratuito), sem cadastro",
+        "/ship": "hospedagem gratuita (com banco de dados), publicar app, fazer deploy, vibe coding"
+      }
+    },
+    "pt-pt": {
+      "name": "European Portuguese",
+      "style": "Quotes «...». Portugal's spelling and words (ecrã, ficheiro, guardar), never Brazil's. Natural, clear European Portuguese.",
+      "search": {
+        "/": "criar app com IA, criar app grátis",
+        "/build": "criar site gratuito, criar site com IA, sem registo",
+        "/ship": "alojamento gratuito, vibe coding; \"deploy\" was not found searched"
+      }
+    },
+    "tr": {
+      "name": "Turkish",
+      "style": "Quotes “...”. A suffix on a name or code takes ’ (GenHTTP’nin). Natural Turkish word order and clear product copy.",
+      "search": {
+        "/": "uygulama yapma, yapay zeka uygulama, ücretsiz; \"yapay zeka ile ...\" is hardly searched; say what people do (uygulama yapın), not \"uygulama yapıcı\"",
+        "/build": "ücretsiz web sitesi (yapma, kurma), site kurma; keep \"ücretsiz web sitesi\" together; not \"web sitesi yapıcı\"",
+        "/ship": "ücretsiz hosting, vibe coding"
+      }
+    },
+    "ja": {
+      "name": "Japanese",
+      "style": "Quotes 「...」. No space between Japanese and a number or a Latin word (バージョン3, lambdaを作成). Natural Japanese software UI phrasing.",
+      "search": {
+        "/": "アプリ 作成 無料, アプリ 作成 AI",
+        "/build": "ホームページ作成 無料, ホームページ作成 AI",
+        "/ship": "アプリ 公開, 無料 サーバー, バイブコーディング"
+      }
+    },
+    "ko": {
+      "name": "Korean",
+      "style": "Quotes ‘...’ or “...”. Natural, clear Korean software UI phrasing.",
+      "search": {
+        "/": "앱 만들기 (무료), AI 앱 만들기",
+        "/build": "사이트 만들기 (seven times \"홈페이지 만들기\"), 무료 사이트 만들기, 홈페이지 제작; say 사이트 rather than 홈페이지 in the title and heading",
+        "/ship": "앱 배포, 사이트 배포, 무료 호스팅, 바이브 코딩"
+      }
+    }
   },
   "terms": [
     {

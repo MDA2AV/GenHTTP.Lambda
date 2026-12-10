@@ -3,7 +3,7 @@ import type { Messages } from '../en';
 export const build: Messages['build'] = {
   title: 'Website mit KI erstellen',
   intro:
-    'Beschreiben Sie, welche Website oder App Sie möchten, und wir erstellen und hosten sie für Sie. In wenigen Minuten erhalten Sie einen Link zum Teilen, kostenlos und ohne Anmeldung.',
+    'Beschreiben Sie, welche Website oder App Sie möchten, und unsere KI erstellt und hostet sie für Sie. In wenigen Minuten erhalten Sie einen Link zum Teilen, kostenlos und ohne Anmeldung.',
   points: [
     {
       title: 'Ohne Programmierkenntnisse',
@@ -22,16 +22,32 @@ export const build: Messages['build'] = {
   questionsTitle: 'Bevor Sie loslegen',
   questions: (offline, removed) => [
     [
-      'Kann ich mit KI wirklich kostenlos eine Website erstellen?',
-      `Ja. Beschreiben Sie einfach, was Sie möchten, und unsere KI erstellt Ihre Website, hostet sie und liefert Ihnen sofort einen fertigen Link. Weder Anmeldung noch Kreditkarte oder Testphase sind nötig. Ihre Website bleibt online, solange sie genutzt wird: Nach ${offline} Tagen ohne Besuch oder Änderung wird sie offline genommen und nach ${removed} Tagen gelöscht.`,
+      'Kann KI kostenlos eine Website für mich erstellen?',
+      'Ja. Beschreiben Sie einfach, was Sie möchten, und unsere KI erstellt Ihre Website, hostet sie und liefert Ihnen einen Link. Weder Anmeldung noch Kreditkarte oder Testphase sind nötig.',
+    ],
+    [
+      'Was für eine Website kann ich erstellen?',
+      'Eine, die für die Besucher etwas tut: eine Buchungsseite für Plätze oder Räume, eine Umfrage, eine Anmeldeliste, ein Quiz, eine Bestenliste, eine Veranstaltungsseite oder ein Spiel für Freunde. Beschreiben Sie sie mit Ihren eigenen Worten, so wie Sie sie einer Person erklären würden.',
+    ],
+    [
+      'Kann ich eine App ohne Programmierkenntnisse erstellen?',
+      'Ja. Mit Code müssen Sie nie in Berührung kommen. Beschreiben Sie einfach, was Ihre Website, App oder Ihr Spiel können soll, und die KI erledigt den Rest.',
     ],
     [
       'Brauche ich Hosting, einen Server oder eine Domain?',
       'Nein. Ihre Website läuft auf unseren Servern – Hosting, Sicherheit und Updates sind inklusive. Sie erhalten sofort einen Link zum Teilen und müssen auch keine Domain kaufen.',
     ],
     [
-      'Kann ich eine App ohne Programmierkenntnisse erstellen?',
-      'Ja. Mit Code müssen Sie nie in Berührung kommen. Beschreiben Sie einfach, was Ihre Website, App oder Ihr Spiel können soll, und die KI erledigt den Rest.',
+      'Bleibt es dauerhaft kostenlos?',
+      `Die Website bleibt kostenlos und online, solange sie genutzt wird. Nach ${offline} Tagen ohne Besuch oder Änderung wird sie offline genommen und nach ${removed} Tagen gelöscht.`,
+    ],
+    [
+      'Kann ich meine eigene Domain verwenden?',
+      'Ihre Website startet mit einer eigenen Adresse auf unserer Domain. Eine eigene Domain ist für gemeinnützige Organisationen wie Vereine und Open-Source-Projekte auf Anfrage möglich, für Unternehmen nach Vereinbarung.',
+    ],
+    [
+      'Zeigt meine Website Werbung?',
+      'Nein, wir zeigen keine Werbung. Die KI fügt unten eine kleine Zeile ein, wo die Website erstellt wurde, und entfernt sie auf Wunsch.',
     ],
     [
       'Können Besucher Anmeldungen, Stimmen oder Nachrichten eintragen?',

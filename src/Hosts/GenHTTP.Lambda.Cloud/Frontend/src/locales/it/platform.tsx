@@ -2,11 +2,11 @@ import type { Messages } from '../en';
 
 export const platform: Messages['platform'] = {
 
-  eyebrow: 'L’AI app builder con hosting incluso',
-  title: 'Crea un’app in pochi minuti.',
+  eyebrow: 'Creare app con l’AI gratis, con hosting',
+  title: 'Crea un’app con l’AI in pochi minuti.',
   titleAccent: 'Tutto il resto è già incluso.',
   intro:
-    'Descrivi un’app al nostro agente AI, oppure collega Claude Code, Codex o Cursor. Va online in pochi minuti con hosting incluso e un link da condividere, con voci, cronologia delle versioni, analytics e dominio personalizzato già integrati.',
+    'Descrivi un’app al nostro agente AI, oppure collega Claude Code, Codex o Cursor. Va online in pochi minuti con hosting gratuito e un link da condividere, con un proprio database, cronologia delle versioni, analytics e dominio personalizzato già integrati.',
   build: 'Crea un’app',
   ownAgent: 'Usa il tuo agente',
   free: 'Gratis da provare, senza registrazione né carta di credito.',
