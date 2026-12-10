@@ -24,6 +24,10 @@ SITE=https://genhttp.dev
 CONTAINER=genhttplambda-lambda-1
 COMPOSE=(docker compose -f "$HERE/docker-compose.yml")
 
+# an app at a domain of its own: that it answers proves the domains, their
+# certificates and the apps came back with the server, not only the site
+DOMAIN=https://http-arena.com
+
 # the image the runner, the egress proxy and every build are started from
 AGENT_IMAGE=genhttp-agent:latest
 
@@ -87,6 +91,12 @@ verify() {
   local code
   code=$(curl -sL --max-time 20 -o /dev/null -w '%{http_code}' "$SITE/" || echo 000)
   [ "$code" = 200 ] && ok "site answering (HTTP $code)" || { bad "site returned $code"; failed=1; }
+
+  # No -L: a redirect would mean the app no longer answers at its domain. Right
+  # after a restart the request waits while the app is compiled, hence the
+  # longer time; curl says 000 itself where nothing answered.
+  code=$(curl -s --max-time 30 -o /dev/null -w '%{http_code}' "$DOMAIN/" || true)
+  [ "$code" = 200 ] && ok "$DOMAIN answering (HTTP $code)" || { bad "$DOMAIN returned $code"; failed=1; }
 
   local system
   system=$(curl -s --max-time 20 "$SITE/api/v1/system" || echo '{}')
