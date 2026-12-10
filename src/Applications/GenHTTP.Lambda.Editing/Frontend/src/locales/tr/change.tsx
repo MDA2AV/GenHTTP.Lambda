@@ -163,6 +163,8 @@ export const change: EditorMessages['change'] = {
     unchanged: 'Hiçbir değişiklik yapılmadı.',
     failed: 'Değişiklik tamamlanamadı.',
     stopped: 'Değişiklik durduruldu.',
+    answered: 'Ajan yanıt verdi.',
+    asked: 'Ajanın bir sorusu var.',
   },
   offTitle: 'Kendi ajanınızla güncelleyin',
   off: 'Aşağıdaki adresi kullanarak kendi MCP uyumlu ajanınızı (örneğin Claude) bağlayın, editör linkini paylaşın ve nelerin değiştirileceğini tarif edin.',

@@ -234,6 +234,27 @@ public sealed class AgentRunTests
         Assert.AreEqual("lost", lost.Result!.Reason);
         Assert.AreEqual(2, lost.Result.Version, "what it saved stays saved, and is said");
 
+        // a question answered, with a setting switched on for it: a run that
+        // ended well, having saved nothing, drafted nothing and put nothing
+        // online - the pages say its answer, not a change that failed
+        var records = await fixture.CreateLambdaAsync("records");
+
+        await StartAsync(fixture, records.PrivateKey, new ChangeRequest("Can it keep records? Switch that on if it needs to."));
+
+        await AgentCalls.ToolAsync(fixture, "enable_data", new JsonObject { ["privateKey"] = records.PrivateKey, ["kind"] = "database" }, agent.Last.Credential);
+
+        agent.Last.End(AgentEnding.Completed, "It can: I switched its database on.");
+
+        var answered = (await AgentCalls.EndedAsync(fixture, records.PrivateKey)).Job!;
+
+        Assert.AreEqual("done", answered.State, "an answer is a run that ended well");
+        Assert.IsTrue(answered.Result!.Ok, "it did something, the setting");
+        Assert.IsTrue(answered.Result.Answered, "and what it said is the answer");
+        CollectionAssert.Contains(answered.Result.Settings!.ToList(), "database", "the setting, from its call");
+        Assert.IsNull(answered.Result.Version, "nothing saved");
+        Assert.IsNull(answered.Result.Feature, "no draft");
+        Assert.IsNull(answered.Result.Online, "nothing put online");
+
         // a build hands over the keys of the lambda its calls created
         var wedding = await BuildAsync(fixture, new BuildRequest("A guest book for our wedding"));
 

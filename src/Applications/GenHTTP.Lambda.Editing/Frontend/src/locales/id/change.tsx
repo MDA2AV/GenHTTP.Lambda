@@ -165,6 +165,8 @@ export const change: EditorMessages['change'] = {
     unchanged: 'Tidak ada perubahan yang dibuat.',
     failed: 'Tidak dapat menyelesaikan perubahan.',
     stopped: 'Perubahan dihentikan.',
+    answered: 'Agen telah menjawab.',
+    asked: 'Agen punya pertanyaan.',
   },
   offTitle: 'Perbarui dengan agen Anda sendiri',
   off: 'Hubungkan agen Anda sendiri yang mendukung MCP (seperti Claude) ke alamat di bawah, bagikan link editor Anda, lalu jelaskan perubahan yang diinginkan.',

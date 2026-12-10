@@ -165,6 +165,8 @@ export const change: EditorMessages['change'] = {
     unchanged: 'Er zijn geen wijzigingen aangebracht.',
     failed: 'De wijziging kon niet worden voltooid.',
     stopped: 'Wijziging gestopt.',
+    answered: 'De agent heeft geantwoord.',
+    asked: 'De agent heeft een vraag.',
   },
   offTitle: 'Aanpassen met je eigen agent',
   off: 'Koppel je eigen MCP-compatibele agent (zoals Claude) via het adres hieronder, geef hem je editorlink en beschrijf wat er moet veranderen.',

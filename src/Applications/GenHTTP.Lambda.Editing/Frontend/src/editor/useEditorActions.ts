@@ -2,6 +2,7 @@ import { useCallback, useState, type Dispatch, type SetStateAction } from 'react
 import { useNavigate } from 'react-router-dom';
 
 import { shownAddress } from '@genhttp-lambda/kit/address';
+import { classifyChangeOutcome } from '@genhttp-lambda/kit/agent/outcome';
 import {
   ApiError,
   api,
@@ -16,6 +17,7 @@ import { useLanguage } from '@genhttp-lambda/kit/i18n';
 import { localize } from '@genhttp-lambda/kit/i18n/links';
 import type { Busy, FeatureView, Rejection } from '../control/context';
 import { useEditorT } from '../i18n';
+import { finishedToast } from './finishedToast';
 
 export type FeatureDialogKind = 'notes' | 'base' | 'delete' | null;
 
@@ -150,26 +152,13 @@ export function useEditorActions({
   const finished = useCallback(
     (job: ChangeJob) => {
       // the simple view has no versions to name
-      const words = simple
-        ? { ...t.change.toast, online: t.simple.results.online, saved: t.simple.results.saved }
-        : t.change.toast;
-      const result = job.result;
+      const { text, tone } = finishedToast(classifyChangeOutcome(job), job.result, {
+        ...t.change.toast,
+        featureBroken: t.change.results.featureBroken,
+        ...(simple ? { online: t.simple.results.online, saved: t.simple.results.saved } : {}),
+      });
 
-      if (job.state === 'cancelled') {
-        toast(words.stopped);
-      } else if (result?.ok && result.online != null) {
-        toast(words.online(result.online));
-      } else if (result?.ok && result.version == null && result.feature) {
-        const name = result.featureName ?? result.feature.slice(0, 8);
-
-        toast(result.compiles === false ? t.change.results.featureBroken(name) : words.feature(name), result.compiles === false ? 'error' : 'success');
-      } else if (result?.ok && result.version != null) {
-        toast(words.saved(result.version), result.compiles === false ? 'error' : 'success');
-      } else if (result?.unchanged && job.state === 'done') {
-        toast(words.unchanged);
-      } else {
-        toast(words.failed, 'error');
-      }
+      toast(text, tone);
     },
     [t, toast, simple],
   );

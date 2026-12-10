@@ -164,6 +164,7 @@ export const change = {
   undo: (version: number) => `Restore version ${version}`,
   undoTitle: 'Put the previous version back online. The new version remains in history.',
   again: 'Try again',
+  /** Said for a moment when a change ends, wherever the owner is in the editor. */
   toast: {
     online: (version: number) => `Version ${version} is now online.`,
     saved: (version: number) => `Saved as version ${version}.`,
@@ -171,6 +172,10 @@ export const change = {
     unchanged: 'No changes were made.',
     failed: 'Could not complete the change.',
     stopped: 'Change stopped.',
+    /** It answered a question - perhaps switching a setting on for it - rather than change the app; the answer is in the Change section. */
+    answered: 'The agent replied.',
+    /** It asks something before it goes on; the owner answers in the Change section. */
+    asked: 'The agent has a question.',
   },
   offTitle: 'Update with your own agent',
   off: 'Connect your own MCP-compatible agent (such as Claude) using the address below, share your editor link with it, and describe what to change.',
