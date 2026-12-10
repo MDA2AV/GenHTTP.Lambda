@@ -197,6 +197,13 @@ jobs:
           moved=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -H 'Accept: text/html' http://localhost:8080/en/platform)
           test "$moved" = "301 http://localhost:8080/en" || { echo "expected /en/platform to lead to /en, got '$moved'"; exit 1; }
 
+          # the IndexNow key, at the root where the engines read it: named
+          # after the key, and holding it - without, every submission is refused
+          key=$(ls src/Hosts/GenHTTP.Lambda.Cloud/Frontend/public | grep -E '^[0-9a-f]{32}\.txt$' | sed 's/\.txt$//')
+          test -n "$key" || { echo "expected an IndexNow key in the site's public files"; exit 1; }
+          served=$(call "http://localhost:8080/$key.txt")
+          test "$served" = "$key" || { echo "expected /$key.txt to hold the IndexNow key, got '$served'"; exit 1; }
+
           call -X POST "http://localhost:8080/api/v1/lambdas/$private/deployment/stop" > /dev/null
 
           status=$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: citest.localhost:8080' http://localhost:8080/)
