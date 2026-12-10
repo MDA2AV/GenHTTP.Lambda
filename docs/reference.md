@@ -2646,7 +2646,10 @@ sudo deploy/cloud/deploy.sh --check      # verify the running server, change not
 ```
 
 `--check` is safe at any time and is the quickest way to answer "is the build
-agent actually up?". A deploy with nothing to change recreates nothing, so it
+agent actually up?". The checks - after a deploy as well - are the container's
+health, the site and an app at a domain of its own (`https://http-arena.com`)
+answering with 200, the build agent reachable and its runner on the newest
+image, and the engine. A deploy with nothing to change recreates nothing, so it
 costs no downtime; when there is something to change it restarts the container,
 which drops every open connection - including anyone using a hosted lambda at
 that moment.
