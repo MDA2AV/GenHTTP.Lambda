@@ -39,7 +39,9 @@ export const ship: Messages['ship'] = {
       'Gerçekten ücretsiz mi?',
       <>
         Evet; üyelik, kredi kartı veya deneme süresi yoktur. Uygulamanız kullanıldığı sürece yayında kalır. Ziyaret veya
-        güncelleme olmadan {offline} gün geçerse yayından kaldırılır, {removed} gün sonra ise silinir.
+        güncelleme olmadan {offline} gün geçerse yayından kaldırılır, {removed} gün sonra ise silinir. Açık kaynak
+        projeleri, kulüpler ve dernekler gibi kâr amacı gütmeyen kuruluşlar, uygulamalarının sessiz olsa bile sürekli
+        yayında kalmasını ve kendi getirip kurdukları bir alan adında sunulmasını bizden isteyebilir.
       </>,
     ],
     [

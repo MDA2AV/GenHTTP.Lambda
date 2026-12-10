@@ -39,7 +39,7 @@ export const build: Messages['build'] = {
     ],
     [
       'È gratis per sempre?',
-      `Resta gratis e online finché viene usato. Dopo ${offline} giorni senza visite né modifiche viene messo offline, e dopo ${removed} giorni viene eliminato.`,
+      `Resta gratis e online finché viene usato. Dopo ${offline} giorni senza visite né modifiche viene messo offline, e dopo ${removed} giorni viene eliminato. Le organizzazioni senza scopo di lucro, come associazioni, circoli e progetti open source, possono chiederci di mantenere online il proprio sito in modo permanente, anche quando è poco visitato, e di servirlo su un dominio proprio che portano e configurano loro.`,
     ],
     [
       'Posso usare un dominio mio?',

@@ -39,11 +39,14 @@ export const ship: Messages['ship'] = {
       '¿De verdad es gratis?',
       <>
         Sí, sin registro, sin tarjeta ni periodo de prueba. Tu app permanece en línea mientras se use. Tras {offline} días
-        sin visitas ni cambios se desconecta, y a los {removed} días se elimina.
+        sin visitas ni cambios se desconecta, y a los {removed} días se elimina. Las organizaciones sin ánimo de lucro,
+        como proyectos de código abierto, clubes y asociaciones, pueden pedirnos que mantengamos la suya en línea de
+        forma permanente, incluso cuando apenas tenga actividad, y que se sirva en un dominio propio que ellas aporten
+        y configuren.
       </>,
     ],
     [
-      '¿Cómo despliego una app creada con Claude Code, Codex o Cursor?',
+      '¿Cómo publico una app creada con Claude Code, Codex o Cursor?',
       'Añade la dirección del servidor MCP a tu agente una vez y pídele que publique la app. Él la despliega, comprueba que funciona y te devuelve el enlace público. Lo mismo vale para cualquier otro agente compatible con servidores MCP remotos.',
     ],
     [

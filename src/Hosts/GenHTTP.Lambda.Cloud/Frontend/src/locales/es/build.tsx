@@ -39,7 +39,7 @@ export const build: Messages['build'] = {
     ],
     [
       '¿Es gratis para siempre?',
-      `Sigue siendo gratis y en línea mientras se use. Tras ${offline} días sin visitas ni cambios se desconecta, y tras ${removed} días se elimina.`,
+      `Sigue siendo gratis y en línea mientras se use. Tras ${offline} días sin visitas ni cambios se desconecta, y tras ${removed} días se elimina. Las organizaciones sin ánimo de lucro, como clubes, asociaciones y proyectos de código abierto, pueden pedirnos que mantengamos la suya en línea de forma permanente, incluso cuando apenas tenga actividad, y que se sirva en un dominio propio que ellas aporten y configuren.`,
     ],
     [
       '¿Puedo usar mi propio dominio?',

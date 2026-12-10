@@ -40,12 +40,14 @@ export const ship: Messages['ship'] = {
       <>
         Ya, tanpa pendaftaran, kartu kredit, atau masa uji coba. Aplikasi Anda tetap online selama masih digunakan.
         Setelah {offline} hari tanpa kunjungan atau pembaruan, aplikasi akan dimatikan, dan setelah {removed} hari akan
-        dihapus.
+        dihapus. Organisasi nirlaba, seperti proyek open source, klub, dan asosiasi, dapat meminta kami agar
+        aplikasinya tetap online selamanya, bahkan saat sepi pengunjung, dan disajikan di domain mereka sendiri yang
+        mereka bawa dan atur.
       </>,
     ],
     [
-      'Bagaimana cara men-deploy aplikasi buatan Claude Code, Codex, atau Cursor?',
-      'Tambahkan alamat server MCP ke agen Anda sekali saja, lalu minta agen untuk memublikasikan aplikasinya. Agen akan men-deploy aplikasi, memastikan aplikasi berjalan, lalu memberikan link publiknya. Hal yang sama berlaku untuk agen lain yang mendukung server MCP remote.',
+      'Bagaimana cara deploy aplikasi buatan Claude Code, Codex, atau Cursor?',
+      'Tambahkan alamat server MCP ke agen Anda sekali saja, lalu minta agen untuk memublikasikan aplikasinya. Agen akan melakukan deploy, memastikan aplikasi berjalan, lalu memberikan link publiknya. Hal yang sama berlaku untuk agen lain yang mendukung server MCP remote.',
     ],
     [
       'Bagaimana cara membagikan aplikasi yang berjalan di localhost?',
@@ -56,7 +58,7 @@ export const ship: Messages['ship'] = {
       'Bisa. Tambahkan alamat server MCP ke Claude sebagai konektor kustom, atau ke agen coding Anda, lalu minta agen untuk memublikasikan halamannya di sini. Siapa saja bisa membuka link tanpa akun, dan halaman dapat menyimpan apa yang dimasukkan pengunjung di database sendiri.',
     ],
     [
-      'Apakah ada hosting backend gratis dengan database?',
+      'Apakah ada hosting gratis dengan database?',
       'Ada, dan itu bagian dari setiap aplikasi: database sendiri, penyimpanan file, dan pembaruan real-time, tanpa perlu menyiapkan atau membayar server, Supabase, Firebase, atau layanan backend lain.',
     ],
     [

@@ -54,7 +54,9 @@ export const ship = {
       'Is it really free?',
       <>
         Yes, with no sign-up, credit card, or trial. Your app stays online as long as it’s used. After {offline} days
-        without a visit or update it goes offline, and after {removed} days it’s removed.
+        without a visit or update it goes offline, and after {removed} days it’s removed. Non-profits, such as open
+        source projects, clubs, and associations, can ask us to keep theirs online for good, even when it’s quiet,
+        and to serve it at a domain of their own that they bring and set up.
       </>,
     ],
     [

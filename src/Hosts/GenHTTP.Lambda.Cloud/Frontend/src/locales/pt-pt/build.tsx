@@ -39,7 +39,7 @@ export const build: Messages['build'] = {
     ],
     [
       'É grátis para sempre?',
-      `Fica grátis e online enquanto for usado. Após ${offline} dias sem visitas nem alterações passa a offline, e após ${removed} dias é removido.`,
+      `Fica grátis e online enquanto for usado. Após ${offline} dias sem visitas nem alterações passa a offline, e após ${removed} dias é removido. As organizações sem fins lucrativos, como clubes, associações e projetos de código aberto, podem pedir-nos para manter o seu site online para sempre, mesmo quando tem pouca atividade, e para o servir num domínio próprio que tragam e configurem.`,
     ],
     [
       'Posso usar o meu próprio domínio?',

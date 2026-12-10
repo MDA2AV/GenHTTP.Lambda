@@ -22,7 +22,7 @@ export const build: Messages['build'] = {
   questionsTitle: 'Başlamadan önce',
   questions: (offline, removed) => [
     [
-      'Yapay zekâ benim için ücretsiz bir web sitesi yapabilir mi?',
+      'Yapay zekâ benim için ücretsiz web sitesi yapabilir mi?',
       'Evet. Ne istediğinizi anlatın; yapay zekâmız sitenizi oluştursun, barındırsın ve size yayında bir link versin. Üyelik, kredi kartı veya deneme süresi gerekmez.',
     ],
     [
@@ -39,7 +39,7 @@ export const build: Messages['build'] = {
     ],
     [
       'Sonsuza kadar ücretsiz mi?',
-      `Kullanıldığı sürece ücretsiz ve yayında kalır. ${offline} gün boyunca ziyaret veya değişiklik olmazsa yayından kaldırılır, ${removed} gün sonra ise silinir.`,
+      `Kullanıldığı sürece ücretsiz ve yayında kalır. ${offline} gün boyunca ziyaret veya değişiklik olmazsa yayından kaldırılır, ${removed} gün sonra ise silinir. Kulüpler, dernekler ve açık kaynak projeleri gibi kâr amacı gütmeyen kuruluşlar, sitelerinin sessiz olsa bile sürekli yayında kalmasını ve kendi getirip kurdukları bir alan adında sunulmasını bizden isteyebilir.`,
     ],
     [
       'Kendi alan adımı kullanabilir miyim?',

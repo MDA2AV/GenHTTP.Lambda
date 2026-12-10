@@ -39,11 +39,14 @@ export const ship: Messages['ship'] = {
       'Czy to naprawdę za darmo?',
       <>
         Tak – bez rejestracji, karty kredytowej i okresu próbnego. Twoja aplikacja działa tak długo, jak ktoś z niej
-        korzysta. Po {offline} dniach bez odwiedzin i zmian zostaje wyłączona, a po {removed} dniach jest usuwana.
+        korzysta. Po {offline} dniach bez odwiedzin i aktualizacji zostaje wyłączona, a po {removed} dniach jest usuwana.
+        Organizacje non-profit, takie jak projekty open source, kluby i stowarzyszenia, mogą poprosić nas o utrzymanie
+        swojej aplikacji online na stałe, nawet gdy nikt jej nie odwiedza, oraz o udostępnianie jej pod własną domeną,
+        którą same wskażą i skonfigurują.
       </>,
     ],
     [
-      'Jak wdrożyć aplikację zrobioną w Claude Code, Codex lub Cursor?',
+      'Jak opublikować aplikację zrobioną w Claude Code, Codex lub Cursor?',
       'Dodaj adres serwera MCP do swojego agenta raz, a potem poproś go o publikację aplikacji. Agent wdroży ją, sprawdzi, czy działa, i zwróci publiczny link. Tak samo działa każdy inny agent obsługujący zdalne serwery MCP.',
     ],
     [

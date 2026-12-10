@@ -39,7 +39,7 @@ export const build: Messages['build'] = {
     ],
     [
       'Czy to jest darmowe na zawsze?',
-      `Strona pozostaje darmowa i online tak długo, jak ktoś z niej korzysta. Po ${offline} dniach bez odwiedzin i zmian zostaje wyłączona, a po ${removed} dniach usunięta.`,
+      `Strona pozostaje darmowa i online tak długo, jak ktoś z niej korzysta. Po ${offline} dniach bez odwiedzin i zmian zostaje wyłączona, a po ${removed} dniach usunięta. Organizacje non-profit, takie jak kluby, stowarzyszenia i projekty open source, mogą poprosić nas o utrzymanie swojej strony online na stałe, nawet gdy nikt jej nie odwiedza, oraz o udostępnianie jej pod własną domeną, którą same wskażą i skonfigurują.`,
     ],
     [
       'Czy mogę użyć własnej domeny?',

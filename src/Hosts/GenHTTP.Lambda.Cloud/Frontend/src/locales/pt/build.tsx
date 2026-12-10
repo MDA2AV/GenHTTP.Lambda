@@ -22,7 +22,7 @@ export const build: Messages['build'] = {
   questionsTitle: 'Antes de começar',
   questions: (offline, removed) => [
     [
-      'A IA cria um site de graça para mim?',
+      'Dá para criar um site grátis com IA?',
       'Sim. Descreva o que você quer, e nossa IA cria, hospeda e entrega um link no ar. Não precisa de cadastro, cartão de crédito nem período de teste.',
     ],
     [
@@ -39,7 +39,7 @@ export const build: Messages['build'] = {
     ],
     [
       'É grátis para sempre?',
-      `Ele continua grátis e no ar enquanto estiver em uso. Depois de ${offline} dias sem visitas nem mudanças, ele sai do ar, e depois de ${removed} dias é removido.`,
+      `Ele continua grátis e no ar enquanto estiver em uso. Depois de ${offline} dias sem visitas nem mudanças, ele sai do ar, e depois de ${removed} dias é removido. Organizações sem fins lucrativos, como clubes, associações e projetos de código aberto, podem pedir para manter o site no ar para sempre, mesmo quando há pouco movimento, e para servi-lo em um domínio próprio que elas mesmas trazem e configuram.`,
     ],
     [
       'Posso usar um domínio próprio?',
@@ -59,7 +59,7 @@ export const build: Messages['build'] = {
     ],
     [
       'Como faço para mudar depois?',
-      'Seu site fica na sua lista nesta página, então você pode pedir alterações ou acompanhar como ele está por aqui mesmo. Para editar de outro dispositivo, use seu link de edição. Se uma mudança não ficar boa, você pode voltar para uma versão anterior a qualquer momento.',
+      'Seu site fica na sua lista nesta página, então você pode pedir mudanças ou acompanhar como ele está por aqui mesmo. Para editar de outro dispositivo, use seu link de edição. Se uma mudança não ficar boa, você pode voltar para uma versão anterior a qualquer momento.',
     ],
   ],
 

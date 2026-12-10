@@ -40,6 +40,9 @@ export const ship: Messages['ship'] = {
       <>
         Ja, zonder registratie, creditcard of proefperiode. Je app blijft online zolang hij gebruikt wordt. Na {offline}{' '}
         dagen zonder bezoek of wijziging gaat hij offline, en na {removed} dagen wordt hij verwijderd.
+        Non-profitorganisaties, zoals open source-projecten, clubs en verenigingen, kunnen ons vragen hun app voor altijd
+        online te houden, ook als het rustig is, en hem te laten draaien op een eigen domein dat ze zelf meebrengen en
+        instellen.
       </>,
     ],
     [

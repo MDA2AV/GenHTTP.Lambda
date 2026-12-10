@@ -39,7 +39,7 @@ export const build: Messages['build'] = {
     ],
     [
       'Bleibt es dauerhaft kostenlos?',
-      `Die Website bleibt kostenlos und online, solange sie genutzt wird. Nach ${offline} Tagen ohne Besuch oder Änderung wird sie offline genommen und nach ${removed} Tagen gelöscht.`,
+      `Die Website bleibt kostenlos und online, solange sie genutzt wird. Nach ${offline} Tagen ohne Besuch oder Änderung wird sie offline genommen und nach ${removed} Tagen gelöscht. Gemeinnützige Organisationen wie Vereine und Open-Source-Projekte können bei uns anfragen, dass ihre Website dauerhaft online bleibt, auch wenn kaum jemand sie besucht, und unter einer eigenen Domain erreichbar ist, die sie mitbringen und selbst einrichten.`,
     ],
     [
       'Kann ich meine eigene Domain verwenden?',

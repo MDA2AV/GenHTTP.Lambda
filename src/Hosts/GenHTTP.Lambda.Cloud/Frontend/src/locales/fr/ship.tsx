@@ -40,7 +40,9 @@ export const ship: Messages['ship'] = {
       <>
         Oui, sans inscription, sans carte bancaire et sans période d’essai. Votre application reste en ligne tant qu’elle
         est utilisée. Après {offline} jours sans visite ni mise à jour, elle est mise hors ligne, et après {removed} jours,
-        elle est supprimée.
+        elle est supprimée. Les organisations à but non lucratif, comme les projets open source, les clubs et les
+        associations, peuvent nous demander de garder leur application en ligne en permanence, même si elle est peu
+        utilisée, et de la servir sur un domaine qui leur est propre, qu’elles apportent et configurent elles-mêmes.
       </>,
     ],
     [

@@ -39,7 +39,9 @@ export const ship: Messages['ship'] = {
       'É mesmo grátis?',
       <>
         Sim, sem registo, cartão de crédito nem período experimental. A tua app fica online enquanto for usada. Após {offline}{' '}
-        dias sem visitas nem atualizações, fica offline, e após {removed} dias é removida.
+        dias sem visitas nem atualizações, fica offline, e após {removed} dias é removida. As organizações sem fins
+        lucrativos, como projetos de código aberto, clubes e associações, podem pedir-nos para manter a sua app online
+        para sempre, mesmo quando tem pouca atividade, e para a servir num domínio próprio que tragam e configurem.
       </>,
     ],
     [
@@ -76,7 +78,7 @@ export const ship: Messages['ship'] = {
     ],
     [
       'Onde ficam as minhas chaves de API?',
-      'Nunca no teu código. O teu agente declara o nome da chave de que precisa e tu introduzes o valor no editor. Os valores são guardados encriptados e nunca podem ser lidos novamente, nem pelo editor nem pelo agente.',
+      'Nunca no teu código. O teu agente declara o nome da chave de que precisa e tu introduces o valor no editor. Os valores são guardados encriptados e nunca podem ser lidos novamente, nem pelo editor nem pelo agente.',
     ],
     [
       'Posso exportar o meu código mais tarde?',

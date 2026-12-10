@@ -22,7 +22,7 @@ export const build: Messages['build'] = {
   questionsTitle: 'Avant de commencer',
   questions: (offline, removed) => [
     [
-      'L’IA peut-elle créer mon site web gratuitement ?',
+      'L’IA peut-elle créer un site gratuit pour moi ?',
       'Oui. Décrivez ce que vous voulez : notre IA le crée, l’héberge et vous fournit un lien en ligne. Aucune inscription, carte bancaire ou période d’essai n’est requise.',
     ],
     [
@@ -39,11 +39,11 @@ export const build: Messages['build'] = {
     ],
     [
       'Est-ce gratuit pour toujours ?',
-      `Votre site reste gratuit et en ligne tant qu’il est utilisé. Après ${offline} jours sans visite ni modification, il est mis hors ligne, puis supprimé après ${removed} jours.`,
+      `Votre site reste gratuit et en ligne tant qu’il est utilisé. Après ${offline} jours sans visite ni modification, il est mis hors ligne, puis supprimé après ${removed} jours. Les organisations à but non lucratif, comme les clubs, les associations et les projets open source, peuvent nous demander de garder leur site en ligne en permanence, même s’il est peu visité, et de le servir sur un domaine qui leur est propre, qu’elles apportent et configurent elles-mêmes.`,
     ],
     [
       'Puis-je utiliser mon propre nom de domaine ?',
-      'Votre site démarre à une adresse qui lui est propre sur notre domaine. Un domaine personnalisé est disponible sur demande pour les organisations à but non lucratif, comme les associations et les projets open source, et sur accord pour les entreprises.',
+      'Votre site démarre à une adresse qui lui est propre sur notre domaine. Un domaine personnalisé est disponible sur demande pour les organisations à but non lucratif, comme les clubs et les projets open source, et sur accord pour les entreprises.',
     ],
     [
       'Mon site affichera-t-il de la publicité ?',

@@ -50,7 +50,10 @@ Read whole before changing the front pages, the menu, `/ship`, `/self-hosting`, 
   domain, a sign-up, a card) is said as not their concern. Words go in
   `pages.json`, the H1 and H2s, and the questions. Nothing is claimed the
   platform does not keep: no "unlimited", no "forever" - a question may ask it
-  in the words people search with, and its answer says what is kept. The
+  in the words people search with, and its answer says what is kept: online
+  while it is used, and for good for non-profits (open source projects, clubs,
+  associations), who get production on request with a domain they bring and
+  set up **(owner)**. The
   community's pages are not written for search.
 - **Each language has its own words**, in `glossary.json` (`search`), which the
   translation script hands every translator of these pages - a literal

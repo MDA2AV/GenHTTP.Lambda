@@ -39,7 +39,7 @@ export const build: Messages['build'] = {
     ],
     [
       'Is het voor altijd gratis?',
-      `Hij blijft gratis en online zolang hij gebruikt wordt. Na ${offline} dagen zonder bezoek of wijziging gaat hij offline, en na ${removed} dagen wordt hij verwijderd.`,
+      `Hij blijft gratis en online zolang hij gebruikt wordt. Na ${offline} dagen zonder bezoek of wijziging gaat hij offline, en na ${removed} dagen wordt hij verwijderd. Non-profitorganisaties, zoals clubs, verenigingen en open source-projecten, kunnen ons vragen hun website voor altijd online te houden, ook als het rustig is, en hem te laten draaien op een eigen domein dat ze zelf meebrengen en instellen.`,
     ],
     [
       'Kan ik mijn eigen domein gebruiken?',

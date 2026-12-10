@@ -40,6 +40,9 @@ export const ship: Messages['ship'] = {
       <>
         Ja – ohne Anmeldung, Kreditkarte oder Testphase. Ihre App bleibt online, solange sie genutzt wird. Nach{' '}
         {offline} Tagen ohne Aufruf oder Änderung wird sie offline genommen, nach {removed} Tagen gelöscht.
+        Gemeinnützige Organisationen wie Open-Source-Projekte, Vereine und Verbände können bei uns anfragen, dass ihre
+        App dauerhaft online bleibt, auch wenn kaum jemand sie aufruft, und unter einer eigenen Domain erreichbar ist,
+        die sie mitbringen und selbst einrichten.
       </>,
     ],
     [

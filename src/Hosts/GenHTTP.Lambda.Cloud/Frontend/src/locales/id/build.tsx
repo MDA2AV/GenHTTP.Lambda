@@ -22,7 +22,7 @@ export const build: Messages['build'] = {
   questionsTitle: 'Sebelum mulai',
   questions: (offline, removed) => [
     [
-      'Bisakah AI membuat website gratis untuk saya?',
+      'Bisakah saya membuat website gratis dengan AI?',
       'Bisa. Jelaskan apa yang Anda inginkan, lalu AI kami akan membuatnya, mengurus hosting-nya, dan memberi Anda link aktif. Tidak perlu mendaftar, kartu kredit, atau masa uji coba.',
     ],
     [
@@ -30,7 +30,7 @@ export const build: Messages['build'] = {
       'Website yang berguna bagi orang yang membukanya: halaman pemesanan lapangan atau ruangan, polling, lembar pendaftaran, kuis, papan peringkat, halaman acara, atau game untuk dimainkan bersama teman. Jelaskan dengan kata-kata Anda sendiri, seperti saat menjelaskannya kepada orang lain.',
     ],
     [
-      'Bisakah saya membuat aplikasi tanpa bisa coding?',
+      'Bisakah saya membuat aplikasi tanpa coding?',
       'Bisa. Anda tidak perlu menyentuh kode sama sekali. Cukup jelaskan apa yang harus dilakukan website, aplikasi, atau game Anda, dan AI akan menangani sisanya.',
     ],
     [
@@ -39,7 +39,7 @@ export const build: Messages['build'] = {
     ],
     [
       'Apakah gratis selamanya?',
-      `Website tetap gratis dan online selama masih digunakan. Setelah ${offline} hari tanpa kunjungan atau perubahan, website akan dimatikan, dan setelah ${removed} hari akan dihapus.`,
+      `Website tetap gratis dan online selama masih digunakan. Setelah ${offline} hari tanpa kunjungan atau perubahan, website akan dimatikan, dan setelah ${removed} hari akan dihapus. Organisasi nirlaba, seperti klub, asosiasi, dan proyek open source, dapat meminta kami agar websitenya tetap online selamanya, bahkan saat sepi pengunjung, dan disajikan di domain mereka sendiri yang mereka bawa dan atur.`,
     ],
     [
       'Bisakah saya memakai domain sendiri?',

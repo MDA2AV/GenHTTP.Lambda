@@ -45,7 +45,7 @@ export const build = {
     ],
     [
       'Is it free forever?',
-      `It stays free and online as long as it’s used. After ${offline} days without a visit or a change it goes offline, and after ${removed} days it’s removed.`,
+      `It stays free and online as long as it’s used. After ${offline} days without a visit or a change it goes offline, and after ${removed} days it’s removed. Non-profits, such as clubs, associations, and open source projects, can ask us to keep theirs online for good, even when it’s quiet, and to serve it at a domain of their own that they bring and set up.`,
     ],
     [
       'Can I use my own domain?',
