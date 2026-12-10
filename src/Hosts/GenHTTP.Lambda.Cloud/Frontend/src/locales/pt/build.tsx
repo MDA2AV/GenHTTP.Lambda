@@ -27,7 +27,7 @@ export const build: Messages['build'] = {
     ],
     [
       'Que tipo de site posso criar?',
-      'Um site que faz algo por quem o abre: uma página de reserva de quadras ou salas, uma enquete, uma lista de inscrição, um quiz, um ranking, a página de um evento ou um jogo para jogar com os amigos. Descreva com as suas palavras, como explicaria a uma pessoa.',
+      'Sites interativos e ferramentas que as pessoas podem realmente usar: uma página de reserva de quadras ou salas, uma enquete, uma lista de inscrição, um quiz, um ranking, a página de um evento ou um jogo para jogar com os amigos. Basta descrever o que você quer em linguagem simples.',
     ],
     [
       'Posso criar um app sem saber programar?',
@@ -39,15 +39,15 @@ export const build: Messages['build'] = {
     ],
     [
       'É grátis para sempre?',
-      `Ele continua grátis e no ar enquanto estiver em uso. Depois de ${offline} dias sem visitas nem mudanças, ele sai do ar, e depois de ${removed} dias é removido. Organizações sem fins lucrativos, como clubes, associações e projetos de código aberto, podem pedir para manter o site no ar para sempre, mesmo quando há pouco movimento, e para servi-lo em um domínio próprio que elas mesmas trazem e configuram.`,
+      `Ele continua grátis e no ar enquanto estiver em uso. Depois de ${offline} dias sem visitas nem mudanças, ele sai do ar, e depois de ${removed} dias é removido. Organizações sem fins lucrativos, como clubes, associações e projetos de código aberto, podem pedir para manter o site no ar permanentemente, mesmo sem visitas regulares, e rodá-lo em um domínio que elas mesmas trazem e configuram.`,
     ],
     [
       'Posso usar um domínio próprio?',
-      'Seu site começa em um endereço próprio dentro do nosso domínio. Um domínio próprio está disponível sob consulta para organizações sem fins lucrativos, como clubes e projetos de código aberto, e para empresas mediante acordo.',
+      'Seu site começa com um link próprio no nosso domínio. Domínios próprios estão disponíveis sob consulta para organizações sem fins lucrativos, como clubes e projetos de código aberto, e para empresas mediante acordo.',
     ],
     [
       'Meu site vai mostrar anúncios?',
-      'Não, não exibimos publicidade. A IA adiciona uma pequena linha no rodapé dizendo onde o site foi criado e a remove se você pedir.',
+      'Não, não exibimos anúncios. A IA adiciona um pequeno crédito no rodapé mostrando onde o site foi criado e o remove se você pedir.',
     ],
     [
       'Os visitantes podem enviar inscrições, votos ou mensagens?',

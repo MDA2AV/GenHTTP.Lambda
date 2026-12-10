@@ -40,14 +40,14 @@ export const ship: Messages['ship'] = {
       <>
         Sí, sin registro, sin tarjeta ni periodo de prueba. Tu app permanece en línea mientras se use. Tras {offline} días
         sin visitas ni cambios se desconecta, y a los {removed} días se elimina. Las organizaciones sin ánimo de lucro,
-        como proyectos de código abierto, clubes y asociaciones, pueden pedirnos que mantengamos la suya en línea de
-        forma permanente, incluso cuando apenas tenga actividad, y que se sirva en un dominio propio que ellas aporten
-        y configuren.
+        como proyectos de código abierto, clubes y asociaciones, pueden pedirnos que mantengamos su app en línea de
+        forma permanente, incluso sin tráfico regular, y que funcione en un dominio propio que ellas mismas aporten y
+        configuren.
       </>,
     ],
     [
       '¿Cómo publico una app creada con Claude Code, Codex o Cursor?',
-      'Añade la dirección del servidor MCP a tu agente una vez y pídele que publique la app. Él la despliega, comprueba que funciona y te devuelve el enlace público. Lo mismo vale para cualquier otro agente compatible con servidores MCP remotos.',
+      'Añade la dirección del servidor MCP a tu agente una vez y pídele que despliegue tu app. Él la publica, comprueba que funciona y te devuelve el enlace público. Cualquier otro agente compatible con servidores MCP remotos funciona igual.',
     ],
     [
       '¿Cómo comparto una app que funciona en localhost?',
@@ -55,11 +55,11 @@ export const ship: Messages['ship'] = {
     ],
     [
       '¿Puedo compartir un artefacto de Claude o una página HTML con un enlace público?',
-      'Sí. Añade la dirección del servidor MCP a Claude como conector personalizado, o a tu agente de programación, y pídele que publique aquí la página. Cualquiera puede abrir el enlace sin cuenta, y la página puede guardar lo que escriban los visitantes en una base de datos propia.',
+      'Sí. Añade la dirección del servidor MCP a Claude como conector personalizado, o a tu agente de programación, y pídele que publique aquí la página. Cualquiera puede abrir el enlace sin cuenta, y la página puede guardar lo que envíen los visitantes en su propia base de datos.',
     ],
     [
       '¿Hay hosting de backend gratis con base de datos?',
-      'Sí, forma parte de cada app: su propia base de datos, almacenamiento de archivos y actualizaciones en tiempo real, sin servidor, Supabase, Firebase ni otro servicio de backend que configurar ni pagar.',
+      'Sí. Cada app incluye su propia base de datos, almacenamiento de archivos y actualizaciones en tiempo real, sin servidor, Supabase, Firebase ni otro servicio de backend que configurar ni pagar.',
     ],
     [
       '¿Puedo hacer mi juego multijugador sin mantener un servidor?',

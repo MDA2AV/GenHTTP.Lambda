@@ -27,7 +27,7 @@ export const build: Messages['build'] = {
     ],
     [
       'Che tipo di sito web posso creare?',
-      'Uno che fa qualcosa per chi lo apre: una pagina di prenotazione per campi o sale, un sondaggio, un foglio di iscrizione, un quiz, una classifica, la pagina di un evento o un gioco da fare con gli amici. Lo descriva con parole Sue, come lo spiegherebbe a una persona.',
+      'Siti e strumenti interattivi che le persone possono usare davvero: una pagina di prenotazione per campi o sale, un sondaggio, un foglio di iscrizione, un quiz, una classifica, la pagina di un evento o un gioco da fare con gli amici. Le basta descrivere ciò che desidera in parole semplici.',
     ],
     [
       'Posso creare un’app senza saper programmare?',
@@ -39,15 +39,15 @@ export const build: Messages['build'] = {
     ],
     [
       'È gratis per sempre?',
-      `Resta gratis e online finché viene usato. Dopo ${offline} giorni senza visite né modifiche viene messo offline, e dopo ${removed} giorni viene eliminato. Le organizzazioni senza scopo di lucro, come associazioni, circoli e progetti open source, possono chiederci di mantenere online il proprio sito in modo permanente, anche quando è poco visitato, e di servirlo su un dominio proprio che portano e configurano loro.`,
+      `Resta gratis e online finché viene usato. Dopo ${offline} giorni senza visite né modifiche viene messo offline, e dopo ${removed} giorni viene eliminato. Le organizzazioni senza scopo di lucro, come associazioni, circoli e progetti open source, possono chiederci di mantenere online il proprio sito in modo permanente, anche senza visite regolari, e di farlo funzionare su un dominio che portano e configurano loro.`,
     ],
     [
       'Posso usare un dominio mio?',
-      'Il Suo sito parte da un indirizzo proprio sul nostro dominio. Un dominio personalizzato è disponibile su richiesta per le organizzazioni senza scopo di lucro, come associazioni e progetti open source, e per le aziende previo accordo.',
+      'Il Suo sito parte con un proprio link sul nostro dominio. I domini personalizzati sono disponibili su richiesta per le organizzazioni senza scopo di lucro, come associazioni e progetti open source, e per le aziende previo accordo.',
     ],
     [
       'Il mio sito mostrerà pubblicità?',
-      'No, non mostriamo pubblicità. L’AI aggiunge in fondo una piccola riga che indica dove il sito è stato creato, e la toglie se Lei lo richiede.',
+      'No, non mostriamo pubblicità. L’AI aggiunge in fondo una piccola menzione che indica dove il sito è stato creato, e la rimuove se Lei lo richiede.',
     ],
     [
       'I visitatori possono inviare iscrizioni, voti o messaggi?',

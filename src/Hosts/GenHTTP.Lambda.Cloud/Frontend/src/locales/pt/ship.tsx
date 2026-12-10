@@ -41,13 +41,12 @@ export const ship: Messages['ship'] = {
         Sim, sem cadastro, cartão de crédito ou período de teste. Seu app fica no ar enquanto estiver sendo usado. Após{' '}
         {offline} dias sem nenhuma visita ou atualização, ele sai do ar e, após {removed} dias, é removido. Organizações
         sem fins lucrativos, como projetos de código aberto, clubes e associações, podem pedir para manter o app no ar
-        para sempre, mesmo quando há pouco movimento, e para servi-lo em um domínio próprio que elas mesmas trazem e
-        configuram.
+        permanentemente, mesmo sem tráfego regular, e rodá-lo em um domínio próprio que elas mesmas trazem e configuram.
       </>,
     ],
     [
       'Como fazer deploy de um app criado com Claude Code, Codex ou Cursor?',
-      'Adicione o endereço do servidor MCP ao seu agente uma única vez e peça para ele publicar o app. Ele faz o deploy, verifica se está funcionando e devolve o link público. Funciona do mesmo jeito com qualquer outro agente que ofereça suporte a servidores MCP remotos.',
+      'Adicione o endereço do servidor MCP ao seu agente uma única vez e peça para ele fazer deploy do seu app. Ele publica o app, verifica se está funcionando e devolve o link público. Qualquer outro agente que ofereça suporte a servidores MCP remotos funciona da mesma forma.',
     ],
     [
       'Como compartilho um app que roda no localhost?',
@@ -55,11 +54,11 @@ export const ship: Messages['ship'] = {
     ],
     [
       'Posso compartilhar um artifact do Claude ou uma página HTML com um link público?',
-      'Sim. Adicione o endereço do servidor MCP ao Claude como conector personalizado, ou ao seu agente de código, e peça para ele publicar a página aqui. Qualquer pessoa abre o link sem conta, e a página pode guardar o que os visitantes enviam em um banco de dados próprio.',
+      'Sim. Adicione o endereço do servidor MCP ao Claude como conector personalizado, ou ao seu agente de código, e peça para ele publicar a página aqui. Qualquer pessoa abre o link sem conta, e a página pode guardar o que os visitantes enviam em seu próprio banco de dados.',
     ],
     [
       'Existe hospedagem gratuita com banco de dados?',
-      'Sim, ela faz parte de todo app: banco de dados próprio, armazenamento de arquivos e atualizações em tempo real, sem servidor, Supabase, Firebase ou outro serviço de backend para configurar ou pagar.',
+      'Sim. Todo app inclui banco de dados próprio, armazenamento de arquivos e atualizações em tempo real, sem servidor, Supabase, Firebase ou outro serviço de backend para configurar ou pagar.',
     ],
     [
       'Posso deixar meu jogo multiplayer sem gerenciar um servidor?',

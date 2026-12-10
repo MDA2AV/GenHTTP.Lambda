@@ -27,7 +27,7 @@ export const build: Messages['build'] = {
     ],
     [
       '¿Qué tipo de web puedo crear?',
-      'Una que haga algo útil para quienes la abran: una página de reservas de pistas o salas, una encuesta, una hoja de inscripción, un cuestionario, una clasificación, la página de un evento o un juego para jugar con amigos. Descríbala con sus propias palabras, como se lo explicaría a una persona.',
+      'Webs interactivas y herramientas que la gente puede usar de verdad: una página de reservas de pistas o salas, una encuesta, una hoja de inscripción, un cuestionario, una clasificación, la página de un evento o un juego para jugar con amigos. Solo describa lo que quiere con palabras sencillas.',
     ],
     [
       '¿Puedo crear una app sin saber programar?',
@@ -39,15 +39,15 @@ export const build: Messages['build'] = {
     ],
     [
       '¿Es gratis para siempre?',
-      `Sigue siendo gratis y en línea mientras se use. Tras ${offline} días sin visitas ni cambios se desconecta, y tras ${removed} días se elimina. Las organizaciones sin ánimo de lucro, como clubes, asociaciones y proyectos de código abierto, pueden pedirnos que mantengamos la suya en línea de forma permanente, incluso cuando apenas tenga actividad, y que se sirva en un dominio propio que ellas aporten y configuren.`,
+      `Sigue siendo gratis y en línea mientras se use. Tras ${offline} días sin visitas ni cambios se desconecta, y tras ${removed} días se elimina. Las organizaciones sin ánimo de lucro, como clubes, asociaciones y proyectos de código abierto, pueden pedirnos que mantengamos su web en línea de forma permanente, incluso sin visitas regulares, y que funcione en un dominio que ellas mismas aporten y configuren.`,
     ],
     [
       '¿Puedo usar mi propio dominio?',
-      'Su web empieza en una dirección propia dentro de nuestro dominio. Un dominio propio está disponible, bajo petición, para organizaciones sin ánimo de lucro, como clubes y proyectos de código abierto, y para empresas previo acuerdo.',
+      'Su web empieza con su propio enlace en nuestro dominio. Los dominios propios están disponibles, bajo petición, para organizaciones sin ánimo de lucro, como clubes y proyectos de código abierto, y para empresas previo acuerdo.',
     ],
     [
       '¿Mi web mostrará anuncios?',
-      'No, no mostramos publicidad. La IA añade una pequeña línea al pie indicando dónde se creó la web, y la quita si usted se lo pide.',
+      'No, no mostramos anuncios. La IA añade una pequeña mención al pie indicando dónde se creó la web, y la elimina si usted se lo pide.',
     ],
     [
       '¿Los visitantes pueden enviar inscripciones, votos o mensajes?',

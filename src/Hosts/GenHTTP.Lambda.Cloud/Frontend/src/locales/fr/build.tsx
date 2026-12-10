@@ -27,7 +27,7 @@ export const build: Messages['build'] = {
     ],
     [
       'Quel type de site web puis-je créer ?',
-      'Un site qui rend service à ceux qui l’ouvrent : une page de réservation de terrains ou de salles, un sondage, une feuille d’inscription, un quiz, un classement, une page d’événement ou un jeu entre amis. Décrivez-le avec vos propres mots, comme vous l’expliqueriez à quelqu’un.',
+      'Des sites et outils interactifs que l’on peut vraiment utiliser : une page de réservation de terrains ou de salles, un sondage, une feuille d’inscription, un quiz, un classement, une page d’événement ou un jeu entre amis. Il suffit de décrire ce que vous voulez avec des mots simples.',
     ],
     [
       'Puis-je créer une application sans savoir coder ?',
@@ -39,15 +39,15 @@ export const build: Messages['build'] = {
     ],
     [
       'Est-ce gratuit pour toujours ?',
-      `Votre site reste gratuit et en ligne tant qu’il est utilisé. Après ${offline} jours sans visite ni modification, il est mis hors ligne, puis supprimé après ${removed} jours. Les organisations à but non lucratif, comme les clubs, les associations et les projets open source, peuvent nous demander de garder leur site en ligne en permanence, même s’il est peu visité, et de le servir sur un domaine qui leur est propre, qu’elles apportent et configurent elles-mêmes.`,
+      `Votre site reste gratuit et en ligne tant qu’il est utilisé. Après ${offline} jours sans visite ni modification, il est mis hors ligne, puis supprimé après ${removed} jours. Les organisations à but non lucratif, comme les clubs, les associations et les projets open source, peuvent nous demander de garder leur site en ligne en permanence, même sans visites régulières, et de le faire fonctionner sur un domaine qu’elles apportent et configurent elles-mêmes.`,
     ],
     [
       'Puis-je utiliser mon propre nom de domaine ?',
-      'Votre site démarre à une adresse qui lui est propre sur notre domaine. Un domaine personnalisé est disponible sur demande pour les organisations à but non lucratif, comme les clubs et les projets open source, et sur accord pour les entreprises.',
+      'Votre site démarre avec son propre lien sur notre domaine. Les domaines personnalisés sont disponibles sur demande pour les organisations à but non lucratif, comme les clubs et les projets open source, et sur accord pour les entreprises.',
     ],
     [
       'Mon site affichera-t-il de la publicité ?',
-      'Non, nous n’affichons aucune publicité. L’IA ajoute en bas de page une petite ligne indiquant où le site a été créé, et la retire si vous le demandez.',
+      'Non, nous n’affichons pas de publicité. L’IA ajoute en bas de page une petite mention indiquant où le site a été créé, et la retire si vous le demandez.',
     ],
     [
       'Les visiteurs peuvent-ils s’inscrire, voter ou laisser un message ?',

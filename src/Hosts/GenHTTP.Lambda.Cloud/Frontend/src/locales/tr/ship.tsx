@@ -40,13 +40,14 @@ export const ship: Messages['ship'] = {
       <>
         Evet; üyelik, kredi kartı veya deneme süresi yoktur. Uygulamanız kullanıldığı sürece yayında kalır. Ziyaret veya
         güncelleme olmadan {offline} gün geçerse yayından kaldırılır, {removed} gün sonra ise silinir. Açık kaynak
-        projeleri, kulüpler ve dernekler gibi kâr amacı gütmeyen kuruluşlar, uygulamalarının sessiz olsa bile sürekli
-        yayında kalmasını ve kendi getirip kurdukları bir alan adında sunulmasını bizden isteyebilir.
+        projeleri, kulüpler ve dernekler gibi kâr amacı gütmeyen kuruluşlar, uygulamalarının düzenli trafik olmasa bile
+        kalıcı olarak yayında kalmasını ve kendi getirip kurdukları bir özel alan adında çalıştırılmasını bizden
+        isteyebilir.
       </>,
     ],
     [
       'Claude Code, Codex veya Cursor ile yaptığım uygulamayı nasıl yayına alırım?',
-      'MCP sunucusunun adresini ajanınıza bir kez ekleyin, ardından uygulamayı yayınlamasını isteyin. Ajan uygulamayı yayına alır, çalıştığını doğrular ve herkese açık linki size iletir. Uzak MCP sunucularını destekleyen diğer tüm ajanlarla da aynı şekilde çalışır.',
+      'MCP sunucusunun adresini ajanınıza bir kez ekleyin, ardından uygulamanızı yayına almasını isteyin. Ajan uygulamayı yayınlar, çalıştığını doğrular ve herkese açık linki size iletir. Uzak MCP sunucularını destekleyen diğer tüm ajanlar da aynı şekilde çalışır.',
     ],
     [
       'Localhost’ta çalışan bir uygulamayı nasıl paylaşırım?',
@@ -54,11 +55,11 @@ export const ship: Messages['ship'] = {
     ],
     [
       'Bir Claude artifact’ini veya HTML sayfasını herkese açık bir linkle paylaşabilir miyim?',
-      'Evet. MCP sunucusunun adresini Claude’a özel bağlayıcı olarak ya da kodlama ajanınıza ekleyin ve sayfayı burada yayınlamasını isteyin. Linki herkes hesap olmadan açabilir; sayfa da ziyaretçilerin girdiklerini kendi veritabanında kaydedebilir.',
+      'Evet. MCP sunucusunun adresini Claude’a özel bağlayıcı olarak ya da kodlama ajanınıza ekleyin ve sayfayı burada yayınlamasını isteyin. Linki herkes hesap olmadan açabilir; sayfa da ziyaretçilerin gönderdiklerini kendi veritabanında kaydedebilir.',
     ],
     [
       'Veritabanlı ücretsiz backend hosting var mı?',
-      'Evet, her uygulamanın bir parçasıdır: kendi veritabanı, dosya depolama alanı ve gerçek zamanlı güncellemeler; kurulacak veya ücret ödenecek bir sunucu, Supabase, Firebase ya da başka bir backend hizmeti gerekmez.',
+      'Evet. Her uygulama kendi veritabanını, dosya depolama alanını ve gerçek zamanlı güncellemeleri içerir; kurulacak veya ücret ödenecek bir sunucu, Supabase, Firebase ya da başka bir backend hizmeti gerekmez.',
     ],
     [
       'Sunucu çalıştırmadan oyunumu çok oyunculu yapabilir miyim?',

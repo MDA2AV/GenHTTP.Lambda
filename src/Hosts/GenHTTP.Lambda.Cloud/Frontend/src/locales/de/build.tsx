@@ -27,7 +27,7 @@ export const build: Messages['build'] = {
     ],
     [
       'Was für eine Website kann ich erstellen?',
-      'Eine, die für die Besucher etwas tut: eine Buchungsseite für Plätze oder Räume, eine Umfrage, eine Anmeldeliste, ein Quiz, eine Bestenliste, eine Veranstaltungsseite oder ein Spiel für Freunde. Beschreiben Sie sie mit Ihren eigenen Worten, so wie Sie sie einer Person erklären würden.',
+      'Interaktive Websites und Tools, die Besucher wirklich nutzen können: eine Buchungsseite für Plätze oder Räume, eine Umfrage, eine Anmeldeliste, ein Quiz, eine Bestenliste, eine Veranstaltungsseite oder ein Spiel für Freunde. Beschreiben Sie einfach in eigenen Worten, was Sie möchten.',
     ],
     [
       'Kann ich eine App ohne Programmierkenntnisse erstellen?',
@@ -39,15 +39,15 @@ export const build: Messages['build'] = {
     ],
     [
       'Bleibt es dauerhaft kostenlos?',
-      `Die Website bleibt kostenlos und online, solange sie genutzt wird. Nach ${offline} Tagen ohne Besuch oder Änderung wird sie offline genommen und nach ${removed} Tagen gelöscht. Gemeinnützige Organisationen wie Vereine und Open-Source-Projekte können bei uns anfragen, dass ihre Website dauerhaft online bleibt, auch wenn kaum jemand sie besucht, und unter einer eigenen Domain erreichbar ist, die sie mitbringen und selbst einrichten.`,
+      `Die Website bleibt kostenlos und online, solange sie genutzt wird. Nach ${offline} Tagen ohne Besuch oder Änderung wird sie offline genommen und nach ${removed} Tagen gelöscht. Gemeinnützige Organisationen wie Vereine und Open-Source-Projekte können bei uns anfragen, dass ihre Website dauerhaft online bleibt, auch ohne regelmäßige Besuche, und unter einer eigenen Domain erreichbar ist, die sie mitbringen und selbst einrichten.`,
     ],
     [
       'Kann ich meine eigene Domain verwenden?',
-      'Ihre Website startet mit einer eigenen Adresse auf unserer Domain. Eine eigene Domain ist für gemeinnützige Organisationen wie Vereine und Open-Source-Projekte auf Anfrage möglich, für Unternehmen nach Vereinbarung.',
+      'Ihre Website startet mit einem eigenen Link auf unserer Domain. Eigene Domains sind für gemeinnützige Organisationen wie Vereine und Open-Source-Projekte auf Anfrage möglich, für Unternehmen nach Vereinbarung.',
     ],
     [
       'Zeigt meine Website Werbung?',
-      'Nein, wir zeigen keine Werbung. Die KI fügt unten eine kleine Zeile ein, wo die Website erstellt wurde, und entfernt sie auf Wunsch.',
+      'Nein, wir zeigen keine Werbung. Die KI fügt unten einen kleinen Hinweis ein, wo die Website erstellt wurde, und entfernt ihn auf Wunsch.',
     ],
     [
       'Können Besucher Anmeldungen, Stimmen oder Nachrichten eintragen?',

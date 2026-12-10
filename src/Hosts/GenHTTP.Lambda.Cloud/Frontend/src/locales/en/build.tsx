@@ -8,7 +8,7 @@ export const build = {
   /** The heading of the page: making a website with AI, in the words people search for it with in the language. */
   title: 'Make a website with AI',
   intro:
-    'Describe the website or app you want, and our AI builds it and hosts it for you. You get a link to share in a few minutes, for free and with no sign-up.',
+    'Describe the website or app you want, and our AI builds and hosts it for you. You get a link to share in a few minutes, for free and with no sign-up.',
   points: [
     {
       title: 'No coding needed',
@@ -33,7 +33,7 @@ export const build = {
     ],
     [
       'What kind of website can I make?',
-      'One that does something for the people who open it: a booking page for courts or rooms, a poll, a sign-up sheet, a quiz, a leaderboard, an event page, or a game to play with friends. Describe it in your own words, the way you would explain it to a person.',
+      'Interactive sites and tools people can actually use: a booking page for courts or rooms, a poll, a sign-up sheet, a quiz, a leaderboard, an event page, or a game to play with friends. Just describe what you want in plain language.',
     ],
     [
       'Can I make an app without knowing how to code?',
@@ -45,15 +45,15 @@ export const build = {
     ],
     [
       'Is it free forever?',
-      `It stays free and online as long as it’s used. After ${offline} days without a visit or a change it goes offline, and after ${removed} days it’s removed. Non-profits, such as clubs, associations, and open source projects, can ask us to keep theirs online for good, even when it’s quiet, and to serve it at a domain of their own that they bring and set up.`,
+      `It stays free and online as long as it’s used. After ${offline} days without a visit or change it goes offline, and after ${removed} days it’s removed. Non-profits, such as clubs, associations, and open source projects, can ask us to keep their site online permanently, even without regular visits, and run it on a domain they bring and set up themselves.`,
     ],
     [
       'Can I use my own domain?',
-      'Your website starts at an address of its own on our domain. A domain of your own is available for non-profits, such as clubs and open source projects, on request, and for companies by agreement.',
+      'Your website starts with its own link on our domain. Custom domains are available to non-profits, such as clubs and open source projects, on request, and to companies by agreement.',
     ],
     [
       'Will my website show ads?',
-      'No, we show no advertising. The AI adds a small line at the bottom saying where the website was made, and takes it out if you ask.',
+      'No, we don’t show ads. The AI adds a small credit at the bottom showing where the website was made, and removes it if you ask.',
     ],
     [
       'Can visitors submit sign-ups, votes, or messages?',

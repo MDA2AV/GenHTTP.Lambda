@@ -41,13 +41,13 @@ export const ship: Messages['ship'] = {
         Ja – ohne Anmeldung, Kreditkarte oder Testphase. Ihre App bleibt online, solange sie genutzt wird. Nach{' '}
         {offline} Tagen ohne Aufruf oder Änderung wird sie offline genommen, nach {removed} Tagen gelöscht.
         Gemeinnützige Organisationen wie Open-Source-Projekte, Vereine und Verbände können bei uns anfragen, dass ihre
-        App dauerhaft online bleibt, auch wenn kaum jemand sie aufruft, und unter einer eigenen Domain erreichbar ist,
-        die sie mitbringen und selbst einrichten.
+        App dauerhaft online bleibt, auch ohne regelmäßige Aufrufe, und unter einer eigenen Domain erreichbar ist, die
+        sie mitbringen und selbst einrichten.
       </>,
     ],
     [
       'Wie deploye ich eine App, die ich mit Claude Code, Codex oder Cursor erstellt habe?',
-      'Hinterlegen Sie einmalig die MCP-Server-Adresse in Ihrem Agenten und bitten Sie ihn, die App zu veröffentlichen. Er deployt die App, prüft, ob sie läuft, und gibt Ihnen den öffentlichen Link zurück. Dasselbe funktioniert mit jedem anderen Agenten, der Remote-MCP-Server unterstützt.',
+      'Hinterlegen Sie einmalig die MCP-Server-Adresse in Ihrem Agenten und bitten Sie ihn, Ihre App zu deployen. Er veröffentlicht die App, prüft, ob sie läuft, und gibt Ihnen den öffentlichen Link zurück. Jeder andere Agent, der Remote-MCP-Server unterstützt, funktioniert genauso.',
     ],
     [
       'Wie teile ich eine App, die auf localhost läuft?',
@@ -59,7 +59,7 @@ export const ship: Messages['ship'] = {
     ],
     [
       'Gibt es kostenloses Backend-Hosting mit Datenbank?',
-      'Ja, es gehört zu jeder App: eigene Datenbank, Dateispeicher und Echtzeit-Updates – ohne Server, Supabase, Firebase oder einen anderen Backend-Dienst, den Sie einrichten oder bezahlen müssten.',
+      'Ja. Jede App bringt eine eigene Datenbank, Dateispeicher und Echtzeit-Updates mit – ohne Server, Supabase, Firebase oder einen anderen Backend-Dienst, den Sie einrichten oder bezahlen müssten.',
     ],
     [
       'Kann ich mein Spiel ohne eigenen Server multiplayerfähig machen?',

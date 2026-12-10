@@ -55,13 +55,13 @@ export const ship = {
       <>
         Yes, with no sign-up, credit card, or trial. Your app stays online as long as it’s used. After {offline} days
         without a visit or update it goes offline, and after {removed} days it’s removed. Non-profits, such as open
-        source projects, clubs, and associations, can ask us to keep theirs online for good, even when it’s quiet,
-        and to serve it at a domain of their own that they bring and set up.
+        source projects, clubs, and associations, can ask us to keep their app online permanently, even without regular
+        traffic, and run it on a custom domain they bring and set up themselves.
       </>,
     ],
     [
       'How do I deploy an app made with Claude Code, Codex, or Cursor?',
-      'Add the MCP server address to your agent once, then ask it to publish the app. It deploys the app, verifies it’s running, and returns the public link. The same works with any other agent that supports remote MCP servers.',
+      'Add the MCP server address to your agent once, then ask it to deploy your app. It publishes the app, verifies it’s running, and returns the public link. Any other agent that supports remote MCP servers works the same way.',
     ],
     [
       'How do I share an app that runs on localhost?',
@@ -69,11 +69,11 @@ export const ship = {
     ],
     [
       'Can I share a Claude artifact or an HTML page with a public link?',
-      'Yes. Add the MCP server address to Claude as a custom connector, or to your coding agent, and ask it to publish the page here. Anyone can open the link without an account, and the page can save what visitors enter in a database of its own.',
+      'Yes. Add the MCP server address to Claude as a custom connector, or to your coding agent, and ask it to publish the page here. Anyone can open the link without an account, and the page can save what visitors submit in its own database.',
     ],
     [
       'Is there free backend hosting with a database?',
-      'Yes, it is part of every app: its own database, file storage, and real-time updates, with no server, Supabase, Firebase, or other backend service to set up or pay for.',
+      'Yes. Every app includes its own database, file storage, and real-time updates, with no server, Supabase, Firebase, or other backend service to set up or pay for.',
     ],
     [
       'Can I make my game multiplayer without running a server?',

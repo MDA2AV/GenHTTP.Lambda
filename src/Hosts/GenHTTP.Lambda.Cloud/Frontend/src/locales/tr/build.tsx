@@ -27,7 +27,7 @@ export const build: Messages['build'] = {
     ],
     [
       'Nasıl bir web sitesi yapabilirim?',
-      'Siteyi açan kişiler için bir işe yarayan her şey olabilir: kort veya oda rezervasyon sayfası, anket, kayıt listesi, test, skor tablosu, etkinlik sayfası ya da arkadaşlarınızla oynayacağınız bir oyun. Bunu bir kişiye anlatır gibi, kendi cümlelerinizle tarif edin.',
+      'İnsanların gerçekten kullanabileceği etkileşimli siteler ve araçlar: kort veya oda rezervasyon sayfası, anket, kayıt listesi, test, skor tablosu, etkinlik sayfası ya da arkadaşlarınızla oynayacağınız bir oyun. Ne istediğinizi sade bir dille anlatmanız yeterlidir.',
     ],
     [
       'Kod bilmeden uygulama yapabilir miyim?',
@@ -39,15 +39,15 @@ export const build: Messages['build'] = {
     ],
     [
       'Sonsuza kadar ücretsiz mi?',
-      `Kullanıldığı sürece ücretsiz ve yayında kalır. ${offline} gün boyunca ziyaret veya değişiklik olmazsa yayından kaldırılır, ${removed} gün sonra ise silinir. Kulüpler, dernekler ve açık kaynak projeleri gibi kâr amacı gütmeyen kuruluşlar, sitelerinin sessiz olsa bile sürekli yayında kalmasını ve kendi getirip kurdukları bir alan adında sunulmasını bizden isteyebilir.`,
+      `Kullanıldığı sürece ücretsiz ve yayında kalır. ${offline} gün boyunca ziyaret veya değişiklik olmazsa yayından kaldırılır, ${removed} gün sonra ise silinir. Kulüpler, dernekler ve açık kaynak projeleri gibi kâr amacı gütmeyen kuruluşlar, sitelerinin düzenli ziyaret olmasa bile kalıcı olarak yayında kalmasını ve kendi getirip kurdukları bir alan adında çalıştırılmasını bizden isteyebilir.`,
     ],
     [
       'Kendi alan adımı kullanabilir miyim?',
-      'Web siteniz, alan adımız altında kendine ait bir adresle başlar. Kendi alan adınız, dernek ve açık kaynak projeleri gibi kâr amacı gütmeyen kuruluşlara talep üzerine, şirketlere ise anlaşma ile sunulur.',
+      'Web siteniz, alan adımız altında kendine ait bir linkle başlar. Özel alan adları, dernek ve açık kaynak projeleri gibi kâr amacı gütmeyen kuruluşlara talep üzerine, şirketlere ise anlaşma ile sunulur.',
     ],
     [
       'Web sitemde reklam gösterilir mi?',
-      'Hayır, reklam göstermiyoruz. Yapay zekâ sayfanın altına web sitesinin nerede yapıldığını belirten küçük bir satır ekler; isterseniz kaldırır.',
+      'Hayır, reklam göstermiyoruz. Yapay zekâ sayfanın altına web sitesinin nerede yapıldığını gösteren küçük bir not ekler; isterseniz kaldırır.',
     ],
     [
       'Ziyaretçiler kayıt, oy veya mesaj gönderebilir mi?',

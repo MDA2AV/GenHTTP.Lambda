@@ -41,12 +41,13 @@ export const ship: Messages['ship'] = {
         Sim, sem registo, cartão de crédito nem período experimental. A tua app fica online enquanto for usada. Após {offline}{' '}
         dias sem visitas nem atualizações, fica offline, e após {removed} dias é removida. As organizações sem fins
         lucrativos, como projetos de código aberto, clubes e associações, podem pedir-nos para manter a sua app online
-        para sempre, mesmo quando tem pouca atividade, e para a servir num domínio próprio que tragam e configurem.
+        permanentemente, mesmo sem tráfego regular, e para a ter a funcionar num domínio próprio trazido e configurado
+        por elas.
       </>,
     ],
     [
       'Como faço deploy de uma app criada com o Claude Code, o Codex ou o Cursor?',
-      'Adiciona o endereço do servidor MCP ao teu agente uma vez e pede-lhe para publicar a app. Ele faz deploy da app, confirma que está a correr e devolve o link público. O mesmo funciona com qualquer outro agente que suporte servidores MCP remotos.',
+      'Adiciona o endereço do servidor MCP ao teu agente uma vez e pede-lhe para fazer deploy da tua app. Ele publica a app, confirma que está a correr e devolve o link público. Qualquer outro agente que suporte servidores MCP remotos funciona da mesma forma.',
     ],
     [
       'Como partilho uma app que corre em localhost?',
@@ -54,11 +55,11 @@ export const ship: Messages['ship'] = {
     ],
     [
       'Posso partilhar um artefacto do Claude ou uma página HTML com um link público?',
-      'Sim. Adiciona o endereço do servidor MCP ao Claude como conector personalizado, ou ao teu agente de programação, e pede-lhe para publicar a página aqui. Qualquer pessoa pode abrir o link sem conta, e a página pode guardar o que os visitantes introduzem numa base de dados própria.',
+      'Sim. Adiciona o endereço do servidor MCP ao Claude como conector personalizado, ou ao teu agente de programação, e pede-lhe para publicar a página aqui. Qualquer pessoa pode abrir o link sem conta, e a página pode guardar o que os visitantes enviam na sua própria base de dados.',
     ],
     [
       'Existe alojamento de backend grátis com base de dados?',
-      'Sim, faz parte de todas as apps: base de dados própria, armazenamento de ficheiros e atualizações em tempo real, sem servidor, Supabase, Firebase ou outro serviço de backend para configurar ou pagar.',
+      'Sim. Cada app inclui a sua própria base de dados, armazenamento de ficheiros e atualizações em tempo real, sem servidor, Supabase, Firebase ou outro serviço de backend para configurar ou pagar.',
     ],
     [
       'Posso tornar o meu jogo multijogador sem gerir um servidor?',

@@ -41,13 +41,13 @@ export const ship: Messages['ship'] = {
         Oui, sans inscription, sans carte bancaire et sans période d’essai. Votre application reste en ligne tant qu’elle
         est utilisée. Après {offline} jours sans visite ni mise à jour, elle est mise hors ligne, et après {removed} jours,
         elle est supprimée. Les organisations à but non lucratif, comme les projets open source, les clubs et les
-        associations, peuvent nous demander de garder leur application en ligne en permanence, même si elle est peu
-        utilisée, et de la servir sur un domaine qui leur est propre, qu’elles apportent et configurent elles-mêmes.
+        associations, peuvent nous demander de garder leur application en ligne en permanence, même sans trafic régulier,
+        et de la faire fonctionner sur un domaine personnalisé qu’elles apportent et configurent elles-mêmes.
       </>,
     ],
     [
       'Comment déployer une application créée avec Claude Code, Codex ou Cursor ?',
-      'Ajoutez une seule fois l’adresse du serveur MCP à votre agent, puis demandez-lui de publier l’application. Il la déploie, vérifie qu’elle fonctionne et vous renvoie le lien public. Cela fonctionne de la même façon avec tout autre agent prenant en charge les serveurs MCP distants.',
+      'Ajoutez une seule fois l’adresse du serveur MCP à votre agent, puis demandez-lui de déployer votre application. Il la publie, vérifie qu’elle fonctionne et vous renvoie le lien public. Tout autre agent prenant en charge les serveurs MCP distants fonctionne de la même façon.',
     ],
     [
       'Comment partager une application qui tourne sur localhost ?',
@@ -55,11 +55,11 @@ export const ship: Messages['ship'] = {
     ],
     [
       'Puis-je partager un artefact Claude ou une page HTML avec un lien public ?',
-      'Oui. Ajoutez l’adresse du serveur MCP à Claude comme connecteur personnalisé, ou à votre agent de code, et demandez-lui de publier la page ici. Tout le monde peut ouvrir le lien sans compte, et la page peut enregistrer ce que les visiteurs saisissent dans sa propre base de données.',
+      'Oui. Ajoutez l’adresse du serveur MCP à Claude comme connecteur personnalisé, ou à votre agent de code, et demandez-lui de publier la page ici. Tout le monde peut ouvrir le lien sans compte, et la page peut enregistrer ce que les visiteurs soumettent dans sa propre base de données.',
     ],
     [
       'Existe-t-il un hébergement backend gratuit avec base de données ?',
-      'Oui, il est inclus dans chaque application : sa propre base de données, son stockage de fichiers et des mises à jour en temps réel, sans serveur, Supabase, Firebase ni autre service backend à configurer ou à payer.',
+      'Oui. Chaque application inclut sa propre base de données, son stockage de fichiers et des mises à jour en temps réel, sans serveur, Supabase, Firebase ni autre service backend à configurer ou à payer.',
     ],
     [
       'Puis-je rendre mon jeu multijoueur sans gérer de serveur ?',

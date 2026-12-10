@@ -4,7 +4,7 @@
     "text": {
       "id": {
         "title": "Buat Aplikasi dengan AI Gratis, dengan Hosting dan Database",
-        "description": "Buat aplikasi dengan AI: jelaskan, lalu aplikasi online dengan database, riwayat versi, dan analitik bawaan. Gunakan agen kami, Claude Code, Codex, atau Cursor.",
+        "description": "Buat aplikasi dengan AI: jelaskan, lalu aplikasi online dengan database, riwayat versi, dan analitik. Gunakan agen kami, Claude Code, Codex, atau Cursor.",
         "image": "/social/id/platform.jpg"
       },
       "de": {
@@ -14,7 +14,7 @@
       },
       "en": {
         "title": "Free AI App Builder with Hosting and a Database",
-        "description": "Make an app with AI: describe it, and it goes online with a database, version history and analytics built in. Use our agent, Claude Code, Codex or Cursor."
+        "description": "Make an app with AI: describe it, and it goes online with a database, version history, and analytics. Use our agent, Claude Code, Codex, or Cursor."
       },
       "es": {
         "title": "Crear app con IA gratis, con hosting y base de datos",
@@ -28,7 +28,7 @@
       },
       "it": {
         "title": "Creare app con l’AI gratis, con hosting e database",
-        "description": "Crea un’app con l’AI: la descrivi e va online con database, cronologia delle versioni e analytics inclusi. Usa il nostro agente, Claude Code, Codex o Cursor.",
+        "description": "Crea un’app con l’AI: la descrivi e va online con database, cronologia delle versioni e analytics. Usa il nostro agente, Claude Code, Codex o Cursor.",
         "image": "/social/it/platform.jpg"
       },
       "nl": {
@@ -38,7 +38,7 @@
       },
       "pl": {
         "title": "Aplikacja AI za darmo: hosting i baza danych",
-        "description": "Stwórz aplikację z AI: opisz ją, a trafi do sieci z wbudowaną bazą danych, historią wersji i analityką. Użyj naszego agenta, Claude Code, Codex lub Cursor.",
+        "description": "Stwórz aplikację z AI: opisz ją, a trafi do sieci z bazą danych, historią wersji i analityką. Użyj naszego agenta, Claude Code, Codex lub Cursor.",
         "image": "/social/pl/platform.jpg"
       },
       "pt": {
@@ -63,7 +63,7 @@
       },
       "ko": {
         "title": "무료 AI 앱 만들기: 호스팅과 데이터베이스 포함",
-        "description": "AI로 앱 만들기: 설명만 하면 데이터베이스, 버전 기록, 분석이 기본 제공되는 앱이 온라인에 올라가요. 기본 에이전트나 Claude Code, Codex, Cursor를 쓸 수 있어요.",
+        "description": "AI로 앱 만들기: 설명만 하면 데이터베이스, 버전 기록, 분석이 포함된 앱이 온라인에 올라가요. 기본 에이전트나 Claude Code, Codex, Cursor를 쓸 수 있어요.",
         "image": "/social/ko/platform.jpg"
       }
     }
@@ -73,66 +73,66 @@
     "text": {
       "id": {
         "title": "Buat Website Gratis dengan AI: Tanpa Daftar, Tanpa Coding",
-        "description": "Buat website dengan AI: jelaskan, kami buat dan hosting gratis. Halaman pemesanan, polling, lembar pendaftaran, atau game, online dalam menit untuk dibagikan.",
+        "description": "Buat website dengan AI: jelaskan, kami buat dan hosting gratis. Buat halaman pemesanan, polling, lembar pendaftaran, atau game, siap dibagikan dalam menit.",
         "image": "/social/id/build.jpg"
       },
       "de": {
         "title": "Website mit KI erstellen: kostenlos, ohne Anmeldung",
-        "description": "Website mit KI erstellen: Beschreiben Sie sie, wir bauen und hosten sie kostenlos. Buchungsseite, Umfrage, Anmeldeliste oder Spiel – in Minuten online.",
+        "description": "Website mit KI erstellen: Beschreiben Sie sie, wir bauen und hosten sie kostenlos. Buchungsseite, Umfrage, Anmeldeliste oder Spiel – in Minuten zum Teilen bereit.",
         "image": "/social/de/build.jpg"
       },
       "en": {
         "title": "Free AI Website Builder: No Sign-Up, No Coding",
-        "description": "Make a website with AI: describe it, and we build and host it for free. A booking page, a poll, a sign-up sheet or a game, online in minutes to share."
+        "description": "Make a website with AI: describe it, and we build and host it for free. Create a booking page, poll, sign-up sheet, or game, ready to share in minutes."
       },
       "es": {
         "title": "Crear web gratis con IA: sin registro ni programar",
-        "description": "Crear una web con IA: descríbala y la creamos y alojamos gratis. Una página de reservas, una encuesta, inscripciones o un juego, en línea en minutos.",
+        "description": "Crear una web con IA: descríbala y la creamos y alojamos gratis. Cree una página de reservas, encuesta, inscripciones o juego, listo para compartir en minutos.",
         "image": "/social/es/build.jpg"
       },
       "fr": {
         "title": "Créer un site gratuit avec l’IA, sans inscription",
-        "description": "Créez un site avec l’IA : décrivez-le, nous le créons et l’hébergeons gratuitement. Réservation, sondage, inscriptions ou jeu, en ligne en quelques minutes.",
+        "description": "Créez un site avec l’IA : décrivez-le, nous le créons et l’hébergeons gratuitement. Réservation, sondage, inscriptions ou jeu, à partager en quelques minutes.",
         "image": "/social/fr/build.jpg"
       },
       "it": {
         "title": "Creare un sito web gratis con l’AI, senza registrazione",
-        "description": "Crei un sito web con l’AI: lo descriva e lo creiamo e ospitiamo noi, gratis. Una pagina di prenotazione, un sondaggio o un gioco, online in pochi minuti.",
+        "description": "Crei un sito web con l’AI: lo descriva e lo creiamo e ospitiamo gratis. Realizzi pagine di prenotazione, sondaggi o giochi da condividere in pochi minuti.",
         "image": "/social/it/build.jpg"
       },
       "nl": {
         "title": "Gratis website maken met AI: zonder account, zonder code",
-        "description": "Website maken met AI: beschrijf wat je wilt en wij bouwen en hosten hem gratis. Een boekingspagina, poll, inschrijflijst of spel, binnen minuten online.",
+        "description": "Website maken met AI: beschrijf wat je wilt en wij bouwen en hosten hem gratis. Maak een boekingspagina, poll, inschrijflijst of spel, binnen minuten te delen.",
         "image": "/social/nl/build.jpg"
       },
       "pl": {
         "title": "Strona internetowa za darmo z AI, bez rejestracji i kodu",
-        "description": "Stwórz stronę internetową z AI: opisz ją, a my zbudujemy i zahostujemy ją za darmo. Rezerwacje, ankieta, lista zapisów lub gra – online w kilka minut.",
+        "description": "Stwórz stronę internetową z AI: opisz ją, a zbudujemy i zahostujemy ją za darmo. Rezerwacje, ankieta, zapisy lub gra – gotowe do udostępnienia w kilka minut.",
         "image": "/social/pl/build.jpg"
       },
       "pt": {
         "title": "Criar site com IA grátis: sem cadastro e sem programar",
-        "description": "Criar site com IA: descreva o que quer e nós criamos e hospedamos de graça. Página de reservas, enquete, lista de inscrição ou jogo, no ar em minutos.",
+        "description": "Criar site com IA: descreva e nós criamos e hospedamos grátis. Crie página de reservas, enquete, lista de inscrição ou jogo, pronto para compartilhar em minutos.",
         "image": "/social/pt/build.jpg"
       },
       "pt-pt": {
         "title": "Criar site com IA grátis, sem registo e sem programar",
-        "description": "Cria um site com IA: descreve-o e nós criamos e alojamos grátis. Uma página de reservas, uma votação, uma inscrição ou um jogo, online em minutos.",
+        "description": "Cria um site com IA: descreve-o e nós criamos e alojamos grátis. Faz uma página de reservas, votação, inscrição ou jogo, pronto a partilhar em minutos.",
         "image": "/social/pt-pt/build.jpg"
       },
       "tr": {
         "title": "Yapay Zekâ ile Ücretsiz Web Sitesi Yapın: Üyeliksiz, Kodsuz",
-        "description": "Yapay zekâ ile web sitesi yapın: anlatın, biz ücretsiz yapıp barındıralım. Rezervasyon sayfası, anket, kayıt listesi veya oyun; dakikalar içinde paylaşmaya hazır.",
+        "description": "Yapay zekâ ile ücretsiz web sitesi yapın: anlatın, yapıp barındıralım. Rezervasyon sayfası, anket, kayıt listesi veya oyun oluşturun; dakikalar içinde paylaşın.",
         "image": "/social/tr/build.jpg"
       },
       "ja": {
         "title": "AIでホームページ作成｜無料・登録不要・コード不要",
-        "description": "AIでホームページを作成：説明するだけで、作成から無料ホスティングまで行います。予約ページ、アンケート、申し込みフォーム、ゲームを数分で公開して共有できます。",
+        "description": "AIでホームページを作成：説明するだけで、作成から無料ホスティングまで行います。予約ページ、アンケート、申し込みフォーム、ゲームを作成して、数分で共有できます。",
         "image": "/social/ja/build.jpg"
       },
       "ko": {
         "title": "무료 AI 사이트 만들기: 가입 없이, 코딩 없이",
-        "description": "AI로 사이트 만들기: 설명만 하면 무료로 만들고 호스팅해 드려요. 예약 페이지, 투표, 신청서, 게임까지 몇 분 만에 온라인에서 공유해 보세요.",
+        "description": "AI로 사이트 만들기: 설명만 하면 무료로 만들고 호스팅해 드려요. 예약 페이지, 투표, 신청서, 게임 등을 만들어 몇 분 만에 바로 공유해 보세요.",
         "image": "/social/ko/build.jpg"
       }
     }
@@ -142,66 +142,66 @@
     "text": {
       "id": {
         "title": "Cara Deploy Aplikasi Claude Code, Codex, Cursor Gratis",
-        "description": "Aplikasi macet di localhost? Hubungkan agen Anda lewat MCP, lalu di-deploy di sini: hosting gratis dengan database dan link publik dalam menit. Tanpa daftar.",
+        "description": "Aplikasi macet di localhost? Hubungkan agen Anda lewat MCP untuk deploy di sini: hosting gratis dengan database dan link publik dalam menit. Tanpa daftar.",
         "image": "/social/id/ship.jpg"
       },
       "de": {
         "title": "Claude-Code-, Codex- und Cursor-Apps kostenlos deployen",
-        "description": "App nur auf localhost? Verbinden Sie Ihren Agenten per MCP, und er deployt die App hier: kostenloses Hosting mit Datenbank, in Minuten öffentlich. Ohne Anmeldung.",
+        "description": "App nur auf localhost? Verbinden Sie Ihren Agenten per MCP, um Ihre App hier zu deployen: kostenloses Hosting mit Datenbank, in Minuten öffentlich. Ohne Anmeldung.",
         "image": "/social/de/ship.jpg"
       },
       "en": {
-        "title": "Deploy Claude Code, Codex and Cursor Apps for Free",
-        "description": "App stuck on localhost? Connect your agent over MCP and it deploys the app here: free hosting with a database and a public link in minutes. No sign-up."
+        "title": "Deploy Claude Code, Codex, and Cursor Apps for Free",
+        "description": "App stuck on localhost? Connect your agent over MCP to deploy your app here: free hosting with a database and a public link in minutes. No sign-up."
       },
       "es": {
         "title": "Publica gratis apps de Claude Code, Codex y Cursor",
-        "description": "¿Tu app se queda en localhost? Conecta tu agente por MCP y la publica aquí: hosting gratis con base de datos y enlace público en minutos. Sin registro.",
+        "description": "¿Tu app se queda en localhost? Conecta tu agente por MCP para publicar tu app aquí: hosting gratis con base de datos y enlace público en minutos. Sin registro.",
         "image": "/social/es/ship.jpg"
       },
       "fr": {
         "title": "Hébergement gratuit pour vos apps Claude Code, Codex, Cursor",
-        "description": "App bloquée en localhost ? Connectez votre agent via MCP : il la déploie ici, hébergement gratuit, base de données et lien public en minutes. Sans inscription.",
+        "description": "App bloquée en localhost ? Connectez votre agent via MCP pour la déployer ici : hébergement gratuit, base de données et lien public en minutes. Sans inscription.",
         "image": "/social/fr/ship.jpg"
       },
       "it": {
         "title": "Pubblica gratis le app di Claude Code, Codex e Cursor",
-        "description": "App ferma su localhost? Collega il tuo agente via MCP e la pubblica qui: hosting gratuito con database e link pubblico in pochi minuti. Senza registrazione.",
+        "description": "App ferma su localhost? Collega il tuo agente via MCP per pubblicarla qui: hosting gratuito con database e link pubblico in pochi minuti. Senza registrazione.",
         "image": "/social/it/ship.jpg"
       },
       "nl": {
         "title": "Gratis hosting: Claude Code-, Codex- en Cursor-apps deployen",
-        "description": "Zit je app vast op localhost? Koppel je agent via MCP en hij deployt de app hier: gratis hosting met database en een openbare link. Zonder account.",
+        "description": "Zit je app vast op localhost? Koppel je agent via MCP om je app hier te deployen: gratis hosting met database en een openbare link. Zonder account.",
         "image": "/social/nl/ship.jpg"
       },
       "pl": {
         "title": "Darmowy hosting aplikacji z Claude Code, Codex i Cursor",
-        "description": "Aplikacja utknęła na localhost? Podłącz agenta przez MCP, a uruchomi ją tutaj: darmowy hosting z bazą danych i publiczny link w kilka minut. Bez rejestracji.",
+        "description": "Aplikacja utknęła na localhost? Podłącz agenta przez MCP, by uruchomić ją tutaj: darmowy hosting z bazą danych i publiczny link w kilka minut. Bez rejestracji.",
         "image": "/social/pl/ship.jpg"
       },
       "pt": {
         "title": "Fazer deploy de apps do Claude Code, Codex e Cursor grátis",
-        "description": "App preso no localhost? Conecte seu agente via MCP e ele faz o deploy aqui: hospedagem grátis com banco de dados e link público em minutos. Sem cadastro.",
+        "description": "App preso no localhost? Conecte seu agente via MCP para fazer o deploy aqui: hospedagem grátis com banco de dados e link público em minutos. Sem cadastro.",
         "image": "/social/pt/ship.jpg"
       },
       "pt-pt": {
         "title": "Alojamento gratuito para apps do Claude Code, Codex e Cursor",
-        "description": "App presa em localhost? Liga o teu agente por MCP e ele faz deploy da app aqui: alojamento gratuito com base de dados e link público em minutos. Sem registo.",
+        "description": "App presa em localhost? Liga o teu agente por MCP para fazer deploy da tua app aqui: alojamento gratuito com base de dados e link público em minutos. Sem registo.",
         "image": "/social/pt-pt/ship.jpg"
       },
       "tr": {
         "title": "Claude Code, Codex, Cursor Uygulamaları için Ücretsiz Hosting",
-        "description": "Uygulamanız localhost’ta mı kaldı? Ajanınızı MCP ile bağlayın, uygulamayı buraya yayına alsın: veritabanlı ücretsiz hosting ve dakikalar içinde herkese açık link. Üyelik yok.",
+        "description": "Uygulamanız localhost’ta mı kaldı? Ajanınızı MCP ile bağlayıp burada yayına alın: veritabanlı ücretsiz hosting ve dakikalar içinde herkese açık link. Üyelik yok.",
         "image": "/social/tr/ship.jpg"
       },
       "ja": {
         "title": "Claude Code・Codex・Cursorのアプリを無料で公開",
-        "description": "アプリがlocalhostで止まっていませんか？MCPでエージェントを接続すればここにデプロイ。データベース付きの無料ホスティングと公開リンクが数分で手に入ります。登録不要。",
+        "description": "アプリがlocalhostで止まっていませんか？MCPでエージェントを接続してここにデプロイ。データベース付きの無料ホスティングと公開リンクが数分で手に入ります。登録不要。",
         "image": "/social/ja/ship.jpg"
       },
       "ko": {
         "title": "Claude Code, Codex, Cursor 앱 배포: 무료 호스팅",
-        "description": "앱이 localhost에만 머물러 있나요? MCP로 에이전트를 연결하면 여기에 앱을 배포해요. 데이터베이스가 있는 무료 호스팅과 공개 링크를 가입 없이 몇 분 만에.",
+        "description": "앱이 localhost에만 머물러 있나요? MCP로 에이전트를 연결해 여기에 앱을 배포하세요. 데이터베이스가 있는 무료 호스팅과 공개 링크를 가입 없이 몇 분 만에.",
         "image": "/social/ko/ship.jpg"
       }
     }

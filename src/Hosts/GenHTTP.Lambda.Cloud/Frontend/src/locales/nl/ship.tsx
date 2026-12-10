@@ -40,14 +40,14 @@ export const ship: Messages['ship'] = {
       <>
         Ja, zonder registratie, creditcard of proefperiode. Je app blijft online zolang hij gebruikt wordt. Na {offline}{' '}
         dagen zonder bezoek of wijziging gaat hij offline, en na {removed} dagen wordt hij verwijderd.
-        Non-profitorganisaties, zoals open source-projecten, clubs en verenigingen, kunnen ons vragen hun app voor altijd
-        online te houden, ook als het rustig is, en hem te laten draaien op een eigen domein dat ze zelf meebrengen en
-        instellen.
+        Non-profitorganisaties, zoals open source-projecten, clubs en verenigingen, kunnen ons vragen hun app permanent
+        online te houden, ook zonder regelmatig verkeer, en hem te laten draaien op een eigen domein dat ze zelf
+        meebrengen en instellen.
       </>,
     ],
     [
       'Hoe deploy ik een app die is gemaakt met Claude Code, Codex of Cursor?',
-      'Voeg het adres van de MCP-server één keer toe aan je agent en vraag hem de app te publiceren. Hij deployt de app, controleert of hij draait en geeft je de openbare link. Hetzelfde werkt met elke andere agent die remote MCP-servers ondersteunt.',
+      'Voeg het adres van de MCP-server één keer toe aan je agent en vraag hem je app te deployen. Hij publiceert de app, controleert of hij draait en geeft je de openbare link. Elke andere agent die remote MCP-servers ondersteunt werkt op dezelfde manier.',
     ],
     [
       'Hoe deel ik een app die op localhost draait?',
@@ -55,11 +55,11 @@ export const ship: Messages['ship'] = {
     ],
     [
       'Kan ik een Claude-artifact of een HTML-pagina delen met een openbare link?',
-      'Ja. Voeg het adres van de MCP-server toe aan Claude als eigen connector, of aan je codeeragent, en vraag hem de pagina hier te publiceren. Iedereen kan de link openen zonder account, en de pagina kan bewaren wat bezoekers invullen in een eigen database.',
+      'Ja. Voeg het adres van de MCP-server toe aan Claude als eigen connector, of aan je codeeragent, en vraag hem de pagina hier te publiceren. Iedereen kan de link openen zonder account, en de pagina kan bewaren wat bezoekers insturen in een eigen database.',
     ],
     [
       'Is er gratis backend-hosting met een database?',
-      'Ja, die zit bij elke app: een eigen database, bestandsopslag en realtime updates, zonder dat je een server, Supabase, Firebase of andere backenddienst hoeft in te stellen of te betalen.',
+      'Ja. Elke app heeft een eigen database, bestandsopslag en realtime updates, zonder dat je een server, Supabase, Firebase of andere backenddienst hoeft in te stellen of te betalen.',
     ],
     [
       'Kan ik mijn game multiplayer maken zonder zelf een server te draaien?',

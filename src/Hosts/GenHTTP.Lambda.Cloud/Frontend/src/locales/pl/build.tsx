@@ -27,7 +27,7 @@ export const build: Messages['build'] = {
     ],
     [
       'Jaką stronę internetową mogę zrobić?',
-      'Taką, która coś robi dla osób, które ją otwierają: stronę rezerwacji kortów lub sal, ankietę, listę zapisów, quiz, ranking, stronę wydarzenia albo grę dla znajomych. Opisz ją własnymi słowami, tak jak wyjaśniłbyś to drugiej osobie.',
+      'Interaktywne strony i narzędzia, z których ludzie naprawdę mogą korzystać: stronę rezerwacji kortów lub sal, ankietę, listę zapisów, quiz, ranking, stronę wydarzenia albo grę dla znajomych. Po prostu opisz zwykłym językiem, czego potrzebujesz.',
     ],
     [
       'Czy mogę stworzyć aplikację bez znajomości programowania?',
@@ -39,15 +39,15 @@ export const build: Messages['build'] = {
     ],
     [
       'Czy to jest darmowe na zawsze?',
-      `Strona pozostaje darmowa i online tak długo, jak ktoś z niej korzysta. Po ${offline} dniach bez odwiedzin i zmian zostaje wyłączona, a po ${removed} dniach usunięta. Organizacje non-profit, takie jak kluby, stowarzyszenia i projekty open source, mogą poprosić nas o utrzymanie swojej strony online na stałe, nawet gdy nikt jej nie odwiedza, oraz o udostępnianie jej pod własną domeną, którą same wskażą i skonfigurują.`,
+      `Strona pozostaje darmowa i online tak długo, jak ktoś z niej korzysta. Po ${offline} dniach bez odwiedzin i zmian zostaje wyłączona, a po ${removed} dniach usunięta. Organizacje non-profit, takie jak kluby, stowarzyszenia i projekty open source, mogą poprosić nas o utrzymanie swojej strony online na stałe, nawet bez regularnych odwiedzin, oraz o udostępnianie jej pod własną domeną, którą same wskażą i skonfigurują.`,
     ],
     [
       'Czy mogę użyć własnej domeny?',
-      'Twoja strona zaczyna pod osobnym adresem w naszej domenie. Własna domena jest dostępna na życzenie dla organizacji non-profit, takich jak kluby i projekty open source, a dla firm – po uzgodnieniu.',
+      'Twoja strona zaczyna z własnym linkiem w naszej domenie. Własna domena jest dostępna na życzenie dla organizacji non-profit, takich jak kluby i projekty open source, a dla firm – po uzgodnieniu.',
     ],
     [
       'Czy moja strona będzie wyświetlać reklamy?',
-      'Nie, nie pokazujemy żadnych reklam. AI dodaje na dole małą linijkę z informacją, gdzie strona powstała, i usuwa ją, jeśli o to poprosisz.',
+      'Nie, nie pokazujemy reklam. AI dodaje na dole małą wzmiankę z informacją, gdzie strona powstała, i usuwa ją, jeśli o to poprosisz.',
     ],
     [
       'Czy odwiedzający mogą wysyłać zapisy, głosy lub wiadomości?',

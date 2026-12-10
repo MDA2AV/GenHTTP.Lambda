@@ -27,7 +27,7 @@ export const build: Messages['build'] = {
     ],
     [
       'Website seperti apa yang bisa saya buat?',
-      'Website yang berguna bagi orang yang membukanya: halaman pemesanan lapangan atau ruangan, polling, lembar pendaftaran, kuis, papan peringkat, halaman acara, atau game untuk dimainkan bersama teman. Jelaskan dengan kata-kata Anda sendiri, seperti saat menjelaskannya kepada orang lain.',
+      'Website dan alat interaktif yang benar-benar bisa digunakan orang: halaman pemesanan lapangan atau ruangan, polling, lembar pendaftaran, kuis, papan peringkat, halaman acara, atau game untuk dimainkan bersama teman. Cukup jelaskan apa yang Anda inginkan dengan bahasa sehari-hari.',
     ],
     [
       'Bisakah saya membuat aplikasi tanpa coding?',
@@ -39,15 +39,15 @@ export const build: Messages['build'] = {
     ],
     [
       'Apakah gratis selamanya?',
-      `Website tetap gratis dan online selama masih digunakan. Setelah ${offline} hari tanpa kunjungan atau perubahan, website akan dimatikan, dan setelah ${removed} hari akan dihapus. Organisasi nirlaba, seperti klub, asosiasi, dan proyek open source, dapat meminta kami agar websitenya tetap online selamanya, bahkan saat sepi pengunjung, dan disajikan di domain mereka sendiri yang mereka bawa dan atur.`,
+      `Website tetap gratis dan online selama masih digunakan. Setelah ${offline} hari tanpa kunjungan atau perubahan, website akan dimatikan, dan setelah ${removed} hari akan dihapus. Organisasi nirlaba, seperti klub, asosiasi, dan proyek open source, dapat meminta kami untuk menjaga website mereka tetap online secara permanen, bahkan tanpa kunjungan rutin, dan menjalankannya di domain yang mereka bawa dan atur sendiri.`,
     ],
     [
       'Bisakah saya memakai domain sendiri?',
-      'Website Anda dimulai dengan alamat sendiri di domain kami. Domain sendiri tersedia atas permintaan untuk organisasi nirlaba, seperti klub dan proyek open source, dan untuk perusahaan melalui kesepakatan.',
+      'Website Anda dimulai dengan link sendiri di domain kami. Domain kustom tersedia atas permintaan untuk organisasi nirlaba, seperti klub dan proyek open source, dan untuk perusahaan melalui kesepakatan.',
     ],
     [
       'Apakah website saya akan menampilkan iklan?',
-      'Tidak, kami tidak menampilkan iklan. AI menambahkan satu baris kecil di bagian bawah yang menyebutkan tempat website dibuat, dan akan menghapusnya jika Anda memintanya.',
+      'Tidak, kami tidak menampilkan iklan. AI menambahkan kredit kecil di bagian bawah yang menunjukkan tempat website dibuat, dan akan menghapusnya jika Anda memintanya.',
     ],
     [
       'Bisakah pengunjung mengirim pendaftaran, suara, atau pesan?',

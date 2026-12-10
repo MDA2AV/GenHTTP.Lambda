@@ -41,13 +41,13 @@ export const ship: Messages['ship'] = {
         Tak – bez rejestracji, karty kredytowej i okresu próbnego. Twoja aplikacja działa tak długo, jak ktoś z niej
         korzysta. Po {offline} dniach bez odwiedzin i aktualizacji zostaje wyłączona, a po {removed} dniach jest usuwana.
         Organizacje non-profit, takie jak projekty open source, kluby i stowarzyszenia, mogą poprosić nas o utrzymanie
-        swojej aplikacji online na stałe, nawet gdy nikt jej nie odwiedza, oraz o udostępnianie jej pod własną domeną,
-        którą same wskażą i skonfigurują.
+        swojej aplikacji online na stałe, nawet bez regularnego ruchu, oraz o udostępnianie jej pod własną domeną, którą
+        same wskażą i skonfigurują.
       </>,
     ],
     [
       'Jak opublikować aplikację zrobioną w Claude Code, Codex lub Cursor?',
-      'Dodaj adres serwera MCP do swojego agenta raz, a potem poproś go o publikację aplikacji. Agent wdroży ją, sprawdzi, czy działa, i zwróci publiczny link. Tak samo działa każdy inny agent obsługujący zdalne serwery MCP.',
+      'Dodaj adres serwera MCP do swojego agenta raz, a potem poproś go o wdrożenie swojej aplikacji. Agent opublikuje ją, sprawdzi, czy działa, i zwróci publiczny link. Tak samo działa każdy inny agent obsługujący zdalne serwery MCP.',
     ],
     [
       'Jak udostępnić aplikację, która działa na localhost?',
@@ -55,11 +55,11 @@ export const ship: Messages['ship'] = {
     ],
     [
       'Czy mogę udostępnić artefakt Claude lub stronę HTML pod publicznym linkiem?',
-      'Tak. Dodaj adres serwera MCP do Claude jako własny konektor albo do swojego agenta programistycznego i poproś o opublikowanie strony tutaj. Każdy może otworzyć link bez konta, a strona może zapisywać to, co wpisują odwiedzający, we własnej bazie danych.',
+      'Tak. Dodaj adres serwera MCP do Claude jako własny konektor albo do swojego agenta programistycznego i poproś o opublikowanie strony tutaj. Każdy może otworzyć link bez konta, a strona może zapisywać to, co przesyłają odwiedzający, we własnej bazie danych.',
     ],
     [
       'Czy jest darmowy hosting backendu z bazą danych?',
-      'Tak, to część każdej aplikacji: własna baza danych, miejsce na pliki i aktualizacje w czasie rzeczywistym – bez serwera, Supabase, Firebase ani innej usługi backendowej do konfigurowania czy opłacania.',
+      'Tak. Każda aplikacja zawiera własną bazę danych, miejsce na pliki i aktualizacje w czasie rzeczywistym – bez serwera, Supabase, Firebase ani innej usługi backendowej do konfigurowania czy opłacania.',
     ],
     [
       'Czy mogę zrobić grę wieloosobową bez własnego serwera?',
