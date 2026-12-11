@@ -1500,9 +1500,16 @@ changes, any page of an older version (`?version=`) and every page in another
 language say `<meta name="robots" content="noindex">` instead and name no
 canonical address, in the markup the server sends and as the page is moved
 through (`IsIndexed`, `isIndexed`); a file fetched as it is (`…/raw/:path`) is
-sent with `X-Robots-Tag: noindex`. They are left out with `noindex`, not kept
-from crawlers in `robots.txt`, since a crawler kept away never reads it and
-may still list an address linked from elsewhere. The sitemap names the list
+sent with `X-Robots-Tag: noindex`. `robots.txt` keeps crawlers from them as
+well (`/*/source/*/files/`, `…/tests$`, `…/changes$`, `?version=`, and
+`/{language}/source/` for every language but English, which leaves the
+translated list at `/{language}/source` open): every file of every version in
+every language is far more addresses than the site has pages, and a crawler
+rarely visiting a young site spent its visits on them. A crawler kept away
+never reads the `noindex`, so this suits pages that were never listed; one
+that was would stay listed until the rule is lifted for it to read. A page of
+the documentation in a folder called `files` is kept away with them, since a
+rule cannot tell where the key ends. The sitemap names the list
 in every language it is written in, which is translated, and the page of each
 source in English. A source that is not published is not found, the same as a
 key nobody has.

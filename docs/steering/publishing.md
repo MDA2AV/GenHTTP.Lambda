@@ -76,10 +76,13 @@ download.
   older version (`?version=`) and every other language are `noindex` and in no
   sitemap, a raw file `X-Robots-Tag: noindex`. Only the words around the code
   are translated, so another language is a duplicate **(owner)**. The list
-  (`/source`) stays translated. Left out with
-  `noindex`, never a `Disallow`, which hides it from the crawler that should
-  read it. The server (`SourcePagesHandler.IsIndexed`) and the page
-  (`isIndexed`) keep the same rule.
+  (`/source`) stays translated. What is not listed is also a `Disallow` in
+  `robots.txt` **(owner)**, so a crawler does not spend its visits on
+  thousands of files nobody is to find; `noindex` stays on the pages for
+  crawlers that ignore the file. Before a page that is already listed is
+  disallowed, it must have been read with `noindex` - a crawler kept away
+  never learns it is to go. The server (`SourcePagesHandler.IsIndexed`), the
+  page (`isIndexed`) and `SiteDiscovery.Robots` keep the same rule.
 - Versions are the single source of truth; packs are a cache
   (`/data/sources`, `LAMBDA_SOURCE_CACHE_BYTES`).
 - **Stars are a `POST` with a signed ticket** handed out at least a second
