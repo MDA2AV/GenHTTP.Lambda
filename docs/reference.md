@@ -1486,12 +1486,26 @@ fetched with their words and highlighter only by whoever opens them, in every
 language under the same addresses as every other public page. They are not
 prerendered: the server names each after its lambda, describes it with the
 first paragraph of its documentation, marks it up as `SoftwareSourceCode` for
-search engines, and lists every published source in the sitemap in every
-language. Since what a page shows is fetched from `/api/v1/sources/`,
+search engines, and lists every published source in the sitemap. Since what a page shows is fetched from `/api/v1/sources/`,
 `robots.txt` allows crawlers that part of the API (and the showcase pictures),
-while it keeps them out of the rest of it and out of the zips - otherwise a
-crawler that renders the page would find it named, and empty. A source that is
-not published is not found, the same as a key nobody has.
+while it keeps them out of the rest of it, out of the zips and out of the
+repositories (`/source/*.git`) - otherwise a crawler that renders the page
+would find it named, and empty. A search engine is meant to find what a source
+is, not its code line by line: only the page of a source and the pages of its
+documentation, of the newest version and in English, may be listed, with a
+canonical address and no translations. The code and the documentation are
+what the owner wrote, the same in every language, so another language would
+only be a copy around other words. A file of the code, the tests, the
+changes, any page of an older version (`?version=`) and every page in another
+language say `<meta name="robots" content="noindex">` instead and name no
+canonical address, in the markup the server sends and as the page is moved
+through (`IsIndexed`, `isIndexed`); a file fetched as it is (`…/raw/:path`) is
+sent with `X-Robots-Tag: noindex`. They are left out with `noindex`, not kept
+from crawlers in `robots.txt`, since a crawler kept away never reads it and
+may still list an address linked from elsewhere. The sitemap names the list
+in every language it is written in, which is translated, and the page of each
+source in English. A source that is not published is not found, the same as a
+key nobody has.
 
 A version is packed once, on the first request for it, and kept below
 `/data/sources/{lambda}` - a cache and nothing more, since the versions are

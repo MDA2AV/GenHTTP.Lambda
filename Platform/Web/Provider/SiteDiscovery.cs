@@ -62,7 +62,12 @@ public sealed class SiteDiscovery
     /// those pages show and are previewed with, and for the shared files:
     /// the pages are set in their fonts, and an app may be drawn with a style
     /// sheet that is one, wherever the app answers. The zip of a version stays
-    /// out: it is a download, and packing it is work nobody reads.
+    /// out: it is a download, and packing it is work nobody reads. So does
+    /// the repository of a published source, which is for git, not a page.
+    ///
+    /// Which pages of a source a search engine lists is not said here but on
+    /// each page (<c>noindex</c>), since a crawler kept away from one never
+    /// learns that it is not to be listed.
     /// </remarks>
     public string Robots(Brand? brand = null)
     {
@@ -81,6 +86,7 @@ public sealed class SiteDiscovery
         }
 
         robots.Append("Disallow: /api/v1/sources/*/zip\n")
+              .Append("Disallow: /source/*.git\n")
               .Append("Disallow: /api/\n")
               .Append("Disallow: /mcp\n")
               .Append("Disallow: /start\n")
@@ -107,7 +113,7 @@ public sealed class SiteDiscovery
     /// Never a lambda: a sitemap names pages of the host it is served from,
     /// and every lambda answers at a host of its own.
     /// </remarks>
-    /// <param name="sources">The published sources, each a page in every language the page of one is written in</param>
+    /// <param name="sources">The published sources, each a page in English</param>
     public string? Sitemap(IReadOnlyList<SourceAddress>? sources = null)
     {
         if (PublicUrl == null)
@@ -146,19 +152,12 @@ public sealed class SiteDiscovery
             Alternate("x-default", "/source")));
 
         // the page of each published source, when its newest version was saved
-        // being when it last changed
-        var written = Table.SourceLanguages();
-
-        var published = (sources ?? []).SelectMany(source => written.Select(language =>
-        {
-            var path = $"/source/{source.PublicKey}";
-
-            return new XElement(ns + "url",
-                new XElement(ns + "loc", PublicUrl + SiteLanguages.In(language, path)),
-                source.Updated is { } updated ? new XElement(ns + "lastmod", updated.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)) : null,
-                written.SelectMany(other => SiteLanguages.HreflangsOf(other).Select(hreflang => Alternate(hreflang, SiteLanguages.In(other, path)))),
-                Alternate("x-default", path));
-        }));
+        // being when it last changed - in English alone: the code and the
+        // documentation are the same in every language, only the words around
+        // them are not, so every other language is a copy that is not listed
+        var published = (sources ?? []).Select(source => new XElement(ns + "url",
+            new XElement(ns + "loc", PublicUrl + SiteLanguages.In(SiteLanguages.Default, $"/source/{source.PublicKey}")),
+            source.Updated is { } updated ? new XElement(ns + "lastmod", updated.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)) : null));
 
         var sitemap = new XDocument(
             new XDeclaration("1.0", "utf-8", null),

@@ -224,8 +224,25 @@ public sealed partial class PageHeadRenderer
         if (address != null)
         {
             AppendIfMissing(MetaSlot.OgUrl, "property", "og:url", address);
+        }
+
+        // a page left out of a search names no canonical address: one that
+        // pointed elsewhere would contradict it, and one of its own would
+        // offer it as the page to list
+        if (!page.Indexed)
+        {
+            additions.Append("<meta name=\"robots\" content=\"noindex\" />\n");
+        }
+        else if (address != null)
+        {
             additions.Append("<link rel=\"canonical\" href=\"").Append(address).Append("\" />\n");
-            AppendAlternates(additions, page);
+
+            // a page in one language has no translations to name, and none
+            // to send a visitor on to
+            if (page.Languages.Count > 1)
+            {
+                AppendAlternates(additions, page);
+            }
         }
 
         if (additions.Length > 0)

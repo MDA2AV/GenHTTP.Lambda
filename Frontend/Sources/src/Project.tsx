@@ -13,7 +13,7 @@ import { CodeMenu } from './Download';
 import { useFormat } from './format';
 import { ChangesView, OlderVersion, VersionPicker } from './History';
 import { LambdaNotice, LicenseChip, StarButton } from './parts';
-import { parseSourcePath, sourcePath, type SourceView } from './paths';
+import { isIndexed, parseSourcePath, sourcePath, type SourceView } from './paths';
 import { DocsView, TestsView } from './Written';
 
 /** The versions read so far, by project and version - each is packed and listed once. */
@@ -112,7 +112,8 @@ export function Project() {
   usePageMeta({
     title: template.title.replace('{name}', name),
     description: project?.source.about ?? project?.source.description ?? template.description?.replace('{name}', name),
-    index: failure !== 'missing',
+    index: failure !== 'missing' && isIndexed(rest, params.has('version'), language),
+    translated: false,
   });
 
   if (failure === 'missing') {
