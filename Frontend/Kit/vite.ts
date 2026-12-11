@@ -2,7 +2,7 @@ import { cpSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 import react from '@vitejs/plugin-react';
-import type { Plugin, ProxyOptions, UserConfig } from 'vite';
+import { transformWithEsbuild, type Plugin, type ProxyOptions, type UserConfig } from 'vite';
 
 /*
  * How every bundle is built, so that each one's vite.config.ts says only what
@@ -67,6 +67,40 @@ function kitFiles(outDir: string, social: boolean): Plugin {
   };
 }
 
+/**
+ * Sends the index page as a visitor should read it: the comments that explain
+ * it to whoever works on it stay in the source, and the inline scripts go out
+ * minified, without theirs.
+ *
+ * It also marks the page as one whose script runs, before the first paint
+ * (`js` on the root element): what is hidden for an entrance (the kit's
+ * Reveal) is hidden only there, so a page read without scripts - by a crawler
+ * that runs none, or a browser with them off - shows everything it holds.
+ */
+function sentPage(): Plugin {
+  return {
+    name: 'genhttp-lambda-sent-page',
+    transformIndexHtml: {
+      order: 'post',
+      async handler(html) {
+        let page = html.replace(/<!--[\s\S]*?-->\s*/g, '');
+
+        // only the plain inline scripts: a module or a JSON block is not ours to rewrite
+        for (const [whole, code] of [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)]) {
+          const minified = await transformWithEsbuild(code, 'inline.js', { minify: true, target: 'es2015' });
+
+          page = page.replace(whole, `<script>${minified.code.trim()}</script>`);
+        }
+
+        return {
+          html: page,
+          tags: [{ tag: 'script', children: "document.documentElement.classList.add('js')", injectTo: 'head' }],
+        };
+      },
+    },
+  };
+}
+
 /** The configuration of a bundle. */
 export function bundle({ root, base, outDir, social = false }: BundleOptions) {
   return ({ isSsrBuild }: { isSsrBuild?: boolean }): UserConfig => {
@@ -87,7 +121,7 @@ export function bundle({ root, base, outDir, social = false }: BundleOptions) {
     return {
       root,
       base,
-      plugins: [react(), ...(isSsrBuild ? [] : [kitFiles(out, social), pageTable(root)])],
+      plugins: [react(), sentPage(), ...(isSsrBuild ? [] : [kitFiles(out, social), pageTable(root)])],
       resolve: {
         alias: { '@genhttp-lambda/kit': path.join(KIT, 'src') },
       },

@@ -25,6 +25,15 @@ Read whole before changing the front pages, the menu, `/ship`, `/self-hosting`, 
   Discord link anywhere (`useProjectLinks`).
 - **Lambdas answer by path on the community edition (owner)** - see Where the
   lambdas answer ([hosting.md](hosting.md)).
+- **What a page sends is for its visitor (owner)**: no comments in the HTML a
+  bundle serves. An `index.html` explains itself in comments, which the kit's
+  build takes out, minifying the inline scripts (`sentPage` in `Kit/vite.ts`) -
+  never a note to whoever works on the page in what a visitor gets.
+- **A prerendered page holds everything without its script**: nothing is
+  hidden in the markup as sent. What is hidden for an entrance (`Reveal`) is
+  hidden only under `js`, which the build sets on the root element before the
+  first paint - a crawler that runs no script, or a browser with scripts off,
+  reads the whole page.
 
 ## The cloud's pages
 
