@@ -33,9 +33,15 @@ COPY Frontend/Landing/ Landing/
 
 RUN npm run build -w @genhttp-lambda/editor -w @genhttp-lambda/admin -w @genhttp-lambda/sources -w @genhttp-lambda/landing
 
-# The server, published as a framework dependent application - portable, so
-# one build serves every architecture the image is made for.
+# The server, published as a framework dependent application on the machine
+# the image is built on, for the architecture it is made for - never portable:
+# the server is started by its own executable, which runs on one architecture
+# only, and a portable build carries the native libraries (SQLite's, Ioxide's)
+# of thirty platforms, half of its size. Nothing is compiled for the target,
+# so nothing is emulated.
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS backend
+
+ARG TARGETARCH
 
 WORKDIR /repo
 
@@ -59,7 +65,7 @@ COPY Platform/Sources/GenHTTP.Lambda.Sources.csproj Platform/Sources/
 COPY Platform/Landing/GenHTTP.Lambda.Landing.csproj Platform/Landing/
 COPY Hosts/Community/GenHTTP.Lambda.Community.csproj Hosts/Community/
 
-RUN dotnet restore Hosts/Community/GenHTTP.Lambda.Community.csproj
+RUN dotnet restore Hosts/Community/GenHTTP.Lambda.Community.csproj -a $TARGETARCH
 
 COPY Testing/Analyzers/ Testing/Analyzers/
 COPY API/ API/
@@ -81,8 +87,11 @@ ARG RUNTIME_ASYNC=true
 # as its own; without, it is the one in Directory.Build.props.
 ARG VERSION=
 
-RUN dotnet publish Hosts/Community/GenHTTP.Lambda.Community.csproj --no-restore -c Release -o /app \
-    -p:RuntimeAsync=$RUNTIME_ASYNC ${VERSION:+-p:Version=$VERSION}
+# Roslyn's messages in English only: its translations (13 languages, 6 MB)
+# are read only where the UI culture is set to one of them, which neither the
+# server nor the image does - and the errors it reports are read by agents.
+RUN dotnet publish Hosts/Community/GenHTTP.Lambda.Community.csproj --no-restore -c Release -a $TARGETARCH --no-self-contained -o /app \
+    -p:RuntimeAsync=$RUNTIME_ASYNC -p:SatelliteResourceLanguages=en ${VERSION:+-p:Version=$VERSION}
 
 # The runtime the server ships on, chiseled: no shell, no package manager,
 # nothing but what .NET needs to run - with ICU and the time zones (-extra),
@@ -90,13 +99,19 @@ RUN dotnet publish Hosts/Community/GenHTTP.Lambda.Community.csproj --no-restore 
 # here so that the next stage makes its files for it.
 FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra AS runtime
 
-# What the image would make with a shell, which it has none of: the user the
-# server runs as - uid and gid 1001, whom the volumes of installations from
-# before belong to, and the group certificates are made readable for - its
-# home, and the folder of the data.
+# Everything the image adds to the runtime, laid out as it will be and owned
+# as it will be, so that it goes in as one layer - with a shell, which the
+# runtime has none of: the user the server runs as - uid and gid 1001, whom
+# the volumes of installations from before belong to, and the group
+# certificates are made readable for - its home, the folder of the data, and
+# the server.
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS rootfs
 
 COPY --from=runtime /etc/passwd /etc/group /rootfs/etc/
+
+# the server, owned by root: it reads what is here and never writes beside
+# itself, so the user it runs as cannot change it either
+COPY --from=backend /app /rootfs/app
 
 # the database, the stored code and the workspaces of the lambdas - and
 # dumps/, where the runtime writes a dump if the process dies (see
@@ -107,7 +122,8 @@ COPY --from=runtime /etc/passwd /etc/group /rootfs/etc/
 # issuers of its own certificate cannot send them
 RUN echo "lambda:x:1001:1001::/home/lambda:/usr/sbin/nologin" >> /rootfs/etc/passwd \
  && echo "lambda:x:1001:" >> /rootfs/etc/group \
- && mkdir -p /rootfs/data/dumps /rootfs/home/lambda
+ && mkdir -p /rootfs/data/dumps /rootfs/home/lambda \
+ && chown -R 1001:1001 /rootfs/data /rootfs/home/lambda
 
 # What is actually shipped. The ASP.NET Core framework is required because
 # GenHTTP.Full ships the Kestrel engine next to the ioxide one; lambdas are
@@ -130,17 +146,11 @@ ENV HOME=/home/lambda \
     LAMBDA_ENGINE=internal \
     DOTNET_gcServer=1
 
+# one layer, copied once: changing an owner after copying writes every file it
+# touches into a layer of its own, the size of the application again
+COPY --link --from=rootfs /rootfs/ /
+
 WORKDIR /app
-
-COPY --link --from=rootfs /rootfs/etc/passwd /rootfs/etc/group /etc/
-COPY --link --from=rootfs --chown=1001:1001 /rootfs/data /data
-COPY --link --from=rootfs --chown=1001:1001 /rootfs/home/lambda /home/lambda
-
-# the server, owned by root: it reads what is here and never writes beside
-# itself, so the user it runs as cannot change it either. Copied last and
-# once - changing the owner after copying wrote every file into a second
-# layer, the size of the application again.
-COPY --link --from=backend /app /app/
 
 USER lambda
 

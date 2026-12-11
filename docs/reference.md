@@ -53,7 +53,13 @@ and the time zones), so the health check is the host's own binary: called
 with `--health` (`HealthProbe`), it asks the server beside it for
 `/api/v1/system` and starts nothing, and any answer short of a server error
 counts - a redirect where TLS is set up, a 401 where a host puts a login in
-front.
+front. The image of each architecture holds a server published for it
+(`dotnet publish -a $TARGETARCH`, on the machine that builds the image), with
+the native libraries of that architecture only and the compiler's messages in
+English; what it adds to the runtime - its user, `/data`, the home and `/app` -
+is one layer. The agent's image copies its runner in one layer too, takes the
+Docker CLI from Docker's own image (`docker:cli`), and keeps the CLI's version
+in a layer of its own, so a new one is all an installation pulls again.
 
 genhttp.dev is the cloud edition: `deploy/cloud/docker-compose.yml` builds it
 from `Hosts/Cloud/Dockerfile`, with the build agent beside it (see
