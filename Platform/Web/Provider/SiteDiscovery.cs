@@ -65,9 +65,17 @@ public sealed class SiteDiscovery
     /// out: it is a download, and packing it is work nobody reads. So does
     /// the repository of a published source, which is for git, not a page.
     ///
-    /// Which pages of a source a search engine lists is not said here but on
-    /// each page (<c>noindex</c>), since a crawler kept away from one never
-    /// learns that it is not to be listed.
+    /// So do the pages of a source no search engine is to list: its files, its
+    /// tests, its changes, its older versions and its pages in any language
+    /// but English (the list of the sources, <c>/de/source</c>, stays open).
+    /// Every file of every version in every language is far more addresses
+    /// than the site has pages, and a crawler visiting a young site rarely
+    /// spent its visits on them only to leave them out. Each page says
+    /// <c>noindex</c> as well, for a crawler that does not read this file; one
+    /// that does never sees it, which is why this suits pages that were never
+    /// listed and would not suit taking a listed one out. A page of the
+    /// documentation in a folder called <c>files</c> is kept out with them,
+    /// since a rule cannot tell where the key ends.
     /// </remarks>
     public string Robots(Brand? brand = null)
     {
@@ -87,6 +95,19 @@ public sealed class SiteDiscovery
 
         robots.Append("Disallow: /api/v1/sources/*/zip\n")
               .Append("Disallow: /source/*.git\n")
+              .Append("Disallow: /*/source/*/files/\n")
+              .Append("Disallow: /*/source/*/tests$\n")
+              .Append("Disallow: /*/source/*/changes$\n")
+              .Append("Disallow: /*/source/*?version=\n");
+
+        // a source in another language is the same code and documentation
+        // around other words; the list of the sources is translated, and stays
+        foreach (var language in SiteLanguages.All.Where(l => l != SiteLanguages.Default))
+        {
+            robots.Append($"Disallow: /{language}/source/\n");
+        }
+
+        robots
               .Append("Disallow: /api/\n")
               .Append("Disallow: /mcp\n")
               .Append("Disallow: /start\n")

@@ -146,11 +146,11 @@ internal sealed class SourcePagesHandler(Bundle bundle, SitePagesTable table, Pa
     /// again too: the code and the documentation are what the owner wrote,
     /// in whatever language, and only the words around them are translated -
     /// so a page is listed in English alone, which names no translations.
-    /// They are left out with
-    /// <c>noindex</c> rather than kept from crawlers in <c>robots.txt</c>, which
-    /// would hide the <c>noindex</c> and still let an address that is linked
-    /// from elsewhere be listed. The sources' page reads the same rule
-    /// (<c>isIndexed</c>), so it stays as the page is moved through.
+    /// What is not listed is kept from crawlers in <c>robots.txt</c> as well
+    /// (<c>SiteDiscovery.Robots</c>), so they do not spend their visits on it;
+    /// <c>noindex</c> is for whoever does not read that file. The sources' page
+    /// reads the same rule (<c>isIndexed</c>), so it stays as the page is
+    /// moved through.
     /// </remarks>
     /// <param name="language">The language the page is shown in</param>
     /// <param name="view">The segments below the key: none for the page itself, <c>docs</c> and a page of it, <c>files</c> and a path, <c>tests</c>, <c>changes</c></param>

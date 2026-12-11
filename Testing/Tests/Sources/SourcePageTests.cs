@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 using GenHTTP.Lambda.Rest.Model;
@@ -235,13 +236,40 @@ public sealed class SourcePageTests
 
         var rules = (await response.Content.ReadAsStringAsync()).Split('\n');
 
-        CollectionAssert.Contains(rules, "Allow: /api/v1/sources/", "the page is not prerendered: what it shows comes from here");
-        CollectionAssert.Contains(rules, "Allow: /api/v1/showcases/", "and its picture from here");
-        CollectionAssert.Contains(rules, "Disallow: /api/v1/sources/*/zip", "a download is no page");
-        CollectionAssert.Contains(rules, "Disallow: /source/*.git", "a repository is for git, not a page");
-        Assert.IsFalse(rules.Any(r => r.StartsWith("Disallow:", StringComparison.Ordinal) && r.Contains("/files", StringComparison.Ordinal)),
-                       "a file's page is left out with noindex, which a crawler kept away would never read");
-        CollectionAssert.Contains(rules, "Disallow: /api/", "the rest of the API stays out");
+        // what a search engine may list, and what the page is drawn from
+        foreach (var open in (string[]) ["/en/source", "/de/source", "/en/source/quiz", "/en/source/quiz/docs", "/en/source/quiz/docs/decisions.md",
+                                        "/api/v1/sources/quiz", "/api/v1/sources/quiz/versions/2/files/Project.cs", "/api/v1/showcases/quiz/image"])
+        {
+            Assert.IsTrue(MayCrawl(rules, open), $"a crawler may fetch {open}");
+        }
+
+        // what no search engine is to list is not worth a crawler's visit
+        // either: every file of every version in every language is far more
+        // addresses than the site has pages
+        foreach (var closed in (string[]) ["/en/source/quiz/files/Project.cs", "/en/source/quiz/files/resources/web/app.js", "/en/source/quiz/tests",
+                                          "/en/source/quiz/changes", "/en/source/quiz?version=1", "/en/source/quiz/docs?version=1",
+                                          "/de/source/quiz", "/pt-pt/source/quiz/docs", "/es/source/demo-live/files/demo-live.csproj",
+                                          "/source/quiz.git/info/refs", "/api/v1/sources/quiz/versions/2/zip", "/api/v1/lambdas"])
+        {
+            Assert.IsFalse(MayCrawl(rules, closed), $"a crawler is kept from {closed}");
+        }
+    }
+
+    /// <summary>
+    /// Whether the rules let a crawler fetch the path, matched as Google
+    /// matches them: <c>*</c> for anything, <c>$</c> for the end, the longest
+    /// rule deciding and an allowing one winning a tie.
+    /// </summary>
+    private static bool MayCrawl(IEnumerable<string> rules, string path)
+    {
+        var deciding = rules.Select(rule => rule.Split(": ", 2))
+                            .Where(parts => parts.Length == 2 && parts[0] is "Allow" or "Disallow")
+                            .Where(parts => Regex.IsMatch(path, "^" + Regex.Escape(parts[1]).Replace("\\*", ".*").Replace("\\$", "$")))
+                            .OrderByDescending(parts => parts[1].Length)
+                            .ThenBy(parts => parts[0] == "Allow" ? 0 : 1)
+                            .FirstOrDefault();
+
+        return deciding is null || deciding[0] == "Allow";
     }
 
     private static async Task<LambdaResponse> PublishAsync(LambdaFixture fixture, string key, string? product)
