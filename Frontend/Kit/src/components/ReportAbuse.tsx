@@ -28,7 +28,7 @@ export function ReportAbuse({ mailbox, legal }: { mailbox: string; legal: boolea
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-xs text-slate-500 hover:text-accent-600 hover:underline dark:hover:text-accent-400"
+        className="text-xs text-grey-700 underline-offset-4 transition-colors hover:text-grey-900 hover:underline dark:text-grey-400 dark:hover:text-grey-100"
       >
         {said.report}
       </button>

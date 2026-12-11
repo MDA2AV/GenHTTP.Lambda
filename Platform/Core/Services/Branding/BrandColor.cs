@@ -79,17 +79,9 @@ public readonly record struct BrandColor(byte Red, byte Green, byte Blue)
         return (Math.Max(mine, theirs) + 0.05) / (Math.Min(mine, theirs) + 0.05);
     }
 
-    /// <summary>
-    /// What is seen where this colour is drawn over another with an opacity.
-    /// </summary>
-    public BrandColor Over(BrandColor below, double opacity)
-        => new(Mix(Red, below.Red, opacity), Mix(Green, below.Green, opacity), Mix(Blue, below.Blue, opacity));
-
     public override string ToString() => Hex;
 
     private static byte Channel(string digits, int at) => byte.Parse(digits.AsSpan(at, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-
-    private static byte Mix(byte above, byte below, double opacity) => (byte)Math.Round(above * opacity + below * (1 - opacity));
 
     /// <summary>
     /// A channel as light adds up, from 0 to 1, rather than as it is stored.

@@ -66,7 +66,7 @@ export function LogoField({ saved, draft, types, pictures, onChoose, onShared, o
           setOver(false);
           onChoose(event.dataTransfer.files[0]);
         }}
-        className={`flex h-16 w-16 shrink-0 items-center justify-center border border-dashed bg-[repeating-conic-gradient(#e8eaed_0%_25%,#fff_0%_50%)] bg-[length:12px_12px] dark:bg-[repeating-conic-gradient(#303134_0%_25%,#292a2d_0%_50%)] ${
+        className={`flex h-16 w-16 shrink-0 items-center justify-center border border-dashed bg-[repeating-conic-gradient(#efeae0_0%_25%,#fff_0%_50%)] bg-[length:12px_12px] dark:bg-[repeating-conic-gradient(#303134_0%_25%,#292a2d_0%_50%)] ${
           over ? 'border-accent-500' : 'border-grey-300 dark:border-ink-700'
         }`}
         title="Drop a picture here"
@@ -191,7 +191,7 @@ export function ColorField({ id, value, platform, text, onChange }: {
         )}
       </div>
 
-      {wrong && <p className="mt-1 text-xs text-red-500">Enter a hex color like #1a73e8.</p>}
+      {wrong && <p className="mt-1 text-xs text-red-500">Enter a hex color like #7428c9.</p>}
 
       {!wrong && text && (
         <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">

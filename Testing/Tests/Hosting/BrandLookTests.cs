@@ -75,7 +75,7 @@ public sealed class BrandLookTests
                      WhateverTheColorWhatIsWrittenInItCanBeReadAsync,
                      WhatIsWrittenOnTheSecondAccentCanBeReadTooAsync,
                      AColorIsDrawnAsItIsWhereverItCanBeAsync,
-                     TheMovingBackgroundIsInTheAccentAsync,
+                     WhatIsSpecialStaysInThePlatformsPurpleUnlessASecondAccentIsGivenAsync,
                      TheLetterInPlaceOfALogoIsOnAPlateOfTheAccentAsync,
                      AColorIsEnteredAsHexadecimalAsync,
                      WorkingOutALookChangesNothingAsync,
@@ -166,12 +166,12 @@ public sealed class BrandLookTests
 
         foreach (var text in (string[])[light.Line, light.Text, light.Deep])
         {
-            Assert.IsGreaterThanOrEqualTo(4.5, Contrast(text, "#ffffff"), $"{accent}: {text} on a light page");
+            Assert.IsGreaterThanOrEqualTo(4.5, Contrast(text, "#f8f5ee"), $"{accent}: {text} on a light page");
         }
 
         foreach (var text in (string[])[dark.Tint, dark.Line, dark.Text, dark.Deep])
         {
-            Assert.IsGreaterThanOrEqualTo(4.5, Contrast(text, "#202124"), $"{accent}: {text} on a dark page");
+            Assert.IsGreaterThanOrEqualTo(4.5, Contrast(text, "#151311"), $"{accent}: {text} on a dark page");
         }
 
         foreach (var (ink, surface) in ((string, string)[])[(light.Ink, light.Fill), (light.Ink, light.Hover), (dark.Ink, dark.Fill), (dark.Ink, dark.Hover)])
@@ -179,7 +179,7 @@ public sealed class BrandLookTests
             Assert.IsGreaterThanOrEqualTo(4.5, Contrast(ink, surface), $"{accent}: {ink} on a button of {surface}");
         }
 
-        Assert.IsGreaterThanOrEqualTo(3.0, Contrast(dark.Fill, "#202124"), $"{accent}: the button on a dark page");
+        Assert.IsGreaterThanOrEqualTo(3.0, Contrast(dark.Fill, "#151311"), $"{accent}: the button on a dark page");
     }
 
     private static async Task WhatIsWrittenOnTheSecondAccentCanBeReadTooAsync(LambdaFixture fixture)
@@ -205,8 +205,8 @@ public sealed class BrandLookTests
             Assert.IsGreaterThanOrEqualTo(4.5, Contrast(Hex(Value(theme, "second-ink")!), Hex(Value(theme, "second-500")!)), $"{second}: {theme}");
         }
 
-        Assert.IsGreaterThanOrEqualTo(4.5, Contrast(Hex(Value(themes[0], "second-700")!), "#ffffff"), "nor is a word in it on a light page harder to read");
-        Assert.IsGreaterThanOrEqualTo(4.5, Contrast(Hex(Value(themes[1], "second-400")!), "#202124"), "or on a dark one");
+        Assert.IsGreaterThanOrEqualTo(4.5, Contrast(Hex(Value(themes[0], "second-700")!), "#f8f5ee"), "nor is a word in it on a light page harder to read");
+        Assert.IsGreaterThanOrEqualTo(4.5, Contrast(Hex(Value(themes[1], "second-400")!), "#151311"), "or on a dark one");
     }
 
     private static async Task AColorIsDrawnAsItIsWhereverItCanBeAsync(LambdaFixture fixture)
@@ -214,7 +214,7 @@ public sealed class BrandLookTests
         var yellow = (await PreviewAsync(fixture, "#ffd600")).Colors;
 
         Assert.AreEqual("#ffd600", yellow.Light.Accent!.Fill, "a button of it has dark words on it rather than another colour");
-        Assert.AreEqual("#202124", yellow.Light.Accent.Ink);
+        Assert.AreEqual("#151311", yellow.Light.Accent.Ink);
         Assert.AreEqual("#ffd600", yellow.Dark.Accent!.Tint, "and it is read on the dark page as it is");
 
         var red = (await PreviewAsync(fixture, "#e2001a")).Colors;
@@ -223,29 +223,28 @@ public sealed class BrandLookTests
         Assert.AreEqual("#e2001a", red.Dark.Accent!.Fill);
     }
 
-    private static async Task TheMovingBackgroundIsInTheAccentAsync(LambdaFixture fixture)
+    private static async Task WhatIsSpecialStaysInThePlatformsPurpleUnlessASecondAccentIsGivenAsync(LambdaFixture fixture)
     {
         await ColorAsync(fixture, Teal);
 
         var markup = await PageAsync(fixture, "/en");
 
-        Assert.AreEqual("15 118 110", Value(markup, "aurora-a"), "its first light is the accent");
-        Assert.AreNotEqual("15 118 110", Value(markup, "aurora-b"), "its second one is told apart from it");
+        Assert.AreEqual("15 118 110", Value(markup, "accent-fill"), "what is pressed is in the accent");
         Assert.DoesNotContain("--second-500", markup, "and what the platform draws in purple stays in it");
 
         await ColorAsync(fixture, Teal, "#f59e0b");
 
         markup = await PageAsync(fixture, "/en");
 
-        Assert.AreEqual("245 158 11", Value(markup, "aurora-b"), "unless there is a second accent, which is what it is then");
-        Assert.Contains("--second-500", markup);
+        // amber is darkened on the light page until it can be read there, as an accent is
+        Assert.AreEqual("156 99 0", Value(markup, "second-500"), "unless there is a second accent, which is what it is then");
 
         await ColorAsync(fixture, null, "#f59e0b");
 
         markup = await PageAsync(fixture, "/en");
 
-        Assert.DoesNotContain("--aurora-a", markup, "the platform's blue, where only the second is the operator's");
-        Assert.AreEqual("245 158 11", Value(markup, "aurora-b"));
+        Assert.DoesNotContain("--accent-fill", markup, "the platform's purple, where only the second is the operator's");
+        Assert.AreEqual("156 99 0", Value(markup, "second-500"), "and the second is the operator's still");
     }
 
     private static async Task TheLetterInPlaceOfALogoIsOnAPlateOfTheAccentAsync(LambdaFixture fixture)
@@ -265,7 +264,7 @@ public sealed class BrandLookTests
         var drawing = await logo.GetContentAsync();
 
         Assert.Contains("fill=\"#ffd600\"", drawing);
-        Assert.Contains("fill=\"#202124\">A</text>", drawing, "with what can be read on it");
+        Assert.Contains("fill=\"#151311\">A</text>", drawing, "with what can be read on it");
     }
 
     private static async Task AColorIsEnteredAsHexadecimalAsync(LambdaFixture fixture)
@@ -517,7 +516,7 @@ public sealed class BrandLookTests
         });
 
         Assert.AreEqual("#ffd600", answer["accent"]!.GetValue<string>());
-        Assert.AreEqual("#202124", answer["drawnAs"]!["light"]!["writtenOnIt"]!.GetValue<string>(), "it is told what became of it");
+        Assert.AreEqual("#151311", answer["drawnAs"]!["light"]!["writtenOnIt"]!.GetValue<string>(), "it is told what became of it");
         Assert.AreEqual("Acme Sans", answer["textFont"]![0]!["family"]!.GetValue<string>());
         Assert.Contains("pl", answer["textFontLacks"]!.AsArray().Select(l => l!.GetValue<string>()));
         Assert.AreEqual("image/svg+xml", answer["logo"]!["type"]!.GetValue<string>(), "a shared picture is a logo by its name");
@@ -581,7 +580,7 @@ public sealed class BrandLookTests
             return await page.GetContentAsync();
         }
 
-        Assert.Contains("a { color: #1765cc; }", await HomeAsync());
+        Assert.Contains("a { color: #5f1fa6; }", await HomeAsync(), "the platform's purple, as its pages draw a link");
 
         await fixture.ShareAsync("Acme.woff2", new TestFont().Woff2());
         await FontAsync(fixture, ["Acme.woff2"]);

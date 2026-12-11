@@ -303,11 +303,11 @@ export function NewApp({
   if (!turn) {
     return (
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-2xl px-4 pb-10 pt-12 sm:px-6 sm:pt-20">
+        <div className="mx-auto w-full max-w-2xl px-5 pb-10 pt-12 sm:px-10 sm:pt-16">
           {intro}
 
           {offered ? (
-            <div className="mt-10">
+            <div className="mt-9">
               <Composer
                 value={prompt}
                 onChange={setPrompt}
@@ -322,28 +322,33 @@ export function NewApp({
                 attachments={offer?.attachments ? attachments : null}
               />
 
-              {choice.guarded && <p className="mt-2 px-1 text-xs text-slate-500">{said.unlimited}</p>}
+              {choice.guarded && <p className="mt-2 px-1 text-xs text-grey-700 dark:text-grey-400">{said.unlimited}</p>}
 
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {/* ideas to start from: lines of text, each put into the box when pressed */}
+              <ul className="mt-7 space-y-0.5">
                 {said.ideas.map((idea) => (
-                  <button
-                    key={idea}
-                    type="button"
-                    onClick={() => {
-                      setPrompt(idea);
-                      field.current?.focus();
-                    }}
-                    className="rounded-full border border-slate-200 px-3 py-1 text-[13px] text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-ink-800 dark:text-slate-400 dark:hover:border-ink-700 dark:hover:text-slate-200"
-                  >
-                    {idea}
-                  </button>
+                  <li key={idea}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPrompt(idea);
+                        field.current?.focus();
+                      }}
+                      className="group flex w-full items-baseline gap-2.5 rounded-md py-1.5 text-left text-sm text-grey-800 dark:text-grey-200"
+                    >
+                      <span aria-hidden="true" className="text-accent-600 dark:text-accent-400">
+                        →
+                      </span>
+                      <span className="underline-offset-4 group-hover:underline">{idea}</span>
+                    </button>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           ) : (
-            <div className="surface mt-10 p-5 text-center">
-              <p className="text-sm text-slate-600 dark:text-slate-400">{words.noBuilds}</p>
-              <Link to="/ship" className="btn-primary mt-4">
+            <div className="mt-9 rounded-xl border border-grey-200 bg-white p-6 dark:border-ink-800 dark:bg-ink-900">
+              <p className="text-[15px] leading-relaxed text-grey-700 dark:text-grey-400">{words.noBuilds}</p>
+              <Link to="/ship" className="btn-primary mt-5">
                 {words.connectOwn}
               </Link>
             </div>
@@ -360,7 +365,7 @@ export function NewApp({
   return (
     <>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:px-6">
+        <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-6">
           {earlier.map((before) => (
             <div key={before.id} className="space-y-5">
               <Asked files={before.attachments}>{before.prompt}</Asked>

@@ -156,13 +156,13 @@ export function AgentChoice({ choice, className = '' }: { choice: AgentChoiceSta
   }
 
   const list =
-    'max-w-[11rem] truncate rounded border border-slate-200 bg-transparent px-1.5 py-0.5 text-xs text-slate-700 dark:border-ink-800 dark:bg-ink-950 dark:text-slate-300';
+    'max-w-[11rem] truncate rounded-md border border-grey-300 bg-white px-1.5 py-1 text-xs text-grey-900 hover:border-accent-500 dark:border-ink-700 dark:bg-ink-900 dark:text-grey-100 dark:hover:border-accent-400';
 
   return (
     <span className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs ${className}`}>
       {choosable.map((option) => (
         <label key={option.name} className="flex items-center gap-1.5">
-          <span className="text-slate-400">{option.label}</span>
+          <span className="text-grey-700 dark:text-grey-400">{option.label}</span>
           <select value={choice.values[option.name] ?? ''} onChange={(event) => choice.choose(option.name, event.target.value)} className={list}>
             {option.values.map((value) => (
               <option key={value.name} value={value.name}>

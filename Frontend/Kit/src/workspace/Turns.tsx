@@ -30,7 +30,7 @@ export function Asked({ children, files }: { children: ReactNode; files?: RunFil
     <div className="flex flex-col items-end gap-2">
       <p className="sr-only">{said.you}</p>
       {children && (
-        <div className="max-w-[85%] whitespace-pre-line break-words rounded-2xl rounded-br-md bg-slate-100 px-4 py-2.5 text-[15px] leading-relaxed text-slate-900 dark:bg-ink-850 dark:text-slate-100">
+        <div className="max-w-[85%] whitespace-pre-line break-words rounded-xl rounded-br-sm bg-grey-200/60 px-4 py-2.5 text-[15px] leading-relaxed text-grey-900 dark:bg-ink-850 dark:text-grey-100">
           {children}
         </div>
       )}
@@ -87,7 +87,7 @@ export function Answered({ children, busy }: { children: ReactNode; busy?: boole
       </span>
       <div className="min-w-0 flex-1">
         <p className="sr-only">{said.agent}</p>
-        <article className="surface overflow-hidden" aria-busy={busy}>
+        <article className="overflow-hidden rounded-xl border border-grey-200 bg-white dark:border-ink-800 dark:bg-ink-900" aria-busy={busy}>
           {children}
         </article>
       </div>
@@ -269,19 +269,19 @@ function EditorLink({ result }: { result: BuildResult }) {
   }
 
   return (
-    <div className="ml-10 rounded-xl border border-dashed border-slate-300 px-4 py-3 text-sm dark:border-ink-700">
-      <span className="block text-xs font-medium uppercase tracking-wide text-slate-500">{said.further}</span>
-      <a href={result.editorUrl} target="_blank" rel="noreferrer" className="mt-1 block truncate font-mono text-[13px] underline">
+    <div className="ml-10 rounded-xl border border-dashed border-grey-300 px-4 py-3 text-sm dark:border-ink-700">
+      <span className="block text-xs font-medium text-grey-700 dark:text-grey-400">{said.further}</span>
+      <a href={result.editorUrl} target="_blank" rel="noreferrer" className="mt-1 block truncate font-mono text-[13px] text-accent-600 underline underline-offset-4 dark:text-accent-400">
         {result.editorUrl}
       </a>
-      <p className="mt-2 text-slate-600 dark:text-slate-400">
+      <p className="mt-2 text-grey-700 dark:text-grey-400">
         {said.keep} {t.workspace.results.remembered}
       </p>
       {/* said only where a new lambda starts in a tier that is not kept while unused */}
-      {expires && <p className="mt-2 text-slate-500">{said.lifetime(offlineDays, retentionDays)}</p>}
+      {expires && <p className="mt-2 text-grey-500">{said.lifetime(offlineDays, retentionDays)}</p>}
       <button
         type="button"
-        className="btn-ghost mt-2 !px-3 !py-1 text-[13px]"
+        className="btn-secondary mt-3 !px-3 !py-1.5 text-[13px]"
         onClick={copy}
       >
         {copied ? t.common.copied : said.copyLink}
@@ -528,7 +528,7 @@ function Settings({ settings, created, publicKey, open }: { settings: string[]; 
   return (
     <ul className="flex flex-wrap gap-2 border-t border-slate-200 px-4 py-2.5 dark:border-ink-800">
       {created.map((name) => (
-        <li key={`created-${name}`} className="inline-flex items-center gap-1.5 rounded-full bg-accent-500/10 px-2.5 py-0.5 text-xs font-medium text-accent-700 dark:text-accent-400">
+        <li key={`created-${name}`} className="inline-flex items-center gap-1.5 rounded-md bg-accent-500/10 px-2 py-0.5 text-xs font-semibold text-accent-700 dark:text-accent-400">
           <IconSpark className="h-3 w-3" />
           {open ? (
             <button type="button" onClick={() => open(name)} className="underline">
@@ -540,7 +540,7 @@ function Settings({ settings, created, publicKey, open }: { settings: string[]; 
         </li>
       ))}
       {known.map((setting) => (
-        <li key={setting} className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+        <li key={setting} className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
           <IconCheck className="h-3 w-3" />
           {words[setting]}
           {setting === 'source' && (

@@ -13,12 +13,6 @@ namespace GenHTTP.Lambda.Services.Branding;
 internal readonly record struct PerceivedColor(double Lightness, double Chroma, double Hue)
 {
 
-    /// <summary>
-    /// Its place on the wheel of hues, from 0 to 360: red is near 30, yellow
-    /// 100, green 145, blue 260.
-    /// </summary>
-    public double Degrees => (Hue * 180 / Math.PI + 360) % 360;
-
     #region Functionality
 
     public static PerceivedColor Of(BrandColor color)
@@ -72,11 +66,6 @@ internal readonly record struct PerceivedColor(double Lightness, double Chroma, 
     /// The same colour, lighter or darker.
     /// </summary>
     public PerceivedColor Shifted(double lightness) => this with { Lightness = Math.Clamp(Lightness + lightness, 0, 1) };
-
-    /// <summary>
-    /// The colour beside it on the wheel, as many degrees on.
-    /// </summary>
-    public PerceivedColor Turned(double degrees) => this with { Hue = Hue + degrees * Math.PI / 180 };
 
     private bool TryMix(double chroma, out BrandColor color)
     {

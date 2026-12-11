@@ -104,8 +104,6 @@ function registerGrammar(): void {
   monaco.languages.setMonarchTokensProvider('csharp', language);
 }
 
-// syntax colours are the four Google brand hues in the tints that hold their
-// contrast on a dark surface, so the editor belongs to the same palette
 registerGrammar();
 
 const DARK: monaco.editor.IStandaloneThemeData = {
@@ -131,19 +129,21 @@ const DARK: monaco.editor.IStandaloneThemeData = {
     { token: 'identifier', foreground: 'D4D4D4' },
   ],
   colors: {
-    'editor.background': '#202124',
+    // the warm espresso of the dark page (the kit's ink scale), so the code
+    // sits in the page rather than in a cold box on it
+    'editor.background': '#151311',
     'editor.foreground': '#D4D4D4',
-    'editor.lineHighlightBackground': '#292a2d',
-    'editorLineNumber.foreground': '#5f6368',
-    'editorLineNumber.activeForeground': '#9aa0a6',
-    'editorGutter.background': '#202124',
-    'editorIndentGuide.background1': '#3c4043',
-    'editorWidget.background': '#292a2d',
-    'editorWidget.border': '#3c4043',
-    'editorSuggestWidget.background': '#292a2d',
-    'editorSuggestWidget.border': '#3c4043',
-    'editorSuggestWidget.selectedBackground': '#3c4043',
-    'scrollbarSlider.background': '#3c404380',
+    'editor.lineHighlightBackground': '#1f1c18',
+    'editorLineNumber.foreground': '#6b6156',
+    'editorLineNumber.activeForeground': '#b0a79b',
+    'editorGutter.background': '#151311',
+    'editorIndentGuide.background1': '#342e28',
+    'editorWidget.background': '#1f1c18',
+    'editorWidget.border': '#4c443b',
+    'editorSuggestWidget.background': '#1f1c18',
+    'editorSuggestWidget.border': '#4c443b',
+    'editorSuggestWidget.selectedBackground': '#342e28',
+    'scrollbarSlider.background': '#4c443b80',
   },
 };
 
@@ -172,11 +172,11 @@ const LIGHT: monaco.editor.IStandaloneThemeData = {
   colors: {
     'editor.background': '#ffffff',
     'editor.foreground': '#000000',
-    'editor.lineHighlightBackground': '#f8f9fa',
-    'editorLineNumber.foreground': '#bdc1c6',
-    'editorLineNumber.activeForeground': '#5f6368',
-    'editorWidget.border': '#dadce0',
-    'editorSuggestWidget.border': '#dadce0',
+    'editor.lineHighlightBackground': '#f8f5ee',
+    'editorLineNumber.foreground': '#b0a79b',
+    'editorLineNumber.activeForeground': '#5c554b',
+    'editorWidget.border': '#e2dbd0',
+    'editorSuggestWidget.border': '#e2dbd0',
   },
 };
 

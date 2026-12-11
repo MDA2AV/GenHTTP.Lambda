@@ -49,9 +49,10 @@ reading it.
   profile is never a switch spread through the code **(owner)** - only words,
   steering and links depend on it.
 
-- [**Branding and shared files**](docs/steering/branding.md) - `Brand`,
-  `BrandPalette`, the kit's `index.css`, `/admin/shared` - and any color in a
-  frontend. Above all: no accent as a hex: `bg-accent-fill text-accent-ink`,
+- [**Branding, the look and shared files**](docs/steering/branding.md) -
+  `Brand`, `BrandPalette`, the kit's `index.css`, `/admin/shared` - and any
+  color, radius or button in a frontend. Above all: the Warm Craft Studio look
+  (#267) **(owner)**; no accent as a hex: `bg-accent-fill text-accent-ink`,
   never `bg-accent-500 text-white`.
 
 - [**Versions**](docs/steering/code.md) - layout, names, storage and reading of

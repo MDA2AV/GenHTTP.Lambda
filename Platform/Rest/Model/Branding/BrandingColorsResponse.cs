@@ -6,9 +6,9 @@ namespace GenHTTP.Lambda.Rest.Model;
 
 [Summary("The colours the pages are drawn in, and what they come to in each theme.")]
 public sealed record BrandingColorsResponse(
-    [Summary("What links, buttons and marks are drawn in, as `#rrggbb`; absent for the platform's blue")]
+    [Summary("What links, buttons and marks are drawn in, as `#rrggbb`; absent for the platform's purple")]
     string? Accent,
-    [Summary("What is drawn in the platform's purple otherwise, and the second light of the moving background, as `#rrggbb`; absent for the platform's")]
+    [Summary("What is drawn in the purple of the platform's mark otherwise - what is special rather than something to press, such as the production tier - as `#rrggbb`; absent for the platform's")]
     string? Second,
     [Summary("What they come to on a light page")]
     BrandingThemeResponse Light,

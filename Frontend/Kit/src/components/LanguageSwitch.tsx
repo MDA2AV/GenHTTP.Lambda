@@ -88,7 +88,7 @@ export function LanguageSwitch() {
       <button
         type="button"
         onClick={() => setOpen((was) => !was)}
-        className="btn-ghost !px-2.5 uppercase"
+        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 uppercase text-grey-700 transition-colors hover:bg-grey-100 hover:text-grey-900 dark:text-grey-400 dark:hover:bg-ink-850 dark:hover:text-grey-100"
         aria-expanded={open}
         aria-controls="site-languages"
         aria-label={t.shell.language}
@@ -103,7 +103,7 @@ export function LanguageSwitch() {
       <div
         id="site-languages"
         hidden={!open}
-        className="absolute right-0 top-full mt-2 w-52 border border-grey-200 bg-white py-1.5 shadow-lg dark:border-ink-800 dark:bg-ink-900"
+        className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-grey-200 bg-grey-50 py-1.5 shadow-lg shadow-grey-900/5 dark:border-ink-800 dark:bg-ink-900 dark:shadow-black/30"
       >
         <Choices onPick={pick} className="flex items-center justify-between gap-2 px-4 py-2 text-sm" />
       </div>
@@ -139,7 +139,7 @@ function Choices({ onPick, className }: ChoicesProps) {
 
         const look = `${className} font-medium transition-colors ${
           active
-            ? 'text-accent-600 dark:text-accent-400'
+            ? 'font-semibold text-accent-600 dark:text-accent-400'
             : 'text-grey-800 hover:bg-grey-100 dark:text-grey-200 dark:hover:bg-ink-850'
         }`;
 

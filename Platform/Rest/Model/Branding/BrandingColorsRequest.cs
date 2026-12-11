@@ -6,6 +6,6 @@ namespace GenHTTP.Lambda.Rest.Model;
 public sealed record BrandingColorsRequest(
     [Summary("What links, buttons and marks are drawn in, as `#rrggbb`")]
     string? Accent = null,
-    [Summary("What is drawn in the platform's purple otherwise, and the second light of the moving background, as `#rrggbb`")]
+    [Summary("What is drawn in the purple of the platform's mark otherwise - what is special rather than something to press, such as the production tier - as `#rrggbb`")]
     string? Second = null
 );

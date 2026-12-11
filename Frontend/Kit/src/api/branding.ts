@@ -13,7 +13,7 @@ export interface BrandShades {
   line: string;
   /** Text on a light page. */
   text: string;
-  /** Large text on a light page. */
+  /** Text on a light page where it has to stand out most. */
   deep: string;
   /** A button, the same under the pointer, and what is written on it. */
   fill: string;
@@ -25,9 +25,6 @@ export interface BrandShades {
 export interface BrandTheme {
   accent?: BrandShades | null;
   second?: BrandShades | null;
-  /** The two lights of the moving background. */
-  firstLight?: string | null;
-  secondLight?: string | null;
 }
 
 /** The colours the pages are drawn in, as #rrggbb - none for the platform's - and what they come to. */

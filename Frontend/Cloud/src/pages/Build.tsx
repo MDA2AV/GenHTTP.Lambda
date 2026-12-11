@@ -20,18 +20,18 @@ export function Build() {
 
   const intro = (
     <>
-      <h1 className="text-balance text-center text-4xl font-light tracking-tight sm:text-5xl">{said.title}</h1>
-      <p className="mx-auto mt-4 max-w-lg text-center text-slate-500">{said.intro}</p>
+      <h1 className="text-4xl font-semibold leading-[1.06] tracking-display sm:text-5xl">{said.title}</h1>
+      <p className="mt-4 text-[15px] leading-relaxed text-grey-700 dark:text-grey-400">{said.intro}</p>
     </>
   );
 
   const after = (
     <>
-      <ul className="mt-14 grid gap-4 sm:grid-cols-3">
+      <ul className="mt-12 grid gap-6 border-t border-grey-200 pt-8 sm:grid-cols-3 dark:border-ink-800">
         {said.points.map((point) => (
-          <li key={point.title} className="surface p-4">
-            <h2 className="text-sm font-medium">{point.title}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{point.text}</p>
+          <li key={point.title}>
+            <h2 className="text-sm font-semibold">{point.title}</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-grey-700 dark:text-grey-400">{point.text}</p>
           </li>
         ))}
       </ul>

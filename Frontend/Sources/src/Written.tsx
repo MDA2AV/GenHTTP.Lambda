@@ -67,7 +67,7 @@ export function DocsView({ publicKey, tree, version, page }: {
                 <Link
                   to={sourcePath(publicKey, 'docs', { page: path, version })}
                   aria-current={current ? 'page' : undefined}
-                  className={`flex items-center gap-2 rounded-full border px-3 py-1 text-[13px] lg:rounded-none lg:border-0 lg:border-l-2 lg:py-1.5 ${
+                  className={`flex items-center gap-2 rounded-lg border px-3 py-1 text-[13px] lg:rounded-none lg:border-0 lg:border-l-2 lg:py-1.5 ${
                     current
                       ? 'border-accent-500 bg-accent-500/10 font-medium text-accent-700 dark:border-accent-400 dark:text-accent-400 lg:bg-slate-100 lg:text-ink-900 lg:dark:bg-ink-850 lg:dark:text-slate-100'
                       : 'border-slate-200 text-slate-600 hover:text-slate-900 dark:border-ink-800 dark:text-slate-400 dark:hover:text-slate-200 lg:border-transparent'

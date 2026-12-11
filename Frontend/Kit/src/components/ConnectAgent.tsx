@@ -83,11 +83,11 @@ export function ConnectAgent({ origin, editorLink }: Props) {
 
       {editorLink && <CopyField label={said.editorLink} value={editorLink} />}
 
-      <div className="border border-grey-200 bg-white/80 backdrop-blur dark:border-ink-800 dark:bg-ink-900/80">
+      <div className="studio-object overflow-hidden rounded-xl bg-white dark:bg-ink-900">
         <div
           role="tablist"
           aria-label={said.yourAgent}
-          className="flex overflow-x-auto border-b border-grey-200 [scrollbar-width:none] dark:border-ink-800 [&::-webkit-scrollbar]:hidden"
+          className="flex gap-1 overflow-x-auto border-b border-grey-200 bg-grey-100 px-2 [scrollbar-width:none] dark:border-ink-800 dark:bg-ink-850 [&::-webkit-scrollbar]:hidden"
         >
           {SETUPS.map((candidate, i) => {
             const selected = candidate.id === active;
@@ -106,16 +106,16 @@ export function ConnectAgent({ origin, editorLink }: Props) {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActive(candidate.id)}
                 onKeyDown={(event) => onKey(event, i)}
-                className={`relative shrink-0 whitespace-nowrap px-4 py-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500 ${
+                className={`relative shrink-0 whitespace-nowrap px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500 ${
                   selected
-                    ? 'text-accent-600 dark:text-accent-400'
-                    : 'text-grey-600 hover:text-grey-900 dark:text-grey-400 dark:hover:text-grey-100'
+                    ? 'text-grey-900 dark:text-grey-100'
+                    : 'text-grey-700 hover:text-grey-900 dark:text-grey-400 dark:hover:text-grey-100'
                 }`}
               >
                 {candidate.name}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-3 bottom-0 h-0.5 transition-opacity ${
+                  className={`absolute inset-x-2 bottom-0 h-0.5 transition-opacity ${
                     selected ? 'bg-accent-500 opacity-100 dark:bg-accent-400' : 'opacity-0'
                   }`}
                 />
@@ -130,11 +130,11 @@ export function ConnectAgent({ origin, editorLink }: Props) {
           aria-labelledby={`connect-tab-${setup.id}`}
           className="min-h-[10rem] p-5 sm:p-6"
         >
-          <p className="text-[15px] leading-relaxed text-grey-700 dark:text-grey-300">{intro}</p>
+          <p className="text-[15px] leading-relaxed text-grey-700 dark:text-grey-400">{intro}</p>
           {setup.code && <CodeBlock code={setup.code(origin)} caption={setup.where ?? said.terminal} />}
         </div>
 
-        <p className="border-t border-grey-200 px-5 py-4 text-sm leading-relaxed text-grey-600 sm:px-6 dark:border-ink-800 dark:text-grey-400">
+        <p className="border-t border-grey-200 px-5 py-4 text-sm leading-relaxed text-grey-700 sm:px-6 dark:border-ink-800 dark:text-grey-400">
           {said.elsewhere}
         </p>
       </div>
@@ -148,13 +148,13 @@ function CodeBlock({ code, caption }: { code: string; caption: string }) {
   const t = useT();
 
   return (
-    <div className="mt-4 bg-ink-950 text-grey-200">
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 pl-4 pr-1">
-        <span className="truncate font-mono text-xs text-grey-500">{caption}</span>
+    <div className="code-block mt-4">
+      <div className="flex items-center justify-between gap-3 border-b border-white/10 pl-4 pr-1.5">
+        <span className="truncate font-mono text-xs text-espresso-muted">{caption}</span>
         <button
           type="button"
           onClick={copy}
-          className="flex h-10 shrink-0 items-center gap-1.5 px-3 text-xs font-medium text-grey-400 transition-colors hover:text-white"
+          className="my-1 flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-espresso-fg transition-colors hover:bg-white/10"
         >
           {copied ? <IconCheck className="h-4 w-4 text-emerald-400" /> : <IconCopy />}
           {copied ? t.common.copied : t.common.copy}

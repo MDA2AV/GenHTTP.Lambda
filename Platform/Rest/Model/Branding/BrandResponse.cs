@@ -12,7 +12,7 @@ public sealed record BrandResponse(
     string? Logo,
     [Summary("Whether its operator may brand it (`/admin/branding`); the host of the installation decides")]
     bool Changeable,
-    [Summary("What its pages draw links, buttons and marks in, as `#rrggbb`; absent where that is the platform's blue")]
+    [Summary("What its pages draw links, buttons and marks in, as `#rrggbb`; absent where that is the platform's purple")]
     string? Accent = null,
     [Summary("Its second accent, as `#rrggbb`; absent where it has none of its own")]
     string? SecondAccent = null

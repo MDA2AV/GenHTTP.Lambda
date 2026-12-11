@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
     <!-- the bar a phone draws above the page, in the colour of the theme; the
          script below and the theme switch keep it in step -->
-    <meta name="theme-color" content="#202124" />
+    <meta name="theme-color" content="#151311" />
     <title>Editor - GenHTTP Lambda</title>
     <script>
       // applied before the first paint so the page never flashes the wrong theme
@@ -19,7 +19,7 @@
           var stored = localStorage.getItem('lambda-theme');
           document.documentElement.classList.toggle('dark', stored !== 'light');
           if (stored === 'light') {
-            document.querySelector('meta[name="theme-color"]').content = '#ffffff';
+            document.querySelector('meta[name="theme-color"]').content = '#f8f5ee';
           }
         } catch (e) { /* private mode */ }
       })();

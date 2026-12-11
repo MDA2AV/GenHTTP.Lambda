@@ -29,6 +29,6 @@ export const CHART_COLORS = {
 /** What a chart's frame is drawn in: its labels, its grid, and the surface behind it. */
 export function chartFrame(dark: boolean) {
   return dark
-    ? { ink: '#9aa0a6', grid: '#3c4043', surface: '#292a2d' }
-    : { ink: '#5f6368', grid: '#e8eaed', surface: '#ffffff' };
+    ? { ink: '#b0a79b', grid: '#342e28', surface: '#1f1c18' }
+    : { ink: '#5c554b', grid: '#e2dbd0', surface: '#ffffff' };
 }

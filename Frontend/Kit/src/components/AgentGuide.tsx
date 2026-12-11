@@ -9,7 +9,7 @@ import { IconCheck, IconCopy } from './Icons';
 /**
  * /ship: how to connect an agent of one's own and have it publish an app here
  * - a guide in three steps and nothing else, the same on every installation,
- * with the words its site gives it.
+ * with the words its site gives it. One column to read down, as a guide is.
  *
  * The first step is the one place the address of the MCP endpoint is set out
  * for every agent people have (ConnectAgent); the second says what to say to
@@ -20,7 +20,7 @@ export interface GuideWords {
   eyebrow: string;
   title: string;
   intro: string;
-  /** Short facts under the introduction, each with a tick. */
+  /** Short facts under the introduction, a line each. */
   facts?: string[];
   stepsTitle: string;
   step: (n: number) => string;
@@ -34,30 +34,24 @@ export interface GuideWords {
 
 export function AgentGuide({ words, origin, children }: { words: GuideWords; origin: string; children?: ReactNode }) {
   return (
-    <div className="relative w-full overflow-x-clip">
-      <div className="aurora-field" aria-hidden="true">
-        <div className="aurora aurora-a" />
-        <div className="aurora aurora-b" />
-        <div className="aurora-clearing" />
-      </div>
-
-      <section className="relative z-10 px-5 pb-12 pt-14 text-center sm:px-6 sm:pt-20">
-        <h1 className="rise mx-auto max-w-4xl text-[2.4rem] font-bold leading-[1.05] tracking-tight sm:text-6xl">
-          <span className="mb-5 block text-balance font-sans text-xs font-medium uppercase leading-normal tracking-[0.2em] text-accent-600 dark:text-accent-400">
+    <div className="mx-auto w-full max-w-3xl px-5 sm:px-10">
+      <section className="pb-12 pt-12 sm:pt-16">
+        <h1 className="rise text-4xl font-semibold leading-[1.06] tracking-display sm:text-5xl">
+          <span className="mb-4 block font-sans text-xs font-semibold leading-normal tracking-wide text-accent-600 dark:text-accent-400">
             {words.eyebrow}
           </span>
           {words.title}
         </h1>
 
-        <p className="rise mx-auto mt-6 max-w-2xl text-base leading-relaxed text-grey-800 sm:text-lg dark:text-grey-200" style={{ animationDelay: '80ms' }}>
+        <p className="rise mt-6 text-base leading-relaxed text-grey-700 sm:text-lg dark:text-grey-400" style={{ animationDelay: '80ms' }}>
           {words.intro}
         </p>
 
         {words.facts && (
-          <ul className="rise mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-medium text-grey-800 dark:text-grey-200" style={{ animationDelay: '140ms' }}>
+          <ul className="rise mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium" style={{ animationDelay: '140ms' }}>
             {words.facts.map((fact) => (
-              <li key={fact} className="flex items-center gap-1.5">
-                <IconCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <li key={fact}>
+                <span aria-hidden="true">— </span>
                 {fact}
               </li>
             ))}
@@ -65,25 +59,22 @@ export function AgentGuide({ words, origin, children }: { words: GuideWords; ori
         )}
       </section>
 
-      <section className="relative z-10 mx-auto w-full max-w-3xl px-5 pb-16 sm:px-6" aria-labelledby="steps">
-        <h2 id="steps" className="text-2xl font-bold tracking-tight sm:text-3xl">
+      <section className="border-t border-grey-200 py-12 dark:border-ink-800" aria-labelledby="steps">
+        <h2 id="steps" className="text-2xl font-semibold tracking-tight sm:text-3xl">
           {words.stepsTitle}
         </h2>
 
-        <ol className="mt-8 space-y-12">
+        <ol className="mt-10 space-y-12">
           {words.steps.map((step, index) => (
-            <li key={step.title} className="grid gap-x-5 sm:grid-cols-[3rem_1fr]">
-              <span
-                aria-hidden="true"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-500/10 text-lg font-semibold tabular-nums text-accent-700 dark:bg-accent-400/10 dark:text-accent-400"
-              >
-                {index + 1}
+            <li key={step.title} className="grid gap-x-4 gap-y-2 sm:grid-cols-[3rem_1fr]">
+              <span aria-hidden="true" className="pt-1 font-mono text-sm font-semibold tabular-nums text-accent-600 dark:text-accent-400">
+                {String(index + 1).padStart(2, '0')}
               </span>
 
-              <div className="mt-3 min-w-0 sm:mt-1.5">
+              <div className="min-w-0">
                 <p className="sr-only">{words.step(index + 1)}</p>
-                <h3 className="text-lg font-semibold">{step.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-grey-700 dark:text-grey-300">{step.body}</p>
+                <h3 className="text-lg font-semibold sm:text-xl">{step.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-grey-700 dark:text-grey-400">{step.body}</p>
 
                 {index === 0 && (
                   <div className="mt-5">
@@ -93,7 +84,7 @@ export function AgentGuide({ words, origin, children }: { words: GuideWords; ori
 
                 {index === 1 && (
                   <div className="mt-5">
-                    <p className="text-sm font-medium text-grey-800 dark:text-grey-200">{words.sayLike}</p>
+                    <p className="text-sm font-medium">{words.sayLike}</p>
                     <div className="mt-3 grid gap-2.5">
                       {words.asks.map((ask) => (
                         <SayThis key={ask} text={ask} />
@@ -107,12 +98,12 @@ export function AgentGuide({ words, origin, children }: { words: GuideWords; ori
         </ol>
       </section>
 
-      <div className="relative z-10 mx-auto w-full max-w-3xl px-5 pb-20 sm:px-6">
+      <div className="pb-8">
         {children}
 
-        <p className="mt-16 text-center text-sm text-grey-700 dark:text-grey-300">
-          <Link to="/build" className="btn-ghost">
-            {words.noAgent}
+        <p className="mt-12 text-center text-sm">
+          <Link to="/build" className="link font-semibold">
+            {words.noAgent} <span aria-hidden="true">→</span>
           </Link>
         </p>
       </div>
@@ -126,13 +117,9 @@ function SayThis({ text }: { text: string }) {
   const t = useT();
 
   return (
-    <button
-      type="button"
-      onClick={copy}
-      className="group flex w-full items-center gap-3 bg-accent-fill px-4 py-3 text-left text-[15px] text-accent-ink shadow-sm transition-colors hover:bg-accent-hover"
-    >
+    <button type="button" onClick={copy} className="btn-primary w-full !justify-between !px-4 !py-3 text-left !font-medium">
       <span className="flex-1">{text}</span>
-      <span className="flex shrink-0 items-center gap-1 text-xs font-medium opacity-80 group-hover:opacity-100">
+      <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium opacity-90">
         {copied ? <IconCheck className="h-4 w-4" /> : <IconCopy />}
         <span className="hidden sm:inline">{copied ? t.common.copied : t.common.copy}</span>
       </span>

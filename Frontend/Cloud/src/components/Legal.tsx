@@ -4,7 +4,7 @@ import { OPERATOR } from '../contact';
 import { useT } from '../i18n';
 
 /** A link inside the running text of a legal page. */
-export const LEGAL_LINK = 'text-accent-600 hover:underline dark:text-accent-400';
+export const LEGAL_LINK = 'link';
 
 interface Props {
   title: string;
@@ -22,32 +22,35 @@ interface Props {
  */
 export function LegalPage({ title, binding, english, intro, children }: Props) {
   return (
-    <div className="mx-auto w-full max-w-2xl px-5 py-14 sm:py-20">
-      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+    // a measure of about seventy characters, under the bar's name rather than in the middle of the window
+    <div className="mx-auto w-full max-w-5xl px-5 pb-8 pt-12 sm:px-10 sm:pt-16">
+      <div className="max-w-[44rem]">
+        <h1 className="text-3xl font-semibold leading-[1.1] tracking-display sm:text-4xl">{title}</h1>
 
-      {binding && (
-        <p className="mt-4 border-l-2 border-accent-500/50 pl-4 text-sm text-slate-500 dark:border-accent-400/50">
-          {binding((text) => (
-            // a link to the other language, which has to leave this one
-            <a className={LEGAL_LINK} href={english} hrefLang="en" lang="en">
-              {text}
-            </a>
-          ))}
-        </p>
-      )}
+        {binding && (
+          <p className="mt-5 border-l-2 border-accent-500 pl-4 text-sm text-grey-700 dark:border-accent-400 dark:text-grey-400">
+            {binding((text) => (
+              // a link to the other language, which has to leave this one
+              <a className={LEGAL_LINK} href={english} hrefLang="en" lang="en">
+                {text}
+              </a>
+            ))}
+          </p>
+        )}
 
-      <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600 dark:text-slate-400">{intro}</p>
+        <p className="mt-4 text-[15px] leading-relaxed text-grey-700 dark:text-grey-400">{intro}</p>
 
-      {children}
+        {children}
+      </div>
     </div>
   );
 }
 
 export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-8">
-      <h2 className="text-base font-semibold">{title}</h2>
-      <div className="mt-2 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{children}</div>
+    <section className="mt-10">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <div className="mt-2.5 space-y-3 text-[15px] leading-relaxed text-grey-700 dark:text-grey-400">{children}</div>
     </section>
   );
 }

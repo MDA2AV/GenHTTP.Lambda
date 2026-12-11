@@ -462,8 +462,8 @@ export function AppChat({
 
           {turns.length === 0 && !gone && offered && !blocked && (
             <div className="py-6 text-center">
-              <h2 className="text-balance text-xl font-light tracking-tight">{said.firstTitle(name)}</h2>
-              <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">{said.firstText}</p>
+              <h2 className="text-balance text-2xl font-semibold tracking-tight">{said.firstTitle(name)}</h2>
+              <p className="mx-auto mt-2 max-w-md text-sm text-grey-700 dark:text-grey-400">{said.firstText}</p>
 
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 {said.suggestions.map((suggestion) => (
@@ -474,7 +474,7 @@ export function AppChat({
                       setPrompt(suggestion);
                       field.current?.focus();
                     }}
-                    className="rounded-full border border-slate-200 px-3 py-1 text-[13px] text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-ink-800 dark:text-slate-400 dark:hover:border-ink-700 dark:hover:text-slate-200"
+                    className="rounded-lg border border-grey-300 bg-white px-3 py-1.5 text-[13px] text-grey-800 transition-colors hover:border-accent-500 dark:border-ink-700 dark:bg-ink-900 dark:text-grey-200 dark:hover:border-accent-400"
                   >
                     {suggestion}
                   </button>
@@ -529,13 +529,13 @@ export function AppChat({
           )}
 
           {agent && !agent.available ? (
-            <div className="surface flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-slate-600 dark:text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-grey-200 bg-white px-4 py-3 text-sm text-grey-700 dark:border-ink-800 dark:bg-ink-900 dark:text-grey-400">
               <span>{said.noChanges}</span>
-              <span className="flex gap-2">
-                <a href={editorLink} target="_blank" rel="noreferrer" className="btn-ghost !px-3 !py-1 text-[13px]">
+              <span className="flex flex-wrap gap-x-5 gap-y-1.5 text-[13px]">
+                <a href={editorLink} target="_blank" rel="noreferrer" className="link font-semibold">
                   {said.openEditor}
                 </a>
-                <Link to="/ship" className="btn-ghost !px-3 !py-1 text-[13px]">
+                <Link to="/ship" className="link font-semibold">
                   {said.connectOwn}
                 </Link>
               </span>

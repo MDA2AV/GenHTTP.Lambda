@@ -132,19 +132,19 @@ export function VersionPicker({ project, version, view }: { project: SourceProje
         aria-haspopup="listbox"
         aria-expanded={open}
         title={said.choose}
-        className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-1.5 text-[13px] hover:border-slate-400 dark:border-ink-700 dark:hover:border-ink-600"
+        className="inline-flex items-center gap-2 rounded-lg border border-grey-300 bg-white px-3 py-1.5 text-[13px] hover:border-accent-500 dark:border-ink-700 dark:bg-ink-900 dark:hover:border-accent-400"
       >
         <IconHistory className="h-3.5 w-3.5 text-slate-400" />
         <span className="text-slate-500">{said.label}</span>
         <span className="font-mono font-semibold">{version}</span>
         {version === latest && (
-          <span className="rounded-full bg-accent-500/10 px-1.5 text-[11px] text-accent-700 dark:text-accent-400">{said.newest}</span>
+          <span className="rounded-md bg-accent-500/10 px-1.5 text-[11px] font-semibold text-accent-700 dark:text-accent-400">{said.newest}</span>
         )}
         <IconChevronDown className="h-3.5 w-3.5 text-slate-400" />
       </button>
 
       {open && (
-        <div className="surface absolute right-0 top-full z-40 mt-1.5 max-h-96 w-[min(24rem,calc(100vw-2.5rem))] overflow-y-auto py-1 shadow-lg" role="listbox" aria-label={said.choose}>
+        <div className="absolute right-0 top-full z-40 mt-1.5 max-h-96 rounded-xl border border-grey-200 bg-white dark:border-ink-800 dark:bg-ink-900 w-[min(24rem,calc(100vw-2.5rem))] overflow-y-auto py-1 shadow-lg" role="listbox" aria-label={said.choose}>
           {project.versions.map((item) => (
             <button
               key={item.version}

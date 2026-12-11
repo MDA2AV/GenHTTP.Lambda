@@ -44,7 +44,7 @@ public interface IBrandingService
     /// one is nothing.
     /// </summary>
     /// <param name="accent">What links, buttons and marks are drawn in</param>
-    /// <param name="second">What is drawn in the platform's purple otherwise, and the second light of the moving background</param>
+    /// <param name="second">What is drawn in the purple of the platform's mark otherwise: what is special rather than something to press</param>
     /// <returns>The brand as it is now, and the look it had before</returns>
     ValueTask<(Brand Brand, BrandLook Previous)> ColorAsync(BrandColor? accent, BrandColor? second, CancellationToken cancellation = default);
 
