@@ -20,9 +20,9 @@ import { bytes } from '../ui/format';
  * Where the agent takes files, a paper clip picks them - pasting or dropping
  * one works as well - and they are shown above what is typed until sent.
  * Where it takes none there is no paper clip, rather than one that refuses.
- * In the large box the clip and the button sit in a row under the words, so
- * the words start at the edge of the box; at the foot of a conversation they
- * frame a single line.
+ * In the large box the clip and the button sit in a bar under the words, each
+ * saying what it does, so the words start at the edge of the box; at the foot
+ * of a conversation they frame a single line as icons.
  */
 export function Composer({
   value,
@@ -89,11 +89,14 @@ export function Composer({
         type="button"
         onClick={composer.pick}
         disabled={disabled || full}
-        aria-label={said.files.attach}
+        aria-label={large ? undefined : said.files.attach}
         title={said.files.attachHint(policy.maxCount, bytes(policy.maxBytes))}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-40 dark:hover:bg-ink-850 dark:hover:text-slate-200"
+        className={`flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg text-grey-700 transition hover:bg-grey-200/70 hover:text-grey-900 disabled:opacity-40 dark:text-grey-400 dark:hover:bg-ink-800 dark:hover:text-grey-100 ${
+          large ? 'px-2.5 text-sm font-medium' : 'w-9'
+        }`}
       >
         <IconPaperclip className="h-[18px] w-[18px]" />
+        {large && said.files.attach}
       </button>
     </>
   );
@@ -107,8 +110,8 @@ export function Composer({
       disabled={disabled}
       aria-label={label}
       placeholder={placeholder}
-      className={`block w-full resize-none bg-transparent px-3 py-2 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed dark:placeholder:text-slate-500 ${
-        large ? 'min-h-[4.5rem] text-lg leading-relaxed' : 'min-h-[2.5rem] text-[15px] leading-relaxed'
+      className={`block w-full resize-none bg-transparent outline-none placeholder:text-grey-500 focus-visible:outline-none disabled:cursor-not-allowed ${
+        large ? 'min-h-[6rem] px-5 py-4 text-lg leading-relaxed' : 'min-h-[2.5rem] px-3 py-2 text-[15px] leading-relaxed'
       }`}
     />
   );
@@ -121,12 +124,20 @@ export function Composer({
         disabled={stopping}
         aria-label={stopping ? said.stopping : said.stop}
         title={stopping ? said.stopping : said.stop}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-800 text-white transition hover:bg-slate-700 disabled:opacity-50 dark:bg-slate-200 dark:text-ink-950 dark:hover:bg-white"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-grey-800 text-white transition hover:bg-grey-900 disabled:opacity-50 dark:bg-grey-200 dark:text-ink-950 dark:hover:bg-white"
       >
         {stopping ? <IconSpinner className="h-4 w-4" /> : <IconStop className="h-3.5 w-3.5" />}
       </button>
     ) : (
-      <button type="button" onClick={onSend} disabled={!ready || running || disabled} aria-label={said.send} title={said.send} className="btn-send h-9 w-9 shrink-0">
+      <button
+        type="button"
+        onClick={onSend}
+        disabled={!ready || running || disabled}
+        aria-label={large ? undefined : said.send}
+        title={large ? undefined : said.send}
+        className={`btn-send h-9 shrink-0 ${large ? 'gap-2 px-4 text-sm font-semibold' : 'w-9'}`}
+      >
+        {large && said.send}
         {busy ? <IconSpinner className="h-4 w-4" /> : <IconArrowUp className="h-4 w-4" />}
       </button>
     );
@@ -135,19 +146,19 @@ export function Composer({
     <div>
       <div
         {...composer.drop}
-        className={`surface p-2 shadow-sm transition-colors focus-within:border-accent-500 focus-within:ring-1 focus-within:ring-accent-500 dark:focus-within:border-accent-400 dark:focus-within:ring-accent-400 ${
-          disabled ? 'opacity-60' : ''
-        } ${dragging ? 'border-accent-500 ring-1 ring-accent-500' : ''}`}
+        className={`studio-object overflow-hidden rounded-xl bg-white transition-colors focus-within:border-accent-500 dark:bg-ink-900 dark:focus-within:border-accent-400 ${
+          large ? '' : 'p-2'
+        } ${disabled ? 'opacity-60' : ''} ${dragging ? '!border-accent-500 dark:!border-accent-400' : ''}`}
       >
-        <AttachedFiles attachments={attachments} className="px-1 pb-2 pt-1" />
+        <AttachedFiles attachments={attachments} className={large ? 'px-4 pt-4' : 'px-1 pb-2 pt-1'} />
 
         {large ? (
           // the first box of a page: what is typed spans the box, the paper
-          // clip and the button wait in a row below it - nothing beside the
+          // clip and the button wait in a bar below it - nothing beside the
           // words pushes them in
           <>
             {words}
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 border-t border-grey-200 bg-grey-100 px-3 py-2.5 dark:border-ink-800 dark:bg-ink-850">
               <div className="flex items-center">{clip}</div>
               {send}
             </div>
@@ -169,7 +180,7 @@ export function Composer({
         </p>
       )}
 
-      {footer && <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 px-1 text-xs text-slate-500">{footer}</div>}
+      {footer && <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 px-1 text-xs text-grey-700 dark:text-grey-400">{footer}</div>}
     </div>
   );
 }

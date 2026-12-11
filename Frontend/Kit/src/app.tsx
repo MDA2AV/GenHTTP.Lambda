@@ -119,7 +119,7 @@ export function LocalizedSite({ links, pages, isFixed = isWorkspace, children }:
   return (
     <ToastHost>
       {/* the workspace fills the window, as a chat does: its conversation scrolls, its box stays at the foot */}
-      <Shell theme={theme} onToggleTheme={toggleTheme} links={links} fixed={isFixed(pathname)}>
+      <Shell theme={theme} onToggleTheme={toggleTheme} links={links} fixed={isFixed(pathname)} contained={!isFixed(pathname)}>
         <Routes>
           <Route path="/:language/*" element={<Localized pages={pages}>{children}</Localized>} />
           <Route path="*" element={<Unlocalized pages={pages} />} />

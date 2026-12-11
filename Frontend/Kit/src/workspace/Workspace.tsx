@@ -79,15 +79,15 @@ export function Workspace({ intro, after }: { intro: ReactNode; after?: ReactNod
     <div className="flex min-h-0 flex-1">
       {/* the list is there once there is something in it: a first visit is the page about building, nothing else */}
       {apps.length > 0 && (
-        <aside className="hidden w-72 shrink-0 border-r border-slate-200 bg-slate-50/70 dark:border-ink-800 dark:bg-ink-900/40 lg:block">
+        <aside className="hidden w-72 shrink-0 border-r border-grey-200 dark:border-ink-800 lg:block">
           {list}
         </aside>
       )}
 
       {drawer && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label={said.yourApps}>
-          <div aria-hidden="true" onClick={() => setDrawer(false)} className="absolute inset-0 bg-slate-900/30 dark:bg-black/60" />
-          <div className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col bg-white shadow-xl dark:bg-ink-950">
+          <div aria-hidden="true" onClick={() => setDrawer(false)} className="absolute inset-0 bg-grey-900/30 dark:bg-black/60" />
+          <div className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col border-r border-grey-200 bg-grey-50 shadow-xl dark:border-ink-800 dark:bg-ink-950">
             <div className="flex shrink-0 justify-end px-2 pt-2">
               <button type="button" onClick={() => setDrawer(false)} aria-label={said.closeApps} className="btn-ghost !px-2 !py-1.5">
                 <IconClose className="h-4 w-4" />
@@ -100,11 +100,11 @@ export function Workspace({ intro, after }: { intro: ReactNode; after?: ReactNod
 
       <section className="flex min-w-0 flex-1 flex-col">
         {apps.length > 0 && (
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-3 py-1.5 dark:border-ink-800 lg:hidden">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-grey-200 px-3 py-1.5 dark:border-ink-800 lg:hidden">
             <button type="button" onClick={() => setDrawer(true)} className="btn-ghost !px-2.5 !py-1.5 text-[13px]">
               <IconMenu className="h-4 w-4" />
               {said.showApps}
-              <span className="tabular-nums text-slate-400">{apps.length}</span>
+              <span className="tabular-nums text-grey-500">{apps.length}</span>
             </button>
             {selected && (
               <button type="button" onClick={start} className="btn-ghost !px-2.5 !py-1.5 text-[13px]">
@@ -130,9 +130,7 @@ export function Workspace({ intro, after }: { intro: ReactNode; after?: ReactNod
               <>
                 {after}
                 {/* the page is fixed to the window, so the foot of every page is part of what scrolls */}
-                <div className="mt-16">
-                  <Footer />
-                </div>
+                <Footer flush />
               </>
             }
             offered={build?.available ?? true}

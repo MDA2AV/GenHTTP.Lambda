@@ -48,14 +48,14 @@ export function AppHeader({
   const state = !lambda ? null : lambda.blocked ? 'blocked' : lambda.deployedAt ? 'online' : 'offline';
 
   return (
-    <header className="shrink-0 border-b border-slate-200 px-4 py-3 dark:border-ink-800 sm:px-6">
+    <header className="shrink-0 border-b border-grey-200 px-4 py-3 dark:border-ink-800 sm:px-6">
       <div className="mx-auto flex w-full max-w-3xl items-center gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <h1 className="truncate text-[17px] font-semibold">{name}</h1>
             {state && (
               <span
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-px text-[11px] font-medium ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-px text-[11px] font-semibold ${
                   state === 'online'
                     ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                     : state === 'blocked'
@@ -68,7 +68,7 @@ export function AppHeader({
               </span>
             )}
           </div>
-          {about && <p className="mt-0.5 truncate text-sm text-slate-500">{about}</p>}
+          {about && <p className="mt-0.5 truncate text-sm text-grey-700 dark:text-grey-400">{about}</p>}
         </div>
 
         {address && state === 'online' && (
@@ -91,7 +91,7 @@ export function AppHeader({
           </button>
 
           {menu && (
-            <div className="surface absolute right-0 top-full z-30 mt-1 w-60 py-1 shadow-lg">
+            <div className="absolute right-0 top-full z-30 mt-1 w-60 rounded-xl border border-grey-200 bg-white py-1.5 shadow-lg shadow-grey-900/5 dark:border-ink-800 dark:bg-ink-900 dark:shadow-black/30">
               {address && (
                 <a href={address} target="_blank" rel="noreferrer" className="block px-4 py-2 text-sm hover:bg-slate-100 dark:hover:bg-ink-850">
                   {said.openApp}

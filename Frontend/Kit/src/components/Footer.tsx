@@ -3,7 +3,9 @@ import { useLanguage, useT } from '../i18n';
 import { Link } from '../i18n/links';
 import { ReportAbuse } from './ReportAbuse';
 
-const LINK = 'text-slate-500 hover:text-accent-600 hover:underline dark:hover:text-accent-400';
+/** A link of the footer: as quiet as the rest of it, underlined under the pointer (ReportAbuse has the same). */
+const LINK =
+  'text-grey-700 underline-offset-4 transition-colors hover:text-grey-900 hover:underline dark:text-grey-400 dark:hover:text-grey-100';
 
 /**
  * The bottom of every page that scrolls.
@@ -22,15 +24,18 @@ const LINK = 'text-slate-500 hover:text-accent-600 hover:underline dark:hover:te
  * The editor and the admin panel fill the screen and have none. They are
  * somewhere a visitor works, not a page they read to the end.
  */
-export function Footer() {
+export function Footer({ flush = false }: {
+  /** Inside a column of a page that has its own measure: no margins of its own. */
+  flush?: boolean;
+}) {
   const said = useT().shell;
   const language = useLanguage();
   const installation = useInstallation();
   const project = useProjectLinks();
 
   return (
-    <footer className="relative z-10 mx-auto w-full max-w-4xl px-5 pb-10">
-      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-grey-300 pt-6 text-xs text-grey-700 dark:border-ink-800 dark:text-grey-300">
+    <footer className="relative z-10 mt-16 w-full border-t border-grey-200 dark:border-ink-800">
+      <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 py-8 text-xs text-grey-700 dark:text-grey-400 ${flush ? '' : 'mx-auto max-w-5xl px-5 sm:px-10'}`}>
         {installation?.abuse && <ReportAbuse mailbox={installation.abuse} legal={installation.legal} />}
 
         {installation?.legal && (

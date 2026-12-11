@@ -43,7 +43,7 @@ export function useTheme(): [Theme, () => void] {
     // the bar a phone draws above the page, so it does not stay dark over a light one
     document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute(
       'content',
-      applied === 'dark' ? '#202124' : '#ffffff',
+      applied === 'dark' ? '#151311' : '#f8f5ee',
     );
   }, [shown]);
 

@@ -14,7 +14,7 @@ import { Card, Reading, actionButton, bytes } from './parts';
 import { isSame, kindOf, refusal, share, sharedName } from './shared';
 
 /** The platform's own accents, as index.css of the kit has them. */
-const BLUE = '#1a73e8';
+const ACCENT = '#7428c9';
 
 const PURPLE = '#aa55ff';
 
@@ -161,7 +161,7 @@ export function BrandingSection({ access }: { access: Access }) {
 
     const plate = preview?.colors.light.accent;
 
-    return trimmed === '' ? PLATFORM : { name: shown, logo: monogram(shown, plate?.fill ?? BLUE, plate?.ink ?? '#ffffff') };
+    return trimmed === '' ? PLATFORM : { name: shown, logo: monogram(shown, plate?.fill ?? ACCENT, plate?.ink ?? '#ffffff') };
   }, [saved, trimmed, logo, preview]);
 
   const pictures = shared?.files.filter((file) => file.kind === 'picture') ?? [];
@@ -422,12 +422,12 @@ export function BrandingSection({ access }: { access: Access }) {
             <Row
               id="branding-accent"
               title="Primary accent"
-              note="Used for links, primary buttons, highlights, and the ambient hero glow. Text contrast is automatically adjusted for light and dark themes."
+              note="Used for links, primary buttons and highlights. Text contrast is automatically adjusted for light and dark themes."
             >
               <ColorField
                 id="branding-accent"
                 value={accent}
-                platform={BLUE}
+                platform={ACCENT}
                 text={first && light.accent && dark.accent ? { light: light.accent.text, dark: dark.accent.tint } : null}
                 onChange={setAccent}
               />
@@ -436,12 +436,12 @@ export function BrandingSection({ access }: { access: Access }) {
             <Row
               id="branding-second"
               title="Secondary accent"
-              note="Used for badges and the secondary ambient glow. Automatically derived from the primary accent if left empty."
+              note="Used for badges that mark something special, such as the production tier. The platform's purple if left empty."
             >
               <ColorField
                 id="branding-second"
                 value={second}
-                platform={first ? light.secondLight ?? PURPLE : PURPLE}
+                platform={PURPLE}
                 text={other && light.second && dark.second ? { light: light.second.deep, dark: dark.second.tint } : null}
                 onChange={setSecond}
               />

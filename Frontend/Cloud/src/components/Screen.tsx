@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
-import { IconClose, IconLock } from '@genhttp-lambda/kit/components/Icons';
+import { IconClose } from '@genhttp-lambda/kit/components/Icons';
 
 /** Where the screenshots of the features page are, as the bundle serves them. */
 const MEDIA = '/media/platform';
@@ -28,11 +28,11 @@ interface Props {
 }
 
 /**
- * A screenshot in the frame of a browser window: the address it was taken
- * at above it, and the picture of the theme the page is in - both are in the
- * markup, the stylesheet shows one, and the other is never loaded. Pressing
- * it shows it as large as the screen allows, since a picture of a whole
- * editor is smaller than it was taken.
+ * A screenshot as an object on the page: the address it was taken at in a
+ * bar above it, and the picture of the theme the page is in - both are in
+ * the markup, the stylesheet shows one, and the other is never loaded.
+ * Pressing it shows it as large as the screen allows, since a picture of a
+ * whole editor is smaller than it was taken.
  */
 export function Screen({ name, single, width, height, alt, address, badge, zoom, close }: Props) {
   const [open, setOpen] = useState(false);
@@ -51,17 +51,9 @@ export function Screen({ name, single, width, height, alt, address, badge, zoom,
     );
 
   return (
-    <figure className="surface overflow-hidden shadow-xl shadow-grey-900/5 dark:shadow-black/30">
-      <div className="flex items-center gap-3 border-b border-grey-200 bg-grey-50 px-3.5 py-2.5 dark:border-ink-800 dark:bg-ink-850" aria-hidden="true">
-        <span className="flex shrink-0 gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-grey-300 dark:bg-ink-700" />
-          <span className="h-2.5 w-2.5 rounded-full bg-grey-300 dark:bg-ink-700" />
-          <span className="h-2.5 w-2.5 rounded-full bg-grey-300 dark:bg-ink-700" />
-        </span>
-        <span className="flex min-w-0 flex-1 items-center gap-1.5 bg-white px-2.5 py-1 font-mono text-xs text-grey-700 dark:bg-ink-900 dark:text-grey-300">
-          <IconLock className="h-3 w-3 shrink-0 text-grey-500" />
-          <span className="truncate">{address}</span>
-        </span>
+    <figure className="studio-object overflow-hidden rounded-xl bg-white dark:bg-ink-900">
+      <div className="flex items-center justify-between gap-3 border-b border-grey-200 bg-grey-100 px-4 py-2.5 dark:border-ink-800 dark:bg-ink-850" aria-hidden="true">
+        <span className="min-w-0 truncate font-mono text-xs text-grey-700 dark:text-grey-400">{address}</span>
         {badge}
       </div>
 
@@ -111,7 +103,7 @@ function Larger({ children, onClose, close }: { children: ReactNode; onClose: ()
       <button type="button" onClick={onClose} className="absolute right-3 top-3 p-2 text-white/80 hover:text-white" aria-label={close}>
         <IconClose className="h-6 w-6" />
       </button>
-      <div className="shadow-2xl">{children}</div>
+      <div className="overflow-hidden rounded-xl shadow-2xl">{children}</div>
     </div>,
     document.body,
   );

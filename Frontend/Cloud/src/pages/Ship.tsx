@@ -27,11 +27,11 @@ export function Ship() {
 
   return (
     <AgentGuide words={said} origin={origin}>
-      <section aria-labelledby="together" className="border-t border-grey-300 pt-10 dark:border-ink-800">
-        <h2 id="together" className="text-xl font-bold tracking-tight sm:text-2xl">
+      <section aria-labelledby="together" className="border-t border-grey-200 pt-12 dark:border-ink-800">
+        <h2 id="together" className="text-2xl font-semibold tracking-tight sm:text-3xl">
           {said.togetherTitle}
         </h2>
-        <p className="mt-3 text-[15px] leading-relaxed text-grey-700 dark:text-grey-300">{said.together}</p>
+        <p className="mt-3 text-[15px] leading-relaxed text-grey-700 dark:text-grey-400">{said.together}</p>
       </section>
 
       <Questions
@@ -45,7 +45,7 @@ export function Ship() {
 /** A link in the middle of a sentence, around whatever words the language has for it. */
 function inline(to: string) {
   return (text: string): ReactNode => (
-    <Link to={to} className="text-accent-600 hover:underline dark:text-accent-400">
+    <Link to={to} className="link">
       {text}
     </Link>
   );

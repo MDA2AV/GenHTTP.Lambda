@@ -143,11 +143,11 @@ export function Catalog() {
   const first = total === null;
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-5 pb-24 pt-10 sm:px-6 sm:pt-14">
-      <header>
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent-500 dark:text-accent-400">{said.eyebrow}</p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{said.title}</h1>
-        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-600 dark:text-slate-400">{said.intro}</p>
+    <div className="mx-auto w-full max-w-5xl px-5 pb-16 pt-12 sm:px-10 sm:pt-16">
+      <header className="max-w-3xl">
+        <p className="text-xs font-semibold tracking-wide text-accent-600 dark:text-accent-400">{said.eyebrow}</p>
+        <h1 className="mt-4 text-4xl font-semibold leading-[1.06] tracking-display sm:text-5xl">{said.title}</h1>
+        <p className="mt-5 text-base leading-relaxed text-grey-700 dark:text-grey-400">{said.intro}</p>
       </header>
 
       <LambdaNotice className="mt-8" />
@@ -155,7 +155,7 @@ export function Catalog() {
       <div className="mt-10 flex flex-wrap items-center gap-3">
         <label className="relative min-w-0 flex-1 basis-72">
           <span className="sr-only">{said.searchLabel}</span>
-          <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-grey-500" />
           <input
             type="search"
             value={typed}
@@ -167,7 +167,8 @@ export function Catalog() {
           />
         </label>
 
-        <div role="radiogroup" aria-label={said.orderLabel} className="flex flex-wrap gap-1.5">
+        {/* a segmented control rather than a row of pills: one of them is always the order */}
+        <div role="radiogroup" aria-label={said.orderLabel} className="flex flex-wrap gap-1 rounded-lg border border-grey-200 bg-grey-100 p-1 dark:border-ink-800 dark:bg-ink-900">
           {ORDERS.map((value) => (
             <button
               key={value}
@@ -175,10 +176,10 @@ export function Catalog() {
               role="radio"
               aria-checked={order === value}
               onClick={() => setOrder(value)}
-              className={`rounded-full border px-3 py-1.5 text-[13px] transition-colors ${
+              className={`rounded-md px-3 py-1.5 text-[13px] transition-colors ${
                 order === value
-                  ? 'border-accent-500 bg-accent-500/10 text-accent-700 dark:border-accent-400 dark:text-accent-400'
-                  : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-ink-800 dark:text-slate-400 dark:hover:border-ink-700 dark:hover:text-slate-200'
+                  ? 'bg-white font-semibold text-grey-900 shadow-[0_1px_0_rgb(var(--lip))] dark:bg-ink-800 dark:text-grey-100'
+                  : 'text-grey-700 hover:text-grey-900 dark:text-grey-400 dark:hover:text-grey-100'
               }`}
             >
               {said.orders[value]}
@@ -187,7 +188,7 @@ export function Catalog() {
         </div>
       </div>
 
-      <p className="mt-4 h-5 text-sm tabular-nums text-slate-500" aria-live="polite">
+      <p className="mt-4 h-5 text-sm tabular-nums text-grey-700 dark:text-grey-400" aria-live="polite">
         {total !== null && total > 0 && said.counted(total)}
       </p>
 
@@ -209,8 +210,8 @@ export function Catalog() {
 
       {failure && (
         <div className="mt-10 flex flex-col items-center gap-3 text-center">
-          <p className="text-sm text-slate-600 dark:text-slate-400">{failure}</p>
-          <button type="button" className="btn-ghost" onClick={() => load(entries.length === 0 ? 0 : (next ?? 0))}>
+          <p className="text-sm text-grey-700 dark:text-grey-400">{failure}</p>
+          <button type="button" className="btn-secondary" onClick={() => load(entries.length === 0 ? 0 : (next ?? 0))}>
             {t.common.tryAgain}
           </button>
         </div>
@@ -218,7 +219,7 @@ export function Catalog() {
 
       {!first && !failure && next !== null && next > 0 && (
         <div className="mt-10 flex justify-center">
-          <button type="button" className="btn-ghost" onClick={() => load(next)} disabled={loading}>
+          <button type="button" className="btn-secondary" onClick={() => load(next)} disabled={loading}>
             {loading && <IconSpinner />}
             {loading ? said.loadingMore : said.showMore}
           </button>
@@ -231,7 +232,7 @@ export function Catalog() {
 }
 
 function List({ children }: { children: React.ReactNode }) {
-  return <ul className="mt-2 grid gap-3 md:grid-cols-2">{children}</ul>;
+  return <ul className="mt-2 grid gap-4 md:grid-cols-2">{children}</ul>;
 }
 
 /**
@@ -248,19 +249,19 @@ function Row({ entry, index }: { entry: SourceEntry; index: number }) {
     <li className="rise" style={{ animationDelay: `${(index % PAGE) * 30}ms` }}>
       <Link
         to={entry.path}
-        className="surface group flex h-full gap-4 p-4 transition-[border-color,box-shadow] duration-200 hover:border-accent-500/60 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:hover:border-accent-400/50"
+        className="group flex h-full gap-4 rounded-xl border border-grey-200 bg-white p-4 transition-colors duration-200 hover:border-accent-500 dark:border-ink-800 dark:bg-ink-900 dark:hover:border-accent-400"
       >
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
             <h2 className="truncate font-mono text-[15px] font-semibold text-accent-600 group-hover:underline dark:text-accent-400">
               {entry.publicKey}
             </h2>
-            {entry.title && <span className="truncate text-[13px] text-slate-500">{entry.title}</span>}
+            {entry.title && <span className="truncate text-[13px] text-grey-700 dark:text-grey-400">{entry.title}</span>}
           </div>
 
-          <p className="mt-1.5 line-clamp-2 min-h-[2.5rem] text-sm leading-5 text-slate-600 dark:text-slate-400">{about}</p>
+          <p className="mt-1.5 line-clamp-2 min-h-[2.5rem] text-sm leading-5 text-grey-700 dark:text-grey-400">{about}</p>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-slate-500">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-grey-700 dark:text-grey-400">
             <LicenseChip license={entry.license} plain />
             <span className="inline-flex items-center gap-1 tabular-nums" title={said.stars(entry.stars)}>
               <IconStar className="h-3.5 w-3.5" />
@@ -268,14 +269,14 @@ function Row({ entry, index }: { entry: SourceEntry; index: number }) {
             </span>
             {entry.updated && <span title={format.moment(entry.updated)}>{said.changed(format.ago(entry.updated))}</span>}
             <span className="inline-flex items-center gap-1.5" title={entry.online ? shownAddress(entry.address) : undefined}>
-              <span className={`h-1.5 w-1.5 rounded-full ${entry.online ? 'bg-emerald-500' : 'bg-slate-400'}`} aria-hidden="true" />
+              <span className={`h-1.5 w-1.5 rounded-full ${entry.online ? 'bg-emerald-500' : 'bg-grey-400'}`} aria-hidden="true" />
               {entry.online ? said.online : said.offline}
             </span>
           </div>
         </div>
 
         {entry.imagePath && (
-          <div className="hidden aspect-[16/10] w-28 shrink-0 self-start overflow-hidden bg-grey-100 sm:block dark:bg-ink-850">
+          <div className="hidden aspect-[16/10] w-28 shrink-0 self-start overflow-hidden rounded-md border border-grey-200 bg-grey-100 sm:block dark:border-ink-800 dark:bg-ink-850">
             <img src={entry.imagePath} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
           </div>
         )}
@@ -286,11 +287,11 @@ function Row({ entry, index }: { entry: SourceEntry; index: number }) {
 
 function Placeholder() {
   return (
-    <li className="surface space-y-3 p-4" aria-hidden="true">
-      <div className="h-4 w-1/3 animate-pulse bg-grey-100 dark:bg-ink-850" />
-      <div className="h-3 w-full animate-pulse bg-grey-100 dark:bg-ink-850" />
-      <div className="h-3 w-4/5 animate-pulse bg-grey-100 dark:bg-ink-850" />
-      <div className="h-3 w-1/2 animate-pulse bg-grey-100 dark:bg-ink-850" />
+    <li className="space-y-3 rounded-xl border border-grey-200 bg-white p-4 dark:border-ink-800 dark:bg-ink-900" aria-hidden="true">
+      <div className="h-4 w-1/3 animate-pulse rounded bg-grey-100 dark:bg-ink-850" />
+      <div className="h-3 w-full animate-pulse rounded bg-grey-100 dark:bg-ink-850" />
+      <div className="h-3 w-4/5 animate-pulse rounded bg-grey-100 dark:bg-ink-850" />
+      <div className="h-3 w-1/2 animate-pulse rounded bg-grey-100 dark:bg-ink-850" />
     </li>
   );
 }
@@ -301,9 +302,9 @@ function Nothing() {
   const said = useSourceT().catalog;
 
   return (
-    <div className="surface mt-2 px-6 py-14 text-center">
-      <h2 className="text-lg font-semibold tracking-tight">{said.nothingTitle}</h2>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+    <div className="mt-2 border-y border-grey-200 py-12 dark:border-ink-800">
+      <h2 className="text-2xl font-semibold tracking-tight">{said.nothingTitle}</h2>
+      <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-grey-700 dark:text-grey-400">
         {said.nothing((text) => <b>{text}</b>)}
       </p>
       <Link to={start} className="btn-primary mt-6">
@@ -317,10 +318,10 @@ function NoMatch({ query, onClear }: { query: string; onClear: () => void }) {
   const said = useSourceT().catalog;
 
   return (
-    <div className="surface mt-2 px-6 py-14 text-center">
-      <h2 className="text-lg font-semibold tracking-tight">{said.noMatchTitle}</h2>
-      <p className="mx-auto mt-2 max-w-md text-sm text-slate-600 dark:text-slate-400">{said.noMatch(query)}</p>
-      <button type="button" className="btn-ghost mt-5" onClick={onClear}>
+    <div className="mt-2 border-y border-grey-200 py-12 dark:border-ink-800">
+      <h2 className="text-2xl font-semibold tracking-tight">{said.noMatchTitle}</h2>
+      <p className="mt-2 max-w-xl text-[15px] text-grey-700 dark:text-grey-400">{said.noMatch(query)}</p>
+      <button type="button" className="btn-secondary mt-6" onClick={onClear}>
         {said.clear}
       </button>
     </div>
@@ -333,10 +334,10 @@ function Yours() {
   const said = useSourceT().catalog;
 
   return (
-    <aside className="mt-20 grid gap-6 border-t border-slate-200 pt-10 dark:border-ink-800 md:grid-cols-[1fr_auto] md:items-center">
+    <aside className="mt-16 grid gap-6 border-t border-grey-200 pt-12 dark:border-ink-800 md:grid-cols-[1fr_auto] md:items-center">
       <div>
-        <h2 className="text-lg font-semibold tracking-tight">{said.yoursTitle}</h2>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-2xl font-semibold tracking-tight">{said.yoursTitle}</h2>
+        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-grey-700 dark:text-grey-400">
           {said.yours((text) => <b>{text}</b>)}
         </p>
       </div>

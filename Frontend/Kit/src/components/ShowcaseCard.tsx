@@ -28,38 +28,39 @@ export function ShowcaseCard({ title, description, address, image, href }: Props
 
   const body = (
     <>
-      <div className="relative aspect-[16/10] overflow-hidden bg-grey-100 dark:bg-ink-850">
+      <div className="relative aspect-[16/10] overflow-hidden border-b border-grey-200 bg-grey-100 dark:border-ink-800 dark:bg-ink-850">
         {image ? (
           <img
             src={image}
             alt=""
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="h-full w-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02]"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-slate-400">{said.noPicture}</div>
+          <div className="flex h-full items-center justify-center text-sm text-grey-500">{said.noPicture}</div>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="line-clamp-1 font-semibold tracking-tight transition-colors group-hover:text-accent-600 dark:group-hover:text-accent-400">
-          {title || <span className="text-slate-400">{said.title}</span>}
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="line-clamp-1 text-base font-semibold">
+          {title || <span className="text-grey-500">{said.title}</span>}
         </h3>
 
-        <p className="mt-1.5 line-clamp-3 flex-1 whitespace-pre-line text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-          {description || <span className="text-slate-400">{said.description}</span>}
+        <p className="mt-1.5 line-clamp-3 flex-1 whitespace-pre-line text-sm leading-relaxed text-grey-700 dark:text-grey-400">
+          {description || <span className="text-grey-500">{said.description}</span>}
         </p>
 
-        <p className="mt-3 flex items-center gap-1.5 font-mono text-xs text-slate-500">
+        <p className="mt-4 flex items-center justify-between gap-2 font-mono text-xs text-accent-600 dark:text-accent-400">
           <span className="truncate">{shown}</span>
-          <IconExternal className="h-3 w-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
+          <IconExternal className="h-3.5 w-3.5 shrink-0" />
         </p>
       </div>
     </>
   );
 
-  const frame = 'surface group flex h-full flex-col overflow-hidden transition-[border-color,box-shadow] duration-200';
+  // an object to pick up: its picture, its words and where it answers
+  const frame = 'studio-object group flex h-full flex-col overflow-hidden rounded-xl bg-white transition-colors dark:bg-ink-900';
 
   if (!href) {
     return <div className={frame}>{body}</div>;
@@ -70,7 +71,7 @@ export function ShowcaseCard({ title, description, address, image, href }: Props
       href={href}
       target="_blank"
       rel="noreferrer"
-      className={`${frame} hover:border-accent-500/60 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:hover:border-accent-400/50`}
+      className={`${frame} hover:border-accent-500 dark:hover:border-accent-400`}
       aria-label={said.opens(title, shown)}
     >
       {body}

@@ -101,7 +101,7 @@ export function CodeMenu({ publicKey, version, root, bytes, gitUrl, oldest, newe
     <Popover
       label={<><IconCode className="h-4 w-4" />{cloning.button}</>}
       title={cloning.title}
-      button="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-300 px-3.5 text-sm font-medium text-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:border-ink-700 dark:text-slate-200 dark:hover:bg-ink-850"
+      button="btn-secondary h-9 !py-0 !px-3.5"
     >
       <p className="flex items-center gap-2 text-sm font-semibold"><IconBranch className="h-4 w-4 text-slate-400" />{cloning.title}</p>
       <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">{cloning.what(oldest, newest)}</p>

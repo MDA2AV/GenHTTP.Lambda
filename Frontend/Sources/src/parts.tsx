@@ -38,15 +38,15 @@ export function LambdaNotice({ className = '', slim = false }: { className?: str
   }
 
   return (
-    <aside className={`flex flex-wrap items-center gap-x-4 gap-y-2 border border-logo-500/25 bg-logo-500/[0.04] px-4 py-3 ${className}`}>
-      <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center bg-logo-500 text-lg font-semibold leading-none text-logo-ink">
+    <aside className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-logo-500/25 bg-logo-500/[0.04] px-4 py-3 ${className}`}>
+      <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-logo-500 text-lg font-semibold leading-none text-logo-ink">
         λ
       </span>
       <p className="min-w-0 flex-1 basis-64 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
         <span className="font-medium text-ink-900 dark:text-slate-100">{said.label}</span> {said.text(brand.name)}
       </p>
-      <Link to={start} className="btn-ghost shrink-0 !px-3 !py-1.5 text-[13px]">
-        {said.build} →
+      <Link to={start} className="link shrink-0 text-[13px] font-semibold">
+        {said.build} <span aria-hidden="true">→</span>
       </Link>
     </aside>
   );
@@ -203,10 +203,10 @@ export function StarButton({ publicKey, stars, ticket, ticketAt }: {
       onClick={toggle}
       aria-pressed={starred}
       title={starred ? said.remove : said.add}
-      className={`inline-flex h-9 items-stretch overflow-hidden rounded-full border text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 ${
+      className={`inline-flex h-9 items-stretch overflow-hidden rounded-lg border text-sm font-medium shadow-[0_2px_0_rgb(var(--lip))] transition-colors ${
         starred
           ? 'border-amber-500/60 bg-amber-500/10 text-amber-700 dark:text-amber-400'
-          : 'border-slate-300 text-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:border-ink-700 dark:text-slate-200 dark:hover:bg-ink-850'
+          : 'border-grey-300 bg-white text-grey-900 hover:border-accent-500 dark:border-ink-700 dark:bg-ink-900 dark:text-grey-100 dark:hover:border-accent-400'
       }`}
     >
       <span className="flex items-center gap-1.5 pl-3.5 pr-3">
@@ -214,7 +214,7 @@ export function StarButton({ publicKey, stars, ticket, ticketAt }: {
         {said.star}
       </span>
       <span
-        className={`flex items-center border-l px-3 tabular-nums ${starred ? 'border-amber-500/40' : 'border-slate-300 dark:border-ink-700'}`}
+        className={`flex items-center border-l px-3 tabular-nums ${starred ? 'border-amber-500/40' : 'border-grey-300 dark:border-ink-700'}`}
         aria-label={said.count(count)}
       >
         {format.count(count)}

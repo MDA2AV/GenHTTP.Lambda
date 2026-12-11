@@ -157,8 +157,9 @@ public sealed class HostingPages(LambdaOptions options, IBrandingService brandin
 
         var look = branding.Current.Look;
 
-        var link = look.AccentShades?.Light.Text.Hex ?? "#1765cc";
-        var linkAtNight = look.AccentShades?.Dark.Tint.Hex ?? "#8ab4f8";
+        // the shades the pages of the platform draw a link in (the kit's accent-600 and accent-400)
+        var link = look.AccentShades?.Light.Text.Hex ?? "#5f1fa6";
+        var linkAtNight = look.AccentShades?.Dark.Tint.Hex ?? "#c99bff";
 
         // the installation's fonts are the platform's to serve, which answers
         // elsewhere - so they are only there where it says where
@@ -175,7 +176,9 @@ public sealed class HostingPages(LambdaOptions options, IBrandingService brandin
                 <style>
                     :root { color-scheme: dark light; }
                     body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+                           background: #f8f5ee; color: #1d1a17;
                            font: 16px/1.6 ui-sans-serif, system-ui, sans-serif; }
+                    @media (prefers-color-scheme: dark) { body { background: #151311; color: #f4eee5; } }
                     main { max-width: 36rem; padding: 2rem; }
                     h1 { font-size: 1.5rem; margin: 0 0 .75rem; }
                     p { margin: 0; opacity: .85; }

@@ -11,15 +11,14 @@ namespace GenHTTP.Lambda.Services.Branding;
 /// <remarks>
 /// So a branded installation never shows the platform's mark - not beside its
 /// name, and not as the icon of a browser tab, which has to be a picture. The
-/// plate is square like the platform's own mark, since nothing on the pages
-/// has a rounded corner, and in the colour the pages draw what can be clicked
-/// with: the platform's blue, or the operator's accent. Drawn in whatever face
-/// the system has: a picture cannot load one.
+/// plate is square like the platform's own mark, and in the colour the pages
+/// fill what can be pressed with: the platform's purple, or the operator's
+/// accent. Drawn in whatever face the system has: a picture cannot load one.
 /// </remarks>
 public static class Monogram
 {
 
-    private static readonly BrandColor Plate = new(0x1a, 0x73, 0xe8);
+    private static readonly BrandColor Plate = new(0x74, 0x28, 0xc9);
 
     /// <summary>
     /// The plate with the first letter or digit of the name on it - its first

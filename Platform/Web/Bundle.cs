@@ -161,11 +161,11 @@ public sealed class Bundle
             <style>
                 :root { color-scheme: dark; }
                 body { margin: 0; min-height: 100vh; display: grid; place-items: center;
-                       background: #202124; color: #e8eaed; font: 15px/1.6 Roboto, Arial, sans-serif; }
+                       background: #151311; color: #f4eee5; font: 15px/1.6 system-ui, sans-serif; }
                 main { max-width: 34rem; padding: 2rem; }
                 h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
-                code { background: #292a2d; border: 1px solid #3c4043; padding: .15rem .4rem; }
-                pre { background: #292a2d; border: 1px solid #3c4043; padding: 1rem; overflow-x: auto; }
+                code { background: #1f1c18; border: 1px solid #342e28; padding: .15rem .4rem; border-radius: .25rem; }
+                pre { background: #0e0c0b; border: 1px solid #342e28; padding: 1rem; overflow-x: auto; border-radius: .75rem; }
             </style>
         </head>
         <body>

@@ -6,6 +6,7 @@ import { BrandLink } from '@genhttp-lambda/kit/components/BrandLink';
 import { Footer } from '@genhttp-lambda/kit/components/Footer';
 import { IconClose, IconMenu, IconMoon, IconSun } from '@genhttp-lambda/kit/components/Icons';
 import { LanguageMenu, LanguageSwitch } from '@genhttp-lambda/kit/components/LanguageSwitch';
+import { BAR_BUTTON } from '@genhttp-lambda/kit/components/Shell';
 import { useT } from '@genhttp-lambda/kit/i18n';
 import { useSourceT } from './i18n';
 import { Link } from '@genhttp-lambda/kit/i18n/links';
@@ -29,53 +30,43 @@ export function SourceShell({ theme, onToggleTheme, children }: {
   const t = useT();
   const said = useSourceT();
   const brand = useBrand();
-  const [moved, setMoved] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setMoved(window.scrollY > 8);
-
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const catalog = /(^|\/)source\/?$/.test(useLocation().pathname);
 
   const themeLabel = theme === 'dark' ? t.shell.lightMode : t.shell.darkMode;
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header
-        className={`sticky top-0 z-30 flex shrink-0 items-center gap-3 px-4 py-3 transition-colors duration-300 sm:px-6 ${
-          moved ? 'bg-white/80 backdrop-blur-md dark:bg-ink-950/80' : 'bg-transparent'
-        }`}
-      >
-        {/* the name leaves the bar on the narrowest phones, so the link says it */}
-        <BrandLink label={said.shell.home(brand.name)} nameClassName="hidden min-[400px]:inline" />
+      <header className="sticky top-0 z-30 shrink-0 border-b border-grey-200 bg-grey-50/90 backdrop-blur-md dark:border-ink-800 dark:bg-ink-950/90">
+        {/* over the list, the bar keeps to its column; over a project's code, to the width the code takes */}
+        <div className={`mx-auto flex items-center gap-3 py-3 ${catalog ? 'max-w-5xl px-5 sm:px-10' : 'px-4 sm:px-6'}`}>
+          {/* the name leaves the bar on the narrowest phones, so the link says it */}
+          <BrandLink label={said.shell.home(brand.name)} nameClassName="hidden min-[400px]:inline" />
 
-        <span aria-hidden="true" className="text-lg font-light text-slate-300 dark:text-ink-700">/</span>
+          <span aria-hidden="true" className="text-lg font-light text-grey-300 dark:text-ink-700">/</span>
 
-        <Link
-          to="/source"
-          className="whitespace-nowrap text-[15px] font-medium text-slate-700 hover:text-accent-600 dark:text-slate-300 dark:hover:text-accent-400"
-        >
-          {said.shell.section}
-        </Link>
-
-        <nav className="ml-auto flex items-center gap-1" aria-label={t.shell.main}>
-          <LanguageSwitch />
-
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            className="btn-ghost hidden !px-2 sm:inline-flex"
-            aria-label={themeLabel}
-            title={themeLabel}
+          <Link
+            to="/source"
+            className="whitespace-nowrap text-sm font-medium text-grey-700 underline-offset-4 hover:text-grey-900 hover:underline dark:text-grey-400 dark:hover:text-grey-100"
           >
-            {theme === 'dark' ? <IconSun /> : <IconMoon />}
-          </button>
+            {said.shell.section}
+          </Link>
 
-          <Menu theme={theme} themeLabel={themeLabel} onToggleTheme={onToggleTheme} />
-        </nav>
+          <nav className="ml-auto flex items-center gap-1" aria-label={t.shell.main}>
+            <LanguageSwitch />
+
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className={`${BAR_BUTTON} hidden sm:inline-flex`}
+              aria-label={themeLabel}
+              title={themeLabel}
+            >
+              {theme === 'dark' ? <IconSun /> : <IconMoon />}
+            </button>
+
+            <Menu theme={theme} themeLabel={themeLabel} onToggleTheme={onToggleTheme} />
+          </nav>
+        </div>
       </header>
 
       <main className="flex-1">{children}</main>
@@ -121,7 +112,7 @@ function Menu({ theme, themeLabel, onToggleTheme }: { theme: Theme; themeLabel: 
       <button
         type="button"
         onClick={() => setOpen((was) => !was)}
-        className="btn-ghost !px-2"
+        className={BAR_BUTTON}
         aria-expanded={open}
         aria-controls="source-menu"
         aria-label={open ? t.shell.closeMenu : t.shell.openMenu}
@@ -130,7 +121,7 @@ function Menu({ theme, themeLabel, onToggleTheme }: { theme: Theme; themeLabel: 
       </button>
 
       {open && (
-        <div id="source-menu" className="absolute inset-x-0 top-full border-y border-grey-200 bg-white py-2 shadow-lg dark:border-ink-800 dark:bg-ink-900">
+        <div id="source-menu" className="absolute inset-x-0 top-full border-b border-grey-200 bg-grey-50 py-2 shadow-lg shadow-grey-900/5 dark:border-ink-800 dark:bg-ink-900 dark:shadow-black/30">
           <button
             type="button"
             onClick={onToggleTheme}

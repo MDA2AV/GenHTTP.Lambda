@@ -117,11 +117,7 @@ internal static class BrandStyle
             Set(sheet, "accent-fill", shades.Fill);
             Set(sheet, "accent-hover", shades.Hover);
             Set(sheet, "accent-ink", shades.Ink);
-            Set(sheet, "accent-send", shades.Fill);
-            Set(sheet, "accent-send-hover", shades.Hover);
-            Set(sheet, "accent-send-ink", shades.Ink);
             Set(sheet, "accent-chart", shades.Line);
-            Set(sheet, "aurora-a", shades.Light);
         }
 
         if (look.SecondShades is { } second)
@@ -132,11 +128,6 @@ internal static class BrandStyle
             Set(sheet, "second-500", shades.Line);
             Set(sheet, "second-700", shades.Deep);
             Set(sheet, "second-ink", BrandPalette.InkOn(shades.Line));
-        }
-
-        if (look.SecondLight is { } light)
-        {
-            Set(sheet, "aurora-b", theme(light).Light);
         }
     }
 

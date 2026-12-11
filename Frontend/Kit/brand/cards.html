@@ -14,20 +14,23 @@
 <head>
 <meta charset="utf-8" />
 <style>
+  /* the Warm Craft Studio look of the pages (docs/steering/branding.md): warm
+     paper, one accent, objects with a lip - and nothing that glows */
   :root {
-    --ink: #202124;
-    --ink-900: #292a2d;
-    --ink-800: #3c4043;
-    --text: #e8eaed;
-    --muted: #bdc1c6;
-    --faint: #9aa0a6;
-    --blue: #8ab4f8;
-    --blue-solid: #1a73e8;
-    --purple: #aa55ff;
-    --green: #81c995;
-    --green-solid: #1e8e3e;
-    --amber: #f9ab00;
-    --red: #d93025;
+    --canvas: #f8f5ee;
+    --surface: #ffffff;
+    --surface-2: #efeae0;
+    --ink: #1d1a17;
+    --muted: #5c554b;
+    --rule: #e2dbd0;
+    --rule-strong: #c9bfae;
+    --lip: #ddd4c6;
+    --code: #1e1b18;
+    --accent: #7428c9;
+    --accent-hover: #5f1fa6;
+    --accent-soft: #efe7f8;
+    --green: #1f7a45;
+    --green-soft: #e3f1e7;
   }
 
   * { box-sizing: border-box; margin: 0; }
@@ -36,98 +39,86 @@
 
   body {
     position: relative;
-    background: var(--ink);
-    color: var(--text);
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, system-ui, Roboto, sans-serif;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-
-  /* the colour behind the front page, held still */
-  .aurora { position: absolute; inset: -120px; filter: blur(70px); pointer-events: none; }
-  .aurora i { position: absolute; display: block; border-radius: 50%; }
-  .aurora .a { width: 760px; height: 420px; left: 620px; top: -40px; background: rgb(66 133 244 / .55); transform: rotate(-18deg); }
-  .aurora .b { width: 620px; height: 380px; left: -140px; top: 420px; background: rgb(170 85 255 / .45); transform: rotate(14deg); }
-  .aurora .c { width: 520px; height: 300px; left: 860px; top: 560px; background: rgb(52 168 83 / .30); }
-  .veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(32 33 36 / .92) 0%, rgb(32 33 36 / .72) 55%, rgb(32 33 36 / .35) 100%); }
 
   .frame { position: absolute; inset: 0; padding: 64px 72px; display: flex; gap: 56px; }
 
   .copy { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
 
-  .brand { display: flex; align-items: center; gap: 18px; font-size: 34px; font-weight: 600; letter-spacing: -.01em; }
-  .brand img { width: 56px; height: 56px; }
-  .brand .l { color: var(--blue); font-size: 1.15em; line-height: 1; }
+  /* room under the name that a long headline shrinks for rather than takes */
+  .brand { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; font-size: 32px; font-weight: 600; letter-spacing: -.01em; }
+  .brand img { width: 52px; height: 52px; }
+  .brand .l { color: var(--accent); font-size: 1.15em; line-height: 1; }
 
-  h1 { margin-top: auto; font-size: 60px; line-height: 1.04; font-weight: 700; letter-spacing: -.025em; }
+  h1 { margin-top: auto; font-size: 58px; line-height: 1.06; font-weight: 700; letter-spacing: -.03em; }
 
   /* the faces for Japanese and Korean, which the ones above have no letters
      for - and room between lines of letters that fill their whole square */
-  :lang(ja) body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic UI', Meiryo, sans-serif; }
-  :lang(ko) body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif; word-break: keep-all; }
+  :lang(ja) body { font-family: Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic UI', Meiryo, sans-serif; }
+  :lang(ko) body { font-family: Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif; word-break: keep-all; }
   :lang(ja) h1, :lang(ko) h1 { line-height: 1.22; letter-spacing: 0; }
   :lang(ja) h1 { word-break: auto-phrase; }
-  h1 span { display: block; color: var(--blue); }
+  /* each half of the headline on a line of its own, in the one ink */
+  h1 span { display: block; }
 
   .sub { margin-top: 20px; font-size: 24px; line-height: 1.4; color: var(--muted); max-width: 600px; }
 
-  .facts { margin-top: auto; padding-top: 28px; display: flex; gap: 28px; font-size: 22px; font-weight: 600; color: var(--text); }
-  .facts li { white-space: nowrap; list-style: none; display: flex; align-items: center; gap: 9px; }
-  .facts svg { width: 22px; height: 22px; color: var(--green); }
+  /* the facts in a row, set apart by a dot rather than ticked off */
+  .facts { margin-top: auto; padding-top: 28px; display: flex; font-size: 21px; font-weight: 600; color: var(--ink); }
+  .facts li { white-space: nowrap; list-style: none; display: flex; align-items: center; }
+  .facts li + li::before { content: '\00B7'; margin: 0 14px; color: var(--rule-strong); font-weight: 700; }
   ul { padding: 0; }
 
   /* ------------------------------------------------------------ the scene */
 
   .scene { flex: 0 0 420px; align-self: center; }
 
-  .card { background: var(--ink-900); border: 1px solid var(--ink-800); box-shadow: 0 30px 80px rgb(0 0 0 / .45); }
-  .chat { padding: 22px; background: rgb(48 49 52 / .75); border-bottom: 1px solid var(--ink-800); display: grid; gap: 12px; }
-  .me { justify-self: end; max-width: 88%; background: var(--blue); color: #202124; padding: 12px 16px; font-size: 19px; line-height: 1.35; }
-  .it { justify-self: start; display: flex; align-items: center; gap: 9px; border: 1px solid var(--ink-800); background: var(--ink-900); padding: 11px 15px; font-size: 19px; }
+  /* an object on the desk: a border and a lip under it, as the pages draw one */
+  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; box-shadow: 0 4px 0 var(--lip); overflow: hidden; }
+  .chat { padding: 22px; background: var(--canvas); border-bottom: 1px solid var(--rule); display: grid; gap: 12px; }
+  .me { justify-self: end; max-width: 88%; background: var(--surface-2); color: var(--ink); border-radius: 12px; padding: 12px 16px; font-size: 19px; line-height: 1.35; }
+  .it { justify-self: start; display: flex; align-items: center; gap: 9px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 11px 15px; font-size: 19px; }
   .it svg { width: 18px; height: 18px; color: var(--green); }
 
   .body { padding: 22px; display: grid; gap: 16px; }
 
-  .bar { display: flex; align-items: center; gap: 11px; border: 1px solid var(--ink-800); background: var(--ink); padding: 12px 14px; font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; font-size: 18px; }
+  .bar { display: flex; align-items: center; gap: 11px; border: 1px solid var(--rule); border-radius: 10px; background: var(--canvas); padding: 12px 14px; font-family: 'Cascadia Mono', Consolas, 'SF Mono', ui-monospace, monospace; font-size: 18px; }
   .bar svg { width: 18px; height: 18px; flex: none; }
   .bar .url { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bar.live { border-color: rgb(129 201 149 / .55); background: #0d2b16; }
   .bar.live svg { color: var(--green); }
-  .bar.local { color: var(--faint); }
-  .bar.local .url { text-decoration: line-through; text-decoration-color: rgb(154 160 166 / .6); }
-  .bar.own { border-color: rgb(201 155 255 / .6); }
-  .bar.own svg { color: #c99bff; }
-  .pill { flex: none; border-radius: 999px; padding: 3px 10px; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; font-weight: 700; background: var(--green); color: #202124; }
-  .pill.own { background: #c99bff; }
+  .bar.local { color: var(--muted); }
+  .bar.local .url { text-decoration: line-through; text-decoration-color: var(--rule-strong); }
+  .bar.own { border: 0; border-left: 3px solid var(--accent); border-radius: 8px; background: var(--surface-2); font-weight: 600; }
+  .bar.own svg { color: var(--accent); }
+  .pill { flex: none; border-radius: 6px; padding: 3px 10px; font-family: Inter, 'Segoe UI', system-ui, sans-serif; font-size: 14px; font-weight: 700; background: var(--green-soft); color: var(--green); }
+  .pill.own { background: var(--accent-soft); color: var(--accent-hover); }
 
   .people { display: flex; align-items: center; justify-content: space-between; }
   .faces { display: flex; }
-  .faces b { width: 42px; height: 42px; margin-left: -9px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; color: #fff; box-shadow: 0 0 0 3px var(--ink-900); }
+  .faces b { width: 42px; height: 42px; margin-left: -9px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; color: #fff; box-shadow: 0 0 0 3px var(--surface); }
   .faces b:first-child { margin-left: 0; }
   .count { display: flex; align-items: center; gap: 8px; font-size: 17px; color: var(--muted); }
-  .count i { width: 10px; height: 10px; border-radius: 50%; background: var(--green-solid); }
+  .count i { width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
 
   .bars { display: grid; gap: 10px; }
-  .bars div { height: 10px; background: #303134; }
+  .bars div { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; }
   .bars div i { display: block; height: 100%; }
 
-  .code { padding: 22px; font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; font-size: 18px; line-height: 1.6; color: var(--text); background: #1b1c1f; border-bottom: 1px solid var(--ink-800); white-space: pre; }
-  .code .k { color: #c99bff; } .code .s { color: var(--green); } .code .f { color: var(--blue); } .code .c { color: var(--faint); }
+  .code { padding: 22px; font-family: 'Cascadia Mono', Consolas, 'SF Mono', ui-monospace, monospace; font-size: 18px; line-height: 1.6; color: #f4eee5; background: var(--code); white-space: pre; }
+  .code .c { color: #b0a79b; } .code .f { color: #c99bff; }
 
-  .arrow { display: flex; justify-content: center; color: #c99bff; }
-
-  /* what every app has, one feature a line */
+  /* what every app has, one feature a line, as the pages list them */
   .features { display: grid; gap: 12px; list-style: none; }
-  .features li { display: flex; align-items: center; gap: 12px; font-size: 20px; color: var(--text); border-bottom: 1px solid var(--ink-800); padding-bottom: 12px; }
+  .features li { display: flex; align-items: baseline; gap: 12px; font-size: 20px; color: var(--ink); border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
+  .features li::before { content: '\2014'; color: var(--muted); flex: none; }
   .features li:last-child { border-bottom: 0; padding-bottom: 0; }
-  .features svg { width: 20px; height: 20px; color: var(--green); flex: none; }
-  .arrow svg { width: 26px; height: 26px; }
-
 </style>
 </head>
 <body>
-<div class="aurora"><i class="a"></i><i class="b"></i><i class="c"></i></div>
-<div class="veil"></div>
-
 <div class="frame">
   <div class="copy">
     <div class="brand"><img src="logo.svg" alt="" /> <span>GenHTTP <span class="l">λ</span></span></div>
@@ -177,7 +168,7 @@
     `<div class="bar ${kind}">${kind === 'local' ? globe : lock}<span class="url">${url}</span>${pill ? `<span class="pill ${kind === 'own' ? 'own' : ''}">${pill}</span>` : ''}</div>`;
 
   const people = (count, label) => {
-    const colours = ['#5f6368', '#1a73e8', '#aa55ff', '#1e8e3e', '#f9ab00', '#d93025'];
+    const colours = ['#5c554b', '#7428c9', '#1f5c45', '#b4572e', '#a8741a', '#3e6e8e'];
     const initials = [words.you, 'M', 'J', 'S', 'A', 'K'];
     const faces = initials.slice(0, count).map((initial, i) =>
       `<b style="background:${colours[i]};${initial.length > 1 ? 'width:auto;padding:0 12px;border-radius:999px' : ''}">${initial}</b>`).join('');
@@ -187,7 +178,7 @@
   };
 
   const scores = (widths) => `<div class="bars">${widths.map((w, i) =>
-    `<div><i style="width:${w}%;background:${['#1a73e8', '#aa55ff', '#1e8e3e'][i]}"></i></div>`).join('')}</div>`;
+    `<div><i style="width:${w}%;background:${['#7428c9', '#a779dc', '#c9b2e8'][i]}"></i></div>`).join('')}</div>`;
 
   const conversation = (ask, reply) =>
     `<div class="chat"><div class="me">${ask}</div><div class="it">${check}${reply}</div></div>`;
@@ -205,7 +196,7 @@
         ${people(6, w.count)}</div></div>`,
     // one app and what it has besides its code, at a domain of its own
     '/platform': (w) => `<div class="card"><div class="body">${bar('book.kestrellane.club', 'own', w.tier)}
-        <ul class="features">${w.features.map((feature) => `<li>${check}${feature}</li>`).join('')}</ul></div></div>`,
+        <ul class="features">${w.features.map((feature) => `<li>${feature}</li>`).join('')}</ul></div></div>`,
     // the same app, in either place - neither drawn as the better one
     '/self-hosting': (w) => `<div class="card"><div class="code"><span class="c">$</span> docker run -p 8080:8080 \\
   <span class="f">genhttp/lambda</span></div>
@@ -217,7 +208,7 @@
   document.getElementById('title').innerHTML = `${card.title[0]}<span>${card.title[1]}</span>`;
   document.getElementById('sub').textContent = card.sub;
   document.getElementById('facts').innerHTML = (card.facts ?? words.facts)
-    .map((fact) => `<li>${check}${fact}</li>`).join('');
+    .map((fact) => `<li>${fact}</li>`).join('');
   document.getElementById('scene').innerHTML = (SCENES[page] ?? SCENES['/'])(card);
 
   /*

@@ -4243,16 +4243,14 @@ named: the link to its source and its community, the API's description, the
 MCP server, and the project a lambda is exported as.
 
 **The colours.** The accent is what links, buttons, marks and focus are drawn
-in, the first light of the moving background behind the front page and
-`/ship`, the plate of the letter that stands in for a logo, and the one measure
-an owner's analytics chart shows. The second accent is what the platform draws
-in its purple - the badge of a production lambda, say - and the second light;
-without one, the purple stays and the light is the accent's neighbour. Any
-colour may be one, entered as `#rrggbb`. It is drawn as it is wherever it is a
-surface, and where it is text as much lighter or darker as reading it takes:
-at least 4.5 to 1 on a light page and on the dark one, over the moving
-background too. What is written on a button of it is white, the dark of the
-pages or black, whichever can be read. So a yellow is a yellow button with dark
+in, the plate of the letter that stands in for a logo, and the one measure an
+owner's analytics chart shows; without one it is the platform's purple. The
+second accent is what the platform draws in the purple of its mark - the badge
+of a production lambda, say; without one, that purple stays. Any colour may be
+one, entered as `#rrggbb`. It is drawn as it is wherever it is a surface, and
+where it is text as much lighter or darker as reading it takes: at least 4.5
+to 1 on the light page and on the dark one. What is written on a button of it
+is white, the dark of the pages or black, whichever can be read. So a yellow is a yellow button with dark
 words on it, and an olive where a word is in it on white; a navy is a lighter
 navy on the dark page. The shades are worked out in one place (`BrandPalette`,
 by lightness in OKLCH, so the hue stays), which the panel asks as a colour is
@@ -4284,7 +4282,7 @@ preview is given, its icons, and `#lambda-brand`, from which the kit draws the
 bar (`brand.ts`) - so neither a tab nor the first moment of a page shows the
 platform's. Its colours and fonts are a style sheet in its head
 (`#lambda-look`), after the bundle's, with values for what that leaves open:
-`--accent-*`, `--second-*`, `--aurora-*`, `--font-heading` and the faces of
+`--accent-*`, `--second-*`, `--font-heading` and the faces of
 `Lambda Brand Text`, the first family every page is set in (the kit's
 `index.css` says what each is and what the platform has). The pages of the
 hosting domain, which have no bundle, take the same. A name or a logo is

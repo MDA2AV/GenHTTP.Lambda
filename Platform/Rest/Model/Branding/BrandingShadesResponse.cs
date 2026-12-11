@@ -12,7 +12,7 @@ public sealed record BrandingShadesResponse(
     string Line,
     [Summary("Text on a light page")]
     string Text,
-    [Summary("Large text on a light page, read over the moving background")]
+    [Summary("Text on a light page where it has to stand out most")]
     string Deep,
     [Summary("A button")]
     string Fill,

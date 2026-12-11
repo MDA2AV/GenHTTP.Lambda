@@ -19,6 +19,21 @@ export const LANGUAGES = ['id', 'de', 'en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 
 
 export type Language = (typeof LANGUAGES)[number];
 
+/**
+ * What goes between two sentences: a space, except where the script runs
+ * them together - Japanese ends one with 。 and starts the next right after it.
+ */
+const BETWEEN: Partial<Record<Language, string>> = { ja: '' };
+
+/**
+ * Sentences said as one run of text, the way the language writes them - a
+ * headline whose catalog keeps its halves apart (title and titleAccent), from
+ * when they were drawn in two colors.
+ */
+export function sentences(language: Language, ...parts: string[]): string {
+  return parts.join(BETWEEN[language] ?? ' ');
+}
+
 export const DEFAULT_LANGUAGE: Language = 'en';
 
 /**

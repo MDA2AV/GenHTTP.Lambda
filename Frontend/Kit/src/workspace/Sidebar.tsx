@@ -38,11 +38,7 @@ export function Sidebar({
           type="button"
           onClick={onNew}
           aria-current={selected === null ? 'page' : undefined}
-          className={`flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
-            selected === null
-              ? 'border-accent-500/50 bg-accent-500/10 text-accent-700 dark:border-accent-400/40 dark:text-accent-400'
-              : 'border-slate-200 hover:bg-slate-100 dark:border-ink-800 dark:hover:bg-ink-850'
-          }`}
+          className={`btn-secondary w-full !justify-start !px-3 ${selected === null ? '!border-accent-500 dark:!border-accent-400' : ''}`}
         >
           <IconPlus className="h-4 w-4" />
           {said.newApp}
@@ -50,7 +46,7 @@ export function Sidebar({
       </div>
 
       <nav aria-label={said.yourApps} className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
-        <h2 className="px-2 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{said.yourApps}</h2>
+        <h2 className="px-2 pb-1.5 pt-2 text-xs font-semibold uppercase tracking-wider text-grey-700 dark:text-grey-400">{said.yourApps}</h2>
 
         <ul className="space-y-0.5">
           {apps.map((app) => {
@@ -63,7 +59,7 @@ export function Sidebar({
                   onClick={() => onSelect(app)}
                   aria-current={active ? 'page' : undefined}
                   className={`group flex w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left transition-colors ${
-                    active ? 'bg-slate-200/70 dark:bg-ink-800' : 'hover:bg-slate-100 dark:hover:bg-ink-850'
+                    active ? 'bg-grey-200/70 dark:bg-ink-850' : 'hover:bg-grey-100 dark:hover:bg-ink-900'
                   }`}
                 >
                   <span className="mt-[5px] flex h-2.5 w-2.5 shrink-0 items-center justify-center">
@@ -71,14 +67,14 @@ export function Sidebar({
                       <IconSpinner className="h-3 w-3 text-accent-500" aria-label={said.working} />
                     ) : (
                       <span
-                        className={`h-2 w-2 rounded-full ${app.online === false ? 'bg-slate-300 dark:bg-ink-700' : 'bg-emerald-500'}`}
+                        className={`h-2 w-2 rounded-full ${app.online === false ? 'bg-grey-300 dark:bg-ink-700' : 'bg-emerald-500'}`}
                         title={app.online === false ? said.offline : said.online}
                       />
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{app.publicKey}</span>
-                    {app.about && <span className="mt-0.5 line-clamp-2 text-xs leading-snug text-slate-500">{app.about}</span>}
+                    <span className={`block truncate text-sm ${active ? 'font-semibold' : 'font-medium'}`}>{app.publicKey}</span>
+                    {app.about && <span className="mt-0.5 line-clamp-2 text-xs leading-snug text-grey-700 dark:text-grey-400">{app.about}</span>}
                   </span>
                 </button>
               </li>
@@ -87,9 +83,9 @@ export function Sidebar({
         </ul>
       </nav>
 
-      <div className="shrink-0 border-t border-slate-200 p-3 dark:border-ink-800">
+      <div className="shrink-0 border-t border-grey-200 p-3 dark:border-ink-800">
         <AddApp onAdded={onSelect} />
-        <p className="mt-3 px-1 text-[11px] leading-snug text-slate-500">{said.keptHere}</p>
+        <p className="mt-3 px-1 text-xs leading-snug text-grey-700 dark:text-grey-400">{said.keptHere}</p>
       </div>
     </div>
   );
@@ -152,7 +148,7 @@ function AddApp({ onAdded }: { onAdded: (app: KnownApp) => void }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-ink-850 dark:hover:text-slate-100"
+        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-grey-800 underline-offset-4 hover:underline dark:text-grey-200"
       >
         <IconPlus className="h-3.5 w-3.5" />
         {said.add}
@@ -168,7 +164,7 @@ function AddApp({ onAdded }: { onAdded: (app: KnownApp) => void }) {
       }}
       className="space-y-2"
     >
-      <label htmlFor="add-app" className="block px-1 text-xs font-medium text-slate-600 dark:text-slate-400">
+      <label htmlFor="add-app" className="block px-1 text-xs font-medium text-grey-700 dark:text-grey-400">
         {said.addLabel}
       </label>
       <input
@@ -183,7 +179,7 @@ function AddApp({ onAdded }: { onAdded: (app: KnownApp) => void }) {
       />
       {problem && <p className="px-1 text-xs text-red-600 dark:text-red-400">{problem}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={adding || text.trim() === ''} className="btn-primary !px-3 !py-1 text-[13px]">
+        <button type="submit" disabled={adding || text.trim() === ''} className="btn-primary !px-3 !py-1.5 text-[13px]">
           {adding && <IconSpinner className="h-3.5 w-3.5" />}
           {said.addButton}
         </button>
@@ -193,7 +189,7 @@ function AddApp({ onAdded }: { onAdded: (app: KnownApp) => void }) {
             setOpen(false);
             setProblem(null);
           }}
-          className="btn-ghost !px-3 !py-1 text-[13px]"
+          className="btn-ghost !px-3 !py-1.5 text-[13px]"
         >
           {said.cancel}
         </button>

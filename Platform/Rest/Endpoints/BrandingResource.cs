@@ -118,13 +118,13 @@ public sealed class BrandingResource(IBrandingService branding, ILogger<Branding
     [Summary("Works out a look")]
     [Remarks("""
              What the pages would be drawn with in the colours and fonts given, changing nothing. An accent is drawn as it is where it
-             is a surface - a button, the plate of the installation's letter, the moving background - and where it is text, as much
-             lighter or darker as reading it takes (4.5 to 1 and more). What is written on a button of it is white or dark,
-             whichever can be read. A font is told by what its files draw, and which languages of the pages they lack letters for.
+             is a surface - a button, the plate of the installation's letter - and where it is text, as much lighter or darker as
+             reading it takes (4.5 to 1 and more). What is written on a button of it is white or dark, whichever can be read. A
+             font is told by what its files draw, and which languages of the pages they lack letters for.
              """)]
     [Response(ResponseStatus.BadRequest, "One of the colours is none as `#rrggbb`, or a font cannot be made of the files.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("What it would come to")]
-    public async ValueTask<BrandingPreviewResponse> Preview([Summary("The accent as `#rrggbb`, its `#` encoded or left out; nothing for the platform's blue")] string? accent,
+    public async ValueTask<BrandingPreviewResponse> Preview([Summary("The accent as `#rrggbb`, its `#` encoded or left out; nothing for the platform's purple")] string? accent,
                                                             [Summary("The second accent; nothing for the platform's purple")] string? second,
                                                             [Summary("The shared files the font would be made of, with commas between; nothing for the system's")] string? text,
                                                             [Summary("Those of the font of the headings; nothing for the same as the text")] string? headings)
@@ -135,10 +135,9 @@ public sealed class BrandingResource(IBrandingService branding, ILogger<Branding
     [ResourceMethod(Method.Put, "colors")]
     [Summary("Chooses the colours")]
     [Remarks("""
-             `accent` is what links, buttons and marks are drawn in, and the first light of the moving background behind the front
-             page. `second` is what is drawn in the platform's purple otherwise, and the second light - without one, that is the
-             colour beside the accent, and the purple stays. Any colour may be one: see `GET /admin/branding/preview` for what becomes of it. The letter that
-             stands in for a logo is on a plate of the accent.
+             `accent` is what links, buttons and marks are drawn in. `second` is what is drawn in the purple of the platform's mark
+             otherwise - what is special rather than something to press, such as the production tier. Any colour may be one: see
+             `GET /admin/branding/preview` for what becomes of it. The letter that stands in for a logo is on a plate of the accent.
              """)]
     [Response(ResponseStatus.BadRequest, "One of them is no colour as `#rrggbb`. Nothing was changed.", Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     [return: Summary("The branding, as it is now")]

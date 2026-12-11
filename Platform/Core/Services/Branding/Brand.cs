@@ -19,7 +19,7 @@ namespace GenHTTP.Lambda.Services.Branding;
 ///
 /// What the pages are drawn with is the operator's on its own
 /// (<see cref="Look"/>): a colour alone makes nobody another installation, and
-/// a name alone leaves the platform's blue.
+/// a name alone leaves the platform's purple.
 /// </remarks>
 public sealed class Brand
 {

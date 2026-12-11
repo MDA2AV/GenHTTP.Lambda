@@ -1,13 +1,10 @@
 import { isOwn, useBrand } from '@genhttp-lambda/kit/brand';
-import { IconBook, IconHistory, IconList, IconPencil, IconStar } from '@genhttp-lambda/kit/components/Icons';
 import { Questions } from '@genhttp-lambda/kit/components/Questions';
+import { sentences, useLanguage } from '@genhttp-lambda/kit/i18n';
 import { Link } from '@genhttp-lambda/kit/i18n/links';
 
 import { useT } from '../i18n';
-import { Aurora, Heading, useBuildOffered } from './parts';
-
-/** What each kind of app is drawn with, in the order the words are in. */
-const EXAMPLE_ICONS = [IconPencil, IconHistory, IconList, IconBook];
+import { Heading, useBuildOffered } from './parts';
 
 /**
  * The front page of an installation an organization runs for its people, for
@@ -19,48 +16,43 @@ const EXAMPLE_ICONS = [IconPencil, IconHistory, IconList, IconBook];
  */
 export function EnterpriseLanding() {
   const said = useT().enterpriseLanding;
+  const language = useLanguage();
   const brand = useBrand();
   const available = useBuildOffered();
 
   const showcase = (text: string) => (
-    <Link to="/showcase" className="text-accent-600 hover:underline dark:text-accent-400">
+    <Link to="/showcase" className="link">
       {text}
     </Link>
   );
 
   const describe = (
-    <Link to="/build" className="btn-primary px-6 py-3 text-base">
-      {said.describe}
+    <Link to="/build" className="btn-primary !px-5 !py-2.5">
+      {said.describe} <span aria-hidden="true">→</span>
     </Link>
   );
 
   return (
-    <div className="relative w-full">
-      <Aurora />
-
-      <section className="relative z-10 px-5 pb-16 pt-16 sm:pt-24">
-        <div className="mx-auto w-full max-w-4xl text-center">
+    <div className="mx-auto w-full max-w-5xl px-5 sm:px-10">
+      <section className="pb-14 pt-12 sm:pt-16">
+        <div className="max-w-3xl">
           {/* whose it is: the name its operator gave it, or what it is for */}
-          <p className="rise text-balance text-xs font-medium uppercase tracking-[0.2em] text-accent-600 dark:text-accent-400">
+          <p className="rise text-xs font-semibold tracking-wide text-accent-600 dark:text-accent-400">
             {isOwn(brand) ? brand.name : said.eyebrow}
           </p>
 
-          <h1 className="rise mt-5 text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl" style={{ animationDelay: '60ms' }}>
-            {said.headline}
-            <span className="block text-accent-700 dark:text-accent-400">{said.headlineAccent}</span>
+          <h1 className="rise mt-4 text-4xl font-semibold leading-[1.06] tracking-display sm:text-5xl" style={{ animationDelay: '40ms' }}>
+            {sentences(language, said.headline, said.headlineAccent)}
           </h1>
 
-          <p
-            className="rise mx-auto mt-6 max-w-2xl text-base leading-relaxed text-grey-800 sm:text-lg dark:text-grey-200"
-            style={{ animationDelay: '120ms' }}
-          >
+          <p className="rise mt-6 text-base leading-relaxed text-grey-700 sm:text-lg dark:text-grey-400" style={{ animationDelay: '80ms' }}>
             {said.intro}
           </p>
 
-          <div className="rise mt-9 flex flex-wrap items-center justify-center gap-x-4 gap-y-3" style={{ animationDelay: '200ms' }}>
+          <div className="rise mt-8 flex flex-wrap items-center gap-x-3.5 gap-y-3" style={{ animationDelay: '140ms' }}>
             {available !== false && describe}
 
-            <Link to="/ship" className={`${available !== false ? 'btn-ghost' : 'btn-primary'} px-5 py-3 text-base`}>
+            <Link to="/ship" className={`${available !== false ? 'btn-secondary' : 'btn-primary'} !px-5 !py-2.5`}>
               {said.own}
             </Link>
           </div>
@@ -68,59 +60,42 @@ export function EnterpriseLanding() {
       </section>
 
       {/* ------------------------------------------------------- what people build here */}
-      <section className="relative z-10 px-5 py-12">
-        <div className="mx-auto w-full max-w-4xl">
-          <Heading>{said.examplesTitle}</Heading>
+      <section className="border-t border-grey-200 py-12 dark:border-ink-800">
+        <Heading>{said.examplesTitle}</Heading>
 
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {said.examples.map((example, index) => {
-              const Icon = EXAMPLE_ICONS[index] ?? IconStar;
-
-              return (
-                <li key={example.title} className="surface h-full p-4">
-                  <Icon className="h-5 w-5 text-accent-600 dark:text-accent-400" />
-                  <h3 className="mt-3 text-sm font-medium">{example.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-grey-700 dark:text-grey-300">{example.text}</p>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <ul className="mt-6 grid gap-x-12 gap-y-6 md:grid-cols-2">
+          {said.examples.map((example) => (
+            <li key={example.title}>
+              <h3 className="text-base font-semibold">{example.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-grey-700 dark:text-grey-400">{example.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* ------------------------------------------------------- how it works */}
-      <section className="relative z-10 px-5 py-12">
-        <div className="mx-auto w-full max-w-4xl">
-          <Heading>{said.stepsTitle}</Heading>
+      {/* ------------------------------------------------------- how it works: the questions' own line follows */}
+      <section className="border-t border-grey-200 pt-12 dark:border-ink-800">
+        <Heading>{said.stepsTitle}</Heading>
 
-          <ol className="mt-6 grid gap-6 sm:grid-cols-3">
-            {said.steps.map((step, index) => (
-              <li key={step.title} className="flex gap-4 sm:block">
-                <span
-                  aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-500/10 text-base font-semibold tabular-nums text-accent-700 dark:bg-accent-400/10 dark:text-accent-400"
-                >
-                  {index + 1}
-                </span>
-
-                <div className="min-w-0 sm:mt-3">
-                  <h3 className="text-sm font-medium">{step.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-grey-700 dark:text-grey-300">{step.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <ol className="mt-6 grid gap-8 md:grid-cols-3">
+          {said.steps.map((step, index) => (
+            <li key={step.title}>
+              <span aria-hidden="true" className="font-mono text-xs font-semibold tabular-nums text-accent-600 dark:text-accent-400">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h3 className="mt-2 text-base font-semibold">{step.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-grey-700 dark:text-grey-400">{step.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* ------------------------------------------------------- what people ask first */}
-      <section className="relative z-10 px-5 pb-20">
-        <div className="mx-auto w-full max-w-4xl">
-          <Questions title={said.questionsTitle} questions={said.questions(showcase)} />
+      <div className="max-w-3xl">
+        <Questions title={said.questionsTitle} questions={said.questions(showcase)} />
 
-          {available !== false && <div className="mt-12 text-center">{describe}</div>}
-        </div>
-      </section>
+        {available !== false && <div className="mt-12">{describe}</div>}
+      </div>
     </div>
   );
 }

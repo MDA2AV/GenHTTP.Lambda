@@ -49,6 +49,12 @@ interface Props {
   /** Fills the viewport instead of scrolling, used by the editor. */
   fixed?: boolean;
   /**
+   * The bar's contents in the measure a site's pages are set in, so the name
+   * stands above where their text starts - rather than across the window, as
+   * the editor and the panel have it.
+   */
+  contained?: boolean;
+  /**
    * The pages the bar links to, which differ between the sites: the
    * cloud's own pages, the showcase everywhere, and the operator's panel.
    * Without, the bar links to none.
@@ -56,88 +62,79 @@ interface Props {
   links?: ShellLink[];
 }
 
-/** A link in the bar, tinted while it is the page being looked at. */
+/** A link in the bar: a quiet word, in the accent while it is the page being looked at. */
 const tab = ({ isActive }: { isActive: boolean }) =>
-  `btn-ghost whitespace-nowrap !px-3.5 ${isActive ? 'bg-accent-500/10 dark:bg-accent-400/10' : ''}`;
+  `inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm transition-colors ${
+    isActive
+      ? 'font-semibold text-accent-600 dark:text-accent-400'
+      : 'font-medium text-grey-700 hover:text-grey-900 dark:text-grey-400 dark:hover:text-grey-100'
+  }`;
 
-export function Shell({ theme, onToggleTheme, actions, children, fixed, links = [] }: Props) {
-  // nothing behind the bar until the page has moved under it: at rest the
-  // background belongs to the whole screen, and a tinted strip across the top
-  // is exactly the seam this is meant not to have
-  const [moved, setMoved] = useState(false);
+/** What the bar holds besides the pages - the source, the theme, the menu - quieter than either. */
+export const BAR_BUTTON =
+  'inline-flex items-center justify-center gap-1.5 rounded-lg p-2 text-grey-700 transition-colors hover:bg-grey-100 hover:text-grey-900 dark:text-grey-400 dark:hover:bg-ink-850 dark:hover:text-grey-100';
 
+export function Shell({ theme, onToggleTheme, actions, children, fixed, contained, links = [] }: Props) {
   const t = useT();
   const project = useProjectLinks();
-
-  useEffect(() => {
-    const onScroll = () => setMoved(window.scrollY > 8);
-
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   const themeLabel = theme === 'dark' ? t.shell.lightMode : t.shell.darkMode;
 
   return (
     <div className={fixed ? 'flex h-dvh flex-col overflow-hidden' : 'flex min-h-screen flex-col'}>
       {/*
-        No rule under it, and the page showing through: the background belongs
-        to the whole screen rather than starting below a bar. It stays put as
-        the page moves, so the blur is what keeps the words on it legible.
+        The page's own colour, a hairline under it, and the page showing
+        through faintly as it moves under the bar.
       */}
-      <header
-        className={`sticky top-0 z-30 flex shrink-0 items-center gap-4 px-4 py-3 transition-colors duration-300 sm:px-6 ${
-          moved || fixed ? 'bg-white/70 backdrop-blur-md dark:bg-ink-950/70' : 'bg-transparent'
-        }`}
-      >
-        <BrandLink />
+      <header className="sticky top-0 z-30 shrink-0 border-b border-grey-200 bg-grey-50/90 backdrop-blur-md dark:border-ink-800 dark:bg-ink-950/90">
+        <div className={`mx-auto flex items-center gap-4 py-3 ${contained ? 'max-w-5xl px-5 sm:px-10' : 'px-4 sm:px-6'}`}>
+          <BrandLink />
 
-        <nav className="ml-auto flex items-center gap-1" aria-label={t.shell.main}>
-          {actions}
+          <nav className="ml-auto flex items-center gap-0.5 sm:gap-1" aria-label={t.shell.main}>
+            {actions}
 
-          {/* each link moves into the menu where the bar has no room for it */}
-          {links.map((link) => (
-            <NavLink key={link.to} to={link.to} className={(state) => `${tab(state)} ${IN_BAR[link.room]}`}>
-              {link.locked && <IconLock className="h-4 w-4" />}
-              {link.label}
-            </NavLink>
-          ))}
+            {/* each link moves into the menu where the bar has no room for it */}
+            {links.map((link) => (
+              <NavLink key={link.to} to={link.to} className={(state) => `${tab(state)} ${IN_BAR[link.room]}`}>
+                {link.locked && <IconLock className="h-4 w-4" />}
+                {link.label}
+              </NavLink>
+            ))}
 
-          <LanguageSwitch />
+            <LanguageSwitch />
 
-          {/*
-            the platform is open source wherever it runs, so every bar says
-            where - but an organization's, whose colleagues come for their
-            tools: here once the bar has room to spare beside the links of the
-            longest languages, in the menu below that, and in the footer always
-          */}
-          {project && (
-            <a
-              href={REPOSITORY}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-ghost hidden !px-2 xl:inline-flex"
-              aria-label={t.shell.sourceOnGitHub}
-              title={t.shell.sourceOnGitHub}
+            {/*
+              the platform is open source wherever it runs, so every bar says
+              where - but an organization's, whose colleagues come for their
+              tools: here once the bar has room to spare beside the links of the
+              longest languages, in the menu below that, and in the footer always
+            */}
+            {project && (
+              <a
+                href={REPOSITORY}
+                target="_blank"
+                rel="noreferrer"
+                className={`${BAR_BUTTON} hidden xl:inline-flex`}
+                aria-label={t.shell.sourceOnGitHub}
+                title={t.shell.sourceOnGitHub}
+              >
+                <IconGitHub />
+              </a>
+            )}
+
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className={`${BAR_BUTTON} hidden sm:inline-flex`}
+              aria-label={themeLabel}
+              title={themeLabel}
             >
-              <IconGitHub />
-            </a>
-          )}
+              {theme === 'dark' ? <IconSun /> : <IconMoon />}
+            </button>
 
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            className="btn-ghost hidden !px-2 sm:inline-flex"
-            aria-label={themeLabel}
-            title={themeLabel}
-          >
-            {theme === 'dark' ? <IconSun /> : <IconMoon />}
-          </button>
-
-          <Menu theme={theme} themeLabel={themeLabel} onToggleTheme={onToggleTheme} links={links} />
-        </nav>
+            <Menu theme={theme} themeLabel={themeLabel} onToggleTheme={onToggleTheme} links={links} />
+          </nav>
+        </div>
       </header>
 
       <main className={fixed ? 'flex min-h-0 flex-1 flex-col' : 'flex-1'}>{children}</main>
@@ -192,10 +189,10 @@ function Menu({ theme, themeLabel, onToggleTheme, links }: MenuProps) {
   }, [open]);
 
   const item = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-2 px-5 py-3 text-[15px] font-medium transition-colors ${
+    `flex items-center gap-2 px-5 py-3 text-[15px] transition-colors ${
       isActive
-        ? 'bg-accent-500/10 text-accent-600 dark:bg-accent-400/10 dark:text-accent-400'
-        : 'text-grey-800 hover:bg-grey-100 dark:text-grey-200 dark:hover:bg-ink-850'
+        ? 'font-semibold text-accent-600 dark:text-accent-400'
+        : 'font-medium text-grey-800 hover:bg-grey-100 dark:text-grey-200 dark:hover:bg-ink-850'
     }`;
 
   return (
@@ -203,7 +200,7 @@ function Menu({ theme, themeLabel, onToggleTheme, links }: MenuProps) {
       <button
         type="button"
         onClick={() => setOpen((was) => !was)}
-        className="btn-ghost !px-2"
+        className={BAR_BUTTON}
         aria-expanded={open}
         aria-controls="site-menu"
         aria-label={open ? t.shell.closeMenu : t.shell.openMenu}
@@ -214,7 +211,7 @@ function Menu({ theme, themeLabel, onToggleTheme, links }: MenuProps) {
       {open && (
         <div
           id="site-menu"
-          className="absolute inset-x-0 top-full border-y border-grey-200 bg-white py-2 shadow-lg sm:left-auto sm:right-4 sm:w-64 sm:border-x dark:border-ink-800 dark:bg-ink-900"
+          className="absolute inset-x-0 top-full border-b border-grey-200 bg-grey-50 py-2 shadow-lg shadow-grey-900/5 sm:left-auto sm:right-4 sm:mt-2 sm:w-64 sm:rounded-xl sm:border dark:border-ink-800 dark:bg-ink-900 dark:shadow-black/30"
         >
           {links
             .filter((link) => link.room !== 'always')

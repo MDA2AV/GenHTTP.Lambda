@@ -16,18 +16,22 @@ export function Build() {
 
   const intro = (
     <>
-      <h1 className="text-balance text-center text-3xl font-light tracking-tight sm:text-4xl">{said.title}</h1>
-      <p className="mx-auto mt-4 max-w-lg text-center text-slate-500">{said.intro}</p>
+      <h1 className="text-4xl font-semibold leading-[1.06] tracking-display sm:text-5xl">{said.title}</h1>
+      <p className="mt-4 text-[15px] leading-relaxed text-grey-700 dark:text-grey-400">{said.intro}</p>
     </>
   );
 
   const link = (to: string) => (text: string) => (
-    <Link to={to} className="text-accent-600 hover:underline dark:text-accent-400">
+    <Link to={to} className="link">
       {text}
     </Link>
   );
 
-  const after = <p className="mt-10 text-center text-sm text-slate-500">{said.other(link('/ship'), link('/editor/create'))}</p>;
+  const after = (
+    <p className="mt-12 border-t border-grey-200 pt-8 text-sm leading-relaxed text-grey-700 dark:border-ink-800 dark:text-grey-400">
+      {said.other(link('/ship'), link('/editor/create'))}
+    </p>
+  );
 
   return <Workspace intro={intro} after={after} />;
 }

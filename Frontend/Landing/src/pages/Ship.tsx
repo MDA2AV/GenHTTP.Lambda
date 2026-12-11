@@ -18,7 +18,7 @@ export function Ship() {
   const { origin } = useOrigin();
 
   const code = (text: string) => (
-    <Link to="/editor/create" className="text-accent-600 hover:underline dark:text-accent-400">
+    <Link to="/editor/create" className="link">
       {text}
     </Link>
   );

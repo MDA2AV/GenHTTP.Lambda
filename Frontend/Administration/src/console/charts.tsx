@@ -115,7 +115,7 @@ function ink(fill: string): string {
     return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   });
 
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? '#202124' : '#ffffff';
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? '#1d1a17' : '#ffffff';
 }
 
 /**

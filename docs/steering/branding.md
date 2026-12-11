@@ -1,6 +1,6 @@
-# Branding and shared files
+# Branding, the look and shared files
 
-Read whole before changing how an installation is branded (`Brand`, `BrandPalette`, `PageBranding`, `FontFile`, the kit's `index.css`) or its shared files (`/admin/shared`, `ISharedFiles`, `ISharedFileService`) - and before choosing a color in any frontend. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
+Read whole before changing how an installation is branded (`Brand`, `BrandPalette`, `PageBranding`, `FontFile`, the kit's `index.css`) or its shared files (`/admin/shared`, `ISharedFiles`, `ISharedFileService`) - and before choosing a color, a radius or a button in any frontend. Part of the steering: the rules of [CLAUDE.md](../../CLAUDE.md) hold here too, and so do its marks - **(owner)** decided by the owner, not changed without asking; **(open)** chosen with the owner, open to change.
 
 ## Branding (community only)
 
@@ -22,15 +22,17 @@ and nothing stored is read.
   (`PageBranding`: `#lambda-brand`, `#lambda-look`) and the site is prerendered
   for a name or logo; an unbranded installation gets its pages exactly as
   built.
-- **The moving background is in the accent (owner)**. A second accent is
-  optional: its second light, and what is purple otherwise; without one the
-  light is the accent's neighbour and the purple stays **(open)**.
+- **No moving background (owner)**: the aurora behind the front pages was
+  removed with the Warm Craft Studio look (#267). A second accent is optional:
+  what is drawn in the purple of the platform's mark otherwise (the production
+  tier, what is special rather than something to press); without one the
+  purple stays **(open)**.
 - **Any color is taken, and what is written in it can be read (open)**:
-  `BrandPalette` draws it as entered on surfaces (buttons, plate, lights) and
+  `BrandPalette` draws it as entered on surfaces (buttons, plate) and
   lighter or darker as text (4.5:1 in each theme), white or dark on a button.
   Worked out in that one place; the panel asks (`GET /admin/branding/preview`).
 - **The pages are drawn from the values `index.css` of the kit leaves open**
-  (`--accent-*`, `--second-*`, `--aurora-*`, `--font-heading`, the family
+  (`--accent-*`, `--second-*`, `--font-heading`, the family
   `Lambda Brand Text`), so no component knows whose they are. No accent is
   written out as a hex; what is filled with it and written on is
   `bg-accent-fill text-accent-ink`, never `bg-accent-500 text-white` - a
@@ -49,6 +51,48 @@ and nothing stored is read.
   an app was built with (`{platform}`), a lambda's repository files. Where the
   software is meant, GenHTTP Lambda stays named: source and Discord links, the
   API description, the MCP server, the export.
+
+## The look: Warm Craft Studio
+
+**(owner)** Decided in #267 for the public pages, `/build` and the site's
+shell of both editions; the editor and the panel take its colors and keep
+their own layout. Warm paper rather than cool slate, one purple accent, drawn
+like objects on a desk.
+
+- **Colors are the kit's scales, never a hex in a component**: `grey-*` (light:
+  canvas `grey-50` #F8F5EE, rule `grey-200`, strong rule `grey-300`, muted text
+  `grey-700`), `ink-*` (dark: canvas `ink-950` #151311, surface `ink-900`,
+  rule `ink-800`), `espresso` (code and commands, dark in both themes:
+  `.code-block`). The default accent is #7428C9, on the dark page #C99BFF as
+  line and text - every `accent-500/600/700` reads there, as BrandPalette makes
+  any operator's accent.
+- **One object style, kept for objects (owner)**: `.studio-object` - a 1px
+  border and a `0 3px 0` lip in `--lip` - is for screenshots (`Screen`), the
+  `/build` composer, the MCP copy field, the self-hosting edition cards,
+  showcase cards and the community "How it runs" sheet. Nothing else gets the
+  lip, and nothing is nested in another card.
+- **Buttons**: `btn-primary` (accent fill, `rounded-lg`, a `0 2px 0` lip) -
+  one per screen where it can be helped; `btn-secondary` (bordered surface
+  with the lip); `.link` (underlined text) for a tertiary action. Badges are
+  `rounded-md`, never pills.
+- **Type**: H1 `text-4xl sm:text-5xl font-semibold tracking-display
+  leading-[1.06]`, left-aligned; H2 `text-2xl sm:text-3xl font-semibold
+  tracking-tight`; prose `text-[15px]`, `text-sm` in the bar. An eyebrow is a
+  plain line of accent text, inside the H1 where the page is found by it
+  (`/`, `/ship`). Headlines are one color: a sentence's second half
+  (`titleAccent` and the like) is set in ink, never a split color.
+- **Not used (owner)**: the aurora, eyebrow pills, split-color headlines,
+  nested cards, lists of emerald checks (lists are `—` dashes), grids of
+  icons on top of cards. A list of features is typographic, a directory is
+  rows with an arrow.
+- **Public pages are rounded** (`rounded-lg` fields and buttons, `rounded-xl`
+  objects); the editor's `.surface` stays square. Focus is an accent outline
+  (`:focus-visible`), kept on everything that takes it.
+- **The link previews are drawn in the same look** (`Kit/brand/cards.html`,
+  its own copy of the tokens - it is no page of the kit): the light canvas,
+  the scene as an object with its lip, facts set apart by a dot. `render.mjs`
+  draws them in the fonts of the machine it runs on - Segoe UI on Windows,
+  which the stack names first after Inter.
 
 ## Shared files
 

@@ -14,8 +14,24 @@ const HEADINGS = 'Lambda Draft Headings';
  * panel is in one of them, and the preview shows both.
  */
 const THEMES = {
-  light: { page: 'border-grey-300 bg-white text-ink-900', strip: 'bg-grey-200', tab: 'bg-white', muted: 'text-grey-800', accent: 'text-accent-600', headline: 'text-accent-700', ghost: 'text-accent-500' },
-  dark: { page: 'border-ink-800 bg-ink-950 text-grey-100', strip: 'bg-ink-900', tab: 'bg-ink-950', muted: 'text-grey-200', accent: 'text-accent-400', headline: 'text-accent-400', ghost: 'text-accent-400' },
+  light: {
+    page: 'border-grey-300 bg-grey-50 text-grey-900',
+    strip: 'bg-grey-200',
+    tab: 'bg-grey-50',
+    rule: 'border-grey-200',
+    muted: 'text-grey-700',
+    accent: 'text-accent-600',
+    secondary: 'border-grey-300 bg-white text-grey-900',
+  },
+  dark: {
+    page: 'border-ink-800 bg-ink-950 text-grey-100',
+    strip: 'bg-ink-900',
+    tab: 'bg-ink-950',
+    rule: 'border-ink-800',
+    muted: 'text-grey-400',
+    accent: 'text-accent-400',
+    secondary: 'border-ink-700 bg-ink-900 text-grey-100',
+  },
 };
 
 /**
@@ -59,8 +75,6 @@ function variables(theme: BrandTheme): CSSProperties {
     '--second-400': theme.second?.tint,
     '--second-500': theme.second?.line,
     '--second-700': theme.second?.deep,
-    '--aurora-a': theme.firstLight,
-    '--aurora-b': theme.secondLight,
   };
 
   return Object.fromEntries(Object.entries(set).flatMap(([name, hex]) => (hex ? [[name, channels(hex)]] : []))) as CSSProperties;
@@ -68,8 +82,8 @@ function variables(theme: BrandTheme): CSSProperties {
 
 /**
  * The top of the front page in one theme, and the tab of a browser above it,
- * as they will look once saved: the bar, the moving background, a headline,
- * text, a link and the buttons - drawn with the kit's own brand and classes.
+ * as they will look once saved: the bar, a headline, text, a link and the
+ * buttons - drawn with the kit's own brand and classes.
  */
 export function BrandPreview({ brand, theme, dark, text, headings }: {
   brand: Brand;
@@ -102,47 +116,34 @@ export function BrandPreview({ brand, theme, dark, text, headings }: {
           </div>
         </div>
 
-        <div className="relative isolate">
-          {/* the moving background, held still: the same lights, as they lie behind a headline */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10"
-            style={{
-              backgroundImage: `radial-gradient(60% 85% at 12% 18%, rgb(var(--aurora-a) / ${dark ? 0.5 : 0.52}), transparent 72%), radial-gradient(55% 80% at 92% 92%, rgb(var(--aurora-b) / ${dark ? 0.44 : 0.46}), transparent 72%)`,
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10"
-            style={{ background: `linear-gradient(to bottom, transparent, ${dark ? 'rgb(32 33 36 / 0.45)' : 'rgb(255 255 255 / 0.4)'} 35%, ${dark ? 'rgb(32 33 36 / 0.45)' : 'rgb(255 255 255 / 0.4)'} 70%, transparent)` }}
-          />
-
-          {/* the bar */}
-          <div className="flex items-center gap-4 px-4 py-3">
-            <div className={`flex ${brand.logo !== null ? 'min-w-0' : 'shrink-0'} items-center gap-2.5 whitespace-nowrap font-semibold tracking-tight`}>
-              <BrandMark brand={brand} />
-            </div>
-
-            <span className={`ml-auto shrink-0 px-2 text-sm font-medium ${look.ghost}`}>Showcase</span>
+        {/* the bar */}
+        <div className={`flex items-center gap-4 border-b px-4 py-3 ${look.rule}`}>
+          <div className={`flex ${brand.logo !== null ? 'min-w-0' : 'shrink-0'} items-center gap-2.5 whitespace-nowrap font-semibold tracking-tight`}>
+            <BrandMark brand={brand} />
           </div>
 
-          {/* the front page */}
-          <div className="px-5 pb-8 pt-5 text-center">
-            <p className={`text-[11px] font-medium uppercase tracking-[0.2em] ${look.accent}`}>{brand.name}</p>
+          <span className={`ml-auto shrink-0 text-sm font-semibold ${look.accent}`}>Showcase</span>
+        </div>
 
-            <p className="wordmark mt-2.5 text-[1.65rem] font-bold leading-[1.1] tracking-tight">
-              Describe an app.
-              <span className={`block ${look.headline}`}>It goes online.</span>
-            </p>
+        {/* the front page */}
+        <div className="px-5 pb-8 pt-6">
+          <p className="wordmark text-[1.65rem] font-semibold leading-[1.08] tracking-tight">
+            <span className={`mb-2 block text-[13px] font-medium tracking-normal ${look.muted}`}>{brand.name}</span>
+            Describe an app. It goes online.
+          </p>
 
-            <p className={`mx-auto mt-3 max-w-xs text-[13px] leading-relaxed ${look.muted}`}>
-              What people read here, with <b>a few words of weight</b> and <span className={`underline ${look.accent}`}>a link</span> among them.
-            </p>
+          <p className={`mt-3 max-w-xs text-[13px] leading-relaxed ${look.muted}`}>
+            What people read here, with <b>a few words of weight</b> and{' '}
+            <span className={`underline underline-offset-4 ${look.accent}`}>a link</span> among them.
+          </p>
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-              <span className="inline-flex items-center rounded-full bg-accent-fill px-5 py-2 text-sm font-medium text-accent-ink shadow-sm">Describe an app</span>
-              <span className={`inline-flex items-center rounded-full px-4 py-2 text-sm font-medium ${look.ghost}`}>Connect your agent</span>
-            </div>
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center rounded-lg bg-accent-fill px-4 py-2 text-sm font-semibold text-accent-ink shadow-[0_2px_0_rgb(0_0_0/0.22)]">
+              Describe an app
+            </span>
+            <span className={`inline-flex items-center rounded-lg border px-4 py-2 text-sm font-semibold shadow-[0_2px_0_rgb(var(--lip))] ${look.secondary}`}>
+              Connect your agent
+            </span>
           </div>
         </div>
       </div>

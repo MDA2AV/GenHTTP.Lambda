@@ -97,18 +97,16 @@ export function Showcase() {
   const first = total === null;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-5 pb-24 pt-12 sm:px-6 sm:pt-16">
+    <div className="mx-auto w-full max-w-5xl px-5 pb-16 pt-12 sm:px-10 sm:pt-16">
       <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div className="max-w-2xl">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent-500 dark:text-accent-400">
-            {said.eyebrow}
-          </p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{said.title}</h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-slate-600 dark:text-slate-400">{said.intro}</p>
+          <p className="text-sm font-semibold text-accent-600 dark:text-accent-400">{said.eyebrow}</p>
+          <h1 className="mt-3 text-4xl font-semibold leading-[1.06] tracking-display sm:text-5xl">{said.title}</h1>
+          <p className="mt-4 text-[15px] leading-relaxed text-grey-700 dark:text-grey-400">{said.intro}</p>
         </div>
 
         {total !== null && total !== 0 && (
-          <p className="text-sm tabular-nums text-slate-500">{said.counted(total)}</p>
+          <p className="text-sm tabular-nums text-grey-700 dark:text-grey-400">{said.counted(total)}</p>
         )}
       </header>
 
@@ -130,8 +128,8 @@ export function Showcase() {
 
       {failure && (
         <div className="mt-10 flex flex-col items-center gap-3 text-center">
-          <p className="text-sm text-slate-600 dark:text-slate-400">{failure}</p>
-          <button type="button" className="btn-ghost" onClick={() => more()}>
+          <p className="text-sm text-grey-700 dark:text-grey-400">{failure}</p>
+          <button type="button" className="btn-secondary" onClick={() => more()}>
             {t.common.tryAgain}
           </button>
         </div>
@@ -140,7 +138,7 @@ export function Showcase() {
       {!first && !failure && next !== null && (
         <div className="mt-10 flex justify-center">
           {/* the observer does this on its own; the button is for anybody it does not reach */}
-          <button type="button" className="btn-ghost" onClick={() => more()} disabled={loading}>
+          <button type="button" className="btn-secondary" onClick={() => more()} disabled={loading}>
             {loading && <IconSpinner />}
             {loading ? said.loadingMore : said.showMore}
           </button>
@@ -172,18 +170,18 @@ export function Entry({ entry, index }: { entry: ShowcaseEntry; index: number })
 }
 
 function Grid({ children }: { children: React.ReactNode }) {
-  return <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{children}</div>;
+  return <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{children}</div>;
 }
 
 /** The shape of a card, while the cards are on their way. */
 function Placeholder() {
   return (
-    <div className="surface flex flex-col overflow-hidden" aria-hidden="true">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-grey-200 bg-white dark:border-ink-800 dark:bg-ink-900" aria-hidden="true">
       <div className="aspect-[16/10] animate-pulse bg-grey-100 dark:bg-ink-850" />
-      <div className="space-y-2.5 p-4">
-        <div className="h-4 w-1/2 animate-pulse bg-grey-100 dark:bg-ink-850" />
-        <div className="h-3 w-full animate-pulse bg-grey-100 dark:bg-ink-850" />
-        <div className="h-3 w-4/5 animate-pulse bg-grey-100 dark:bg-ink-850" />
+      <div className="space-y-2.5 p-5">
+        <div className="h-4 w-1/2 animate-pulse rounded bg-grey-100 dark:bg-ink-850" />
+        <div className="h-3 w-full animate-pulse rounded bg-grey-100 dark:bg-ink-850" />
+        <div className="h-3 w-4/5 animate-pulse rounded bg-grey-100 dark:bg-ink-850" />
       </div>
     </div>
   );
@@ -195,12 +193,12 @@ function Nothing() {
   const said = useT().showcase;
 
   return (
-    <div className="surface mt-10 px-6 py-14 text-center">
-      <h2 className="text-lg font-semibold tracking-tight">{said.nothingTitle}</h2>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+    <div className="mt-10 border-y border-grey-200 py-14 dark:border-ink-800">
+      <h2 className="text-2xl font-semibold tracking-tight">{said.nothingTitle}</h2>
+      <p className="mt-3 max-w-md text-[15px] leading-relaxed text-grey-700 dark:text-grey-400">
         {said.nothing((text) => <b>{text}</b>)}
       </p>
-      <div className="mt-6 flex flex-wrap justify-center gap-2">
+      <div className="mt-6 flex flex-wrap gap-2">
         <Link to={start} className="btn-primary">
           {said.buildOne}
         </Link>
@@ -215,10 +213,10 @@ function Yours() {
   const said = useT().showcase;
 
   return (
-    <aside className="mt-20 grid gap-6 border-t border-slate-200 pt-10 dark:border-ink-800 md:grid-cols-[1fr_auto] md:items-center">
+    <aside className="mt-20 grid gap-6 border-t border-grey-200 pt-10 dark:border-ink-800 md:grid-cols-[1fr_auto] md:items-center">
       <div>
-        <h2 className="text-lg font-semibold tracking-tight">{said.yoursTitle}</h2>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-2xl font-semibold tracking-tight">{said.yoursTitle}</h2>
+        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-grey-700 dark:text-grey-400">
           {said.yours((text) => <b>{text}</b>)}
         </p>
       </div>

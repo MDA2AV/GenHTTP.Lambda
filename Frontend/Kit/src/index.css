@@ -18,39 +18,55 @@
   :root,
   .in-light,
   .in-dark {
-    --accent-400: 138 180 248;
-    --accent-500: 26 115 232;
-    --accent-600: 23 101 204;
-    --accent-700: 23 78 166;
+    --accent-400: 201 155 255;
+    --accent-500: 116 40 201;
+    --accent-600: 95 31 166;
+    --accent-700: 78 25 138;
 
     /* a button filled with the accent: itself, under the pointer, and what is written on it */
-    --accent-fill: 26 115 232;
-    --accent-hover: 23 101 204;
+    --accent-fill: 116 40 201;
+    --accent-hover: 95 31 166;
     --accent-ink: 255 255 255;
 
     /* the one measure a chart of the editor shows */
-    --accent-chart: 26 115 232;
+    --accent-chart: 116 40 201;
 
     /* the purple of the logo */
     --second-400: 201 155 255;
     --second-500: 170 85 255;
     --second-700: 123 47 209;
     --second-ink: 255 255 255;
+  }
 
-    /* the lights of the moving background */
-    --aurora-a: 26 115 232;
-    --aurora-b: 170 85 255;
+  /*
+   * The solid edge under a thing that can be pressed or picked up - a button,
+   * a screenshot, the box a message is written in: what makes it an object
+   * rather than a region. Not the operator's: it is the page's shadow, in the
+   * page's colours.
+   */
+  :root,
+  .in-light {
+    --lip: 221 212 198;
   }
 
   html.dark,
   .in-dark {
-    --accent-fill: 138 180 248;
-    --accent-hover: 127 165 227;
-    --accent-ink: 32 33 36;
+    /*
+     * On the night page the accent is read as its light self wherever it is
+     * a line or text - a deep purple is not legible there - as BrandPalette
+     * makes any accent an operator chooses.
+     */
+    --accent-500: 201 155 255;
+    --accent-600: 201 155 255;
+    --accent-700: 201 155 255;
 
-    --accent-chart: 66 133 244;
+    --accent-fill: 201 155 255;
+    --accent-hover: 216 183 255;
+    --accent-ink: 21 19 17;
 
-    --aurora-a: 66 133 244;
+    --accent-chart: 160 106 235;
+
+    --lip: 10 9 8;
   }
 
   :root {
@@ -65,11 +81,25 @@
   }
 
   body {
-    @apply bg-white text-grey-900 antialiased;
+    @apply bg-grey-50 text-grey-900 antialiased;
   }
 
   html.dark body {
-    @apply bg-ink-950 text-grey-300;
+    @apply bg-ink-950 text-grey-200;
+  }
+
+  /*
+   * Where the keyboard is, in the accent - for whoever moves through a page
+   * with it. Without weight, so a part that draws its own focus (a field's
+   * ring, the editor's caret) still does.
+   */
+  :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid rgb(var(--accent-500));
+    outline-offset: 2px;
+  }
+
+  html.dark :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+    outline-color: rgb(var(--accent-400));
   }
 
   ::selection {
@@ -94,7 +124,7 @@
    * the bar. Not the labels that are headings to a screen reader only: a face
    * drawn for a headline is hard to read at their size.
    */
-  :where(h1.tracking-tight, h2.tracking-tight, .wordmark) {
+  :where(h1.tracking-tight, h1.tracking-display, h2.tracking-tight, .wordmark) {
     font-family: var(--font-heading, inherit);
     /* a display face often comes in one weight, and a browser thickening it smears it */
     font-synthesis-weight: var(--heading-synthesis, auto);
@@ -174,170 +204,6 @@
 
 @layer utilities {
   /*
-   * A field of colour behind the first screen.
-   *
-   * Two elongated shapes that turn as they drift: a circle moving reads as a
-   * vague brightening, an ellipse rotating reads as a thing in motion, and the
-   * difference is whether anyone notices it at all.
-   */
-  @keyframes turn-a {
-    0%   { transform: translate3d(-32%, -18%, 0) rotate(0deg) scale(1); }
-    50%  { transform: translate3d(26%, 16%, 0) rotate(180deg) scale(1.35); }
-    100% { transform: translate3d(-32%, -18%, 0) rotate(360deg) scale(1); }
-  }
-
-  @keyframes turn-b {
-    0%   { transform: translate3d(30%, 20%, 0) rotate(0deg) scale(1.25); }
-    50%  { transform: translate3d(-28%, -18%, 0) rotate(-180deg) scale(0.85); }
-    100% { transform: translate3d(30%, 20%, 0) rotate(-360deg) scale(1.25); }
-  }
-
-  @keyframes turn-c {
-    0%   { transform: translate3d(-10%, 24%, 0) rotate(20deg) scale(1.1); }
-    50%  { transform: translate3d(18%, -22%, 0) rotate(200deg) scale(1.4); }
-    100% { transform: translate3d(-10%, 24%, 0) rotate(380deg) scale(1.1); }
-  }
-
-  /*
-   * The field is fixed to the window rather than laid inside the first screen.
-   *
-   * Belonging to a section meant ending with it, and a colour that ends draws a
-   * rule across the page at whatever height that happened to be - which is the
-   * seam that showed on the way down. So it covers the whole page instead of a
-   * part of it, and there is no boundary left to cross.
-   *
-   * Absolute rather than fixed, and that is the whole point: pinned to the
-   * window it stays put while the page moves over it, and a background that
-   * holds still under a moving page reads as a picture rather than as
-   * something alive - the drift underneath it is the same either way. Here it
-   * travels with the page, and scrolling is most of the movement anyone sees.
-   */
-  .aurora-field {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .aurora {
-    position: absolute;
-    /* sized and placed against the window, not the document: a shape sized to
-       a page-tall field would be one smear, and one placed in percentages
-       would move whenever the page below it got longer */
-    left: -35%;
-    right: -35%;
-    top: -10vh;
-    height: 150vh;
-    pointer-events: none;
-    /* enough to blend the shapes into each other, not enough to erase them */
-    filter: blur(42px);
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 12%,
-      transparent 27%,
-      transparent 48%,
-      #000 64%,
-      #000 100%
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 12%,
-      transparent 27%,
-      transparent 48%,
-      #000 64%,
-      #000 100%
-    );
-    will-change: transform;
-  }
-
-  /* ellipses rather than circles: they have an orientation, so turning shows */
-  .aurora-a {
-    background: radial-gradient(42% 26% at 50% 50%, rgb(var(--aurora-a) / 0.70), transparent 72%);
-    animation: turn-a 13s linear infinite;
-  }
-
-  .aurora-b {
-    background: radial-gradient(38% 24% at 50% 50%, rgb(var(--aurora-b) / 0.62), transparent 72%);
-    animation: turn-b 17s linear infinite;
-  }
-
-  .aurora-c {
-    background: radial-gradient(34% 22% at 50% 50%, rgb(52 168 83 / 0.42), transparent 72%);
-    animation: turn-c 21s linear infinite;
-  }
-
-  html.dark .aurora-a { background: radial-gradient(42% 26% at 50% 50%, rgb(var(--aurora-a) / 0.66), transparent 72%); }
-  html.dark .aurora-b { background: radial-gradient(38% 24% at 50% 50%, rgb(var(--aurora-b) / 0.58), transparent 72%); }
-  html.dark .aurora-c { background: radial-gradient(34% 22% at 50% 50%, rgb(52 168 83 / 0.34), transparent 72%); }
-
-  /*
-   * There was a film of noise over all of this once, against the banding a
-   * wide gradient gets in eight bit colour. Measured across both themes at
-   * every strength it was worth, the gradients step cleanly without it - the
-   * browser dithers them itself - so it was buying nothing and costing about
-   * one and a half shades of visible speckle, worse in the dark theme where
-   * an overlay blend has more room to lighten.
-   */
-
-  /*
-   * Somewhere for the words to sit. The field is as tall as the whole page,
-   * so this has to be pinned to the first screen to be behind the type at
-   * all - at inset 0 its centre lands halfway down the document. It runs
-   * across rather than in a circle: a disc of washed-out colour reads as a
-   * spotlight cut out of the art, where a band reads as the horizon it sits
-   * under, and the shapes are masked to match.
-   */
-  .aurora-clearing {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 100vh;
-    pointer-events: none;
-    background: linear-gradient(
-      to bottom,
-      transparent 0%,
-      rgb(255 255 255 / 0.45) 30%,
-      rgb(255 255 255 / 0.45) 62%,
-      transparent 92%
-    );
-  }
-
-  html.dark .aurora-clearing {
-    background: linear-gradient(
-      to bottom,
-      transparent 0%,
-      rgb(32 33 36 / 0.5) 30%,
-      rgb(32 33 36 / 0.5) 62%,
-      transparent 92%
-    );
-  }
-
-  @keyframes breathe {
-    0%,
-    100% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale(1.08);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .aurora-a,
-    .aurora-b,
-    .aurora-c,
-    .aurora-clearing {
-      animation: none;
-    }
-  }
-}
-
-@layer utilities {
-  /*
    * Stopping close to the start of a section settles on it, so the page is not
    * left halfway between two things - which is the state where neither is
    * readable.
@@ -366,63 +232,98 @@
 }
 
 @layer components {
+  /* a region of the editor or the panel: a hairline on a raised surface, square */
   .surface {
-    @apply border border-grey-300 bg-white dark:border-ink-800 dark:bg-ink-900;
-  }
-
-  .btn {
-    @apply inline-flex select-none items-center justify-center gap-2 rounded-full px-5 py-2 text-sm
-           font-medium tracking-[0.01em] transition-colors disabled:cursor-not-allowed disabled:opacity-50;
-  }
-
-  /* the filled button is the only one with an edge of its own: it is the action
-     that commits, and everything else is a word you can press */
-  .btn-primary {
-    @apply btn bg-accent-fill text-accent-ink shadow-sm hover:bg-accent-hover hover:shadow
-           disabled:hover:bg-accent-fill;
+    @apply border border-grey-200 bg-white dark:border-ink-800 dark:bg-ink-900;
   }
 
   /*
-   * The round button a message is sent with: a shade deeper than the others,
-   * and white on it in both themes - unless the accent is the operator's,
-   * which says what can be read on it.
+   * Something to pick up rather than a region to read in: a screenshot, the
+   * box a message is written in, the address an agent is connected with, the
+   * card of a lambda in the showcase. A firmer edge and a solid lip under it,
+   * no blur - and kept for those, so that it still says something where it is
+   * used. Its corners and its surface are said where it is.
    */
+  .studio-object {
+    @apply border border-grey-300 dark:border-ink-700;
+    box-shadow: 0 3px 0 rgb(var(--lip));
+  }
+
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm
+           font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /*
+   * The action that commits: filled with the accent, on a lip it is pressed
+   * down onto. Everything else is a word you can press, or the secondary
+   * button beside it.
+   */
+  .btn-primary {
+    @apply btn bg-accent-fill font-semibold text-accent-ink hover:bg-accent-hover disabled:hover:bg-accent-fill;
+    box-shadow: 0 2px 0 rgb(0 0 0 / 0.22);
+  }
+
+  /* the second choice beside a primary one: the page's surface, with the same lip */
+  .btn-secondary {
+    @apply btn border border-grey-300 bg-white font-semibold text-grey-900 hover:border-accent-500
+           dark:border-ink-700 dark:bg-ink-900 dark:text-grey-100 dark:hover:border-accent-400;
+    box-shadow: 0 2px 0 rgb(var(--lip));
+  }
+
+  .btn-primary:not(:disabled):active,
+  .btn-secondary:not(:disabled):active {
+    transform: translateY(1px);
+  }
+
+  .btn-primary:not(:disabled):active {
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.22);
+  }
+
+  .btn-secondary:not(:disabled):active {
+    box-shadow: 0 1px 0 rgb(var(--lip));
+  }
+
+  /* the round button a message is sent with: the primary one, in the shape of an arrow's target */
   .btn-send {
-    @apply flex items-center justify-center rounded-full transition disabled:bg-slate-300 disabled:text-white
-           dark:disabled:bg-ink-700 dark:disabled:text-slate-500;
+    @apply flex items-center justify-center rounded-lg bg-accent-fill text-accent-ink transition hover:bg-accent-hover
+           disabled:bg-grey-200 disabled:text-grey-500 dark:disabled:bg-ink-800 dark:disabled:text-grey-500;
   }
 
   .btn-send:not(:disabled) {
-    color: rgb(var(--accent-send-ink, 255 255 255));
-    background-color: rgb(var(--accent-send, var(--accent-600)));
+    box-shadow: 0 2px 0 rgb(0 0 0 / 0.22);
   }
 
-  .btn-send:not(:disabled):hover {
-    background-color: rgb(var(--accent-send-hover, var(--accent-700)));
-  }
-
-  html.dark .btn-send:not(:disabled) {
-    background-color: rgb(var(--accent-send, var(--accent-500)));
-  }
-
-  html.dark .btn-send:not(:disabled):hover {
-    background-color: rgb(var(--accent-send-hover, var(--accent-400)));
+  .btn-send:not(:disabled):active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.22);
   }
 
   /* no outline: the tint that appears under the pointer is the affordance, and
      a box drawn around every word makes a toolbar look like a form */
   .btn-ghost {
-    @apply btn text-accent-500 hover:bg-accent-500/10 dark:text-accent-400 dark:hover:bg-accent-400/10;
+    @apply btn text-accent-600 hover:bg-accent-500/10 dark:text-accent-400 dark:hover:bg-accent-400/10;
   }
 
   .btn-danger {
-    @apply btn text-red-500 hover:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-400/10;
+    @apply btn text-red-600 hover:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-400/10;
+  }
+
+  /* a link in running text: underlined, in the accent - the tertiary action */
+  .link {
+    @apply font-medium text-accent-600 underline decoration-accent-500/40 underline-offset-4 transition-colors
+           hover:decoration-current dark:text-accent-400 dark:decoration-accent-400/40 dark:hover:decoration-current;
+  }
+
+  /* code and commands, dark in both themes: what is copied into a terminal looks like one */
+  .code-block {
+    @apply overflow-hidden rounded-xl border border-espresso bg-espresso text-espresso-fg dark:border-ink-800 dark:bg-espresso-deep;
   }
 
   .field {
-    @apply w-full border border-grey-300 bg-white px-3 py-2 text-sm outline-none
+    @apply w-full rounded-lg border border-grey-300 bg-white px-3 py-2 text-sm outline-none
            placeholder:text-grey-500 focus:border-accent-500 focus:ring-1 focus:ring-accent-500
-           dark:border-ink-800 dark:bg-ink-900 dark:text-grey-200 dark:placeholder:text-grey-600
+           dark:border-ink-700 dark:bg-ink-900 dark:text-grey-200 dark:placeholder:text-grey-500
            dark:focus:border-accent-400 dark:focus:ring-accent-400;
   }
 

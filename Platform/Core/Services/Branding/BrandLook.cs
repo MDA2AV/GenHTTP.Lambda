@@ -10,7 +10,7 @@ namespace GenHTTP.Lambda.Services.Branding;
 /// Apart from what the installation is called and the picture beside its name
 /// (see <see cref="Brand"/>): one that only has a colour of its own is still
 /// GenHTTP Lambda, under its name and its mark, in another colour - and one
-/// that is named goes by its name in the platform's blue until it is given
+/// that is named goes by its name in the platform's purple until it is given
 /// one.
 /// </remarks>
 public sealed class BrandLook
@@ -25,13 +25,14 @@ public sealed class BrandLook
 
     /// <summary>
     /// What links, buttons and marks are drawn in, or nothing for the
-    /// platform's blue.
+    /// platform's purple.
     /// </summary>
     public BrandColor? Accent { get; }
 
     /// <summary>
-    /// What is drawn in the platform's purple otherwise, and the second light
-    /// of the moving background - or nothing for the platform's.
+    /// What is drawn in the purple of the platform's mark otherwise - what is
+    /// special rather than something to press, such as the production tier -
+    /// or nothing for the platform's.
     /// </summary>
     public BrandColor? Second { get; }
 
@@ -44,12 +45,6 @@ public sealed class BrandLook
     /// The shades of the second accent, where there is one.
     /// </summary>
     public BrandPalette? SecondShades { get; }
-
-    /// <summary>
-    /// The second light of the moving background, where it is not the
-    /// platform's: the second accent, or the colour beside the first.
-    /// </summary>
-    public BrandPalette? SecondLight { get; }
 
     /// <summary>
     /// The files of the font the pages are set in; none for the system's.
@@ -100,8 +95,6 @@ public sealed class BrandLook
         {
             SecondShades = BrandPalette.Of(other);
         }
-
-        SecondLight = SecondShades ?? (accent is { } alone ? BrandPalette.Of(BrandPalette.Beside(alone)) : null);
 
         StyleSheet = Own ? BrandStyle.Of(this) : null;
 
