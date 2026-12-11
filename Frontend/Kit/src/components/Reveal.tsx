@@ -6,6 +6,11 @@ import { useEffect, useRef, useState } from 'react';
  * The observer is disconnected on the first sighting: this is an entrance, and
  * something that fades out again when scrolled past is a distraction rather
  * than an introduction.
+ *
+ * Hidden only where the page's script runs (`js`, which the kit's build sets
+ * on the root element before the first paint): the page is prerendered, and
+ * read without scripts - by a crawler that runs none, or a browser with them
+ * off - everything is simply there.
  */
 export function Reveal({
   children,
@@ -55,7 +60,7 @@ export function Reveal({
     <div
       ref={host}
       className={`transition-all duration-700 ease-out motion-reduce:transition-none ${
-        shown ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+        shown ? 'translate-y-0 opacity-100' : '[.js_&]:translate-y-6 [.js_&]:opacity-0'
       } ${className}`}
       style={{ transitionDelay: shown ? `${delay}ms` : '0ms' }}
     >
