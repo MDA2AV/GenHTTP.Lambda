@@ -188,6 +188,10 @@ public sealed class SourceResource(ISourceService sources, ILambdaAddresses addr
     /// ships is sent as text here, and whatever is sent is sandboxed and never
     /// sniffed. That is what lets the documentation show the pictures beside
     /// it without letting a published source run anything on this site.
+    ///
+    /// Crawlers may fetch it, since the pages of the sources are drawn from
+    /// it, but a search engine is asked not to list it: a file of the code is
+    /// found through the page of its source, not on its own.
     /// </remarks>
     [ResourceMethod(":publicKey/versions/:version/raw/:path")]
     [Summary("Fetches a file of a published version as it is")]
@@ -198,6 +202,7 @@ public sealed class SourceResource(ISourceService sources, ILambdaAddresses addr
              """)]
     [Response(ResponseStatus.Ok, "The file: a picture, `text/plain` or `application/octet-stream`", ContentType = "*/*")]
     [ResponseHeader(ResponseStatus.Ok, "Content-Disposition", "`attachment`, with the name of the file - where it is bytes or `download` was asked for")]
+    [ResponseHeader(ResponseStatus.Ok, "X-Robots-Tag", "`noindex`: search engines are asked not to list a file on its own")]
     [Response(ResponseStatus.NotFound, "There is no published source at this public key, it has no such version, or the version has no such file.",
               Type = typeof(ErrorResponse), ContentType = ApiDocumentation.Json)]
     public async ValueTask<IResponse> Raw([Summary("The public key of the lambda")] string publicKey, [Summary(ApiDocumentation.VersionNumber)] int version,
@@ -233,6 +238,7 @@ public sealed class SourceResource(ISourceService sources, ILambdaAddresses addr
                               .Content(content)
                               .Header("X-Content-Type-Options", "nosniff")
                               .Header("Content-Security-Policy", "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox")
+                              .Header("X-Robots-Tag", "noindex")
                               // a version never changes, what it is published under may
                               .Header("Cache-Control", "public, max-age=300");
 

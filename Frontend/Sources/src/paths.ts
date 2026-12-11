@@ -1,3 +1,5 @@
+import { DEFAULT_LANGUAGE, type Language } from '@genhttp-lambda/kit/i18n/languages';
+
 /**
  * Where things are on the page of a published source, without the language
  * (the links localize them):
@@ -65,4 +67,18 @@ export function parseSourcePath(rest: string): { view: SourceView; file: string 
     default:
       return { view: 'code', file: ENTRY, page: null };
   }
+}
+
+/**
+ * Whether a search engine may list the page: the source itself and its
+ * documentation, of the newest version and in English - not a file of its
+ * code, its tests, its changes, an older version or another language, whose
+ * page shows the same code and documentation around other words. The server
+ * writes the same into the page it sends (SourcePagesHandler.IsIndexed); this
+ * keeps it so as the visitor moves through the views.
+ */
+export function isIndexed(rest: string, versioned: boolean, language: Language): boolean {
+  const first = rest.split('/').find((part) => part.length > 0);
+
+  return language === DEFAULT_LANGUAGE && !versioned && (first === undefined || first === 'docs');
 }

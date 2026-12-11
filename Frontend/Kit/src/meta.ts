@@ -11,6 +11,8 @@ export interface PageMeta {
   description?: string;
   /** False for pages that are nobody's business but their owner's, or not there at all. */
   index?: boolean;
+  /** False for a page a search engine lists in one language only, which names no translations. */
+  translated?: boolean;
 }
 
 /**
@@ -87,7 +89,7 @@ export function usePublicPage(path: PagePath): void {
  * every other language for the page that was loaded; they follow the visitor
  * from there.
  */
-export function usePageMeta({ title, description, index = true }: PageMeta): void {
+export function usePageMeta({ title, description, index = true, translated = true }: PageMeta): void {
   const { pathname } = useLocation();
   const language = useLanguage();
   const site = useBrand().name;
@@ -120,8 +122,8 @@ export function usePageMeta({ title, description, index = true }: PageMeta): voi
     canonical.href = address;
     set('property', 'og:url', index ? address : undefined);
 
-    alternates(index ? origin : null, withoutLanguage(pathname));
-  }, [title, description, index, pathname, language, site]);
+    alternates(index && translated ? origin : null, withoutLanguage(pathname));
+  }, [title, description, index, translated, pathname, language, site]);
 }
 
 /**

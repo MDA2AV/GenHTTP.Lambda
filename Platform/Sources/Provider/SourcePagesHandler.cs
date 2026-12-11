@@ -115,13 +115,48 @@ internal sealed class SourcePagesHandler(Bundle bundle, SitePagesTable table, Pa
         // its picture on the showcase, where it has one, and the page's own otherwise
         var image = entry.Picture is { } picture ? $"/api/v1/showcases/{entry.PublicKey}/image?v={picture.Ticks}" : null;
 
-        var page = table.Source(language, below, name, about, image, brand) with { ImageType = image != null ? entry.PictureType : null };
+        var page = table.Source(language, below, name, about, image, brand);
+
+        var indexed = IsIndexed(language, segments.Skip(3), request.Header.Query.GetEntry("version") != null);
+
+        page = page with
+        {
+            ImageType = image != null ? entry.PictureType : null,
+            Indexed = indexed,
+            // listed in English alone, so it names no translations to list
+            Languages = indexed ? [language] : page.Languages
+        };
 
         var schema = new SourceSchema(name, about, SourceLicenses.Find(entry.License)?.Url ?? entry.License, project.Author, entry.Updated,
                                       entry.Online ? addresses.Of(entry.PublicKey, entry.Tier, entry.Domain) : null);
 
         return Answer(request, PageBranding.Apply(head.RenderSource(bundle.Index(), page, schema, brand), brand));
     }
+
+    /// <summary>
+    /// Whether a search engine may list a page of a source: what it is and
+    /// what its documentation says, of the newest version, in English - never
+    /// a file of its code, its tests, its changes, an older version or another
+    /// language.
+    /// </summary>
+    /// <remarks>
+    /// Somebody searching wants the app or what it is about, which the page of
+    /// a source and its documentation say; a file is code out of its context,
+    /// and every version would list it again. Every language would list it
+    /// again too: the code and the documentation are what the owner wrote,
+    /// in whatever language, and only the words around them are translated -
+    /// so a page is listed in English alone, which names no translations.
+    /// They are left out with
+    /// <c>noindex</c> rather than kept from crawlers in <c>robots.txt</c>, which
+    /// would hide the <c>noindex</c> and still let an address that is linked
+    /// from elsewhere be listed. The sources' page reads the same rule
+    /// (<c>isIndexed</c>), so it stays as the page is moved through.
+    /// </remarks>
+    /// <param name="language">The language the page is shown in</param>
+    /// <param name="view">The segments below the key: none for the page itself, <c>docs</c> and a page of it, <c>files</c> and a path, <c>tests</c>, <c>changes</c></param>
+    /// <param name="versioned">Whether the address names a version</param>
+    private static bool IsIndexed(string language, IEnumerable<string> view, bool versioned)
+        => language == SiteLanguages.Default && !versioned && view.FirstOrDefault() is null or "docs";
 
     /// <summary>
     /// A page of the sources asked for without a language, sent on to the one

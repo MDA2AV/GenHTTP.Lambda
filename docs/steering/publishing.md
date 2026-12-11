@@ -70,6 +70,16 @@ download.
 - `/source` is its own component (`SourcePages`), not prerendered: the server
   names each page, marks it up as `SoftwareSourceCode` and lists it in the
   sitemap. An unpublished source is not found, like an unknown key.
+- **Search engines list what a source is, not its code (owner)**: the page of
+  a source and its documentation, of the newest version, in English, are
+  indexed, with no translations named; a file, the tests, the changes, every
+  older version (`?version=`) and every other language are `noindex` and in no
+  sitemap, a raw file `X-Robots-Tag: noindex`. Only the words around the code
+  are translated, so another language is a duplicate **(owner)**. The list
+  (`/source`) stays translated. Left out with
+  `noindex`, never a `Disallow`, which hides it from the crawler that should
+  read it. The server (`SourcePagesHandler.IsIndexed`) and the page
+  (`isIndexed`) keep the same rule.
 - Versions are the single source of truth; packs are a cache
   (`/data/sources`, `LAMBDA_SOURCE_CACHE_BYTES`).
 - **Stars are a `POST` with a signed ticket** handed out at least a second

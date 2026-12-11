@@ -75,7 +75,7 @@ public sealed class SourcePageTests
         await fixture.DeleteEveryLambdaAsync();
         await ASourceAskedForWithoutALanguageIsSentOnToOneAsync(fixture);
         await fixture.DeleteEveryLambdaAsync();
-        await TheSitemapListsEveryPublishedSourceInEveryLanguageAsync(fixture);
+        await TheSitemapListsEveryPublishedSourceInEnglishAsync(fixture);
         await fixture.DeleteEveryLambdaAsync();
         await ACrawlerMayFetchWhatThePageOfASourceIsDrawnFromAsync(fixture);
         await fixture.DeleteEveryLambdaAsync();
@@ -94,8 +94,7 @@ public sealed class SourcePageTests
         StringAssert.Contains(body, "<html lang=\"de\" class=\"dark\">");
         StringAssert.Contains(body, "<title>quiz - Quellcode - GenHTTP Lambda</title>");
         StringAssert.Contains(body, "<meta name=\"description\" content=\"Scores for the Tuesday pub quiz.\" />", "what the lambda says it is");
-        StringAssert.Contains(body, "<link rel=\"canonical\" href=\"https://genhttp.dev/de/source/quiz\" />");
-        StringAssert.Contains(body, "<link rel=\"alternate\" hreflang=\"en\" href=\"https://genhttp.dev/en/source/quiz\" />");
+        StringAssert.Contains(body, "<meta property=\"og:url\" content=\"https://genhttp.dev/de/source/quiz\" />", "a link preview names the page it was shared from");
         StringAssert.Contains(body, "\"@type\":\"SoftwareSourceCode\"");
         StringAssert.Contains(body, "https://spdx.org/licenses/MIT.html");
 
@@ -114,7 +113,7 @@ public sealed class SourcePageTests
 
     private static async Task APageBelowASourceIsItsPageTooAsync(LambdaFixture fixture)
     {
-        await PublishAsync(fixture, "quiz", null);
+        await PublishAsync(fixture, "quiz", "# Quiz\n\nScores for the Tuesday pub quiz.\n");
 
         using var response = await fixture.GetAsync("/en/source/quiz/files/Project.cs", accept: "text/html");
 
@@ -123,8 +122,48 @@ public sealed class SourcePageTests
         var body = await response.Content.ReadAsStringAsync();
 
         StringAssert.Contains(body, "<title>quiz - Source code - GenHTTP Lambda</title>");
-        StringAssert.Contains(body, "The source code of quiz.", "described in the words of the page where the lambda says nothing");
-        StringAssert.Contains(body, "<link rel=\"canonical\" href=\"https://genhttp.dev/en/source/quiz/files/Project.cs\" />");
+        StringAssert.Contains(body, "Scores for the Tuesday pub quiz.", "described by what the lambda says it is");
+
+        // what it is and what its documentation says is found by a search,
+        // of the newest version; a file, the tests, the changes or an older
+        // version are reached from there
+        foreach (var listed in (string[]) ["/en/source/quiz", "/en/source/quiz/docs", "/en/source/quiz/docs/decisions.md"])
+        {
+            var page = await PageAsync(fixture, listed);
+
+            Assert.DoesNotContain("name=\"robots\"", page, $"{listed} is to be listed");
+            StringAssert.Contains(page, $"<link rel=\"canonical\" href=\"https://genhttp.dev{listed}\" />", $"{listed} names itself as the page to list");
+            Assert.DoesNotContain("hreflang=", page, $"{listed} is listed in English alone, so it names no translations");
+        }
+
+        // the code and the documentation are the same in every language, only
+        // the words around them are translated - so every other language is
+        // a copy, and is not listed
+        foreach (var unlisted in (string[]) ["/de/source/quiz", "/de/source/quiz/docs", "/en/source/quiz/files/Project.cs", "/en/source/quiz/files/resources/app.js",
+                                             "/en/source/quiz/tests", "/en/source/quiz/changes", "/en/source/quiz?version=1", "/en/source/quiz/docs?version=1"])
+        {
+            var page = await PageAsync(fixture, unlisted);
+
+            StringAssert.Contains(page, "<meta name=\"robots\" content=\"noindex\" />", $"{unlisted} is not to be listed");
+            Assert.DoesNotContain("rel=\"canonical\"", page, $"{unlisted} offers no address to list");
+            Assert.DoesNotContain("hreflang=", page, $"{unlisted} offers no translations to list");
+            StringAssert.Contains(page, "<title>quiz - ", $"{unlisted} is still named for a link preview");
+        }
+
+        // a file as it is: fetched to draw the page, but not listed on its own
+        using var raw = await fixture.GetAsync($"/api/v1/sources/quiz/versions/2/raw/{Uri.EscapeDataString("docs/product.md")}");
+
+        Assert.AreEqual(HttpStatusCode.OK, raw.StatusCode);
+        Assert.AreEqual("noindex", string.Join(",", raw.Headers.GetValues("X-Robots-Tag")), "a file of the code is not listed on its own");
+    }
+
+    private static async Task<string> PageAsync(LambdaFixture fixture, string path)
+    {
+        using var response = await fixture.GetAsync(path, accept: "text/html");
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, $"{path} is a page");
+
+        return await response.Content.ReadAsStringAsync();
     }
 
     private static async Task ASourceThatIsNotPublishedIsNotFoundAsync(LambdaFixture fixture)
@@ -159,7 +198,7 @@ public sealed class SourcePageTests
         Assert.AreEqual(HttpStatusCode.Found, listing.StatusCode, "the listing is a page of the build like any other");
     }
 
-    private static async Task TheSitemapListsEveryPublishedSourceInEveryLanguageAsync(LambdaFixture fixture)
+    private static async Task TheSitemapListsEveryPublishedSourceInEnglishAsync(LambdaFixture fixture)
     {
         await PublishAsync(fixture, "quiz", null);
 
@@ -176,8 +215,10 @@ public sealed class SourcePageTests
         CollectionAssert.IsSubsetOf(new[]
         {
             "https://genhttp.dev/en/source", "https://genhttp.dev/de/source",
-            "https://genhttp.dev/en/source/quiz", "https://genhttp.dev/de/source/quiz"
-        }, locations);
+            "https://genhttp.dev/en/source/quiz"
+        }, locations, "the list in every language it is written in, a source in English");
+
+        CollectionAssert.DoesNotContain(locations, "https://genhttp.dev/de/source/quiz", "a source in another language is a copy, which is not listed");
 
         Assert.IsFalse(locations.Any(l => l.Contains(":key", StringComparison.Ordinal)), "the template names pages, it is none");
         Assert.IsFalse(locations.Any(l => l.Contains("hidden", StringComparison.Ordinal)), "only what is published");
@@ -185,6 +226,7 @@ public sealed class SourcePageTests
         var quiz = sitemap.Descendants(ns + "url").Single(u => u.Element(ns + "loc")!.Value == "https://genhttp.dev/en/source/quiz");
 
         Assert.IsNotNull(quiz.Element(ns + "lastmod"), "when its newest version was saved");
+        Assert.IsFalse(quiz.Elements().Any(e => e.Name.LocalName == "link"), "and no translations, which are not listed");
     }
 
     private static async Task ACrawlerMayFetchWhatThePageOfASourceIsDrawnFromAsync(LambdaFixture fixture)
@@ -196,6 +238,9 @@ public sealed class SourcePageTests
         CollectionAssert.Contains(rules, "Allow: /api/v1/sources/", "the page is not prerendered: what it shows comes from here");
         CollectionAssert.Contains(rules, "Allow: /api/v1/showcases/", "and its picture from here");
         CollectionAssert.Contains(rules, "Disallow: /api/v1/sources/*/zip", "a download is no page");
+        CollectionAssert.Contains(rules, "Disallow: /source/*.git", "a repository is for git, not a page");
+        Assert.IsFalse(rules.Any(r => r.StartsWith("Disallow:", StringComparison.Ordinal) && r.Contains("/files", StringComparison.Ordinal)),
+                       "a file's page is left out with noindex, which a crawler kept away would never read");
         CollectionAssert.Contains(rules, "Disallow: /api/", "the rest of the API stays out");
     }
 
