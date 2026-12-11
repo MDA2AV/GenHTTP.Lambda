@@ -9,7 +9,16 @@ Read whole before changing a Dockerfile (`Hosts/*/Dockerfile`, `deploy/claude-co
   no shell, so the health check is the host's own binary (`--health`,
   `HealthProbe`), and what a shell would make is made in a stage before; the
   user stays uid and gid 1001 (the volumes and certificates of installations
-  from before), `/app` belongs to root. The
+  from before), `/app` belongs to root. **The server is published per
+  architecture** (`-a $TARGETARCH`, on `$BUILDPLATFORM`), never portable: it is
+  started by its own executable, which runs on one architecture only - the
+  portable build put an x64 one into the arm64 image, which did not start, until
+  0.16 - and a portable build carries the native libraries of thirty platforms.
+  **Few layers**: what an image adds is laid out with its owners in a stage
+  (`rootfs`) and copied in once, never owned again after copying; the agent's
+  modules are one `COPY`, each named; a layer for each reason to change,
+  least-changing first, and an `ARG` declared just above the step that uses it,
+  so a new CLI version rebuilds nothing beneath it. The
   cloud's operations are in `deploy/cloud`, so the root holds nothing only
   genhttp.dev needs. **Backed up nightly to a Nextcloud with restic (open)**
   (`deploy/cloud/backup.sh`), encrypted before it leaves, while the server
