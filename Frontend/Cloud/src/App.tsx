@@ -40,7 +40,7 @@ export function App() {
   ];
 
   return (
-    <LocalizedSite links={links} pages={PAGES} discord>
+    <LocalizedSite links={links} pages={PAGES}>
       <Route index element={<Landing />} />
       <Route path="build" element={<Build />} />
       <Route path="ship" element={<Ship />} />
