@@ -12,8 +12,18 @@ export const platform: Messages['platform'] = {
   free: '가입이나 카드 등록 없이 무료로 시작해 보세요.',
   heroAlt: '테니스 클럽이 코트 예약 웹사이트를 요청하자 에이전트가 온라인으로 전환되었다고 안내하며, 앱을 여는 링크와 보관할 에디터 링크를 함께 보여 주는 화면',
   example: '이 페이지의 모든 스크린샷은 동일한 예시 앱인 테니스 클럽 코트 예약 사이트를 보여 줘요.',
-
-  contents: '이 페이지의 내용',
+  stats: {
+    live: '이 인스턴스의 실시간 현황',
+    note: '모두 하나의 GenHTTP 서버에서 호스팅',
+    apps: '호스팅된 앱',
+    appsSub: '이 인스턴스 내',
+    requests: '일일 요청 수',
+    requestsSub: '일반적인 일일 트래픽',
+    memory: '사용 중인 메모리',
+    memorySub: '전체 프로세스 RAM',
+    cpu: 'CPU 사용률',
+    cpuSub: '전체 코어 기준',
+  },
 
   makeTitle: '일상적인 말로 만들고 수정하세요',
   makeText: '원하는 것을 설명하고 필요할 때마다 수정을 요청하세요. 코드를 직접 쓰거나 읽을 일이 전혀 없어요.',

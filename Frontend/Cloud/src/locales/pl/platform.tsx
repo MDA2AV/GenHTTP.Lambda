@@ -12,8 +12,18 @@ export const platform: Messages['platform'] = {
   free: 'Wypróbuj za darmo – bez rejestracji i bez karty kredytowej.',
   heroAlt: 'Klub tenisowy prosi o stronę do rezerwacji kortów, a agent potwierdza, że jest już online, podając link do jej otwarcia i link do edytora do zachowania',
   example: 'Wszystkie zrzuty ekranu na tej stronie pokazują tę samą przykładową aplikację: stronę rezerwacji kortów w klubie tenisowym.',
-
-  contents: 'Na tej stronie',
+  stats: {
+    live: 'Na żywo z tej instancji',
+    note: 'Wszystkie aplikacje na jednym serwerze GenHTTP',
+    apps: 'Hostowane aplikacje',
+    appsSub: 'na tej instancji',
+    requests: 'Żądania dziennie',
+    requestsSub: 'typowy ruch dzienny',
+    memory: 'Zajęta pamięć',
+    memorySub: 'łączny RAM procesu',
+    cpu: 'Użycie CPU',
+    cpuSub: 'na wszystkich rdzeniach',
+  },
 
   makeTitle: 'Twórz i zmieniaj prostym językiem',
   makeText: 'Opisz, czego potrzebujesz, i proś o zmiany, kiedy tylko zechcesz. Nigdy nie musisz pisać ani czytać kodu.',

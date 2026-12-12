@@ -8,6 +8,7 @@ import { REPOSITORY } from '@genhttp-lambda/kit/installation';
 import { usePublicPage } from '@genhttp-lambda/kit/meta';
 
 import { Screen } from '../components/Screen';
+import { Stats } from '../components/Stats';
 import { CONTACT_MAIL } from '../contact';
 import { useT } from '../i18n';
 import type { Messages } from '../locales/en';
@@ -73,9 +74,9 @@ const numberOf = (key: Key) => String(ORDER.indexOf(key) + 1).padStart(2, '0');
  * for them; the app, its records, its visitors and its history were made up
  * for it.
  *
- * Laid out as a book is: an open first page, a line of contents, three
- * chapters whose features are read in pairs - the first of the second on its
- * own, since drafts are what the rest is built around - and a quiet last
+ * Laid out as a book is: an open first page, a live snapshot of the instance,
+ * three chapters whose features are read in pairs - the first of the second on
+ * its own, since drafts are what the rest is built around - and a quiet last
  * page. Every feature is in the markup as it is sent, none behind a tab.
  */
 export function Landing() {
@@ -98,17 +99,6 @@ export function Landing() {
     return () => window.clearTimeout(timer);
   }, [location]);
 
-  // anchors, so they lead somewhere without a script - and scroll smoothly where one runs
-  const jump = (id: string) => (event: React.MouseEvent) => {
-    const target = document.getElementById(id);
-
-    if (target) {
-      event.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      history.replaceState(null, '', `#${id}`);
-    }
-  };
-
   const titles: Record<string, { title: string; text: string }> = {
     make: { title: said.makeTitle, text: said.makeText },
     behind: { title: said.behindTitle, text: said.behindText },
@@ -119,7 +109,7 @@ export function Landing() {
     <div className="w-full">
       {/* ------------------------------------------------------------- the hero */}
 
-      <section className="mx-auto max-w-5xl px-5 pt-12 sm:px-10 sm:pt-16">
+      <section className="mx-auto max-w-5xl px-5 pb-14 pt-12 sm:px-10 sm:pt-16">
         <div className="max-w-3xl">
           {/* what the page is found by leads the heading, in the words people search for */}
           <h1 className="rise text-4xl font-semibold leading-[1.06] tracking-display sm:text-5xl">
@@ -157,25 +147,16 @@ export function Landing() {
           />
           <p className="mt-3 text-xs leading-relaxed text-grey-700 dark:text-grey-400">{said.example}</p>
         </Reveal>
-
-        {/* every feature, at a glance: a line of contents rather than a row of buttons */}
-        <nav aria-label={said.contents} className="mt-12 flex flex-wrap items-baseline gap-x-5 gap-y-2 border-y border-grey-200 py-4 text-sm dark:border-ink-800">
-          <span className="mr-1 font-mono text-xs uppercase text-grey-700 dark:text-grey-400">{said.contents}</span>
-          {ORDER.map((key) => (
-            <a key={key} href={`#${key}`} onClick={jump(key)} className="underline-offset-4 hover:underline">
-              <span className="mr-1 font-mono text-xs text-accent-600 dark:text-accent-400">{numberOf(key)}</span>
-              {said.features[key].name}
-            </a>
-          ))}
-        </nav>
       </section>
+
+      {/* live snapshot of this instance: how many apps run on one server and how little it takes */}
+      <Stats said={said.stats} />
 
       {/* ------------------------------------------------------------- the chapters */}
 
-      {GROUPS.map((group, index) => (
+      {GROUPS.map((group) => (
         <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className="mx-auto max-w-5xl scroll-mt-20 px-5 sm:px-10">
-          {/* the line under the contents opens the first chapter; the others open with one of their own */}
-          <div className={`py-14 ${index > 0 ? 'border-t border-grey-200 dark:border-ink-800' : ''}`}>
+          <div className="border-t border-grey-200 py-14 dark:border-ink-800">
             <Reveal className="max-w-2xl">
               <h2 id={`${group.id}-title`} className="text-2xl font-semibold tracking-tight sm:text-3xl">
                 {titles[group.id].title}

@@ -12,8 +12,18 @@ export const platform: Messages['platform'] = {
   free: 'Essai gratuit, sans inscription ni carte bancaire.',
   heroAlt: 'Un club de tennis demande un site de réservation de courts, et l’agent confirme qu’il est en ligne avec un lien pour l’ouvrir et un lien d’édition à conserver',
   example: 'Chaque capture d’écran de cette page présente la même application d’exemple : le site de réservation de courts d’un club de tennis.',
-
-  contents: 'Sur cette page',
+  stats: {
+    live: 'En direct sur cette instance',
+    note: 'Le tout hébergé sur un seul serveur GenHTTP',
+    apps: 'Applications hébergées',
+    appsSub: 'sur cette instance',
+    requests: 'Requêtes par jour',
+    requestsSub: 'trafic quotidien habituel',
+    memory: 'Mémoire utilisée',
+    memorySub: 'RAM totale du processus',
+    cpu: 'Utilisation du CPU',
+    cpuSub: 'sur tous les cœurs',
+  },
 
   makeTitle: 'Créez et modifiez avec des mots simples',
   makeText: 'Décrivez ce que vous voulez et demandez des modifications dès que vous en avez besoin. Vous n’avez jamais à écrire ni lire de code.',

@@ -12,8 +12,18 @@ export const platform: Messages['platform'] = {
   free: 'Kostenlos ausprobieren, ohne Anmeldung und Kreditkarte.',
   heroAlt: 'Ein Tennisverein fordert eine Website zur Platzbuchung an, und der Agent bestätigt, dass sie online ist – mit einem Link zum Öffnen und einem Editor-Link zum Speichern',
   example: 'Jeder Screenshot auf dieser Seite zeigt dieselbe Beispiel-App: eine Platzbuchung für einen Tennisverein.',
-
-  contents: 'Auf dieser Seite',
+  stats: {
+    live: 'Live auf dieser Instanz',
+    note: 'Alle auf einem einzigen GenHTTP-Server gehostet',
+    apps: 'Gehostete Apps',
+    appsSub: 'auf dieser Instanz',
+    requests: 'Anfragen pro Tag',
+    requestsSub: 'typisches Tagesaufkommen',
+    memory: 'Belegter Speicher',
+    memorySub: 'Prozess-RAM gesamt',
+    cpu: 'CPU-Auslastung',
+    cpuSub: 'über alle Kerne',
+  },
 
   makeTitle: 'In einfachen Worten erstellen und ändern',
   makeText: 'Beschreiben Sie, was Sie möchten, und fordern Sie jederzeit Änderungen an. Sie müssen weder Code schreiben noch lesen.',

@@ -12,8 +12,18 @@ export const platform: Messages['platform'] = {
   free: 'Üyelik veya kredi kartı olmadan ücretsiz deneyin.',
   heroAlt: 'Bir tenis kulübü kort rezervasyon web sitesi istiyor; ajan da açmak için bir link ve saklamak üzere bir editör linki ile sitenin yayında olduğunu onaylıyor',
   example: 'Bu sayfadaki her ekran görüntüsü aynı örnek uygulamayı gösterir: bir tenis kulübü kort rezervasyon sitesi.',
-
-  contents: 'Bu sayfada',
+  stats: {
+    live: 'Bu kurulumda canlı',
+    note: 'Tümü tek bir GenHTTP sunucusunda barındırılıyor',
+    apps: 'Barındırılan uygulamalar',
+    appsSub: 'bu kurulumda',
+    requests: 'Günlük istek',
+    requestsSub: 'tipik günlük trafik',
+    memory: 'Kullanılan bellek',
+    memorySub: 'toplam işlem RAM’i',
+    cpu: 'CPU kullanımı',
+    cpuSub: 'tüm çekirdeklerde',
+  },
 
   makeTitle: 'Sade bir dille oluşturun ve güncelleyin',
   makeText: 'Ne istediğinizi anlatın ve ihtiyaç duyduğunuzda değişiklik isteyin. Hiç kod yazmanız veya okumanız gerekmez.',
