@@ -21,7 +21,8 @@ Read whole before changing the front pages, the menu, `/ship`, `/self-hosting`, 
   words.
 - **Every page links to the platform's source (owner)** (`REPOSITORY` in the
   kit's `installation.ts`, beside Discord) in the footer; `/build` and `/ship`
-  only there. **Not on an enterprise installation (owner)**: no GitHub or
+  only there. The cloud's top bar and menu also show Discord beside GitHub
+  **(owner)**. **Not on an enterprise installation (owner)**: no GitHub or
   Discord link anywhere (`useProjectLinks`).
 - **Lambdas answer by path on the community edition (owner)** - see Where the
   lambdas answer ([hosting.md](hosting.md)).

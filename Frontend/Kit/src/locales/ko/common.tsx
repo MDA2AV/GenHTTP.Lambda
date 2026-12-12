@@ -8,6 +8,7 @@ export const shell: KitMessages['shell'] = {
   admin: '관리자',
   source: '소스 코드',
   sourceOnGitHub: 'GitHub의 GenHTTP Lambda',
+  communityOnDiscord: 'Discord의 GenHTTP Lambda',
   lightMode: '라이트 모드로 전환',
   darkMode: '다크 모드로 전환',
   openMenu: '메뉴 열기',
