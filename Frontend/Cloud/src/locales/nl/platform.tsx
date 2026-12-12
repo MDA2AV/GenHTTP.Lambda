@@ -25,8 +25,6 @@ export const platform: Messages['platform'] = {
     cpuSub: 'over alle cores',
   },
 
-  contents: 'Op deze pagina',
-
   makeTitle: 'Bouw en pas aan in gewone taal',
   makeText: 'Beschrijf wat je wilt en vraag om wijzigingen wanneer je die nodig hebt. Je hoeft nooit code te schrijven of te lezen.',
 

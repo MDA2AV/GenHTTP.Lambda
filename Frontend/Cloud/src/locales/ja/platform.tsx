@@ -25,8 +25,6 @@ export const platform: Messages['platform'] = {
     cpuSub: '全コア対象',
   },
 
-  contents: 'このページの内容',
-
   makeTitle: 'ふだんの言葉で作って、そのまま更新',
   makeText: '欲しいものを言葉で伝え、変えたいときもそのまま頼むだけ。コードを書いたり読んだりする必要はありません。',
 

@@ -25,8 +25,6 @@ export const platform: Messages['platform'] = {
     cpuSub: 'na wszystkich rdzeniach',
   },
 
-  contents: 'Na tej stronie',
-
   makeTitle: 'Twórz i zmieniaj prostym językiem',
   makeText: 'Opisz, czego potrzebujesz, i proś o zmiany, kiedy tylko zechcesz. Nigdy nie musisz pisać ani czytać kodu.',
 

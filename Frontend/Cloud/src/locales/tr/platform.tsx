@@ -25,8 +25,6 @@ export const platform: Messages['platform'] = {
     cpuSub: 'tüm çekirdeklerde',
   },
 
-  contents: 'Bu sayfada',
-
   makeTitle: 'Sade bir dille oluşturun ve güncelleyin',
   makeText: 'Ne istediğinizi anlatın ve ihtiyaç duyduğunuzda değişiklik isteyin. Hiç kod yazmanız veya okumanız gerekmez.',
 

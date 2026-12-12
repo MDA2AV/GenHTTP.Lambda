@@ -25,8 +25,6 @@ export const platform: Messages['platform'] = {
     cpuSub: 'di semua core',
   },
 
-  contents: 'Di halaman ini',
-
   makeTitle: 'Buat dan perbarui dengan bahasa sehari-hari',
   makeText: 'Jelaskan apa yang Anda inginkan dan minta perubahan kapan pun dibutuhkan. Anda tidak perlu menulis atau membaca kode sama sekali.',
 

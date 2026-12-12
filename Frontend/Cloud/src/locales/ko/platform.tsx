@@ -25,8 +25,6 @@ export const platform: Messages['platform'] = {
     cpuSub: '전체 코어 기준',
   },
 
-  contents: '이 페이지의 내용',
-
   makeTitle: '일상적인 말로 만들고 수정하세요',
   makeText: '원하는 것을 설명하고 필요할 때마다 수정을 요청하세요. 코드를 직접 쓰거나 읽을 일이 전혀 없어요.',
 

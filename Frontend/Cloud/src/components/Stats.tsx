@@ -55,50 +55,46 @@ export function Stats({ said }: { said: Words }) {
   const cpu = formatCpu(stats.cpuPercentage, language);
 
   return (
-    <div aria-label={said.live} className="rise mt-12">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-3">
-        <div className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 motion-safe:animate-pulse dark:bg-emerald-400"
-          />
-          <span className="font-mono text-xs font-medium uppercase tracking-wider text-grey-700 dark:text-grey-400">
+    <section aria-labelledby="stats-title" className="mx-auto max-w-5xl px-5 sm:px-10">
+      <div className="rise border-t border-grey-200 py-14 dark:border-ink-800">
+        <div className="max-w-2xl">
+          <h2 id="stats-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
             {said.live}
-          </span>
+          </h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-grey-700 dark:text-grey-400">{said.note}</p>
         </div>
-        <span className="text-xs text-grey-500 dark:text-grey-400">{said.note}</span>
+
+        <dl className="mt-8 grid grid-cols-2 border-y border-grey-200 lg:grid-cols-4 dark:border-ink-800">
+          <Cell label={said.apps} value={apps} sub={said.appsSub} className="py-5 pr-4 lg:pr-6" />
+
+          <Cell
+            label={said.requests}
+            value={requests.num}
+            unit={requests.unit}
+            tightUnit
+            sub={said.requestsSub}
+            className="border-l border-grey-200 py-5 pl-4 lg:px-6 dark:border-ink-800"
+          />
+
+          <Cell
+            label={said.memory}
+            value={memory}
+            unit="GB"
+            sub={said.memorySub}
+            className="border-t border-grey-200 py-5 pr-4 lg:border-l lg:border-t-0 lg:px-6 dark:border-ink-800"
+          />
+
+          <Cell
+            label={said.cpu}
+            value={cpu}
+            unit="%"
+            tightUnit
+            sub={said.cpuSub}
+            className="border-l border-t border-grey-200 py-5 pl-4 lg:border-t-0 lg:pl-6 dark:border-ink-800"
+          />
+        </dl>
       </div>
-
-      <dl className="grid grid-cols-2 border-y border-grey-200 lg:grid-cols-4 dark:border-ink-800">
-        <Cell label={said.apps} value={apps} sub={said.appsSub} className="py-5 pr-4 lg:pr-6" />
-
-        <Cell
-          label={said.requests}
-          value={requests.num}
-          unit={requests.unit}
-          tightUnit
-          sub={said.requestsSub}
-          className="border-l border-grey-200 py-5 pl-4 lg:px-6 dark:border-ink-800"
-        />
-
-        <Cell
-          label={said.memory}
-          value={memory}
-          unit="GB"
-          sub={said.memorySub}
-          className="border-t border-grey-200 py-5 pr-4 lg:border-l lg:border-t-0 lg:px-6 dark:border-ink-800"
-        />
-
-        <Cell
-          label={said.cpu}
-          value={cpu}
-          unit="%"
-          tightUnit
-          sub={said.cpuSub}
-          className="border-l border-t border-grey-200 py-5 pl-4 lg:border-t-0 lg:pl-6 dark:border-ink-800"
-        />
-      </dl>
-    </div>
+    </section>
   );
 }
 

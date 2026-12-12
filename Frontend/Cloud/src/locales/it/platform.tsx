@@ -25,8 +25,6 @@ export const platform: Messages['platform'] = {
     cpuSub: 'su tutti i core',
   },
 
-  contents: 'In questa pagina',
-
   makeTitle: 'Crea e aggiorna in parole semplici',
   makeText: 'Descrivi ciò che ti serve e chiedi modifiche ogni volta che vuoi. Non devi mai scrivere né leggere codice.',
 

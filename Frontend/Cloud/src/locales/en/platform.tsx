@@ -23,11 +23,11 @@ export const platform = {
   /** Under the first picture: every picture on the page shows the same app, an example made up for it. */
   example: 'Every screenshot on this page shows the same example app: a tennis club court booking site.',
 
-  /** Live statistics strip on the front page showing the platform running on a single server. */
+  /** Live statistics section on the front page showing the platform running on a single server. */
   stats: {
-    /** Small uppercase kicker above the four live figures. */
+    /** Heading above the four live figures. */
     live: 'Live on this instance',
-    /** Short note beside the kicker explaining that all apps share one server. */
+    /** Short subtitle under the heading explaining that all apps share one server. */
     note: 'All hosted on a single GenHTTP server',
     /** Label for the total number of apps on this instance (online and offline). */
     apps: 'Hosted apps',
@@ -42,9 +42,6 @@ export const platform = {
     cpu: 'CPU usage',
     cpuSub: 'across all cores',
   },
-
-  /** Above the list of every feature, which leads to their sections. */
-  contents: 'On this page',
 
   makeTitle: 'Build and update in plain language',
   makeText: 'Describe what you want and ask for changes whenever you need them. You never have to write or read code.',
