@@ -2,6 +2,9 @@ using GenHTTP.Api.Content;
 
 using GenHTTP.Lambda.Web;
 
+using GenHTTP.Modules.Functional;
+using GenHTTP.Modules.Layouting;
+
 namespace GenHTTP.Lambda.Cloud;
 
 public sealed class WebsiteBuilder(LambdaPlatform platform) : IHandlerBuilder<WebsiteBuilder>
@@ -26,12 +29,22 @@ public sealed class WebsiteBuilder(LambdaPlatform platform) : IHandlerBuilder<We
     }
 
     public IHandler Build()
-        => Concerns.Chain(_concerns, SitePages.Create(platform, _bundle)
-                                              // genhttp.dev says who runs it, and what it is, on its front page
-                                              .Head(page => page.Path == "/" ? CloudStructuredData.Render("GenHTTP Lambda", page.Description, page.Language) : null)
-                                              .Catalog()
-                                              // the features were a page of their own until they became the front page
-                                              .Moved("/platform", "/")
-                                              .Build());
+    {
+        var stats = new CloudStats(platform);
+
+        var pages = SitePages.Create(platform, _bundle)
+                             // genhttp.dev says who runs it, and what it is, on its front page
+                             .Head(page => page.Path == "/" ? CloudStructuredData.Render("GenHTTP Lambda", page.Description, page.Language) : null)
+                             .Catalog()
+                             // the features were a page of their own until they became the front page
+                             .Moved("/platform", "/");
+
+        // unauthenticated live figures for the cloud landing page, kept out of the shared REST API
+        var site = Layout.Create()
+                         .Add(Inline.Create().Get("/stats", () => stats.ReadAsync()).Add(new CacheControlBuilder("public, max-age=60")))
+                         .Add(pages);
+
+        return Concerns.Chain(_concerns, site.Build());
+    }
 
 }

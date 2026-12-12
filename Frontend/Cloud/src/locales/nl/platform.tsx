@@ -12,6 +12,18 @@ export const platform: Messages['platform'] = {
   free: 'Gratis te proberen, zonder account of creditcard.',
   heroAlt: 'Een tennisclub vraagt om een website voor baanreserveringen, en de agent bevestigt dat die online staat met een link om hem te openen en een editorlink om te bewaren',
   example: 'Elke schermafbeelding op deze pagina toont dezelfde voorbeeldapp: een website voor baanreserveringen van een tennisclub.',
+  stats: {
+    live: 'Live op deze instantie',
+    note: 'Alles gehost op één GenHTTP-server',
+    apps: 'Gehoste apps',
+    appsSub: 'op deze instantie',
+    requests: 'Verzoeken per dag',
+    requestsSub: 'gemiddeld dagelijks verkeer',
+    memory: 'Geheugen in gebruik',
+    memorySub: 'totaal proces-RAM',
+    cpu: 'CPU-gebruik',
+    cpuSub: 'over alle cores',
+  },
 
   contents: 'Op deze pagina',
 

@@ -147,6 +147,7 @@ the previews, and the host's site the rest (see
 | `/source/:publicKey` | the published code of one: its files, documentation, tests and changes, per version |
 | `/source/:publicKey.git` | the published code as a git repository, read only     |
 | `/terms`, `/privacy`, `/imprint` | genhttp.dev: the legal pages                  |
+| `/stats`             | genhttp.dev: unauthenticated live instance snapshot (`apps`, `requestsPerDay`, `memoryBytes`, `cpuPercentage`), cached for 60 seconds, shown on the front page (`CloudStats`) |
 | `/robots.txt`, `/sitemap.xml`, `/llms.txt` | what the site says about its host (`SitePages`); genhttp.dev also describes its MCP server and API at `/.well-known/ai-catalog.json`, with the API's description at `/api/v1/scalar/` as its documentation |
 | `/{key}.txt`         | genhttp.dev: its IndexNow key, which shows Bing and the other IndexNow engines that the pages submitted for the host are its owner's (see [Redeploying](#redeploying)) |
 | `/editor/create`     | the creation assistant (`Editor`)                         |
@@ -1720,7 +1721,7 @@ project, the tests included, fails a build that breaks this (`GL0001`,
 | `GenHTTP.Lambda.Integrations.Local` | `Integrations/Local/` | yes | the default files and log integrations: directories in the data directory (`LocalFiles`) and the newest lines in memory with console output (`LocalLog.Create()`) |
 | `GenHTTP.Lambda.Integrations.PostgreSql` | `Integrations/PostgreSql/` | yes | one PostgreSQL database, a schema per lambda (`PostgreSqlDatabase.Create(connection)`); for a host of one's own - neither edition references it, `docs/samples/enterprise` does |
 | `GenHTTP.Lambda.Integrations.ClaudeCode` | `Integrations/ClaudeCode/` | yes | the build agent integration: Claude Code in containers, through the runner (`ClaudeCodeRunner.Create(url)`), where `LAMBDA_AGENT_URL` names one |
-| `GenHTTP.Lambda.Cloud` | `Hosts/Cloud/` | no | the host of genhttp.dev: `Program.cs`, `Website`, `CloudInstallation`, `CloudStructuredData`, its `Dockerfile` |
+| `GenHTTP.Lambda.Cloud` | `Hosts/Cloud/` | no | the host of genhttp.dev: `Program.cs`, `Website`, `CloudStats`, `CloudInstallation`, `CloudStructuredData`, its `Dockerfile` |
 | `GenHTTP.Lambda.Community` | `Hosts/Community/` | no | the host of the community edition: `Program.cs`, its `Dockerfile`, published as `genhttp/lambda` |
 
 A host's `Program.cs` is the whole composition. The community edition's:

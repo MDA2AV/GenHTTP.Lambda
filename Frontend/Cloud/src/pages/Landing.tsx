@@ -8,6 +8,7 @@ import { REPOSITORY } from '@genhttp-lambda/kit/installation';
 import { usePublicPage } from '@genhttp-lambda/kit/meta';
 
 import { Screen } from '../components/Screen';
+import { Stats } from '../components/Stats';
 import { CONTACT_MAIL } from '../contact';
 import { useT } from '../i18n';
 import type { Messages } from '../locales/en';
@@ -157,6 +158,9 @@ export function Landing() {
           />
           <p className="mt-3 text-xs leading-relaxed text-grey-700 dark:text-grey-400">{said.example}</p>
         </Reveal>
+
+        {/* live snapshot of this instance: how many apps run on one server and how little it takes */}
+        <Stats said={said.stats} />
 
         {/* every feature, at a glance: a line of contents rather than a row of buttons */}
         <nav aria-label={said.contents} className="mt-12 flex flex-wrap items-baseline gap-x-5 gap-y-2 border-y border-grey-200 py-4 text-sm dark:border-ink-800">

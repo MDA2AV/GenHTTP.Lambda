@@ -12,6 +12,18 @@ export const platform: Messages['platform'] = {
   free: 'Gratis dicoba, tanpa pendaftaran atau kartu kredit.',
   heroAlt: 'Sebuah klub tenis meminta website pemesanan lapangan, dan agen memastikan bahwa website tersebut sudah online beserta link untuk membukanya dan link editor untuk disimpan',
   example: 'Setiap tangkapan layar di halaman ini menampilkan aplikasi contoh yang sama: situs pemesanan lapangan untuk klub tenis.',
+  stats: {
+    live: 'Langsung dari instans ini',
+    note: 'Semua dihosting di satu server GenHTTP',
+    apps: 'Aplikasi yang dihosting',
+    appsSub: 'di instans ini',
+    requests: 'Permintaan per hari',
+    requestsSub: 'trafik harian rata-rata',
+    memory: 'Memori terpakai',
+    memorySub: 'total RAM proses',
+    cpu: 'Penggunaan CPU',
+    cpuSub: 'di semua core',
+  },
 
   contents: 'Di halaman ini',
 

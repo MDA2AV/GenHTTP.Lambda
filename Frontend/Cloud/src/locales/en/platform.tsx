@@ -23,6 +23,26 @@ export const platform = {
   /** Under the first picture: every picture on the page shows the same app, an example made up for it. */
   example: 'Every screenshot on this page shows the same example app: a tennis club court booking site.',
 
+  /** Live statistics strip on the front page showing the platform running on a single server. */
+  stats: {
+    /** Small uppercase kicker above the four live figures. */
+    live: 'Live on this instance',
+    /** Short note beside the kicker explaining that all apps share one server. */
+    note: 'All hosted on a single GenHTTP server',
+    /** Label for the total number of apps on this instance (online and offline). */
+    apps: 'Hosted apps',
+    appsSub: 'on this instance',
+    /** Label for the typical number of HTTP requests served per day. */
+    requests: 'Requests per day',
+    requestsSub: 'typical daily traffic',
+    /** Label for current memory consumption of the server process in GB. */
+    memory: 'Memory in use',
+    memorySub: 'total process RAM',
+    /** Label for recent CPU usage of the server process in percent. */
+    cpu: 'CPU usage',
+    cpuSub: 'across all cores',
+  },
+
   /** Above the list of every feature, which leads to their sections. */
   contents: 'On this page',
 
