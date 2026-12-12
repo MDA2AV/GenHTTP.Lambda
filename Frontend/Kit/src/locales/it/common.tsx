@@ -8,6 +8,7 @@ export const shell: KitMessages['shell'] = {
   admin: 'Admin',
   source: 'Codice sorgente',
   sourceOnGitHub: 'GenHTTP Lambda su GitHub',
+  communityOnDiscord: 'GenHTTP Lambda su Discord',
   lightMode: 'Passa al tema chiaro',
   darkMode: 'Passa al tema scuro',
   openMenu: 'Apri menu',

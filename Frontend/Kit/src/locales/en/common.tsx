@@ -11,6 +11,8 @@ export const shell = {
   source: 'Source code',
   /** What the GitHub icon in the bar says it is, to whoever cannot see it. */
   sourceOnGitHub: 'GenHTTP Lambda on GitHub',
+  /** What the Discord icon in the bar says it is, to whoever cannot see it. */
+  communityOnDiscord: 'GenHTTP Lambda on Discord',
   lightMode: 'Switch to light mode',
   darkMode: 'Switch to dark mode',
   openMenu: 'Open menu',

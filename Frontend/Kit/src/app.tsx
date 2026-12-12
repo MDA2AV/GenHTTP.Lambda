@@ -101,6 +101,8 @@ export interface LocalizedSiteProps {
   pages: ReadonlySet<string>;
   /** Whether a route fills the viewport instead of scrolling; defaults to the /build workspace. */
   isFixed?: (pathname: string) => boolean;
+  /** Whether the bar and menu also link to Discord beside GitHub. */
+  discord?: boolean;
   /** The localized <Route> elements rendered below /:language/*. A fallback NotFound route is appended. */
   children: ReactNode;
 }
@@ -110,7 +112,7 @@ export interface LocalizedSiteProps {
  * page in the theme, toast host and shell, routes /:language/* to the site's
  * pages, and sends unlocalized page paths to the visitor's preferred language.
  */
-export function LocalizedSite({ links, pages, isFixed = isWorkspace, children }: LocalizedSiteProps) {
+export function LocalizedSite({ links, pages, isFixed = isWorkspace, discord = false, children }: LocalizedSiteProps) {
   const [theme, toggleTheme] = useTheme();
   const { pathname } = useLocation();
 
@@ -119,7 +121,7 @@ export function LocalizedSite({ links, pages, isFixed = isWorkspace, children }:
   return (
     <ToastHost>
       {/* the workspace fills the window, as a chat does: its conversation scrolls, its box stays at the foot */}
-      <Shell theme={theme} onToggleTheme={toggleTheme} links={links} fixed={isFixed(pathname)} contained={!isFixed(pathname)}>
+      <Shell theme={theme} onToggleTheme={toggleTheme} links={links} fixed={isFixed(pathname)} contained={!isFixed(pathname)} discord={discord}>
         <Routes>
           <Route path="/:language/*" element={<Localized pages={pages}>{children}</Localized>} />
           <Route path="*" element={<Unlocalized pages={pages} />} />

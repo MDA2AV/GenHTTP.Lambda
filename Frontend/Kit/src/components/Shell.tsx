@@ -3,11 +3,11 @@ import { useLocation } from 'react-router-dom';
 
 import { BrandLink } from './BrandLink';
 import { Footer } from './Footer';
-import { IconClose, IconGitHub, IconLock, IconMenu, IconMoon, IconSun } from './Icons';
+import { IconClose, IconDiscord, IconGitHub, IconLock, IconMenu, IconMoon, IconSun } from './Icons';
 import { LanguageMenu, LanguageSwitch } from './LanguageSwitch';
 import { useT } from '../i18n';
 import { NavLink } from '../i18n/links';
-import { REPOSITORY, useProjectLinks } from '../installation';
+import { DISCORD, REPOSITORY, useProjectLinks } from '../installation';
 import type { Theme } from '../theme';
 
 /**
@@ -60,6 +60,11 @@ interface Props {
    * Without, the bar links to none.
    */
   links?: ShellLink[];
+  /**
+   * Whether the bar and its menu also link to Discord beside GitHub: shown on
+   * the cloud site, while self-hosted installations keep Discord in the footer.
+   */
+  discord?: boolean;
 }
 
 /** A link in the bar: a quiet word, in the accent while it is the page being looked at. */
@@ -74,7 +79,7 @@ const tab = ({ isActive }: { isActive: boolean }) =>
 export const BAR_BUTTON =
   'inline-flex items-center justify-center gap-1.5 rounded-lg p-2 text-grey-700 transition-colors hover:bg-grey-100 hover:text-grey-900 dark:text-grey-400 dark:hover:bg-ink-850 dark:hover:text-grey-100';
 
-export function Shell({ theme, onToggleTheme, actions, children, fixed, contained, links = [] }: Props) {
+export function Shell({ theme, onToggleTheme, actions, children, fixed, contained, links = [], discord = false }: Props) {
   const t = useT();
   const project = useProjectLinks();
 
@@ -110,16 +115,31 @@ export function Shell({ theme, onToggleTheme, actions, children, fixed, containe
               longest languages, in the menu below that, and in the footer always
             */}
             {project && (
-              <a
-                href={REPOSITORY}
-                target="_blank"
-                rel="noreferrer"
-                className={`${BAR_BUTTON} hidden xl:inline-flex`}
-                aria-label={t.shell.sourceOnGitHub}
-                title={t.shell.sourceOnGitHub}
-              >
-                <IconGitHub />
-              </a>
+              <>
+                <a
+                  href={REPOSITORY}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`${BAR_BUTTON} hidden xl:inline-flex`}
+                  aria-label={t.shell.sourceOnGitHub}
+                  title={t.shell.sourceOnGitHub}
+                >
+                  <IconGitHub />
+                </a>
+
+                {discord && (
+                  <a
+                    href={DISCORD}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`${BAR_BUTTON} hidden xl:inline-flex`}
+                    aria-label={t.shell.communityOnDiscord}
+                    title={t.shell.communityOnDiscord}
+                  >
+                    <IconDiscord />
+                  </a>
+                )}
+              </>
             )}
 
             <button
@@ -132,7 +152,7 @@ export function Shell({ theme, onToggleTheme, actions, children, fixed, containe
               {theme === 'dark' ? <IconSun /> : <IconMoon />}
             </button>
 
-            <Menu theme={theme} themeLabel={themeLabel} onToggleTheme={onToggleTheme} links={links} />
+            <Menu theme={theme} themeLabel={themeLabel} onToggleTheme={onToggleTheme} links={links} discord={discord} />
           </nav>
         </div>
       </header>
@@ -149,6 +169,7 @@ interface MenuProps {
   themeLabel: string;
   onToggleTheme: () => void;
   links: ShellLink[];
+  discord: boolean;
 }
 
 /**
@@ -156,7 +177,7 @@ interface MenuProps {
  * as the first link has to leave the bar, and holds all of the ones that did -
  * so the pages are all one tap away on a phone, just not all at once.
  */
-function Menu({ theme, themeLabel, onToggleTheme, links }: MenuProps) {
+function Menu({ theme, themeLabel, onToggleTheme, links, discord }: MenuProps) {
   const [open, setOpen] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
@@ -223,15 +244,29 @@ function Menu({ theme, themeLabel, onToggleTheme, links }: MenuProps) {
             ))}
 
           {project && (
-            <a
-              href={REPOSITORY}
-              target="_blank"
-              rel="noreferrer"
-              className="flex w-full items-center gap-2 px-5 py-3 text-[15px] font-medium text-grey-800 hover:bg-grey-100 dark:text-grey-200 dark:hover:bg-ink-850"
-            >
-              <IconGitHub />
-              {t.shell.source}
-            </a>
+            <>
+              <a
+                href={REPOSITORY}
+                target="_blank"
+                rel="noreferrer"
+                className="flex w-full items-center gap-2 px-5 py-3 text-[15px] font-medium text-grey-800 hover:bg-grey-100 dark:text-grey-200 dark:hover:bg-ink-850"
+              >
+                <IconGitHub />
+                {t.shell.source}
+              </a>
+
+              {discord && (
+                <a
+                  href={DISCORD}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex w-full items-center gap-2 px-5 py-3 text-[15px] font-medium text-grey-800 hover:bg-grey-100 dark:text-grey-200 dark:hover:bg-ink-850"
+                >
+                  <IconDiscord />
+                  Discord
+                </a>
+              )}
+            </>
           )}
 
           <div className="mx-5 my-2 border-t border-grey-200 sm:hidden dark:border-ink-800" />
